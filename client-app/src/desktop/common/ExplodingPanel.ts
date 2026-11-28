@@ -1,7 +1,7 @@
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {p, vframe} from '@xh/hoist/cmp/layout';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {fmtDate} from '@xh/hoist/format';
 

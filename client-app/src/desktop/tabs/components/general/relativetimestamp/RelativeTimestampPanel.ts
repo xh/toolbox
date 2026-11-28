@@ -2,7 +2,7 @@ import {box} from '@xh/hoist/cmp/layout';
 import type {RelativeTimestampOptions} from '@xh/hoist/cmp/relativetimestamp';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button, buttonGroup} from '@xh/hoist/desktop/cmp/button';
+import {button, buttonGroup} from '@xh/hoist/cmp/button';
 import {dateInput, numberInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {DAYS, HOURS, MINUTES, SECONDS} from '@xh/hoist/utils/datetime';

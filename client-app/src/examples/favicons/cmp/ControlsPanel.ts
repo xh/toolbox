@@ -5,7 +5,7 @@ import {tooltip} from '@xh/hoist/cmp/tooltip';
 import type {ReactElement, ReactNode} from 'react';
 import type {ElementSpec} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {SliderProps} from '@xh/hoist/desktop/cmp/input';
 import {iconPicker, segmentedControl, slider, textInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';

@@ -1,6 +1,6 @@
 import {box, hbox, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, type Intent, type ToastSpec, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {
     intentInput,
     numberInput,

@@ -1,7 +1,7 @@
 import {div, hbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button, splitButton} from '@xh/hoist/mobile/cmp/button';
+import {button, splitButton} from '@xh/hoist/cmp/button';
 import {buttonGroupInput, switchInput} from '@xh/hoist/mobile/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import classNames from 'classnames';

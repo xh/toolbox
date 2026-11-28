@@ -2,7 +2,7 @@ import {FilterChooserModel} from '@xh/hoist/cmp/filter';
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {FilterChooserProps} from '@xh/hoist/desktop/cmp/filter';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
 import {switchInput} from '@xh/hoist/desktop/cmp/input';
