@@ -15,4 +15,4 @@
 
 ### Libraries
 
-* @xh/hoist-chat-kit `3.0` - new
+* @xh/hoist-chat-kit `3.1` - new
