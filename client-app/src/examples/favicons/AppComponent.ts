@@ -1,6 +1,6 @@
 import {hframe} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {appBar, appBarSeparator} from '@xh/hoist/desktop/cmp/appbar';
+import {appBar} from '@xh/hoist/desktop/cmp/appbar';
 import {button, themeToggleButton} from '@xh/hoist/desktop/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -40,7 +40,7 @@ export const AppComponent = hoistCmp({
                         outlined: true,
                         onClick: () => faviconModel.downloadAsync()
                     }),
-                    appBarSeparator(),
+                    '-',
                     themeToggleButton()
                 ]
             }),
