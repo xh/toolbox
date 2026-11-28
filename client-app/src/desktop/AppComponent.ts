@@ -3,7 +3,7 @@ import {tabContainer} from '@xh/hoist/cmp/tab';
 import {webSocketIndicator} from '@xh/hoist/cmp/websocket';
 import type {HoistUser} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {appBar, appBarSeparator} from '@xh/hoist/desktop/cmp/appbar';
+import {appBar} from '@xh/hoist/desktop/cmp/appbar';
 import {themeToggleButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {dynamicTabSwitcher} from '@xh/hoist/desktop/cmp/tab';
@@ -31,7 +31,7 @@ export const AppComponent = hoistCmp({
                 leftItems: [dynamicTabSwitcher({testId: 'top-level-tabs'})],
                 rightItems: [
                     webSocketIndicator({iconOnly: true, marginRight: 4}),
-                    appBarSeparator(),
+                    '-',
                     themeToggleButton()
                 ],
                 hideRefreshButton: false,
