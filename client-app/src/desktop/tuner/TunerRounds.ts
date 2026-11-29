@@ -708,7 +708,7 @@ function brandPreset(
 
 // One caps recipe for short structural text. Hoist ships caps on menu headings and vertical tab group
 // headers today, each with its own spacing.
-const CAPS_SPACING = '0.02em';
+const CAPS_SPACING = '0.03em';
 const CAPS_SIZE = 0.85;
 const capsRule = (selector: string) =>
     `${selector} { text-transform: uppercase; letter-spacing: ${CAPS_SPACING}; }`;
