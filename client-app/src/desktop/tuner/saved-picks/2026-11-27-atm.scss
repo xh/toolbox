@@ -1,7 +1,7 @@
 // Theme Tuner export for the picks in 2026-11-27-atm.json.
 // A var that reads the neutral ramp keeps its reference, so the theme follows --xh-neutral-hue and
 // --xh-neutral-tint. Options that inject CSS rules are not in this file.
-// light theme - 97 vars
+// light theme - 133 vars
 body {
   --xh-bg-alt: var(--xh-neutral-2); // was #eceff1 | oklch(96.8% 0.004 232)
   --xh-panel-collapsed-strip-bg: var(--xh-neutral-2); // was #eceff1 | oklch(96.8% 0.004 232)
@@ -160,9 +160,51 @@ body {
   --xh-base-surface-border-color-strong: oklch(
     from var(--xh-neutral-8) l c h / 0.25
   ); // was rgb(95 107 124 / 0.25) | oklch(53% 0.02 232 / 0.25)
+  --xh-black: var(--xh-neutral-11); // was #212121 | oklch(24% 0.018 232)
+  --xh-blue: #0f6fc8; // was #1976d2 | oklch(54% 0.16 253)
+  --xh-blue-dark: #0050a7; // was #01579b | oklch(44.5% 0.155 256)
+  --xh-blue-gray: var(--xh-neutral-8); // was #546e7a | oklch(53% 0.02 232)
+  --xh-blue-gray-dark: var(--xh-neutral-10); // was #263238 | oklch(31% 0.02 232)
+  --xh-blue-gray-light: var(--xh-neutral-2); // was #eceff1 | oklch(96.8% 0.004 232)
+  --xh-blue-light: #3f94f1; // was #039be5 | oklch(66% 0.16 253)
+  --xh-blue-muted: #4c719c; // was #5281b6 | oklch(54% 0.08 253)
+  --xh-checkbox-border-color: var(--xh-neutral-7); // was rgb(0 0 0 / 0) | oklch(63% 0.016 232)
+  --xh-dash-canvas-grid-cell-color: var(--xh-neutral-1); // was #f8f9fa | oklch(98.5% 0.002 0)
+  --xh-gray: var(--xh-neutral-7); // was #9e9e9e | oklch(63% 0.016 232)
+  --xh-gray-dark: var(--xh-neutral-10); // was #424242 | oklch(31% 0.02 232)
+  --xh-gray-light: var(--xh-neutral-2); // was #f5f5f5 | oklch(96.8% 0.004 232)
+  --xh-green: #178529; // was #2e7d32 | oklch(54% 0.16 145)
+  --xh-green-muted: #507b51; // was #6c8d6d | oklch(54% 0.08 145)
+  --xh-grid-cell-changed-bg: rgb(
+    249 173 38 / 0.3
+  ); // was rgb(255 238 88 / 0.4) | oklch(80% 0.16 75 / 0.3)
+  --xh-list-select-color: #005799; // was rgb(0 0 0 / 0) | oklch(45% 0.128 250)
+  --xh-orange: #ac5107; // was #ef6c00 | oklch(54% 0.14 50)
+  --xh-orange-muted: #906349; // was #de8a44 | oklch(54% 0.07 50)
+  --xh-panel-splitter-button-border-color: #cfd5d9; // was #b0bec5 | oklch(87% 0.009 232)
+  --xh-panel-title-text-color: #f2f5f7; // was #eceff1 | oklch(96.8% 0.004 232)
+  --xh-pdf-viewer-highlight-bg: rgb(
+    249 173 38 / 0.3
+  ); // was rgb(255 202 40 / 0.6) | oklch(80% 0.16 75 / 0.3)
+  --xh-pdf-viewer-highlight-selected-bg: rgb(
+    172 81 7 / 0.3
+  ); // was rgb(245 124 0 / 0.5) | oklch(54% 0.14 50 / 0.3)
+  --xh-progress-bar-track-bg: var(--xh-neutral-6); // was #bdbdbd | oklch(80% 0.012 232)
+  --xh-purple: #894fb5; // was #6a1b9a | oklch(54% 0.16 308)
+  --xh-red: #ba3e38; // was #b71c1c | oklch(54% 0.16 27)
+  --xh-red-muted: #985c55; // was #bd7c7c | oklch(54% 0.08 27)
+  --xh-slider-track-bg: var(--xh-neutral-6); // was rgb(95 107 124 / 0.2) | oklch(80% 0.012 232)
+  --xh-spinner-color: var(--xh-neutral-7); // was #78909c | oklch(63% 0.016 232)
+  --xh-tab-active-indicator-color: #1060a2; // was #005799 | oklch(48% 0.128 250)
+  --xh-tab-active-text-color: #1060a2; // was #005799 | oklch(48% 0.128 250)
+  --xh-tab-switcher-vertical-item-active-text-color: #1060a2; // was #005799 | oklch(48% 0.128 250)
+  --xh-text-color-accent: #993f00; // was #ef6c00 | oklch(48.1% 0.135 46)
+  --xh-title-text-color: #f2f5f7; // was #eceff1 | oklch(96.8% 0.004 232)
+  --xh-yellow: #f9ad26; // was #f9a825 | oklch(80% 0.16 75)
+  --xh-yellow-light: #ffd45a; // was #fffde7 | oklch(88.4% 0.146 89)
 }
 
-// dark theme - 109 vars
+// dark theme - 143 vars
 body:where(.xh-dark) {
   --xh-neutral-hue: 245;
   --xh-neutral-depth: -0.02;
@@ -349,6 +391,46 @@ body:where(.xh-dark) {
   --xh-base-surface-border-color-strong: oklch(
     from var(--xh-neutral-11) l c h / 0.3
   ); // was rgb(255 255 255 / 0.3) | oklch(98% 0.004 245 / 0.3)
+  --xh-appbar-user-profile-hover-color: #ac5107; // was #ef6c00 | oklch(54% 0.14 50)
+  --xh-bg-highlight-alt: #775800; // was #a17d12 | oklch(48% 0.098 85)
+  --xh-black: var(--xh-neutral-0); // was #13181b | oklch(13.5% 0.008 245)
+  --xh-blue: #0f6fc8; // was #1976d2 | oklch(54% 0.16 253)
+  --xh-blue-dark: #0050a7; // was #01579b | oklch(44.5% 0.155 256)
+  --xh-blue-gray: var(--xh-neutral-7); // was #546e7a | oklch(53% 0.02 245)
+  --xh-blue-gray-dark: var(--xh-neutral-4); // was #263238 | oklch(26.5% 0.015 245)
+  --xh-blue-gray-light: var(--xh-neutral-10); // was #eceff1 | oklch(94% 0.008 245)
+  --xh-blue-light: #3f94f1; // was #039be5 | oklch(66% 0.16 253)
+  --xh-blue-muted: #4c719c; // was #5281b6 | oklch(54% 0.08 253)
+  --xh-checkbox-border-color: var(--xh-neutral-7); // was rgb(0 0 0 / 0) | oklch(53% 0.02 245)
+  --xh-gray: var(--xh-neutral-8); // was #9e9e9e | oklch(72% 0.018 245)
+  --xh-gray-dark: var(--xh-neutral-4); // was #212121 | oklch(26.5% 0.015 245)
+  --xh-gray-light: var(--xh-neutral-10); // was #f5f5f5 | oklch(94% 0.008 245)
+  --xh-green: #178529; // was #00cc00 | oklch(54% 0.16 145)
+  --xh-green-muted: #507b51; // was #497c4b | oklch(54% 0.08 145)
+  --xh-grid-cell-changed-bg: rgb(
+    172 81 7 / 0.3
+  ); // was rgb(239 108 0 / 0.2) | oklch(54% 0.14 50 / 0.3)
+  --xh-list-select-color: #0c71d1; // was rgb(0 0 0 / 0) | oklch(55% 0.17 254)
+  --xh-neutral-val-color: #9ca6af; // was #9e9e9e | oklch(72% 0.018 245)
+  --xh-orange: #ac5107; // was #ef6c00 | oklch(54% 0.14 50)
+  --xh-orange-muted: #906349; // was #de8a44 | oklch(54% 0.07 50)
+  --xh-panel-splitter-button-border-color: #2a3138; // was #455a64 | oklch(31% 0.016 245)
+  --xh-pdf-viewer-highlight-bg: rgb(
+    249 173 38 / 0.3
+  ); // was rgb(255 202 40 / 0.6) | oklch(80% 0.16 75 / 0.3)
+  --xh-pdf-viewer-highlight-selected-bg: rgb(
+    172 81 7 / 0.3
+  ); // was rgb(245 124 0 / 0.5) | oklch(54% 0.14 50 / 0.3)
+  --xh-progress-bar-track-bg: var(--xh-neutral-6); // was #37474f | oklch(37% 0.018 245)
+  --xh-purple: #894fb5; // was #6a1b9a | oklch(54% 0.16 308)
+  --xh-red: #ba3e38; // was #ff4c55 | oklch(54% 0.16 27)
+  --xh-red-muted: #985c55; // was #bd7c7c | oklch(54% 0.08 27)
+  --xh-segmented-control-selected-bg: #58636c; // was #455a64 | oklch(49.4% 0.02 245)
+  --xh-slider-track-bg: var(--xh-neutral-6); // was #455a64 | oklch(37% 0.018 245)
+  --xh-spinner-color: var(--xh-neutral-7); // was #546e7a | oklch(53% 0.02 245)
+  --xh-text-color-accent: #f7945a; // was #ef6c00 | oklch(76% 0.14 50)
+  --xh-yellow: #f9ad26; // was #f9a825 | oklch(80% 0.16 75)
+  --xh-yellow-light: #ffd45a; // was #fffde7 | oklch(88.4% 0.146 89)
 }
 
 /* Tuner state. Reload with xhTuner.setState(...)
@@ -395,7 +477,8 @@ body:where(.xh-dark) {
     "form-input-shape": "hover",
     "form-focus": "solid",
     "buttons-neutral": "ramp",
-    "base-grays": "theme"
+    "base-grays": "theme",
+    "named-colors": "system"
   },
   "tweaks": {
     "light": {},

@@ -1177,6 +1177,114 @@ const RAISED_ROUND: TunerRound = {
     ]
 };
 
+// The named colors and the grays Hoist kept from Material, as the theme-refresh branch ships them.
+const NAMED_COLOR_ROUND: TunerRound = {
+    id: 'named-colors',
+    theme: 'both',
+    topic: 'Neutrals and text',
+    title: 'Named colors and leftover grays',
+    why:
+        'The named colors, such as --xh-blue, --xh-red and --xh-orange, are now one family at ' +
+        'one lightness, so a white label on each one passes. The grays kept from Material, such ' +
+        'as --xh-gray and --xh-blue-gray, now read ramp steps and theme roles. Accent text is ' +
+        'now legible in both themes.',
+    lookAt:
+        'Home, for the release and activity tags. Components > ProgressBar, Sparkline, ' +
+        'Markdown and PIN Pad. Forms + Inputs > Slider.',
+    options: [
+        {
+            id: 'system',
+            label: 'One family',
+            note: 'The named colors, Material grays and accent text from the theme-refresh branch.',
+            recommended: true,
+            vars: {},
+            varsByTheme: {
+                light: {
+                    '--xh-black': 'var(--xh-neutral-11)',
+                    '--xh-blue': 'oklch(0.54 0.16 253)',
+                    '--xh-blue-dark': 'oklch(from var(--xh-blue) calc(l - 0.1) c h)',
+                    '--xh-blue-gray': 'var(--xh-neutral-8)',
+                    '--xh-blue-gray-dark': 'var(--xh-neutral-10)',
+                    '--xh-blue-gray-light': 'var(--xh-neutral-2)',
+                    '--xh-blue-light': 'oklch(from var(--xh-blue) calc(l + 0.12) c h)',
+                    '--xh-blue-muted': 'oklch(from var(--xh-blue) l calc(c * 0.5) h)',
+                    '--xh-checkbox-border-color': 'var(--xh-neutral-7)',
+                    '--xh-dash-canvas-grid-cell-color': 'var(--xh-neutral-1)',
+                    '--xh-gray': 'var(--xh-neutral-7)',
+                    '--xh-gray-dark': 'var(--xh-neutral-10)',
+                    '--xh-gray-light': 'var(--xh-neutral-2)',
+                    '--xh-green': 'oklch(0.54 0.16 145)',
+                    '--xh-green-muted': 'oklch(from var(--xh-green) l calc(c * 0.5) h)',
+                    '--xh-grid-cell-changed-bg':
+                        'rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2))',
+                    '--xh-list-select-color': 'var(--xh-intent-primary)',
+                    '--xh-orange': 'oklch(0.54 0.14 50)',
+                    '--xh-orange-muted': 'oklch(from var(--xh-orange) l calc(c * 0.5) h)',
+                    '--xh-panel-splitter-button-border-color': 'var(--xh-border-color)',
+                    '--xh-panel-title-text-color': 'var(--xh-title-text-color)',
+                    '--xh-pdf-viewer-highlight-bg':
+                        'rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2))',
+                    '--xh-pdf-viewer-highlight-selected-bg':
+                        'rgb(from var(--xh-orange) r g b / var(--xh-intent-a2))',
+                    '--xh-progress-bar-track-bg': 'var(--xh-neutral-6)',
+                    '--xh-purple': 'oklch(0.54 0.16 308)',
+                    '--xh-red': 'oklch(0.54 0.16 27)',
+                    '--xh-red-muted': 'oklch(from var(--xh-red) l calc(c * 0.5) h)',
+                    '--xh-slider-track-bg': 'var(--xh-neutral-6)',
+                    '--xh-spinner-color': 'var(--xh-neutral-7)',
+                    '--xh-tab-active-indicator-color': 'var(--xh-tab-active-text-color)',
+                    '--xh-tab-active-text-color': 'var(--xh-intent-primary-text-color)',
+                    '--xh-tab-switcher-vertical-item-active-text-color':
+                        'var(--xh-tab-active-text-color)',
+                    '--xh-text-color-accent': 'oklch(from var(--xh-orange) 0.48 c h)',
+                    '--xh-title-text-color': 'var(--xh-blue-gray-light)',
+                    '--xh-yellow': 'oklch(0.8 0.16 75)',
+                    '--xh-yellow-light': 'oklch(from var(--xh-yellow) calc(l + 0.12) c h)'
+                },
+                dark: {
+                    '--xh-appbar-user-profile-hover-color': 'var(--xh-orange)',
+                    '--xh-bg-highlight-alt': 'oklch(0.48 0.1 85)',
+                    '--xh-black': 'var(--xh-neutral-0)',
+                    '--xh-blue': 'oklch(0.54 0.16 253)',
+                    '--xh-blue-dark': 'oklch(from var(--xh-blue) calc(l - 0.1) c h)',
+                    '--xh-blue-gray': 'var(--xh-neutral-7)',
+                    '--xh-blue-gray-dark': 'var(--xh-neutral-4)',
+                    '--xh-blue-gray-light': 'var(--xh-neutral-10)',
+                    '--xh-blue-light': 'oklch(from var(--xh-blue) calc(l + 0.12) c h)',
+                    '--xh-blue-muted': 'oklch(from var(--xh-blue) l calc(c * 0.5) h)',
+                    '--xh-checkbox-border-color': 'var(--xh-neutral-7)',
+                    '--xh-gray': 'var(--xh-neutral-8)',
+                    '--xh-gray-dark': 'var(--xh-neutral-4)',
+                    '--xh-gray-light': 'var(--xh-neutral-10)',
+                    '--xh-green': 'oklch(0.54 0.16 145)',
+                    '--xh-green-muted': 'oklch(from var(--xh-green) l calc(c * 0.5) h)',
+                    '--xh-grid-cell-changed-bg':
+                        'rgb(from var(--xh-orange) r g b / var(--xh-intent-a2))',
+                    '--xh-list-select-color': 'var(--xh-intent-primary)',
+                    '--xh-neutral-val-color': 'var(--xh-gray)',
+                    '--xh-orange': 'oklch(0.54 0.14 50)',
+                    '--xh-orange-muted': 'oklch(from var(--xh-orange) l calc(c * 0.5) h)',
+                    '--xh-panel-splitter-button-border-color': 'var(--xh-border-color)',
+                    '--xh-pdf-viewer-highlight-bg':
+                        'rgb(from var(--xh-yellow) r g b / var(--xh-intent-a2))',
+                    '--xh-pdf-viewer-highlight-selected-bg':
+                        'rgb(from var(--xh-orange) r g b / var(--xh-intent-a2))',
+                    '--xh-progress-bar-track-bg': 'var(--xh-neutral-6)',
+                    '--xh-purple': 'oklch(0.54 0.16 308)',
+                    '--xh-red': 'oklch(0.54 0.16 27)',
+                    '--xh-red-muted': 'oklch(from var(--xh-red) l calc(c * 0.5) h)',
+                    '--xh-segmented-control-selected-bg': 'var(--xh-button-active-bg)',
+                    '--xh-slider-track-bg': 'var(--xh-neutral-6)',
+                    '--xh-spinner-color': 'var(--xh-neutral-7)',
+                    '--xh-text-color-accent': 'oklch(from var(--xh-orange) 0.76 c h)',
+                    '--xh-yellow': 'oklch(0.8 0.16 75)',
+                    '--xh-yellow-light': 'oklch(from var(--xh-yellow) calc(l + 0.12) c h)'
+                }
+            }
+        }
+    ]
+};
+
 export const ROUNDS: TunerRound[] = [
     //------------------------------------------------------------------
     // Light theme
@@ -2652,5 +2760,6 @@ export const ROUNDS: TunerRound[] = [
     BASE_ROUND,
     STATE_ROUND,
     STANDARD_BUTTON_ROUND,
-    RAISED_ROUND
+    RAISED_ROUND,
+    NAMED_COLOR_ROUND
 ];
