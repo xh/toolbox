@@ -54,7 +54,9 @@ const checkTbar = hoistCmp.factory<PivotViewTestModel>(({model}) =>
                 ? `${model.failureCount} of ${model.checkCount} checks FAILED`
                 : `All ${model.checkCount} checks passed`,
             style: {
-                color: model.failureCount ? 'var(--xh-intent-danger)' : 'var(--xh-intent-success)',
+                color: model.failureCount
+                    ? 'var(--xh-intent-danger-text-color)'
+                    : 'var(--xh-intent-success-text-color)',
                 fontWeight: 600
             }
         })

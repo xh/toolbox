@@ -36,14 +36,19 @@ const STATUS_OPTIONS = [
     {
         label: 'Active',
         value: 'active',
-        color: 'var(--xh-green)',
+        color: 'var(--xh-intent-success)',
         description: 'Visible to all users'
     },
-    {label: 'Pending', value: 'pending', color: 'var(--xh-orange)', description: 'Awaiting review'},
+    {
+        label: 'Pending',
+        value: 'pending',
+        color: 'var(--xh-intent-warning)',
+        description: 'Awaiting review'
+    },
     {
         label: 'Inactive',
         value: 'inactive',
-        color: 'var(--xh-red)',
+        color: 'var(--xh-intent-danger)',
         description: 'Hidden from searches'
     },
     {
@@ -416,10 +421,10 @@ const customerOption = hoistCmp.factory(({opt}) =>
         children: [
             box({
                 children: isUndefined(opt.isActive)
-                    ? Icon.magic({className: 'xh-grey'})
+                    ? Icon.magic({className: 'xh-text-color-muted'})
                     : opt.isActive
-                      ? Icon.checkCircle({className: 'xh-green'})
-                      : Icon.x({className: 'xh-red'}),
+                      ? Icon.checkCircle({intent: 'success'})
+                      : Icon.x({intent: 'danger'}),
                 width: 32,
                 justifyContent: 'center'
             }),

@@ -11,7 +11,10 @@ interface OtherApp {
     bg: string;
 }
 
-/** Neighbouring stand-in apps - our icon takes the slot at `OUR_SLOT`. */
+/**
+ * Neighbouring stand-in apps - our icon takes the slot at `OUR_SLOT`. Their fixed colors are sample
+ * app icons on a phone mockup, not app UI.
+ */
 const OTHER_APPS: OtherApp[] = [
     {name: 'Mail', icon: Icon.envelope(), bg: 'linear-gradient(#1e88e5, #1565c0)'},
     {name: 'Calendar', icon: Icon.calendar(), bg: 'linear-gradient(#ef5350, #c62828)'},

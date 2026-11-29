@@ -1,14 +1,9 @@
 // Favicon Designer example app.
 
 .tb-favicons {
-  --tb-fav-check-a: #ffffff;
-  --tb-fav-check-b: #e6e9ed;
+  --tb-fav-check-a: var(--xh-bg);
+  --tb-fav-check-b: var(--xh-neutral-4);
   --tb-fav-mono: var(--xh-font-family-mono);
-}
-
-.xh-dark .tb-favicons {
-  --tb-fav-check-a: #2b2e33;
-  --tb-fav-check-b: #212327;
 }
 
 .tb-fav-checkerboard {
@@ -170,6 +165,7 @@
     display: block;
     width: 100%;
     height: 100%;
+    // Shadow on the favicon mockup: black, so it reads on the checkerboard in both themes.
     filter: drop-shadow(0 6px 12px rgb(0 0 0 / 18%));
     transition: transform 200ms ease;
 
@@ -198,6 +194,7 @@
 
 // Chrome-like tab strips - fixed palettes, independent of the app theme.
 .tb-fav-tabs {
+  // Sample of Chrome's own light and dark tab strip, independent of the app theme.
   &__browser {
     --tab-strip: #dee1e6;
     --tab-active: #ffffff;
@@ -282,6 +279,7 @@
 }
 
 .tb-fav-home {
+  // Phone mockup with a sample wallpaper, and white text and a black shadow over it.
   &__phone {
     padding: 8px 8px 14px;
     border: 6px solid #111111;
@@ -315,6 +313,7 @@
     min-width: 0;
   }
 
+  // Sample app icons on the wallpaper: a black shadow, and white glyphs and names, as on a phone.
   &__tile {
     width: 56px;
     height: 56px;

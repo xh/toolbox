@@ -6,7 +6,6 @@ import {fmtDate} from '@xh/hoist/format';
 import {bindable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {Icon} from '@xh/hoist/icon';
 import {pluralize} from '@xh/hoist/utils/js';
-import Highcharts from 'highcharts/highstock';
 import {isEmpty} from 'lodash';
 import type {ChartContextMenuMode} from '../../../common/charts/ChartOptions';
 
@@ -92,7 +91,7 @@ export class LineChartModel extends HoistModel {
     }
 
     private getChartModelCfg() {
-        const fillColor = Highcharts.getOptions().colors[0];
+        const fillColor = 'var(--xh-chart-color-1)';
         return {
             chart: {zoomType: 'x'},
             navigator: {enabled: true},
@@ -109,7 +108,7 @@ export class LineChartModel extends HoistModel {
                         linearGradient: {x1: 0, y1: 0, x2: 0, y2: 1},
                         stops: [
                             [0, fillColor],
-                            [1, 'rgba(255,255,255,0)']
+                            [1, `rgb(from ${fillColor} r g b / 0)`]
                         ]
                     },
                     lineWidth: 1,

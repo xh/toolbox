@@ -18,7 +18,7 @@
   &__scrim {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: var(--xh-backdrop-bg);
     opacity: 0;
     transition: opacity 180ms ease;
   }
@@ -37,6 +37,7 @@
     width: 280px;
     max-width: 80%;
     background: var(--xh-bg);
+    // Black alpha, not Hoist's shadow tone, so the shadow still shows on the dark surfaces.
     box-shadow: 6px 0 24px rgba(0, 0, 0, 0.45);
     transform: translateX(-100%);
     transition: transform 200ms ease;
@@ -119,7 +120,7 @@
 
     &--active {
       background: var(--xh-bg-highlight);
-      color: var(--xh-intent-primary);
+      color: var(--xh-intent-primary-text-color);
 
       .tb-nav-blade__row-icon {
         color: var(--xh-intent-primary);

@@ -121,7 +121,7 @@ export const diagnosticsPanel = hoistCmp.factory({
                 }),
                 button({
                     tooltip: 'Reset all counts and run times',
-                    icon: Icon.reset({className: 'xh-red'}),
+                    icon: Icon.reset({intent: 'danger'}),
                     onClick: () => model.resetDiagnostics()
                 })
             ]

@@ -143,7 +143,7 @@ const optionsSection = hoistCmp.factory<OptionsSectionProps>({
         return div({
             className: 'tbox-wrapper__options',
             children: [
-                div({className: 'tbox-wrapper__options-label', children: 'Options'}),
+                div({className: 'tbox-wrapper__options-label xh-caps', children: 'Options'}),
                 div({className: 'tbox-wrapper__options-body', children: options})
             ]
         });
@@ -360,7 +360,7 @@ const resources = hoistCmp.factory<ResourcesProps>({
         return div({
             className: 'tbox-wrapper__resources',
             children: [
-                div({className: 'tbox-wrapper__resources-label', children: 'Resources'}),
+                div({className: 'tbox-wrapper__resources-label xh-caps', children: 'Resources'}),
                 ...sortedLinks.map(link =>
                     div({
                         className: 'tbox-wrapper__resource',
