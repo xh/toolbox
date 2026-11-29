@@ -2,6 +2,7 @@
   // Frame coloration tracks the desktop app's theme: a dark device by default, a light/silver one
   // when the `--light` modifier is applied (set from `XH.darkTheme` in MobileTab.ts). The screenshot
   // content swaps to a matching light/dark capture there as well.
+  // Phone mockup: fixed device colors, not part of the app theme.
   --tb-bezel: linear-gradient(150deg, #43464d 0%, #1c1e22 16%, #0c0d10 100%);
   --tb-chrome: #08090b;
   --tb-status: rgba(255, 255, 255, 0.75);

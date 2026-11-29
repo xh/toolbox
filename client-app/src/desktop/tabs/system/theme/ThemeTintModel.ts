@@ -67,6 +67,7 @@ export const THEME_SEEDS: ThemeSeed[] = [
         stepSize: 1,
         labelStepSize: 90,
         defaults: {light: 250, dark: 254},
+        // Hoist's default lightness and chroma for this var. Only the hue is the seed.
         cssVars: (v, theme) => ({
             '--xh-intent-primary':
                 theme === 'light' ? `oklch(0.45 0.128 ${v})` : `oklch(0.55 0.17 ${v})`
@@ -81,7 +82,8 @@ export const THEME_SEEDS: ThemeSeed[] = [
         stepSize: 1,
         labelStepSize: 90,
         defaults: {light: 245, dark: 245},
-        // Hoist's light hover color sits 5 degrees below the selection hue.
+        // Hoist's default lightness and chroma for these vars. Only the hue is the seed. Hoist's light
+        // hover color sits 5 degrees below the selection hue.
         cssVars: (v, theme) =>
             theme === 'light'
                 ? {

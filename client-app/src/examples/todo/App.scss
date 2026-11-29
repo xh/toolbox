@@ -19,6 +19,7 @@ body.xh-app {
     border: var(--xh-border-solid);
     border-radius: 10px;
     overflow: hidden;
+    // Black alpha, not Hoist's shadow tone, so the shadow still shows on the dark surfaces.
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
   }
 

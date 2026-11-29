@@ -1,7 +1,10 @@
 import {clamp} from 'lodash';
 import {normalizeHex} from './FaviconSpec';
 
-/** Light and dark foreground candidates offered by `readableFgFor`. */
+/**
+ * Light and dark foreground candidates offered by `readableFgFor`. Favicon colors are demo data,
+ * not app UI, so they stay fixed.
+ */
 export const LIGHT_FG = '#ffffff';
 export const DARK_FG = '#212121';
 
