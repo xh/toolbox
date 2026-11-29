@@ -21,7 +21,7 @@
 
   &__done {
     // Override the framework's minimal-button text color (higher specificity) to brand orange.
-    color: var(--xh-orange) !important;
+    color: var(--xh-text-color-accent) !important;
     font-weight: 600;
   }
 

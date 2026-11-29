@@ -28,13 +28,13 @@
   &--additions {
     flex: 1;
     text-align: right;
-    color: var(--xh-green-muted);
+    color: var(--xh-pos-val-color);
   }
 
   &--deletions {
     flex: 1;
     text-align: left;
-    color: var(--xh-red-muted);
+    color: var(--xh-neg-val-color);
   }
 
   &--sep {
