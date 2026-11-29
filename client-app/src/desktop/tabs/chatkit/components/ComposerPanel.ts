@@ -10,7 +10,7 @@ import {ScriptedChatTransport, scriptedDelay, textEvents} from '@xh/hoist-chat-k
 import {div, filler, hframe, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {
     numberInput,
     segmentedControl,

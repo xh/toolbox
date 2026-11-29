@@ -46,7 +46,7 @@
     "@ibm/plex-sans": "^1.1.0",
     "@xh/hoist": "next",
     "@xh/hoist-chat-kit": "next",
-    "@xh/package-template": "~5.0.0",
+    "@xh/package-template": "~6.0.0",
     "ag-charts-community": "~14.2.0",
     "ag-grid-community": "~36.3.0",
     "ag-grid-enterprise": "~36.3.0",

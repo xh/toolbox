@@ -4,7 +4,7 @@ import {webSocketIndicator} from '@xh/hoist/cmp/websocket';
 import type {HoistUser} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {appBar} from '@xh/hoist/desktop/cmp/appbar';
-import {themeToggleButton} from '@xh/hoist/desktop/cmp/button';
+import {themeToggleButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {dynamicTabSwitcher} from '@xh/hoist/desktop/cmp/tab';
 import {profilePic} from '../core/cmp/ProfilePic';

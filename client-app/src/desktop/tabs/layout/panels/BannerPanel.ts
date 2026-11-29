@@ -4,7 +4,7 @@ import {storeFilterField} from '@xh/hoist/cmp/store';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import type {Intent, LoadSpec} from '@xh/hoist/core';
 import {banner} from '@xh/hoist/desktop/cmp/banner';
-import {button, refreshButton} from '@xh/hoist/desktop/cmp/button';
+import {button, refreshButton} from '@xh/hoist/cmp/button';
 import {intentInput, segmentedControl, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';

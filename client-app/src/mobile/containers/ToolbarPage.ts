@@ -1,7 +1,7 @@
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/mobile/cmp/toolbar';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {select} from '@xh/hoist/mobile/cmp/input';
 import {filler, frame, hframe} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';

@@ -2,11 +2,8 @@ import {grid, TreeStyle} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {
-    colAutosizeButton,
-    colChooserButton,
-    expandToLevelButton
-} from '@xh/hoist/mobile/cmp/button';
+import {colAutosizeButton} from '@xh/hoist/cmp/button';
+import {colChooserButton, expandToLevelButton} from '@xh/hoist/mobile/cmp/button';
 import {groupingChooser} from '@xh/hoist/mobile/cmp/grouping';
 import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
