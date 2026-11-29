@@ -31,8 +31,8 @@ export const dataViewItem = hoistCmp.factory({
                     })
                 }),
                 loser
-                    ? Icon.skull({size: '3x', className: 'xh-red', prefix: 'fal'})
-                    : Icon.rocket({size: '3x', className: 'xh-green', prefix: 'fal'})
+                    ? Icon.skull({size: '3x', intent: 'danger', prefix: 'fal'})
+                    : Icon.rocket({size: '3x', intent: 'success', prefix: 'fal'})
             ]
         });
     }
