@@ -13,3 +13,4 @@
 
 * @openuidev/lang-core `1.1.0` - new, at the exact version that `@xh/hoist-chat-kit` takes as a
   peer
+* zod `4.6` - new, as the peer that `@openuidev/lang-core` requires
