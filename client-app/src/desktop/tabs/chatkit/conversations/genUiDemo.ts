@@ -9,6 +9,7 @@ import type {
 import type {ChatMessage} from '@xh/hoist-chat-kit/core';
 import type {ChatUiDocument, ChatUiElement} from '@xh/hoist-chat-kit/genui';
 import {
+    dataEvents,
     ScriptedChatTransport,
     scriptedDelay,
     textEvents,
@@ -17,11 +18,13 @@ import {
 import type {ChatRunRequest, ScriptedRequestContext} from '@xh/hoist-chat-kit/transport';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import type {Precision} from '@xh/hoist/format';
-import {fmtPercent} from '@xh/hoist/format';
+import {fmtNumber, fmtPercent} from '@xh/hoist/format';
 import {groupBy, last, maxBy, minBy, round, sortBy, sumBy, take, takeRight} from 'lodash';
 import type {ChatDemoSpec} from '../common/ChatDemo';
 import {chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
 import {createCatalog} from './catalog';
+import type {TradeTicketPayload} from './tradeTicket';
+import {TRADE_TICKET_ADAPTER} from './tradeTicket';
 
 /**
  * Generative UI: the model shows Hoist components inline in its reply - a row of stat cards, a grid of
@@ -42,6 +45,12 @@ const DEMO: ChatDemoSpec = {
         'sector detail in a section of tabs - badges, a property table, a separator and text -',
         'and closes with a form whose button sends its values with the message.',
         '',
+        'The **trade ticket** has **state**. A server sends the facts of the position in a data',
+        'part, and an adapter gives its document a `ChatUiStateSpec`. The inputs write the side',
+        'and the quantity to the state through `bindings`, and the figures follow. Its buttons run',
+        '`state` actions, whose `summary` shows on hover. One has a `disabledReason` while the',
+        'side is Buy, and Send has one while the quantity is out of range.',
+        '',
         "The card's buttons send follow-up prompts, one with structured context that travels",
         'with the message. Expand a table or chart to open it in the side panel.',
         '',
@@ -61,7 +70,11 @@ const DEMO: ChatDemoSpec = {
         'chatUiSectionSpec',
         'chatUiTabsSpec',
         'chatUiBadgesSpec',
-        'chatUiInputSpecs'
+        'chatUiInputSpecs',
+        'ChatUiAdapter',
+        'ChatUiStateSpec',
+        'ChatUiElement.bindings',
+        'ChatUiStateAction'
     ],
     links: [KIT_LINKS.genui, KIT_LINKS.genuiCmps, KIT_LINKS.protocols],
     heading: 'Ask for a portfolio review',
@@ -71,12 +84,19 @@ const DEMO: ChatDemoSpec = {
     suggestions: [
         {text: 'How is the Tech book doing?'},
         {text: 'Give me a portfolio review'},
-        {text: 'Show me the risk picture'}
+        {text: 'Show me the risk picture'},
+        {text: 'Draft a ticket to trim NVDA'}
     ],
-    createChatConfig: () => ({
-        transport: new ScriptedChatTransport({delayMs: 14, respond: createResponse}),
-        catalog: createCatalog()
-    })
+    createChatConfig: () => {
+        const catalog = createCatalog();
+        return {
+            transport: new ScriptedChatTransport({delayMs: 14, respond: createResponse}),
+            catalog,
+            // The trade ticket arrives as a data part, which this adapter turns into a document
+            // with state.
+            dataRenderers: catalog.createDataRenderers([TRADE_TICKET_ADAPTER])
+        };
+    }
 };
 
 export const genUiPanel = chatDemoPanel(DEMO);
@@ -90,6 +110,8 @@ export const genUiPanel = chatDemoPanel(DEMO);
 function createResponse(request: ChatRunRequest, {stepIndex, userMessage}: ScriptedRequestContext) {
     const text = userMessage?.text ?? '';
     if (/^request a rebalance/i.test(text)) return createRebalanceReply(userMessage);
+    if (/^send the \w+ ticket/i.test(text)) return createTicketReply(userMessage);
+    if (/ticket/i.test(text)) return createTicket();
     if (/risk/i.test(text)) {
         return stepIndex > 0
             ? [scriptedDelay(300), textEvents('Fill in the form to ask the desk for a rebalance.')]
@@ -662,4 +684,51 @@ function createRebalanceReply(userMessage: ChatMessage) {
 
 function fmtPct(value: number, precision: Precision = 1): string {
     return fmtPercent(value, {precision, asHtml: false}) as string;
+}
+
+//------------------
+// The trade ticket
+//------------------
+// The server sends the facts of the position. The adapter in tradeTicket.ts gives the ticket its
+// state.
+function createTicket() {
+    const rows = getPositionRows(),
+        nvda = rows.find(it => it.symbol === 'NVDA'),
+        payload: TradeTicketPayload = {
+            symbol: nvda.symbol,
+            sector: nvda.sector,
+            price: nvda.price,
+            position: nvda.quantity,
+            nav: sumBy(rows, 'marketValue'),
+            sectorValue: sumBy(
+                rows.filter(it => it.sector === nvda.sector),
+                'marketValue'
+            ),
+            limit: SECTOR_LIMIT,
+            suggested: 2000
+        };
+    return [
+        scriptedDelay(400),
+        textEvents(
+            'Here is a ticket to trim NVDA. Change the side or the shares, and the figures ' +
+                'follow. **Trim to the limit** sizes the trade for you.'
+        ),
+        dataEvents('trade-ticket', payload)
+    ];
+}
+
+// The ticket sends its values in the message's context, which the reply reads back.
+function createTicketReply(userMessage: ChatMessage) {
+    const {symbol, side, quantity} = (userMessage?.metadata?.context ?? {}) as Record<
+        string,
+        unknown
+    >;
+    return [
+        scriptedDelay(400),
+        textEvents(
+            symbol
+                ? `Ticket received: **${String(side).toLowerCase()} ${fmtNumber(quantity as number, {precision: 0, asHtml: false})} ${symbol}**. In this demo nothing trades.`
+                : 'The ticket sent no values.'
+        )
+    ];
 }

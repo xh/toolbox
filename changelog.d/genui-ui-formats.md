@@ -12,6 +12,9 @@
   callout and treemap to tabs, sections and forms. A scripted risk picture shows a breach callout,
   a treemap of the book, sector detail in a section of tabs and a form whose button sends its
   values.
+* Added a trade ticket with state to the Generative UI page. An adapter gives its document a
+  `ChatUiStateSpec`, the inputs write the side and quantity through bindings, and its buttons run
+  `state` actions, one with a `disabledReason`.
 * Added a UI Formats page to the Chat Kit tab. One answer arrives over each wire the kit reads - a
   component tool, a tag in the text, a `show_ui` document, an `xh.chat.ui` data part, OpenUI Lang
   in the text or in a data part, and a custom protocol through a `ChatUiAdapter`. Each reply shows
