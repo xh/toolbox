@@ -6,7 +6,7 @@ import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import type {GroupingChooserProps} from '@xh/hoist/desktop/cmp/grouping';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
-import {select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {iconPicker, select, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -63,6 +63,11 @@ export const groupingChooserPanel = hoistCmp.factory({
                         control: switchInput({bind: 'styleButtonAsInput'})
                     }),
                     wrapperOption({
+                        label: 'Icon',
+                        propName: 'GroupingChooserProps.icon',
+                        control: iconPicker({bind: 'icon', valueField: 'name', width: 120})
+                    }),
+                    wrapperOption({
                         label: 'Favorites side',
                         propName: 'GroupingChooserProps.favoritesSide',
                         info: 'Where the favorites list sits in the popover.',
@@ -84,6 +89,7 @@ export const groupingChooserPanel = hoistCmp.factory({
                             caption: 'Open the popover to add, remove, and drag dimensions.',
                             config: fmtDemoConfig<GroupingChooserProps>('groupingChooser', {
                                 model: raw('groupingChooserModel'),
+                                icon: model.icon ? raw(`Icon.${model.icon}()`) : undefined,
                                 styleButtonAsInput: model.styleButtonAsInput ? undefined : false,
                                 favoritesSide:
                                     model.favoritesSide === 'right'
@@ -93,6 +99,7 @@ export const groupingChooserPanel = hoistCmp.factory({
                             value: model.groupingChooserModel.value,
                             children: groupingChooser({
                                 model: model.groupingChooserModel,
+                                icon: model.icon ? Icon.get(model.icon) : undefined,
                                 styleButtonAsInput: model.styleButtonAsInput,
                                 favoritesSide: model.favoritesSide
                             })
@@ -157,6 +164,8 @@ class GroupingChooserPanelModel extends HoistModel {
 
     // Component options
     @bindable accessor styleButtonAsInput = true;
+    /** `Icon` name for the button icon - rendered with `Icon.get()`, shown as a call in the snippet. */
+    @bindable accessor icon: string = 'stack';
     @bindable accessor favoritesSide: Side = 'right';
 
     constructor() {
