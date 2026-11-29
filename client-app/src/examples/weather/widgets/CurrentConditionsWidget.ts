@@ -93,7 +93,7 @@ class CurrentConditionsModel extends HoistModel {
                         outerRadius: '100%',
                         shape: 'arc',
                         borderWidth: 0,
-                        backgroundColor: '#eeeeee'
+                        backgroundColor: 'var(--xh-neutral-4)'
                     }
                 },
                 yAxis: {
