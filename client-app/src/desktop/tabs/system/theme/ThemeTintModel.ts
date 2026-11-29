@@ -1,6 +1,7 @@
+import type {PersistOptions, PlainObject} from '@xh/hoist/core';
 import {HoistModel, persist, XH} from '@xh/hoist/core';
 import {action, computed, observableRef} from '@xh/hoist/mobx';
-import {forOwn, isEmpty, keys, map, omit, round, union} from 'lodash';
+import {clamp, forOwn, isEmpty, isFinite, isPlainObject, keys, map, round, union} from 'lodash';
 
 export type ThemeName = 'light' | 'dark';
 
@@ -20,7 +21,8 @@ export interface ThemeSeed {
 
 /**
  * The seeds this demo adjusts. Fills keep Hoist's default lightness and chroma, so a new hue keeps
- * the contrast of the default theme. Those numbers match `styles/vars.scss` in hoist-react.
+ * the contrast of the default theme. Those numbers, and each default, match `styles/vars.scss` in
+ * hoist-react.
  */
 export const THEME_SEEDS: ThemeSeed[] = [
     {
@@ -73,26 +75,52 @@ export const THEME_SEEDS: ThemeSeed[] = [
     {
         name: 'selectionHue',
         label: 'Selection hue',
-        info: 'Hue of selected and hovered rows. The neutral seeds do not change it.',
+        info: 'Hue of selected, hovered, group and total rows. The neutral seeds do not change it.',
         min: 0,
         max: 360,
         stepSize: 1,
         labelStepSize: 90,
         defaults: {light: 245, dark: 245},
+        // Hoist's light hover color sits 5 degrees below the selection hue.
         cssVars: (v, theme) =>
             theme === 'light'
                 ? {
                       '--xh-bg-highlight': `oklch(0.92 0.042 ${v})`,
-                      '--xh-grid-row-hover-bg': `oklch(0.943 0.015 ${v})`
+                      '--xh-grid-row-hover-bg': `oklch(0.943 0.015 ${(v + 355) % 360})`,
+                      '--xh-grid-tree-group-bg': `oklch(0.955 0.02 ${v})`
                   }
                 : {
                       '--xh-bg-highlight': `oklch(calc(0.32 + var(--xh-neutral-depth)) 0.065 ${v})`,
-                      '--xh-grid-row-hover-bg': `oklch(calc(0.245 + var(--xh-neutral-depth)) 0.03 ${v})`
+                      '--xh-grid-row-hover-bg': `oklch(calc(0.245 + var(--xh-neutral-depth)) 0.03 ${v})`,
+                      '--xh-grid-tree-group-bg': `oklch(calc(0.23 + var(--xh-neutral-depth)) 0.03 ${v})`
                   }
     }
 ];
 
 type SeedValues = Record<string, number>;
+type ThemeValues = Record<ThemeName, SeedValues>;
+
+const THEMES: ThemeName[] = ['light', 'dark'];
+
+/**
+ * Clean values read from storage or set by a slider. Keeps known seeds that apply to each theme,
+ * as finite numbers within the seed's range, and drops a seed at its default.
+ */
+function sanitize(values: unknown): ThemeValues {
+    const ret: ThemeValues = {light: {}, dark: {}};
+    if (!isPlainObject(values)) return ret;
+    THEMES.forEach(theme => {
+        const raw = (values as PlainObject)[theme];
+        if (!isPlainObject(raw)) return;
+        THEME_SEEDS.forEach(({name, min, max, defaults}) => {
+            const v = raw[name];
+            if (defaults[theme] == null || !isFinite(v)) return;
+            const clean = clamp(round(v, 3), min, max);
+            if (clean !== defaults[theme]) ret[theme][name] = clean;
+        });
+    });
+    return ret;
+}
 
 /**
  * App-wide theme seed adjustments for the Toolbox Theme demo. Owned by `AppModel`, so the saved
@@ -103,17 +131,19 @@ type SeedValues = Record<string, number>;
  * so every derived color follows.
  */
 export class ThemeTintModel extends HoistModel {
-    override persistWith = {localStorageKey: 'themeTint'};
+    override persistWith: PersistOptions = {localStorageKey: 'themeTint'};
 
     /** Adjusted seed values for each theme, keyed by seed name. */
     @observableRef
     @persist
-    accessor values: Record<ThemeName, SeedValues> = {light: {}, dark: {}};
+    accessor values: ThemeValues = {light: {}, dark: {}};
 
     private appliedVars: string[] = [];
 
     constructor() {
         super();
+        // Stored state may be stale or hand-edited. Clean it before it reaches the CSS.
+        this.setValues(this.values);
         this.addReaction({
             track: () => this.liveVars,
             run: vars => this.applyVars(vars),
@@ -132,27 +162,20 @@ export class ThemeTintModel extends HoistModel {
 
     /** Themes with at least one adjusted seed. */
     get adjustedThemes(): ThemeName[] {
-        return (['light', 'dark'] as ThemeName[]).filter(it => !isEmpty(this.values[it]));
+        return THEMES.filter(it => !isEmpty(this.values[it]));
     }
 
     getValue(seed: ThemeSeed, theme: ThemeName = this.theme): number {
-        return this.values[theme]?.[seed.name] ?? seed.defaults[theme];
+        return this.values[theme][seed.name] ?? seed.defaults[theme];
     }
 
     isAdjusted(seed: ThemeSeed): boolean {
-        return this.values[this.theme]?.[seed.name] != null;
+        return this.values[this.theme][seed.name] != null;
     }
 
-    @action
     setValue(seed: ThemeSeed, value: number) {
-        const {theme} = this,
-            current = this.values[theme] ?? {},
-            v = round(value, 3);
-        this.values = {
-            ...this.values,
-            [theme]:
-                v === seed.defaults[theme] ? omit(current, seed.name) : {...current, [seed.name]: v}
-        };
+        const {theme, values} = this;
+        this.setValues({...values, [theme]: {...values[theme], [seed.name]: value}});
     }
 
     resetSeed(seed: ThemeSeed) {
@@ -160,9 +183,8 @@ export class ThemeTintModel extends HoistModel {
     }
 
     /** Clear all adjustments, in both themes. */
-    @action
     reset() {
-        this.values = {light: {}, dark: {}};
+        this.setValues(null);
     }
 
     /** The vars to write on `body` for the current theme. */
@@ -205,6 +227,11 @@ export class ThemeTintModel extends HoistModel {
             it => names.includes(it.name) && it.defaults[theme] != null
         );
         return Object.assign({}, ...seeds.map(it => it.cssVars(this.getValue(it, theme), theme)));
+    }
+
+    @action
+    private setValues(values: unknown) {
+        this.values = sanitize(values);
     }
 
     private applyVars(vars: Record<string, string>) {

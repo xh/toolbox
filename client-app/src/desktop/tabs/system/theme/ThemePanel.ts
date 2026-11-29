@@ -28,9 +28,10 @@ export const themePanel = hoistCmp.factory({
             title: 'Theme',
             icon: paletteIcon(),
             description: [
-                'Hoist builds its light and dark themes from a few seed values. Two seeds,',
-                'hue and tint, drive the twelve-step neutral ramp behind every surface, border',
-                'and text color. Each intent has one fill, and Hoist derives its other shades.',
+                'Hoist builds its light and dark themes from a few seed values. Hue and tint,',
+                'plus depth in dark, drive the twelve-step neutral ramp behind every surface,',
+                'border and text color. Each intent has one fill, and Hoist derives its other',
+                'shades.',
                 '',
                 'The sliders here change those seeds for the whole app, as you drag. Each theme',
                 'keeps its own set. The set is saved in local storage and applied at startup, so',
@@ -174,7 +175,7 @@ const seedControl = hoistCmp.factory<SeedControlProps>(({model, seed}) => {
 const rampFrame = hoistCmp.factory(() =>
     demoFrame({
         label: 'Neutral ramp',
-        info: '--xh-neutral-0 to -11. Every gray reads one of these steps.',
+        info: '--xh-neutral-0 to -11. Surfaces, borders and text read these steps.',
         children: hbox({
             className: 'tb-theme__ramp',
             children: range(12).map(i =>

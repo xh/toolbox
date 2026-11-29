@@ -51,6 +51,12 @@
     }
   }
 
+  // The value shows beside each seed name, so hide the handle's own tag, which can overlap the
+  // axis labels.
+  &__seed .xh-slider__handle .xh-slider__label {
+    display: none;
+  }
+
   &__seed-info {
     color: var(--xh-text-color-muted);
     font-size: var(--xh-font-size-small);
@@ -75,7 +81,7 @@
   &__ramp-swatch {
     align-self: stretch;
     height: 36px;
-    border: 1px solid var(--xh-border-color);
+    border: var(--xh-border-solid);
     border-radius: var(--xh-border-radius);
   }
 
@@ -90,7 +96,7 @@
     flex-direction: column;
     gap: 2px;
     padding: var(--xh-spacing);
-    border: 1px solid var(--xh-border-color);
+    border: var(--xh-border-solid);
     border-radius: var(--xh-border-radius);
   }
 
@@ -160,14 +166,14 @@
 
   &__grid {
     height: 150px;
-    border: 1px solid var(--xh-border-color);
+    border: var(--xh-border-solid);
   }
 
   // CSS snippet
   &__css {
     position: relative;
     padding: var(--xh-spacing);
-    border: 1px solid var(--xh-border-color);
+    border: var(--xh-border-solid);
     border-radius: var(--xh-border-radius);
     background: var(--xh-bg-alt);
   }
