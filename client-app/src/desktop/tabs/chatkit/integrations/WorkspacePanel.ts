@@ -8,7 +8,7 @@ import {ScriptedChatTransport} from '@xh/hoist-chat-kit/transport';
 import {div, frame, li, span, ul} from '@xh/hoist/cmp/layout';
 import type {HoistProps, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {switchInput} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';

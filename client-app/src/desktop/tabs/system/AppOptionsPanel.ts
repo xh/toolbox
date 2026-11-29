@@ -2,7 +2,7 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import type {AppOptionSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, SizingMode, XH} from '@xh/hoist/core';
 import {hbox} from '@xh/hoist/cmp/layout';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {
     autoRefreshAppOption,
     sizingModeAppOption,

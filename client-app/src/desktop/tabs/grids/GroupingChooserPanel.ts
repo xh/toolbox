@@ -3,7 +3,7 @@ import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {filler} from '@xh/hoist/cmp/layout';
 import type {LoadSpec, Side} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {GroupingChooserProps} from '@xh/hoist/desktop/cmp/grouping';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {select, switchInput} from '@xh/hoist/desktop/cmp/input';

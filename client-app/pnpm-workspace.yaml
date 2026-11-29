@@ -31,26 +31,7 @@ minimumReleaseAgeExclude:
   - '@xh/*'
   - eslint@10.9.1
 
-# Keep pnpm-lock.yaml a single YAML document. By default pnpm 12 records the pinned pnpm version in
-# a leading lockfile document, and GitHub's dependency graph reads only that first document - so it
-# sees none of our real deps and Dependabot raises no security alerts. With `ignore`, pnpm runs
-# whatever version is installed rather than switching to the `packageManager` pin. CI still installs
-# the pinned version via pnpm/setup. Remove once GitHub parses multi-document lockfiles - see
-# https://github.com/dependabot/dependabot-core/issues/15904.
-pmOnFail: ignore
-
-# Force zod 4 across the tree. @xh/hoist-chat-kit's @ag-ui dependencies declare zod 3, and every
-# zod 3.x carries GHSA-mrhx-c7xc-m3w5 (memory exhaustion while validating oversized collections),
-# fixed in 4.6.6. They import the `zod/v4` entry point, which zod 4 serves unchanged. The kit
-# applies the same override to its own install. Drop it once an @ag-ui release accepts zod 4.
-# The override names the direct dependency's own range, from the catalog: pnpm validates a lockfile
-# against the override, but `pnpm update` writes the raw package.json specifier, so a mismatch
-# makes CI's `pnpm install --frozen-lockfile` fail.
-catalog:
-  zod: ^4.6.6
-
 overrides:
-  zod: 'catalog:'
   # Rspack 2.3.2 and 2.3.3 have SWC minifier bugs that break production builds when
   # `keep_classnames` is set, as hoist-dev-utils does. 2.3.2 emits invalid static class
   # self-references, e.g. Blueprint's NumericInput throws a TDZ ReferenceError on load. 2.3.3 gives

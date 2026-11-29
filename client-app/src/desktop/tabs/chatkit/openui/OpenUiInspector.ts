@@ -18,8 +18,8 @@ import {
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, lookup, managed, uses} from '@xh/hoist/core';
+import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
-import {button} from '@xh/hoist/desktop/cmp/button';
 import {switchInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
@@ -152,8 +152,7 @@ const programReport = hoistCmp.factory<ProgramReportProps>({
                         clipboardButton({
                             getCopyText: () => source,
                             text: null,
-                            minimal: true,
-                            title: 'Copy the program',
+                            tooltip: 'Copy the program',
                             successMessage: 'Program copied.'
                         })
                     ]

@@ -13,7 +13,7 @@ import {
     DEFAULT_DATE_RANGE_PRESETS,
     type LocalDateRange
 } from '@xh/hoist/desktop/cmp/daterange';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {dateInput, intentInput, picker, select, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';

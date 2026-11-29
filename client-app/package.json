@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "build": "node scripts/export-docs.mjs && rsbuild build --env-mode prod",
+    "changelog": "xh-changelog",
     "hoistVer": "cat node_modules/@xh/hoist/package.json | grep version",
     "docs": "node scripts/export-docs.mjs",
     "docs:watch": "node scripts/export-docs.mjs --watch",
@@ -12,7 +13,7 @@
     "lint:all": "pnpm lint:code && pnpm lint:styles",
     "lint:code": "eslint .",
     "lint:styles": "stylelint \"**/*.s?(a|c)ss\"",
-    "typecheck": "node scripts/typecheck.mjs",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "testWithHoist": "(cd ${XH_HOIST_REACT_PATH:-../../hoist-react} && pnpm install) && pnpm install && XH_INLINE_HOIST=true vitest",
@@ -46,7 +47,7 @@
     "@openuidev/lang-core": "1.1.0",
     "@xh/hoist": "next",
     "@xh/hoist-chat-kit": "next",
-    "@xh/package-template": "~4.0.0",
+    "@xh/package-template": "~6.0.0",
     "ag-charts-community": "~14.2.0",
     "ag-grid-community": "~36.3.0",
     "ag-grid-enterprise": "~36.3.0",
@@ -59,8 +60,7 @@
     "moment": "~2.31.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "catalog:"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -85,5 +85,5 @@
     "typescript": "~7.0.2",
     "vitest": "^5.1.1"
   },
-  "packageManager": "pnpm@12.7.0+sha512.9c56477e360068d6e9dca6a92efb4e46b3dc5a52fcebf3d84d78b9736c0ded589a561621a52f68219a7a39facc63cdc079c3226ef9c9d5f02b79f74e69a807b6"
+  "packageManager": "pnpm@12.23.0"
 }

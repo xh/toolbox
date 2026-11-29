@@ -1,7 +1,7 @@
 import {grid} from '@xh/hoist/cmp/grid';
 import {filler, span, vframe} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {numberInput, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
@@ -90,7 +90,7 @@ const benchTbar = hoistCmp.factory<PivotViewBenchModel>(({model}) =>
             button({
                 text: profile.label,
                 disabled: model.running,
-                title: profile.description,
+                tooltip: profile.description,
                 onClick: () => model.runProfileAsync(profile.id)
             })
         ),

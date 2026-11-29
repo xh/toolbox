@@ -3,7 +3,7 @@ import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {dragDropContext, draggable, droppable} from '@xh/hoist/kit/react-beautiful-dnd';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {switchInput} from '@xh/hoist/mobile/cmp/input';
 import classNames from 'classnames';
 import {isEmpty} from 'lodash';

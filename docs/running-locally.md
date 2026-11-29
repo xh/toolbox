@@ -102,10 +102,6 @@ versions. Check out `hoist-react` and/or `hoist-core` as siblings of the `toolbo
   published library (code that uses unreleased APIs looks fine locally but breaks the release
   build), which is exactly the gap the commented-out default closes.
 
-  To point `pnpm typecheck` and the pre-commit hook at a checkout with no edit to a tracked file,
-  set `XH_HOIST_REACT_PATH` - see
-  [Type-checking against a local hoist-react checkout](#type-checking-against-a-local-hoist-react-checkout).
-
   **Build-time options** - the client builds with Rsbuild (Rspack + SWC) through hoist-dev-utils'
   `configureRsbuild()`, configured by `rsbuild.config.mjs`. Rsbuild has no `--env key=value`
   flag: build options arrive as `XH_*` environment variables (see `readCliEnv()` in
@@ -135,14 +131,9 @@ versions. Check out `hoist-react` and/or `hoist-core` as siblings of the `toolbo
   * `XH_HOIST_REACT_PATH` - the hoist-react checkout used by `startWithHoist` and `testWithHoist`.
   * `XH_HOIST_CORE_PATH` - the hoist-core checkout used when `runHoistInline` is on.
 
-  Unset, each falls back to the sibling default. The dev server and the unit tests ignore both
-  unless inline mode is on. Use absolute paths - the client build rejects a relative one. For an
-  inline run, set them in the shell, or let `xh-server` set them. Rsbuild loads
-  `client-app/.env.local` too late for the `cd` in the pnpm scripts, so a value there reaches the
-  build but not the install step before it.
-
-  `pnpm typecheck` also reads `XH_HOIST_REACT_PATH`, with or without inline mode - see
-  [Type-checking against a local hoist-react checkout](#type-checking-against-a-local-hoist-react-checkout).
+  Unset, each falls back to the sibling default. Both are ignored unless inline mode is on. Use
+  absolute paths - the client build rejects a relative one. Set them in the shell (or let `xh-server` set them), not in
+  `client-app/.env.local` - Rsbuild loads that file too late for the `cd` in the pnpm scripts.
 
   Inline builds also skip Gradle dependency locking, because the local checkout decides the
   dependency graph. If you change a dependency while you work inline, regenerate the lockfiles in
@@ -150,83 +141,6 @@ versions. Check out `hoist-react` and/or `hoist-core` as siblings of the `toolbo
   ```
   ./gradlew dependencies --write-locks -PrunHoistInline=false
   ```
-
-### Running against a local Hoist Chat Kit checkout
-
-The Chat Kit tab is built on `@xh/hoist-chat-kit`, which Toolbox installs from npm at the `next`
-dist-tag. The kit ships as TypeScript and SCSS source, so Toolbox can compile a local checkout
-of it in place of the installed package. Use this to try kit changes in a real app before the kit
-publishes them.
-
-The switch is the `XH_CHAT_KIT_PATH` variable. It is unset by default. Set it to the checkout's
-folder, as an absolute path or a path relative to `client-app/`, in a gitignored
-`client-app/.env.local`:
-
-```
-XH_CHAT_KIT_PATH=../../hoist-chat-kit
-```
-
-Run `pnpm install` in the kit checkout first. Its own node_modules supply the packages that only
-the kit uses. Then start the client as usual. The dev server, the unit tests and the type-check
-all read the variable:
-
-| Command | With `XH_CHAT_KIT_PATH` set |
-|---------|------------------------------|
-| `pnpm start`, `pnpm startWithHoist` | Compiles the kit from the checkout, and logs `@xh/hoist-chat-kit LOCAL at <path>` |
-| `pnpm test` | Runs the specs against the checkout |
-| `pnpm typecheck` | Checks against the checkout, through a generated tsconfig |
-| `pnpm build` | Ignores it. A production build always uses the installed kit |
-
-`scripts/localChatKit.mjs` holds the logic. It aliases `@xh/hoist-chat-kit` to the checkout. It
-also aliases each package that the kit and the app both declare, such as `@xh/hoist` and `react`,
-to the app's copy. A file in the checkout would otherwise load a second copy from the checkout's
-own node_modules, which breaks Hoist at runtime.
-
-Two things to know:
-
-* **A local check can pass on code the published kit does not support.** The pre-commit hook runs
-  `pnpm typecheck`, so with the variable set it checks against the checkout. CI checks against
-  the installed kit. Run `XH_CHAT_KIT_PATH= pnpm typecheck` and `XH_CHAT_KIT_PATH= pnpm test` for
-  the checks that CI runs.
-* **The OpenUI Lab needs a kit with OpenUI Lang.** Its pages import
-  `@xh/hoist-chat-kit/genui/openui`. Until a published kit snapshot holds that package, Toolbox
-  builds only with the variable set to a checkout that has it.
-
-### Type-checking against a local hoist-react checkout
-
-`pnpm typecheck` checks against the installed `@xh/hoist` by default, as CI does. Inline mode does
-not change that. `pnpm startWithHoist` compiles a hoist-react checkout, but `tsc` still reads the
-installed package. Code that uses a Hoist API found only in the checkout runs in the browser and
-fails the type-check, and the pre-commit hook with it.
-
-The `XH_HOIST_REACT_PATH` variable points the type-check at the checkout. It is unset by default.
-Set it to the checkout's absolute path, in the shell or in a gitignored `client-app/.env.local`:
-
-```
-XH_HOIST_REACT_PATH=/Users/you/dev/hoist-react
-```
-
-This is the variable that inline mode reads to find its checkout:
-
-| Command | With `XH_HOIST_REACT_PATH` set |
-|---------|--------------------------------|
-| `pnpm typecheck` | Checks against the checkout, through a generated tsconfig, and logs `@xh/hoist LOCAL at <path>` |
-| `pnpm startWithHoist`, `pnpm testWithHoist` | Use the checkout in place of the sibling `../../hoist-react`. A value in the shell wins over `.env.local`. The install step of each script reads the shell only |
-| `XH_INLINE_HOIST=true pnpm test` | Runs the specs once against the checkout, with no install step |
-| `pnpm start`, `pnpm test`, `pnpm build` | Ignore it. They use the installed Hoist |
-
-`scripts/localHoistReact.mjs` holds the logic. The check compiles the checkout's TypeScript source,
-so the checkout needs `pnpm install` but no build. With `XH_CHAT_KIT_PATH` also set, the kit
-checkout resolves `@xh/hoist` to the Hoist checkout too.
-
-Three things to know:
-
-* **A local check can pass on code the published Hoist does not support.** CI checks against the
-  installed package. Run `XH_HOIST_REACT_PATH= pnpm typecheck` for the check that CI runs.
-* **`xh-server` starts the client the same way.** It sets the variable in the shell for an inline
-  start, and that value wins over `.env.local`. A normal start ignores the variable.
-* **Your IDE does not read the variable.** To resolve `@xh/hoist` against a checkout in the IDE,
-  uncomment the `paths` block in `tsconfig.json`, and do not commit that change.
 
 ### Running multiple instances
 
@@ -287,13 +201,6 @@ local MySQL database untouched. All settings are passed on the command line for 
 
 The database starts empty and is discarded when the server stops. Bootstrap recreates required
 configs with defaults, so features that depend on stored data or configured secrets may not work.
-
-The agent login can use the LLM relay behind the Chat Kit tab's Live Model demo and the OpenUI
-Lab's live page. In local development, `RoleService` grants the bootstrap admin
-`TOOLBOX_LLM_USER`. The relay also needs `APP_TOOLBOX_LLM_API_KEY` in `.env`. Each live reply
-makes several paid model calls with that key, and each call counts toward the hourly limit in
-`llmConfig` (20 by default). Send only the requests a task needs, and prefer the replay page,
-which calls no model.
 
 ## On-device mobile testing over a LAN IP
 

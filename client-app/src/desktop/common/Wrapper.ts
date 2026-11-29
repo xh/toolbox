@@ -2,8 +2,8 @@ import {code, div, hframe, span, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
@@ -108,7 +108,7 @@ const infoRail = hoistCmp.factory<InfoRailProps>({
             headerItems: [
                 button({
                     icon: Icon.chevronLeft(),
-                    title: 'Collapse info panel',
+                    tooltip: 'Collapse info panel',
                     onClick: () => (railModel.collapsed = true)
                 })
             ],

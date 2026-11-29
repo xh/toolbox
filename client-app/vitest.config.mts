@@ -8,49 +8,20 @@
  * "Unit Tests in an App" section of hoist-react's `docs/unit-testing.md`.
  *
  * `pnpm testWithHoist` runs the specs against a sibling hoist-react checkout, as `startWithHoist`
- * does for the dev server. This inline mode is on when `XH_INLINE_HOIST` is 'true'. It uses the
- * checkout that `XH_HOIST_REACT_PATH` names, in the environment or in `client-app/.env.local`.
- *
- * With `XH_CHAT_KIT_PATH` set, the specs run against that local checkout of `@xh/hoist-chat-kit`,
- * as the dev server does - see scripts/localChatKit.mjs.
+ * does for the dev server.
  */
 import configureVitest from '@xh/hoist-dev-utils/configureVitest';
 import {createRequire} from 'node:module';
-import path from 'node:path';
-import {defineConfig, mergeConfig} from 'vitest/config';
-import {localChatKit} from './scripts/localChatKit.mjs';
-import {readLocalVar} from './scripts/localEnv.mjs';
+import {defineConfig} from 'vitest/config';
 
 const require = createRequire(import.meta.url),
-    pkg = require('./package.json'),
-    customPkgPath = path.resolve('node_modules/@xh/package-template'),
-    chatKit = localChatKit(),
-    inlineHoist = process.env.XH_INLINE_HOIST === 'true',
-    hoistReactPath = readLocalVar('XH_HOIST_REACT_PATH');
-
-// The preset reads the checkout for inline mode from the environment only.
-if (inlineHoist && hoistReactPath) process.env.XH_HOIST_REACT_PATH = hoistReactPath;
-
-// The kit aliases `@xh/hoist` to the installed copy. In inline mode that alias would win over the
-// preset's own, and the kit would load a second Hoist beside the checkout.
-const {'@xh/hoist': installedHoist, ...kitOnlyAliases} = chatKit?.aliases ?? {},
-    resolveAliases = inlineHoist ? kitOnlyAliases : chatKit?.aliases;
-
-const config = configureVitest({
-    appCode: 'toolbox',
-    appName: 'Toolbox',
-    appVersion: pkg.version,
-    // Compile the custom package as the build does - see rsbuild.config.mjs.
-    extraIncludePaths: chatKit ? [customPkgPath, chatKit.path] : [customPkgPath],
-    extraExcludePaths: chatKit ? [chatKit.nodeModulesPath] : [],
-    resolveAliases,
-    setupFiles: ['./src/test-support/setup.ts']
-});
+    pkg = require('./package.json');
 
 export default defineConfig(
-    chatKit
-        ? // Vite serves files outside the root only from allowed dirs. Setting this replaces the
-          // default, so the root is listed again.
-          mergeConfig(config, {server: {fs: {allow: [config.root, chatKit.path]}}})
-        : config
+    configureVitest({
+        appCode: 'toolbox',
+        appName: 'Toolbox',
+        appVersion: pkg.version,
+        setupFiles: ['./src/test-support/setup.ts']
+    })
 );

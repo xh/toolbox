@@ -47,7 +47,7 @@ interface OpenUiLabPageSpec {
     suggestions: ChatSuggestion[];
     placeholder: string;
     assistantName: string;
-    /** True for a page that calls the server relay, which needs the `TOOLBOX_LLM_USER` role. */
+    /** True for a page that calls the server relay, which needs the `ACCESS_LLM_FEATURES` role. */
     needsLlmRole: boolean;
 }
 
@@ -61,7 +61,7 @@ const openUiLabPage = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
             page = chatKitPage(spec.pageId),
             title = page.title,
             icon = page.icon(),
-            hasAccess = !spec.needsLlmRole || XH.getUser().hasRole('TOOLBOX_LLM_USER');
+            hasAccess = !spec.needsLlmRole || XH.getUser().hasRole('ACCESS_LLM_FEATURES');
 
         return wrapper({
             title,
@@ -158,7 +158,7 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
             'The inspector shows each program of the latest reply beside what became of it, the',
             'tool calls of the model and of its programs, and the prompt the model received.',
             '',
-            'Access needs the `TOOLBOX_LLM_USER` role. Each model call counts toward the hourly',
+            'Access needs the `ACCESS_LLM_FEATURES` role. Each model call counts toward the hourly',
             'limit of the server relay, and a reply that calls tools makes several.'
         ],
         emptyState: {
