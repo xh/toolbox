@@ -67,7 +67,7 @@ export const [SampleGrid, sampleGrid] = hoistCmp.withFactory<SampleGridProps>({
                 })
             ),
             tbar: [
-                groupingChooser({icon: Icon.treeList(), emptyText: 'Ungrouped', minWidth: 200}),
+                groupingChooser({icon: Icon.stack(), emptyText: 'Ungrouped', minWidth: 200}),
                 expandCycleButton(),
                 filler(),
                 gridCountLabel({unit: 'companies'}),

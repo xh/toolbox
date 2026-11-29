@@ -176,7 +176,7 @@ class GroupingChooserPanelModel extends HoistModel {
         this.groupingChooserModel = new GroupingChooserModel({
             bind: this.gridModel,
             dimensions: DIMENSIONS,
-            initialValue: ['city'],
+            initialValue: ['city', 'winLose'],
             initialFavorites: [['city', 'winLose'], ['winLose']],
             // Favorites are only offered when persisted - keep the value fresh on each visit.
             persistWith: {...PERSIST_WITH, path: 'playground'}
