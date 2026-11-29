@@ -1,14 +1,9 @@
 // Favicon Designer example app.
 
 .tb-favicons {
-  --tb-fav-check-a: #ffffff;
-  --tb-fav-check-b: #e6e9ed;
+  --tb-fav-check-a: var(--xh-bg);
+  --tb-fav-check-b: var(--xh-neutral-4);
   --tb-fav-mono: var(--xh-font-family-mono);
-}
-
-.xh-dark .tb-favicons {
-  --tb-fav-check-a: #2b2e33;
-  --tb-fav-check-b: #212327;
 }
 
 .tb-fav-checkerboard {
