@@ -11,15 +11,12 @@
     gap: var(--xh-spacing);
   }
 
-  &__title {
-    flex: none;
-    color: var(--xh-text-color-muted);
-  }
-
-  &__rule {
-    flex: 1;
-    height: 1px;
-    background: var(--xh-border-color);
+  // A Hoist separator with its label at the start, in the Hoist caps style. Color and size come
+  // from Separator's defaults.
+  &__header .xh-separator__label {
+    font-weight: var(--xh-caps-font-weight);
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: var(--xh-caps-text-transform);
   }
 
   &__note {
@@ -28,8 +25,8 @@
     color: var(--xh-text-color-muted);
   }
 
-  &--primary &__title {
-    color: var(--xh-intent-primary-text-color);
+  &--primary &__header {
+    --xh-separator-label-text-color: var(--xh-intent-primary-text-color);
   }
 
   &__body {

@@ -1,6 +1,6 @@
 import {ChartModel} from '@xh/hoist/cmp/chart';
 import type {ChartMenuContext, ChartMenuToken} from '@xh/hoist/cmp/chart/Types';
-import {div, hr} from '@xh/hoist/cmp/layout';
+import {div, separator} from '@xh/hoist/cmp/layout';
 import {type ContextMenuSpec, HoistModel, managed, XH} from '@xh/hoist/core';
 import {fmtDate} from '@xh/hoist/format';
 import {bindable, observableRef, runInAction} from '@xh/hoist/mobx';
@@ -149,7 +149,7 @@ export class LineChartModel extends HoistModel {
                                   ...(!otherPtsCount
                                       ? []
                                       : [
-                                            hr(),
+                                            separator({margin: '8px 0'}),
                                             `${otherPtsCount} other ${pluralize('point', otherPtsCount)} available.`
                                         ])
                               ]

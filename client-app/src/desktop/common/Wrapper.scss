@@ -85,12 +85,6 @@
     }
   }
 
-  &__divider {
-    flex: none;
-    height: 1px;
-    background: var(--xh-border-color);
-  }
-
   &__resources {
     display: flex;
     flex-direction: column;
