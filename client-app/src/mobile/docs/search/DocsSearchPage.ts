@@ -62,7 +62,10 @@ const recents = hoistCmp.factory<DocsSearchModel>({
         return div({
             className: 'tb-docs-search__recents',
             children: [
-                div({className: 'tb-docs-search__group-header', children: 'Recent searches'}),
+                div({
+                    className: 'tb-docs-search__group-header xh-caps',
+                    children: 'Recent searches'
+                }),
                 ...recentSearches.map(term =>
                     hbox({
                         key: term,
@@ -114,7 +117,7 @@ const results = hoistCmp.factory<DocsSearchModel>({
                     className: 'tb-docs-search__group',
                     children: [
                         div({
-                            className: 'tb-docs-search__group-header',
+                            className: 'tb-docs-search__group-header xh-caps',
                             children: [span(g.label), badge({children: g.results.length})]
                         }),
                         ...g.results.map(r =>

@@ -26,10 +26,10 @@
       background-color: var(--xh-bg);
       border-bottom: 1px solid var(--xh-border-color);
       color: var(--xh-text-color-muted);
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
       padding: 6px 0 2px;
-      text-transform: uppercase;
+      text-transform: var(--xh-caps-text-transform);
     }
   }
 

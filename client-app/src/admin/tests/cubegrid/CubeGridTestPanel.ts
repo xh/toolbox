@@ -294,8 +294,8 @@ function tabBody(...items: ReactNode[]) {
 
 function section(title: string) {
     return div({
-        className: 'xh-bold xh-text-color-muted xh-font-size-small',
-        style: {margin: '12px 0 6px', textTransform: 'uppercase'},
+        className: 'xh-caps xh-text-color-muted',
+        style: {margin: '12px 0 6px'},
         children: title
     });
 }

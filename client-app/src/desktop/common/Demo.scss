@@ -13,10 +13,6 @@
 
   &__title {
     flex: none;
-    text-transform: uppercase;
-    font-size: var(--xh-font-size-small);
-    font-weight: 600;
-    letter-spacing: 0.07em;
     color: var(--xh-text-color-muted);
   }
 
@@ -111,10 +107,6 @@
   }
 
   &__config-label {
-    text-transform: uppercase;
-    font-size: var(--xh-font-size-small);
-    font-weight: 600;
-    letter-spacing: 0.07em;
     color: var(--xh-text-color-muted);
   }
 

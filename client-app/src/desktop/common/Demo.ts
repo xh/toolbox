@@ -73,7 +73,7 @@ export const [DemoSection, demoSection] = hoistCmp.withFactory<DemoSectionProps>
                 div({
                     className: 'tbox-demo-section__header',
                     children: [
-                        span({className: 'tbox-demo-section__title', children: title}),
+                        span({className: 'tbox-demo-section__title xh-caps', children: title}),
                         div({className: 'tbox-demo-section__rule'}),
                         span({className: 'tbox-demo-section__note', children: note, omit: !note})
                     ]
@@ -158,7 +158,7 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
                     className: 'tbox-demo-playground__config',
                     children: [
                         span({
-                            className: 'tbox-demo-playground__config-label',
+                            className: 'tbox-demo-playground__config-label xh-caps',
                             children: 'Current config'
                         }),
                         pre({className: 'tbox-demo-playground__code', children: config})
@@ -169,7 +169,7 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
                     omit: !showValue,
                     children: [
                         span({
-                            className: 'tbox-demo-playground__config-label',
+                            className: 'tbox-demo-playground__config-label xh-caps',
                             children: 'Current value'
                         }),
                         pre({
