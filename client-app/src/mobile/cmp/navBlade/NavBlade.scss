@@ -95,9 +95,7 @@
 
   // Hairline separating the top-level destinations (Home, Docs) from the example groups.
   &__rule {
-    height: 0;
-    margin: var(--xh-spacing-half) var(--xh-spacing);
-    border-top: var(--xh-border-solid);
+    --xh-separator-margin: var(--xh-spacing-half) var(--xh-spacing);
   }
 
   &__row {

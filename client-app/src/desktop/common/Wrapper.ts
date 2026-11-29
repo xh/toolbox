@@ -1,4 +1,4 @@
-import {code, div, hframe, span, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {code, div, hframe, separator, span, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
@@ -120,15 +120,9 @@ const infoRail = hoistCmp.factory<InfoRailProps>({
                         children: markdown({content: intro, lineBreaks: false}),
                         omit: !hasIntro
                     }),
-                    div({
-                        className: 'tbox-wrapper__divider',
-                        omit: !(hasIntro && hasOptions)
-                    }),
+                    separator({omit: !(hasIntro && hasOptions)}),
                     optionsSection({options}),
-                    div({
-                        className: 'tbox-wrapper__divider',
-                        omit: !((hasIntro || hasOptions) && hasLinks)
-                    }),
+                    separator({omit: !((hasIntro || hasOptions) && hasLinks)}),
                     resources({links})
                 ]
             })
