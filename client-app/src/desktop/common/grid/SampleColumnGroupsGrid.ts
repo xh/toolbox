@@ -105,7 +105,7 @@ export class SampleColumnGroupsGridModel extends HoistModel {
                             groupId: 'projected',
                             borders: false,
                             headerAlign: 'center',
-                            headerClass: 'xh-blue',
+                            headerClass: 'xh-blue-text-color',
                             children: [
                                 {...projectedUnitsSoldCol},
                                 {...projectedGrossCol, ...millionsAwareCol}
@@ -115,7 +115,7 @@ export class SampleColumnGroupsGridModel extends HoistModel {
                             groupId: 'actual',
                             borders: false,
                             headerAlign: 'center',
-                            headerClass: 'xh-red',
+                            headerClass: 'xh-red-text-color',
                             children: [
                                 {...actualUnitsSoldCol},
                                 {...actualGrossCol, ...millionsAwareCol}
