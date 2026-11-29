@@ -1,0 +1,81 @@
+// Shared State: a chat beside the agent's plan. Both fill the Wrapper's demo region.
+.tb-shared-state {
+  // The demo region centers its children. Stretch, so the page takes the full width.
+  align-self: stretch;
+  min-height: 0;
+  min-width: 0;
+
+  &__scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--xh-spacing);
+    overflow-y: auto;
+    padding: var(--xh-spacing);
+
+    // Scroll the column, rather than shrink its parts to fit.
+    > * {
+      flex: none;
+    }
+  }
+
+  &__note {
+    color: var(--xh-text-color-muted);
+    font-size: var(--xh-font-size-small);
+    line-height: 1.5;
+  }
+
+  &__label {
+    font-size: var(--xh-font-size-small);
+    font-weight: 600;
+    margin-bottom: var(--xh-spacing-half);
+  }
+
+  &__todos {
+    border: var(--xh-border-width) solid var(--xh-border-color);
+    border-radius: var(--xh-border-radius);
+  }
+
+  &__todo {
+    align-items: center;
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing-half) var(--xh-spacing);
+
+    & + & {
+      border-top: var(--xh-border-width) solid var(--xh-border-color);
+    }
+
+    &--done .tb-shared-state__todo-title {
+      color: var(--xh-text-color-muted);
+      text-decoration: line-through;
+    }
+  }
+
+  &__todo-title {
+    line-height: 1.4;
+  }
+
+  &__tag {
+    background-color: color-mix(in srgb, var(--xh-intent-primary) 20%, transparent);
+    border-radius: 10px;
+    font-size: var(--xh-font-size-small);
+    padding: 0 var(--xh-spacing-half);
+    white-space: nowrap;
+  }
+
+  &__add {
+    gap: var(--xh-spacing-half);
+  }
+
+  &__json {
+    background-color: var(--xh-bg-alt);
+    font-family: var(--xh-font-family-mono);
+    font-size: var(--xh-font-size-small);
+    line-height: 1.5;
+    margin: 0;
+    overflow: auto;
+    padding: var(--xh-spacing);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

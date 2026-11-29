@@ -178,6 +178,14 @@ export const CHAT_KIT_PAGES: ChatKitPage[] = [
         description: 'KPI tiles, a grid that fills as it streams, a chart and a card.',
         icon: () => Icon.mixedChart()
     },
+    {
+        id: 'sharedState',
+        title: 'Shared State',
+        group: 'conversations',
+        description:
+            'An agent shares its plan as AG-UI state, and the user edits it between turns.',
+        icon: () => Icon.sync()
+    },
 
     // Integrations
     {

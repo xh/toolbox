@@ -8,6 +8,9 @@
     one changes, and forms send their values as a message. A program cannot change data.
   * An inspector beside each chat shows the prompt, each program of the latest reply with what
     rendered, fell back or was dropped, and a log of the tool calls that programs made.
+* Added a Shared State page to the Chat Kit tab. A scripted agent shares its plan as AG-UI state,
+  a panel beside the chat renders it, and the user edits it between turns. The app's selected desk
+  rides along with every run through `prepareAgentState`.
 
 ### Libraries
 
