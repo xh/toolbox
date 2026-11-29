@@ -715,13 +715,13 @@ const capsRule = (selector: string) =>
 
 const CAPS_LABEL_VARS: VarMap = {
     '--xh-form-field-label-font-size': `calc(var(--xh-font-size) * ${CAPS_SIZE})`,
-    '--xh-form-field-label-font-weight': '600',
+    '--xh-form-field-label-font-weight': '500',
     '--xh-form-field-label-text-color': 'var(--xh-text-color-muted)',
     '--xh-form-field-label-text-transform': 'uppercase',
     '--xh-stat-card-title-text-transform': 'uppercase',
     '--xh-stat-card-title-letter-spacing': CAPS_SPACING,
     '--xh-card-header-font-size': `calc(var(--xh-font-size) * ${CAPS_SIZE})`,
-    '--xh-card-header-font-weight': '600',
+    '--xh-card-header-font-weight': '500',
     '--xh-menu-heading-letter-spacing': CAPS_SPACING,
     '--xh-tab-switcher-vertical-group-header-letter-spacing': CAPS_SPACING
 };
