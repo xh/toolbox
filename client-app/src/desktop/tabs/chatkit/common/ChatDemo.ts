@@ -54,7 +54,7 @@ export const KIT_LINKS = {
     genuiCmps: {
         url: '$CK/desktop/cmp/genui/README.md',
         text: 'Built-in generative UI components',
-        notes: 'The grid, chart, stat cards, card, property table and progress bars specs.'
+        notes: 'Every built-in spec: displays, containers, the form and its inputs.'
     },
     markdown: {
         url: '$CK/cmp/markdown/README.md',

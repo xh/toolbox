@@ -1,10 +1,13 @@
 import type {
+    ChatUiCalloutSpecProps,
     ChatUiCardSpecProps,
     ChatUiChartSpecProps,
     ChatUiGridSpecProps,
-    ChatUiStatCardsSpecProps
+    ChatUiStatCardsSpecProps,
+    ChatUiTreeMapSpecProps
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
-import type {ChatUiDocument} from '@xh/hoist-chat-kit/genui';
+import type {ChatMessage} from '@xh/hoist-chat-kit/core';
+import type {ChatUiDocument, ChatUiElement} from '@xh/hoist-chat-kit/genui';
 import {
     ScriptedChatTransport,
     scriptedDelay,
@@ -13,15 +16,18 @@ import {
 } from '@xh/hoist-chat-kit/transport';
 import type {ChatRunRequest, ScriptedRequestContext} from '@xh/hoist-chat-kit/transport';
 import {LocalDate} from '@xh/hoist/utils/datetime';
-import {groupBy, last, round, sortBy, sumBy, takeRight} from 'lodash';
+import type {Precision} from '@xh/hoist/format';
+import {fmtPercent} from '@xh/hoist/format';
+import {groupBy, last, maxBy, minBy, round, sortBy, sumBy, take, takeRight} from 'lodash';
 import type {ChatDemoSpec} from '../common/ChatDemo';
 import {chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
 import {createCatalog} from './catalog';
 
 /**
  * Generative UI: the model shows Hoist components inline in its reply - a row of stat cards, a grid of
- * positions that fills in row by row, a line chart, a card with follow-up actions and progress
- * bars against a limit - through a ChatUiCatalog of the kit's built-in components.
+ * positions that fills in row by row, a line chart, a card with follow-up actions, progress bars
+ * against a limit, a callout, a treemap, sector detail in tabs and a form - through a ChatUiCatalog
+ * of the kit's built-in components.
  */
 const DEMO: ChatDemoSpec = {
     pageId: 'genUi',
@@ -31,6 +37,10 @@ const DEMO: ChatDemoSpec = {
         'Highcharts chart and a detail card. Each is a tool the model calls with checked props,',
         'and renders as it streams - the grid fills in row by row. Progress bars and a property',
         'table have no tool of their own, and arrive nested in a `show_ui` document.',
+        '',
+        'The **risk picture** adds a callout for a breach and a treemap of the book, then nests',
+        'sector detail in a section of tabs - badges, a property table, a separator and text -',
+        'and closes with a form whose button sends its values with the message.',
         '',
         "The card's buttons send follow-up prompts, one with structured context that travels",
         'with the message. Expand a table or chart to open it in the side panel.',
@@ -45,14 +55,24 @@ const DEMO: ChatDemoSpec = {
         'chatUiChartSpec',
         'chatUiCardSpec',
         'chatUiProgressBarsSpec',
-        'chatUiPropertyTableSpec'
+        'chatUiPropertyTableSpec',
+        'chatUiCalloutSpec',
+        'chatUiTreeMapSpec',
+        'chatUiSectionSpec',
+        'chatUiTabsSpec',
+        'chatUiBadgesSpec',
+        'chatUiInputSpecs'
     ],
     links: [KIT_LINKS.genui, KIT_LINKS.genuiCmps, KIT_LINKS.protocols],
     heading: 'Ask for a portfolio review',
     intro:
         'The model answers with live Hoist components: KPI tiles, a grid of 30 positions that ' +
         'fills in as it streams, a performance chart and a card whose buttons ask follow-ups.',
-    suggestions: [{text: 'How is the Tech book doing?'}, {text: 'Give me a portfolio review'}],
+    suggestions: [
+        {text: 'How is the Tech book doing?'},
+        {text: 'Give me a portfolio review'},
+        {text: 'Show me the risk picture'}
+    ],
     createChatConfig: () => ({
         transport: new ScriptedChatTransport({delayMs: 14, respond: createResponse}),
         catalog: createCatalog()
@@ -64,10 +84,19 @@ export const genUiPanel = chatDemoPanel(DEMO);
 //------------------
 // Implementation
 //------------------
-// The card's follow-up prompts ask about NVDA or sectors, and get the drill-down. Any other
-// message gets the review.
+// The card's follow-up prompts ask about NVDA or sectors, and get the drill-down. A question about
+// risk gets the risk picture, and its form's message gets an answer that reads the form's values.
+// Any other message gets the review.
 function createResponse(request: ChatRunRequest, {stepIndex, userMessage}: ScriptedRequestContext) {
-    const isReview = !/nvda|sector/i.test(userMessage?.text);
+    const text = userMessage?.text ?? '';
+    if (/^request a rebalance/i.test(text)) return createRebalanceReply(userMessage);
+    if (/risk/i.test(text)) {
+        return stepIndex > 0
+            ? [scriptedDelay(300), textEvents('Fill in the form to ask the desk for a rebalance.')]
+            : createRiskPicture();
+    }
+
+    const isReview = !/nvda|sector/i.test(text);
     if (stepIndex > 0) {
         return [
             scriptedDelay(300),
@@ -442,3 +471,195 @@ function getSectorWeights(): Array<{sector: string; weight: number}> {
 }
 
 const SECTOR_LIMIT = 0.25;
+
+//------------------
+// The risk picture
+//------------------
+function createRiskPicture() {
+    const over = getSectorWeights().filter(it => it.weight > SECTOR_LIMIT);
+    return [
+        scriptedDelay(500),
+        toolCallEvents('show_callout', createBreachCallout(over)),
+        textEvents(
+            'Here is where the book sits, sized by market value and colored by the move today:'
+        ),
+        toolCallEvents('show_treemap', createBookTreeMap(), {chunkSize: 24}),
+        textEvents('And the detail of each sector:'),
+        toolCallEvents('show_ui', createSectorDetail(), {chunkSize: 24}),
+        toolCallEvents('show_ui', createRebalanceForm(over), {chunkSize: 24})
+    ];
+}
+
+function createBreachCallout(
+    over: Array<{sector: string; weight: number}>
+): ChatUiCalloutSpecProps {
+    const list = over.map(it => `**${it.sector}** (${fmtPct(it.weight)})`).join(' and ');
+    return {
+        intent: 'warning',
+        title: 'Over the sector limit',
+        text: `${list} sit above the ${fmtPct(SECTOR_LIMIT, 0)} limit on any one sector.`
+    };
+}
+
+function createBookTreeMap(): ChatUiTreeMapSpecProps {
+    const rows = take(
+        sortBy(getPositionRows(), it => -it.marketValue),
+        16
+    );
+    return {
+        title: 'Tech book - the 16 largest positions',
+        nodes: rows.map(it => ({label: it.symbol, value: it.marketValue, heat: it.change})),
+        format: 'currency',
+        decimals: 0,
+        heatLabel: 'Day move',
+        heatFormat: 'percent'
+    };
+}
+
+// A collapsible section that holds a tab per sector. Each tab stacks badges, a property table, a
+// separator and a line of text.
+function createSectorDetail(): ChatUiDocument {
+    const rows = getPositionRows(),
+        bySector = groupBy(rows, 'sector'),
+        weights = getSectorWeights(),
+        elements: Record<string, ChatUiElement> = {
+            detail: {
+                component: 'section',
+                props: {title: 'Sector detail', collapsible: true},
+                children: ['tabs']
+            },
+            tabs: {
+                component: 'tabs',
+                props: {titles: weights.map(it => it.sector)},
+                children: weights.map((_, idx) => `sector${idx}`)
+            }
+        };
+
+    weights.forEach(({sector, weight}, idx) => {
+        const holdings = bySector[sector],
+            dayPnl = sumBy(holdings, 'dayPnl'),
+            top = maxBy(holdings, 'marketValue'),
+            worst = minBy(holdings, 'change'),
+            id = `sector${idx}`;
+        elements[id] = {
+            component: 'stack',
+            props: {gap: 'small'},
+            children: [`${id}Badges`, `${id}Facts`, `${id}Rule`, `${id}Note`]
+        };
+        elements[`${id}Badges`] = {
+            component: 'badges',
+            props: {
+                badges: [
+                    weight > SECTOR_LIMIT
+                        ? {label: 'Over limit', intent: 'danger'}
+                        : {label: 'Within limit', intent: 'success'},
+                    {label: `${holdings.length} positions`},
+                    dayPnl < 0
+                        ? {label: 'Down today', intent: 'warning'}
+                        : {label: 'Up today', intent: 'success'}
+                ]
+            }
+        };
+        elements[`${id}Facts`] = {
+            component: 'propertyTable',
+            props: {
+                entries: [
+                    {label: 'Weight', value: weight, format: 'percent', decimals: 1},
+                    {
+                        label: 'Market value',
+                        value: sumBy(holdings, 'marketValue'),
+                        format: 'currency',
+                        decimals: 0
+                    },
+                    {
+                        label: 'Day P&L',
+                        value: dayPnl,
+                        format: 'currency',
+                        decimals: 0,
+                        intent: dayPnl < 0 ? 'danger' : 'success'
+                    },
+                    {label: 'Largest holding', value: `${top.symbol} - ${top.name}`}
+                ]
+            }
+        };
+        elements[`${id}Rule`] = {component: 'separator', props: {label: 'Mover'}};
+        elements[`${id}Note`] = {
+            component: 'text',
+            props: {
+                text: `**${worst.symbol}** moved most, ${fmtPct(worst.change)} on the day.`
+            }
+        };
+    });
+
+    return {root: 'detail', elements};
+}
+
+// A form that asks for a rebalance. Its button sends the field values in its message's context.
+function createRebalanceForm(over: Array<{sector: string; weight: number}>): ChatUiDocument {
+    return {
+        root: 'form',
+        elements: {
+            form: {
+                component: 'form',
+                props: {title: 'Ask the desk for a rebalance'},
+                children: ['sector', 'target', 'urgency', 'submit']
+            },
+            sector: {
+                component: 'select',
+                props: {
+                    name: 'sector',
+                    label: 'Sector',
+                    options: over.map(it => it.sector),
+                    rules: {required: true}
+                }
+            },
+            target: {
+                component: 'numberInput',
+                props: {
+                    name: 'target',
+                    label: 'Target weight, %',
+                    value: 24,
+                    rules: {required: true, min: 5, max: SECTOR_LIMIT * 100}
+                }
+            },
+            urgency: {
+                component: 'segmentedControl',
+                props: {
+                    name: 'urgency',
+                    label: 'Urgency',
+                    options: ['Today', 'This week'],
+                    value: 'This week'
+                }
+            },
+            submit: {
+                component: 'button',
+                props: {
+                    label: 'Request rebalance',
+                    intent: 'primary',
+                    action: {type: 'send', text: 'Request a rebalance.'}
+                }
+            }
+        }
+    };
+}
+
+// The form's button sends its values in the message's context, which the reply reads back.
+function createRebalanceReply(userMessage: ChatMessage) {
+    const {sector, target, urgency} = (userMessage?.metadata?.context ?? {}) as Record<
+        string,
+        unknown
+    >;
+    return [
+        scriptedDelay(400),
+        textEvents(
+            sector
+                ? `Sent to the desk: trim **${sector}** to ${target}% of the book, ` +
+                      `${String(urgency).toLowerCase()}. In this demo nothing trades.`
+                : 'The form sent no values.'
+        )
+    ];
+}
+
+function fmtPct(value: number, precision: Precision = 1): string {
+    return fmtPercent(value, {precision, asHtml: false}) as string;
+}
