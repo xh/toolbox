@@ -1,7 +1,7 @@
 import {grid} from '@xh/hoist/cmp/grid';
 import {box, div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
 import {
     segmentedControl,

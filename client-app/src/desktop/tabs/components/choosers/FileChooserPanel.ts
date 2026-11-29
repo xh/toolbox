@@ -1,7 +1,7 @@
 import {box, filler, img, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, lookup, managed, uses, XH} from '@xh/hoist/core';
 import {action, bindable, bindableRef, observable, observableRef} from '@xh/hoist/mobx';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {FileChooserConfig, FileChooserProps} from '@xh/hoist/desktop/cmp/filechooser';
 import {fileChooser, FileChooserModel} from '@xh/hoist/desktop/cmp/filechooser';
 import {picker, segmentedControl, select, switchInput} from '@xh/hoist/desktop/cmp/input';

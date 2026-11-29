@@ -2,7 +2,7 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import {span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required, validEmail} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {TextInputProps} from '@xh/hoist/desktop/cmp/input';
 import {switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
