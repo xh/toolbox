@@ -8,6 +8,10 @@
     one changes, and forms send their values as a message. A program cannot change data.
   * An inspector beside each chat shows the prompt, each program of the latest reply with what
     rendered, fell back or was dropped, and a log of the tool calls that programs made.
+* Added a UI Formats page to the Chat Kit tab. One answer arrives over each wire the kit reads - a
+  component tool, a tag in the text, a `show_ui` document, an `xh.chat.ui` data part, OpenUI Lang
+  in the text or in a data part, and a custom protocol through a `ChatUiAdapter`. Each reply shows
+  its wire, and the rail shows the prompt the catalog writes for each mode.
 * Added a Shared State page to the Chat Kit tab. A scripted agent shares its plan as AG-UI state,
   a panel beside the chat renders it, and the user edits it between turns. The app's selected desk
   rides along with every run through `prepareAgentState`.

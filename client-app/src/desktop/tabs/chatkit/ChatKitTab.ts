@@ -21,6 +21,7 @@ import {reasoningPanel} from './conversations/reasoningDemo';
 import {richContentPanel} from './conversations/richContentDemo';
 import {sharedStatePanel} from './conversations/sharedStateDemo';
 import {timelinePanel} from './conversations/timelineDemo';
+import {uiFormatsPanel} from './conversations/uiFormatsDemo';
 import {liveModelPanel} from './integrations/LiveModelPanel';
 import {workspacePanel} from './integrations/WorkspacePanel';
 import {openUiLivePanel, openUiReplayPanel} from './openui/OpenUiLabPanel';
@@ -46,6 +47,7 @@ const PAGE_CONTENT: Record<string, ElementFactory> = {
     attachments: attachmentsPanel,
     errors: errorsPanel,
     genUi: genUiPanel,
+    uiFormats: uiFormatsPanel,
     sharedState: sharedStatePanel,
     workspace: workspacePanel,
     liveModel: liveModelPanel,

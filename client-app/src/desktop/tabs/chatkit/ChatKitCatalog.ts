@@ -179,6 +179,13 @@ export const CHAT_KIT_PAGES: ChatKitPage[] = [
         icon: () => Icon.mixedChart()
     },
     {
+        id: 'uiFormats',
+        title: 'UI Formats',
+        group: 'conversations',
+        description: 'One answer over each wire: tools, tags, documents, OpenUI Lang and adapters.',
+        icon: () => Icon.code()
+    },
+    {
         id: 'sharedState',
         title: 'Shared State',
         group: 'conversations',

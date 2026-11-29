@@ -10,6 +10,7 @@ import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import classNames from 'classnames';
 import {isEmpty} from 'lodash';
+import type {ReactNode} from 'react';
 import type {ToolboxLinkProps} from '../../../../core/cmp/ToolboxLink';
 import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {ChatKitPage} from '../ChatKitCatalog';
@@ -124,6 +125,9 @@ export interface ChatDemoSpec {
     /** Name on the assistant's replies. Default 'Chat Kit'. */
     assistantName?: string;
 
+    /** Rail option rows of the demo's own, shown after the display options. */
+    options?: () => ReactNode[];
+
     /** Creates the config for the demo's ChatModel - its transport, tools and composer. */
     createChatConfig: () => ChatModelConfig;
 }
@@ -208,6 +212,7 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
                         })
                     ]
                 }),
+                ...(spec.options?.() ?? []),
                 wrapperAction({
                     icon: Icon.reset(),
                     text: 'Clear conversation',
