@@ -205,10 +205,10 @@ const customerOption = hoistCmp.factory(({opt}) =>
         children: [
             box({
                 children: isUndefined(opt.isActive)
-                    ? Icon.magic({className: 'xh-grey'})
+                    ? Icon.magic({className: 'xh-text-color-muted'})
                     : opt.isActive
-                      ? Icon.checkCircle({className: 'xh-green'})
-                      : Icon.x({className: 'xh-red'}),
+                      ? Icon.checkCircle({intent: 'success'})
+                      : Icon.x({intent: 'danger'}),
                 width: 32,
                 justifyContent: 'center'
             }),

@@ -21,7 +21,7 @@
 
   &__done {
     // Override the framework's minimal-button text color (higher specificity) to brand orange.
-    color: var(--xh-orange) !important;
+    color: var(--xh-text-color-accent) !important;
     font-weight: 600;
   }
 
@@ -48,9 +48,10 @@
 
   &__group-label {
     padding: var(--xh-spacing) 0 var(--xh-spacing-half);
-    font-size: var(--xh-font-size-small);
-    font-weight: 600;
-    text-transform: uppercase;
+    font-size: var(--xh-caps-font-size);
+    font-weight: var(--xh-caps-font-weight);
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: var(--xh-caps-text-transform);
     color: var(--xh-text-color-muted);
   }
 

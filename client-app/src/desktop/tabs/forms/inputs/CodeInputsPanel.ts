@@ -148,7 +148,7 @@ export const codeInputsPanel = hoistCmp.factory({
                     children: codeInput({
                         bind: 'styledCode',
                         ...ambientProps,
-                        lineStyles: [{lines: [2], className: 'xh-intent-warning'}],
+                        lineStyles: [{lines: [2], className: 'xh-text-color-accent'}],
                         height: 140,
                         width: '100%'
                     })

@@ -55,9 +55,7 @@ function renderTestResult(test) {
             td(output),
             td({
                 style: {textAlign: 'center'},
-                children: result
-                    ? Icon.check({className: 'xh-green'})
-                    : Icon.cross({className: 'xh-red'})
+                children: result ? Icon.check({intent: 'success'}) : Icon.cross({intent: 'danger'})
             }),
             td(notes)
         ]

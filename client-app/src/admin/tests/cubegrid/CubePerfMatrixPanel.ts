@@ -59,7 +59,7 @@ const tbar = hoistCmp.factory<CubePerfMatrixModel>(({model}) =>
             omit: model.heapAvailable,
             children:
                 'Heap unavailable - relaunch with --enable-precise-memory-info --js-flags=--expose-gc',
-            style: {color: 'var(--xh-intent-warning)'}
+            style: {color: 'var(--xh-intent-warning-text-color)'}
         }),
         span({omit: !model.status, children: model.status, style: {opacity: 0.8}})
     )

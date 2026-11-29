@@ -32,17 +32,17 @@ const ratingPrompt = hoistCmp.factory<FeedbackWidgetModel>({
                     className: 'tb-feedback__ratings',
                     children: [
                         button({
-                            icon: faceFrownIcon({size: '2x'}),
+                            icon: faceFrownIcon({size: '2x', intent: 'danger'}),
                             tooltip: 'Not really',
                             onClick: () => model.setRating('negative')
                         }),
                         button({
-                            icon: faceMehIcon({size: '2x'}),
+                            icon: faceMehIcon({size: '2x', intent: 'warning'}),
                             tooltip: "It's OK",
                             onClick: () => model.setRating('neutral')
                         }),
                         button({
-                            icon: faceSmileIcon({size: '2x'}),
+                            icon: faceSmileIcon({size: '2x', intent: 'success'}),
                             tooltip: 'Yes!',
                             onClick: () => model.setRating('positive')
                         })

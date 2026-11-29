@@ -335,7 +335,7 @@ const bbar = hoistCmp.factory<FormPanelModel>(({model}) =>
     toolbar(
         button({
             text: 'Reset',
-            icon: Icon.reset({className: 'xh-red'}),
+            icon: Icon.reset({intent: 'danger'}),
             onClick: () => model.reset(),
             disabled: !model.formModel.isDirty
         }),
