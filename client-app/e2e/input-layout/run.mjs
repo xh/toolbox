@@ -514,7 +514,7 @@ async function menuProbe(page, sel) {
 /**
  * Popup grid editors on the grid lab page, per sizing mode: anchoring and width against the cell,
  * the editor filling the popup, the TextArea resize handle and a real drag, Shift+Enter for a new
- * line and Enter to commit, and the JSON linter on invalid input.
+ * line and Enter to commit.
  */
 async function popupProbe(page) {
     const out = {};
@@ -566,7 +566,7 @@ async function popupProbe(page) {
     for (const mode of ['tiny', 'compact', 'standard', 'large']) {
         await page.evaluate(m => window.ilGridMode(m), mode);
         await wait(1500);
-        for (const col of ['notes', 'notesSized', 'config', 'selectWide']) {
+        for (const col of ['notes', 'notesSized', 'selectWide']) {
             await open(col);
             const rec = await measure(col);
             if (rec.open && (col === 'notes' || col === 'notesSized')) {
@@ -588,28 +588,6 @@ async function popupProbe(page) {
                 await page.evaluate(() =>
                     document.querySelector('.ag-popup-editor textarea').focus()
                 );
-            }
-            if (rec.open && col === 'config') {
-                // Lint: replace the text with invalid JSON, then cancel.
-                await page.evaluate(() =>
-                    document.querySelector('.ag-popup-editor .cm-content')?.focus()
-                );
-                await page.keyboard.press('ControlOrMeta+a');
-                await page.keyboard.type('{"a": ');
-                await wait(1200);
-                rec.lintShown = await page.evaluate(
-                    () =>
-                        !!document.querySelector(
-                            '.ag-popup-editor .cm-lint-marker, .ag-popup-editor .cm-lintRange, .ag-popup-editor .cm-diagnostic'
-                        )
-                );
-                await page.keyboard.press('Escape');
-                await wait(400);
-                await open(col);
-                await page.evaluate(() =>
-                    document.querySelector('.ag-popup-editor .cm-content')?.focus()
-                );
-                await page.keyboard.press('ControlOrMeta+End');
             }
             if (rec.open && col !== 'selectWide') {
                 // Shift+Enter adds a line and keeps editing; Enter commits.

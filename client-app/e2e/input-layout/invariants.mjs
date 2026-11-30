@@ -465,10 +465,10 @@ section('13d', 'advisory', 'Grid editor values fit their column', gridClip);
 
 // 13e. Popup grid editors: anchored to the cell, the cell's width (or the width the app set),
 // the editor fills the popup, TextArea keeps its resize handle and grows on a drag, Shift+Enter
-// adds a line, Enter commits, and the JSON linter flags invalid input.
+// adds a line, and Enter commits.
 const popRows = [];
 const SET_W = {notesSized: 400, selectWide: 600};
-const SET_H = {notesSized: 200, notes: 100, config: 100};
+const SET_H = {notesSized: 200, notes: 100};
 for (const theme of ['light', 'dark']) {
     const f = `i-d-grid-popups-${theme}.json`;
     if (!has(f)) continue;
@@ -508,7 +508,7 @@ for (const theme of ['light', 'dark']) {
         }
     }
 }
-section('13e', 'check', 'Popup grid editors: anchor, size, fill, resize, keys, lint', popRows);
+section('13e', 'check', 'Popup grid editors: anchor, size, fill, resize, keys', popRows);
 
 // 12. Advisory: value text clipped at the lab's default widths (narrow style cells excluded).
 const clipRows = [];

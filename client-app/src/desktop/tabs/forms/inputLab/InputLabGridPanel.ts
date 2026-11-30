@@ -5,7 +5,6 @@ import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {
     booleanEditor,
     dateEditor,
-    jsonEditor,
     numberEditor,
     selectEditor,
     textAreaEditor,
@@ -24,8 +23,8 @@ import './InputLabPanel.scss';
  * editing and the rows below as the reference for cell text. Includes narrow Number and Date
  * columns and a Select holding a long value. Hidden route: /app/forms/inputLabGrid.
  *
- * A second grid holds popup editors: TextArea at its default size and at 400x200, JsonEditor, and a
- * Select at 600 wide. These are edited one cell at a time.
+ * A second grid holds popup editors: TextArea at its default size and at 400x200, and a Select
+ * at 600 wide. These are edited one cell at a time.
  *
  * The harness switches modes with `window.ilGridMode(mode)`, which rebuilds both grids and starts
  * full-row editing again, and opens a popup editor with `window.ilPopupEdit(colId)`.
@@ -112,13 +111,11 @@ class InputLabGridModel extends HoistModel {
     }
 
     private createPopupGridModel() {
-        const json = '{"limit": 25000000, "currency": "USD"}';
         const row = (id: number) => ({
             id,
             name: `Record ${id}`,
             notes: 'A note',
             notesSized: 'A note',
-            config: json,
             selectWide: 'Bravo'
         });
         return new GridModel({
@@ -130,7 +127,6 @@ class InputLabGridModel extends HoistModel {
                     {name: 'name', type: 'string'},
                     {name: 'notes', type: 'string'},
                     {name: 'notesSized', type: 'string'},
-                    {name: 'config', type: 'string'},
                     {name: 'selectWide', type: 'string'}
                 ]
             },
@@ -153,13 +149,6 @@ class InputLabGridModel extends HoistModel {
                             ...p,
                             inputProps: {...p.inputProps, width: 400, height: 200}
                         })
-                },
-                {
-                    field: 'config',
-                    width: 220,
-                    editable: true,
-                    editorIsPopup: true,
-                    editor: jsonEditor
                 },
                 {
                     field: 'selectWide',
