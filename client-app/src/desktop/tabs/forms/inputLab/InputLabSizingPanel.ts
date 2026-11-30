@@ -176,6 +176,9 @@ const hboxRow =
             hbox({...p, alignItems: 'center', style: {...p.style, gap: 6}})
         );
 
+/** Toolbars and panel headers: CodeInput is not a supported input there. */
+const ROW_INPUTS = INPUT_IDS.filter(id => id !== 'codeInput');
+
 const SHRINK_INPUTS: InputId[] = ['select', 'picker', 'textInput', 'dateInput'];
 
 const CONTEXTS: ContextSpec[] = [
@@ -192,12 +195,14 @@ const CONTEXTS: ContextSpec[] = [
     {
         id: 'tbar',
         note: 'standard toolbar 600px, beside a label',
+        inputs: ROW_INPUTS,
         render: (_m, id) =>
             host({width: 600}, toolbar({items: [label(), input('tbar', id), goButton()]}))
     },
     {
         id: 'tbar-compact',
         note: 'compact toolbar 600px, beside a label',
+        inputs: ROW_INPUTS,
         render: (_m, id) =>
             host(
                 {width: 600},
@@ -207,6 +212,7 @@ const CONTEXTS: ContextSpec[] = [
     {
         id: 'header',
         note: 'panel headerItems, 600px panel',
+        inputs: ROW_INPUTS,
         render: (_m, id) =>
             host(
                 {width: 600},
