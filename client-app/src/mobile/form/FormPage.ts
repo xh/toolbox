@@ -91,6 +91,8 @@ const formDemo = hoistCmp.factory<FormPageModel>(({model}) => {
     const {minimal, commitOnChange, requiredMarkers, density} = model;
     return panel({
         scrollable: true,
+        // Pad the content box, which scrolls, so the scrollbar sits at the screen edge.
+        contentBoxProps: {padding: true},
         className: `tb-form-page tb-form-page--${density}`,
         children: form({
             fieldDefaults: {
