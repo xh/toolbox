@@ -71,9 +71,9 @@ export default [
         test: d => !isMobile(d) && NATURAL.test(where(d)) && WIDTH.test(d.path)
     },
     {
-        name: '9. Large GroupingChooser: stays 38px; font 1.2em -> 15.6px (same at a 13px parent), insets 16px -> 10px',
+        name: '9. Large triggers: stay 38px; font 1.2em -> 15.6px (same at a 13px parent), insets from the large button padding to 10px',
         test: d =>
-            /groupingChooser|grouping-chooser/i.test(where(d)) &&
+            TRIGGER.test(where(d)) &&
             /large/i.test(where(d)) &&
             (FONT.test(d.path) || INSET.test(d.path) || WIDTH.test(d.path))
     },
@@ -104,11 +104,13 @@ export default [
         test: d => /^d-login-/.test(d.variant) && (GEOM(d.path) || /^text\.fontSize$/.test(d.path))
     },
     {
+        // Triggers already honor `size` in compact and large (phase7-ref2), so items 3, 4, 7 and
+        // 9 cover their cells. Every other input ignores `size` until PR 7.
         name: '14. New lab coverage: explicit compact and large cells, and standard in a compact bar, take their size',
         test: d =>
             /^(d-lab|i-d-inputLab|f-lab)/.test(d.variant) &&
             /\.(sizeCompact|sizeLarge|compactStd)\./.test(d.rawId) &&
-            !/^(picker|pickerClear|pickerMany|iconPicker|groupingChooser|groupingChooserIcon|dateRangePicker|dateRangePickerSteps)\.sizeCompact\./.test(
+            !/^(picker|pickerClear|pickerMany|iconPicker|groupingChooser|groupingChooserIcon|dateRangePicker|dateRangePickerSteps)\.(sizeCompact|sizeLarge)\./.test(
                 d.rawId
             )
     },
