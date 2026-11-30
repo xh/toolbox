@@ -38,6 +38,8 @@ import {iconPickerPanel} from './tabs/forms/inputs/IconPickerPanel';
 import {inputLabPanel} from './tabs/forms/inputLab/InputLabPanel';
 import {inputLabHostsPanel} from './tabs/forms/inputLab/InputLabHostsPanel';
 import {inputLabSizingPanel} from './tabs/forms/inputLab/InputLabSizingPanel';
+import {inputLabGridPanel} from './tabs/forms/inputLab/InputLabGridPanel';
+import {inputLabFormsPanel} from './tabs/forms/inputLab/InputLabFormsPanel';
 import {intentInputPanel} from './tabs/forms/inputs/IntentInputPanel';
 import {leftRightChooserPanel} from './tabs/components/choosers/LeftRightChooserPanel';
 import {numberInputPanel} from './tabs/forms/inputs/NumberInputPanel';
@@ -331,7 +333,9 @@ export class AppModel extends BaseAppModel {
                             {name: 'codeInputs', path: '/codeInputs'},
                             {name: 'inputLab', path: '/inputLab'},
                             {name: 'inputLabHosts', path: '/inputLabHosts'},
-                            {name: 'inputLabSizing', path: '/inputLabSizing'}
+                            {name: 'inputLabSizing', path: '/inputLabSizing'},
+                            {name: 'inputLabGrid', path: '/inputLabGrid'},
+                            {name: 'inputLabForms', path: '/inputLabForms'}
                         ]
                     },
                     {
@@ -620,6 +624,16 @@ export class AppModel extends BaseAppModel {
                                 id: 'inputLabSizing',
                                 excludeFromSwitcher: true,
                                 content: inputLabSizingPanel
+                            },
+                            {
+                                id: 'inputLabGrid',
+                                excludeFromSwitcher: true,
+                                content: inputLabGridPanel
+                            },
+                            {
+                                id: 'inputLabForms',
+                                excludeFromSwitcher: true,
+                                content: inputLabFormsPanel
                             }
                         ].map(it => ({...it, group: 'inputs'}))
                     ]
