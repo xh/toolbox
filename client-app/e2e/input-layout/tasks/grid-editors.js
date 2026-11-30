@@ -74,7 +74,9 @@ async () => {
                     radius: bcs.borderRadius
                 },
                 control: isControl || undefined,
-                focused: root.contains(document.activeElement) || undefined
+                focused: root.contains(document.activeElement) || undefined,
+                // The grid's focused cell: its editor fills the cell, the others sit inset.
+                cellFocused: cell.classList.contains('ag-cell-focus') || undefined
             };
             if (!isControl) {
                 // Editor text: a native field's value, else the first text node (Select).

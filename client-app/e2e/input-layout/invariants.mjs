@@ -38,7 +38,12 @@ const KNOWN = [
         /^d:(picker|pickerClear|pickerMany|iconPicker)\.compact /,
         'compact toolbar override, PR 7'
     ],
-    ['5', /\(compact\)/, 'compact toolbar override, PR 7']
+    ['5', /\(compact\)/, 'compact toolbar override, PR 7'],
+    [
+        '13b',
+        /\.amount: text end \+2px/,
+        'Number editor text sits 2px in from the cell text, predates PR 5'
+    ]
 ];
 
 /** Accepted exceptions to the box metrics, as [row pattern, metric, reason]. */
@@ -215,8 +220,10 @@ const edgeRows = [];
  */
 const ringOf = b => {
     if (!b) return null;
-    const o = String(b.outline).match(/^([\d.]+)px solid (.+) -([\d.]+)px$/);
-    if (o && o[1] === o[3]) return `${o[1]}px ${o[2]}`;
+    const o = String(b.outline).match(/^([\d.]+)px solid (.+) (-?[\d.]+)px$/);
+    if (o && +o[3] === -o[1]) return `${o[1]}px ${o[2]}`;
+    // An outline drawn outside the box (positive offset) is a different ring.
+    if (o) return `${o[1]}px ${o[2]} outside +${o[3]}px`;
     let best = null;
     for (const sh of String(b.boxShadow).split(/,(?![^(]*\))/)) {
         const m = sh.trim().match(/^(.+?) 0px 0px 0px ([\d.]+)px inset$/);
@@ -399,7 +406,8 @@ for (const theme of ['light', 'dark']) {
             );
         if (r.clip)
             gridClip.push(`${tag}: "${r.clip.value}" needs ${r.clip.need}px, has ${r.clip.have}px`);
-        if (r.control || !r.text || !r.ref) continue;
+        // Clipped values scroll inside their field, so their text position says nothing.
+        if (r.control || !r.text || !r.ref || r.clip) continue;
         const right = /right|end/.test(r.ref.align);
         const dx = right ? r.text.endX - r.ref.endX : r.text.x - r.ref.x;
         if (Math.abs(dx) > 1)
@@ -411,15 +419,26 @@ for (const theme of ['light', 'dark']) {
             gridText.push(
                 `${tag}: text center ${dy > 0 ? '+' : ''}${Math.round(dy * 100) / 100}px from the cell text`
             );
-        // Reference: the Text editor. The capture parks focus in the Number editor.
-        const mode = key.split('.')[0],
-            ref = recs[`${mode}.name`];
-        if (!ref || key === `${mode}.name` || r.focused || ref.focused) continue;
-        for (const k of ['topGap', 'bottomGap', 'leftGap', 'rightGap'])
-            if (!near(r.box[k], ref.box[k], 0.5))
-                gridSpec.push(`${tag}: ${k} ${r.box[k]}, Text editor ${ref.box[k]}`);
-        if (edgeOf(r.box) !== edgeOf(ref.box))
-            gridSpec.push(`${tag}: edge ${edgeOf(r.box)}, Text editor ${edgeOf(ref.box)}`);
+    }
+    // Shared spec: the most common inset and edge among the editors in each mode, leaving out the
+    // focused editor and the grid's focused cell (whose editor fills the cell by design).
+    const byMode = new Map();
+    for (const [key, r] of Object.entries(recs)) {
+        const inFocusedCell = r.cellFocused ?? /\.name$/.test(key);
+        if (r.control || r.focused || inFocusedCell) continue;
+        const mode = key.split('.')[0];
+        if (!byMode.has(mode)) byMode.set(mode, []);
+        byMode.get(mode).push([key, r]);
+    }
+    const specOf = r =>
+        `insets ${r.box.topGap}/${r.box.rightGap}/${r.box.bottomGap}/${r.box.leftGap}, ${edgeOf(r.box)}`;
+    for (const [, list] of byMode) {
+        const counts = new Map();
+        list.forEach(([, r]) => counts.set(specOf(r), (counts.get(specOf(r)) ?? 0) + 1));
+        const common = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+        for (const [key, r] of list)
+            if (specOf(r) !== common)
+                gridSpec.push(`${theme} ${key}: ${specOf(r)}; most editors: ${common}`);
     }
 }
 section('13a', 'check', 'Grid editors fill the cell height', gridFill);
@@ -432,7 +451,7 @@ section(
 section(
     '13c',
     'check',
-    'Grid editors share the Text editor insets and edge, per mode (focused editor excluded)',
+    'Grid editors share one inset and edge per mode (most common spec; focused cell excluded)',
     gridSpec
 );
 section('13d', 'advisory', 'Grid editor values fit their column', gridClip);
