@@ -62,7 +62,9 @@ interface RowSpec {
 
 // Mobile RadioInput arrives with the shared Control (input-layout phase 4). Look it up at runtime
 // so the lab still loads on earlier Hoist builds - the row is skipped when it is missing.
-const mobileRadioInput = (mobileInputs as Record<string, any>).radioInput;
+// The key is computed: the bundler checks static namespace member access and would fail the build.
+const RADIO_INPUT_KEY = ['radio', 'Input'].join('');
+const mobileRadioInput = (mobileInputs as Record<string, any>)[RADIO_INPUT_KEY];
 
 /** Control extras: unchecked, disabled unchecked, and a label on each side. */
 const CONTROL_EXTRA = {

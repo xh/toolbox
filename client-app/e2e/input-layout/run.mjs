@@ -159,7 +159,20 @@ const goto = async (page, path) => {
         null,
         {timeout: 60000}
     );
+    await assertBuildOk(page);
 };
+
+// The dev server shows its build-error overlay over a stale bundle. Measuring through it silently
+// records rest states for every hover (the overlay takes the pointer), so stop instead.
+async function assertBuildOk(page) {
+    const err = await page.evaluate(() => {
+        const o = document.querySelector('rsbuild-error-overlay, #rsbuild-error-overlay');
+        return o
+            ? (o.shadowRoot?.textContent || o.textContent || 'build error').slice(0, 300)
+            : null;
+    });
+    if (err) throw new Error(`dev server build is failing - fix it before measuring: ${err}`);
+}
 const reload = async page => {
     await page.reload({waitUntil: 'domcontentloaded'});
     await page.waitForFunction(() => window.XH?.appState === 'RUNNING', null, {timeout: 60000});
@@ -194,12 +207,20 @@ async function act(page, r) {
 async function plan(page, taskName, file, variant, {doReload = true} = {}) {
     if (doReload) await reload(page);
     let r = await task(page, taskName);
-    let steps = 0;
+    let steps = 0,
+        missed = 0;
     while (!r.done) {
         if (r.error) throw new Error(`${taskName}: ${r.error}`);
+        const action = r.action,
+            parked = r.sub === 'park';
         await act(page, r);
         r = await ev(page, 'IL.next()');
         steps++;
+        if (action === 'hover' && !parked && r.last?.hover === false) missed++;
+    }
+    // A hover that misses its target means something covers the page (eg. an error overlay).
+    if (missed > steps * 0.1) {
+        throw new Error(`${taskName}: ${missed} of ${steps} hovers did not land on their target`);
     }
     save(
         `${file}.json`,
