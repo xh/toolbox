@@ -1,6 +1,7 @@
+import {button} from '@xh/hoist/cmp/button';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
-import {div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {div, hbox, span, table, tbody, td, tr, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {
@@ -52,7 +53,7 @@ export const inputLabSizingPanel = hoistCmp.factory({
                             div({className: 'tb-input-lab__cell-label', children: c.note}),
                             div({
                                 className: 'tb-input-lab__density',
-                                children: INPUT_IDS.map(id => c.render(model, id))
+                                children: (c.inputs ?? INPUT_IDS).map(id => c.render(model, id))
                             })
                         ]
                     })
@@ -154,12 +155,17 @@ const host = (style: CSSProperties, children: ReactNode, factory = div) =>
 
 const label = () => span({className: 'tb-sz-label', children: 'Label'});
 
+/** A text button beside a toolbar input, for the toolbar height and text-center invariant. */
+const goButton = () => button({text: 'Go', outlined: true});
+
 //------------------
 // Contexts
 //------------------
 interface ContextSpec {
     id: string;
     note: string;
+    /** The inputs this context holds, if not all of them. */
+    inputs?: InputId[];
     render: (m: InputLabSizingModel, id: InputId) => ReactElement;
 }
 
@@ -169,6 +175,8 @@ const hboxRow =
         host({width: 520}, [label(), input(ctx, id, props)], p =>
             hbox({...p, alignItems: 'center', style: {...p.style, gap: 6}})
         );
+
+const SHRINK_INPUTS: InputId[] = ['select', 'picker', 'textInput', 'dateInput'];
 
 const CONTEXTS: ContextSpec[] = [
     {
@@ -184,7 +192,8 @@ const CONTEXTS: ContextSpec[] = [
     {
         id: 'tbar',
         note: 'standard toolbar 600px, beside a label',
-        render: (_m, id) => host({width: 600}, toolbar({items: [label(), input('tbar', id)]}))
+        render: (_m, id) =>
+            host({width: 600}, toolbar({items: [label(), input('tbar', id), goButton()]}))
     },
     {
         id: 'tbar-compact',
@@ -192,7 +201,7 @@ const CONTEXTS: ContextSpec[] = [
         render: (_m, id) =>
             host(
                 {width: 600},
-                toolbar({compact: true, items: [label(), input('tbar-compact', id)]})
+                toolbar({compact: true, items: [label(), input('tbar-compact', id), goButton()]})
             )
     },
     {
@@ -242,6 +251,75 @@ const CONTEXTS: ContextSpec[] = [
                 input('running-text', id),
                 ' more text.'
             ])
+    },
+    // Shrink-to-fit parents, where a fill input takes its intrinsic width.
+    {
+        id: 'ff-hbox',
+        note: 'FormField with no width, in an hbox 520px',
+        inputs: SHRINK_INPUTS,
+        render: (m, id) =>
+            host({width: 520}, field(m, 'ff-hbox', input('ff-hbox', id)), p =>
+                hbox({...p, alignItems: 'center'})
+            )
+    },
+    {
+        id: 'div-hbox',
+        note: 'input in an unsized div, in an hbox 520px beside a label',
+        inputs: SHRINK_INPUTS,
+        render: (_m, id) =>
+            host({width: 520}, [label(), div(input('div-hbox', id))], p =>
+                hbox({...p, alignItems: 'center', style: {...p.style, gap: 6}})
+            )
+    },
+    {
+        id: 'inline-flex',
+        note: 'inline-flex parent with no width, in a 520px block',
+        inputs: SHRINK_INPUTS,
+        render: (_m, id) =>
+            div({
+                style: {width: 520},
+                children: host({display: 'inline-flex'}, input('inline-flex', id))
+            })
+    },
+    {
+        id: 'table-cell',
+        note: 'auto-width table cell, beside a text cell',
+        inputs: SHRINK_INPUTS,
+        render: (_m, id) =>
+            table(tbody(tr(host({}, input('table-cell', id), td), td('Second column'))))
+    },
+    // Minimal FormFields, from the PR 5 review.
+    {
+        id: 'ff-minimal-tbar',
+        note: 'minimal FormField width: 150 in a standard toolbar 600px',
+        inputs: ['select', 'textInput'],
+        render: (m, id) =>
+            host(
+                {width: 600},
+                toolbar({
+                    items: [
+                        label(),
+                        field(m, 'ff-minimal-tbar', input('ff-minimal-tbar', id), {
+                            minimal: true,
+                            width: 150
+                        }),
+                        goButton()
+                    ]
+                })
+            )
+    },
+    {
+        id: 'ff-minimal-tall',
+        note: 'minimal FormField height: 300, in a 400px block',
+        inputs: ['textArea', 'codeInput'],
+        render: (m, id) =>
+            host(
+                {width: 400},
+                field(m, 'ff-minimal-tall', input('ff-minimal-tall', id), {
+                    minimal: true,
+                    height: 300
+                })
+            )
     },
     {id: 'width-120', note: 'hbox 520px, width: 120', render: hboxRow('width-120', {width: 120})},
     {id: 'flex-1', note: 'hbox 520px, flex: 1', render: hboxRow('flex-1', {flex: 1})},
