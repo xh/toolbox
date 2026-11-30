@@ -2,7 +2,7 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {ButtonGroupInputProps} from '@xh/hoist/desktop/cmp/input';
 import {buttonGroupInput, intentInput, switchInput} from '@xh/hoist/desktop/cmp/input';
@@ -64,7 +64,7 @@ export const buttonGroupInputPanel = hoistCmp.factory({
                     notes: 'This example.'
                 },
                 {url: '$HR/desktop/cmp/input/ButtonGroupInput.ts', notes: 'Hoist component.'},
-                {url: '$HR/desktop/cmp/button/Button.ts', notes: 'Child button props.'},
+                {url: '$HR/cmp/button/Button.ts', notes: 'Child button props.'},
                 {
                     url: '$HR/cmp/input/HoistInputModel.ts',
                     notes: 'Base class shared by all Hoist inputs.'

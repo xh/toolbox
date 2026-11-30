@@ -1,8 +1,8 @@
-import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, separator, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import classNames from 'classnames';
 import type {ReactElement} from 'react';
 import type {NavBladeGroup} from './NavBladeModel';
@@ -76,7 +76,7 @@ const bladeNav = hoistCmp.factory<NavBladeModel>({
                     active: model.isRouteActive(model.docsRoute),
                     onClick: () => model.navigateTo(model.docsRoute)
                 }),
-                div({className: 'tb-nav-blade__rule'}),
+                separator({className: 'tb-nav-blade__rule'}),
                 ...model.groups.map(group => navGroup({model, group}))
             ]
         });

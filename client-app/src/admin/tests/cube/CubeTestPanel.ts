@@ -9,7 +9,8 @@ import {Icon} from '@xh/hoist/icon';
 import {CubeTestModel, PIVOT_MEASURES} from './CubeTestModel';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {diagnosticsPanel} from './DiagnosticsPanel';
-import {colChooserButton, button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import './CubeTestPanel.scss';
 
 export const CubeTestPanel = hoistCmp({

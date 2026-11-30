@@ -3,7 +3,7 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {DateInputProps} from '@xh/hoist/desktop/cmp/input';
-import {dateInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, iconPicker, select, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -71,7 +71,7 @@ export const dateInputPanel = hoistCmp.factory({
                 wrapperOption({
                     label: 'Left icon',
                     propName: 'DateInputProps.leftIcon',
-                    control: switchInput({bind: 'pgLeftIcon'})
+                    control: iconPicker({bind: 'pgLeftIcon', valueField: 'name', width: 120})
                 }),
                 wrapperOption({
                     label: 'Time precision',
@@ -94,22 +94,20 @@ export const dateInputPanel = hoistCmp.factory({
                 config: fmtDemoConfig<DateInputProps>('dateInput', {
                     bind: 'value',
                     enableClear: model.pgEnableClear || undefined,
-                    leftIcon: model.pgLeftIcon ? raw('Icon.calendar()') : undefined,
+                    leftIcon: model.pgLeftIcon ? raw(`Icon.${model.pgLeftIcon}()`) : undefined,
                     timePrecision:
                         model.pgTimePrecision === 'none' ? undefined : model.pgTimePrecision,
                     showActionsBar: model.pgActionsBar || undefined,
-                    ...ambientSnippetProps,
-                    width: '100%'
+                    ...ambientSnippetProps
                 }),
                 value: model.playground,
                 children: dateInput({
                     bind: 'playground',
                     ...ambientProps,
                     enableClear: model.pgEnableClear,
-                    leftIcon: model.pgLeftIcon ? Icon.calendar() : null,
+                    leftIcon: model.pgLeftIcon ? Icon.get(model.pgLeftIcon) : null,
                     timePrecision: model.pgTimePrecision === 'none' ? null : model.pgTimePrecision,
-                    showActionsBar: model.pgActionsBar,
-                    width: '100%'
+                    showActionsBar: model.pgActionsBar
                 })
             }),
             variants: [
@@ -239,7 +237,8 @@ const SEEDS = {
 class DateInputPanelModel extends InputDemoModel {
     // Playground props
     @bindable accessor pgEnableClear = true;
-    @bindable accessor pgLeftIcon = false;
+    /** `Icon` name for the left icon - rendered with `Icon.get()`, shown as a call in the snippet. */
+    @bindable accessor pgLeftIcon: string = null;
     @bindable accessor pgTimePrecision: 'none' | 'minute' | 'second' = 'none';
     @bindable accessor pgActionsBar = false;
 

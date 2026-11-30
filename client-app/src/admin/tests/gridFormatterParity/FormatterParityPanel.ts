@@ -1,7 +1,7 @@
 import {grid} from '@xh/hoist/cmp/grid';
 import {div, filler, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {select} from '@xh/hoist/desktop/cmp/input';
 import type {PanelBannerSpec} from '@xh/hoist/desktop/cmp/panel';
 import {panel} from '@xh/hoist/desktop/cmp/panel';

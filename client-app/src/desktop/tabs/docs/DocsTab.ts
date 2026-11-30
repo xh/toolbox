@@ -3,14 +3,12 @@ import {clipboardMenuItem} from '@xh/hoist/cmp/clipboard';
 import {grid} from '@xh/hoist/cmp/grid';
 import {div, filler, hbox, hframe, hspacer, placeholder, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, uses, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button, menuButton} from '@xh/hoist/cmp/button';
 import {dockContainer} from '@xh/hoist/desktop/cmp/dock';
 import {textArea, textInput} from '@xh/hoist/desktop/cmp/input';
-import {menuButton} from '@xh/hoist/desktop/cmp/menu';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {tooltip} from '@xh/hoist/kit/blueprint';
 import {pluralize} from '@xh/hoist/utils/js';
 import {useEffect, useRef} from 'react';
 import {docContent} from '../../../core/docs/DocContent';
@@ -90,15 +88,15 @@ const contentPanel = hoistCmp.factory<DocsPanelModel>({
             tbar: toolbar({
                 className: 'tb-docs__content-toolbar',
                 children: [
-                    tooltip({
-                        content: searchTooltip(),
-                        hoverOpenDelay: 500,
-                        placement: 'bottom',
-                        children: button({
-                            icon: Icon.search(),
-                            minimal: true,
-                            onClick: () => model.enterSearchMode()
-                        })
+                    button({
+                        icon: Icon.search(),
+                        minimal: true,
+                        tooltip: {
+                            content: searchTooltip(),
+                            hoverOpenDelay: 500,
+                            position: 'bottom'
+                        },
+                        onClick: () => model.enterSearchMode()
                     }),
                     breadcrumb(),
                     filler(),
@@ -191,15 +189,15 @@ const searchPanel = hoistCmp.factory<DocsPanelModel>({
             tbar: toolbar({
                 className: 'tb-docs__content-toolbar',
                 children: [
-                    tooltip({
-                        content: searchTooltip('Back to document'),
-                        hoverOpenDelay: 400,
-                        placement: 'bottom',
-                        children: button({
-                            icon: Icon.arrowLeft(),
-                            minimal: true,
-                            onClick: () => model.exitSearchMode()
-                        })
+                    button({
+                        icon: Icon.arrowLeft(),
+                        minimal: true,
+                        tooltip: {
+                            content: searchTooltip('Back to document'),
+                            hoverOpenDelay: 400,
+                            position: 'bottom'
+                        },
+                        onClick: () => model.exitSearchMode()
                     }),
                     textInput({
                         bind: 'searchQuery',
@@ -401,11 +399,10 @@ function searchTooltip(label: string = 'Search documentation') {
             label,
             hspacer(),
             span({
-                className: 'bp6-key-combo',
-                style: {display: 'inline-flex'},
+                className: 'xh-key-combo',
                 children: [
-                    span({className: 'bp6-key', children: 'Shift'}),
-                    span({className: 'bp6-key', children: 'S'})
+                    span({className: 'xh-key', children: 'Shift'}),
+                    span({className: 'xh-key', children: 'S'})
                 ]
             })
         ]

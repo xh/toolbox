@@ -1,6 +1,6 @@
 import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {textArea} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
@@ -32,17 +32,17 @@ const ratingPrompt = hoistCmp.factory<FeedbackWidgetModel>({
                     className: 'tb-feedback__ratings',
                     children: [
                         button({
-                            icon: faceFrownIcon({size: '2x'}),
+                            icon: faceFrownIcon({size: '2x', intent: 'danger'}),
                             tooltip: 'Not really',
                             onClick: () => model.setRating('negative')
                         }),
                         button({
-                            icon: faceMehIcon({size: '2x'}),
+                            icon: faceMehIcon({size: '2x', intent: 'warning'}),
                             tooltip: "It's OK",
                             onClick: () => model.setRating('neutral')
                         }),
                         button({
-                            icon: faceSmileIcon({size: '2x'}),
+                            icon: faceSmileIcon({size: '2x', intent: 'success'}),
                             tooltip: 'Yes!',
                             onClick: () => model.setRating('positive')
                         })

@@ -67,6 +67,7 @@ export const PREFIX_LABELS: Partial<Record<HoistIconPrefix, string>> = {
  * Default design - matches `FAVICON_PRESETS[0]` ('Hoist Classic'), inlined here to keep this module
  * free of an import cycle with `Presets.ts`.
  */
+// Favicon colors are demo data, not app UI, so they stay fixed. #f7931c is the XH brand color.
 export const DEFAULT_SPEC: FaviconSpec = Object.freeze({
     iconName: 'rocket',
     prefix: 'fas',

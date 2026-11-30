@@ -21,10 +21,11 @@ export const homePage = hoistCmp.factory({
         return panel({
             className: 'tb-home',
             children: div({
-                className: 'tb-home__frame',
+                // The tile sits on the frame, not the scrolling stack, so it stays put as cards scroll.
+                className: 'tb-home__frame xh-tiled-bg',
                 children: [
                     div({
-                        className: 'tb-home__stack xh-tiled-bg',
+                        className: 'tb-home__stack',
                         children: isEmpty(model.dashboardWidgets) ? emptyState() : stack({model})
                     }),
                     manageWidgetsSheet()

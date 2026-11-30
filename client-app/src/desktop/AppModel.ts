@@ -23,6 +23,7 @@ import {lineChartPanel} from './tabs/components/charts/LineChartPanel';
 import {ohlcChartPanel} from './tabs/components/charts/OHLCChartPanel';
 import {simpleTreeMapPanel} from './tabs/components/charts/SimpleTreeMapPanel';
 import {splitTreeMapPanel} from './tabs/components/charts/SplitTreeMapPanel';
+import {chatKitRoutes, chatKitTab} from './tabs/chatkit/ChatKitTab';
 import {docsTab} from './tabs/docs/DocsTab';
 import {examplesTab} from './tabs/examples/ExamplesTab';
 import {buttonGroupInputPanel} from './tabs/forms/inputs/ButtonGroupInputPanel';
@@ -101,6 +102,8 @@ import {statCardPanel} from './tabs/components/general/StatCardPanel';
 import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
 import {relativeTimestampPanel} from './tabs/components/general/relativetimestamp/RelativeTimestampPanel';
 import {simpleRoutingPanel} from './tabs/system/routing/SimpleRoutingPanel';
+import {themePanel} from './tabs/system/theme/ThemePanel';
+import {ThemeTintModel} from './tabs/system/theme/ThemeTintModel';
 import {bannerPanel} from './tabs/layout/panels/BannerPanel';
 import {basicPanel} from './tabs/layout/panels/BasicPanel';
 import {loadingIndicatorPanel} from './tabs/layout/panels/LoadingIndicatorPanel';
@@ -118,6 +121,10 @@ import {githubIcon} from '../core/Icons';
 export class AppModel extends BaseAppModel {
     /** Singleton instance reference - installed by XH upon init. */
     static instance: AppModel;
+
+    /** Theme seed adjustments from the System > Theme demo, applied app-wide. */
+    @managed
+    themeTintModel = new ThemeTintModel();
 
     @managed
     tabModel: TabContainerModel = this.createTabContainerModel();
@@ -373,9 +380,11 @@ export class AppModel extends BaseAppModel {
                                 path: '/simpleRouting',
                                 children: [{name: 'recordId', path: '/:recordId'}]
                             },
+                            {name: 'theme', path: '/theme'},
                             {name: 'toast', path: '/toast'}
                         ]
                     },
+                    chatKitRoutes(),
                     {
                         name: 'docs',
                         path: '/docs',
@@ -680,6 +689,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'jsx', title: 'Factories vs. JSX', content: jsxPanel},
                             {id: 'inspector', content: inspectorPanel},
                             {id: 'simpleRouting', content: simpleRoutingPanel},
+                            {id: 'theme', content: themePanel},
                             {
                                 id: 'updatesIdle',
                                 title: 'Updates & Idle',
@@ -698,6 +708,7 @@ export class AppModel extends BaseAppModel {
                     ]
                 }
             },
+            chatKitTab(switcher),
             {id: 'docs', icon: Icon.book(), content: docsTab},
             {id: 'examples', title: 'Example Apps', icon: Icon.boxFull(), content: examplesTab}
         ];

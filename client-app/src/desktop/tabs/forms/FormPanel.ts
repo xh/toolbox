@@ -1,7 +1,7 @@
 import {form, formFieldSet} from '@xh/hoist/cmp/form';
 import {box, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {
     checkbox,
@@ -335,7 +335,7 @@ const bbar = hoistCmp.factory<FormPanelModel>(({model}) =>
     toolbar(
         button({
             text: 'Reset',
-            icon: Icon.reset({className: 'xh-red'}),
+            icon: Icon.reset({intent: 'danger'}),
             onClick: () => model.reset(),
             disabled: !model.formModel.isDirty
         }),

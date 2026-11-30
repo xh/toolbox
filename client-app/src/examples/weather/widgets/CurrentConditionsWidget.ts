@@ -93,7 +93,7 @@ class CurrentConditionsModel extends HoistModel {
                         outerRadius: '100%',
                         shape: 'arc',
                         borderWidth: 0,
-                        backgroundColor: '#eeeeee'
+                        backgroundColor: 'var(--xh-neutral-4)'
                     }
                 },
                 yAxis: {
@@ -107,6 +107,8 @@ class CurrentConditionsModel extends HoistModel {
                         y: 16,
                         style: {fontSize: '12px'}
                     },
+                    // Heat scale from cold to hot: the color is the data. The middle stop is the
+                    // XH brand color.
                     stops: [
                         [0.15, '#2196F3'],
                         [0.4, '#f7931c'],
