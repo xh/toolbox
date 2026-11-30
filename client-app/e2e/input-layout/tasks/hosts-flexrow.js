@@ -11,7 +11,9 @@ async () => {
         const id = row.getAttribute('data-testid').slice(7),
             rr = row.getBoundingClientRect(),
             btn = row.querySelector(`[data-testid="il-rowbtn:${id}"]`)?.getBoundingClientRect(),
-            inp = row.querySelector('[data-testid^="il:"]')?.getBoundingClientRect();
+            // The input root: the testId may sit on an inner element (TextInput's native field).
+            tid = row.querySelector(`[data-testid="il:${id}"]`),
+            inp = (tid?.closest('.xh-input') ?? tid)?.getBoundingClientRect();
         inputs[id] = {
             rowW: r2(rr.width),
             inputW: r2(inp?.width ?? 0),
