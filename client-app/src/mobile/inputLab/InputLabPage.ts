@@ -3,6 +3,7 @@ import type {RuleLike} from '@xh/hoist/data';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/mobile/cmp/form';
+import * as mobileInputs from '@xh/hoist/mobile/cmp/input';
 import {
     checkbox,
     dateInput,
@@ -55,7 +56,21 @@ interface RowSpec {
     value: any;
     empty?: boolean;
     render: (p: Record<string, any>) => ReactElement;
+    /** Extra states with their props, merged over the cell's own (eg. a value or labelSide). */
+    extra?: Record<string, Record<string, any>>;
 }
+
+// Mobile RadioInput arrives with the shared Control (input-layout phase 4). Look it up at runtime
+// so the lab still loads on earlier Hoist builds - the row is skipped when it is missing.
+const mobileRadioInput = (mobileInputs as Record<string, any>).radioInput;
+
+/** Control extras: unchecked, disabled unchecked, and a label on each side. */
+const CONTROL_EXTRA = {
+    unchecked: {value: false},
+    disabledUnchecked: {value: false, disabled: true},
+    labelRight: {label: 'Label', labelSide: 'right'},
+    labelLeft: {label: 'Label', labelSide: 'left'}
+};
 
 const OPTIONS = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
 
@@ -89,12 +104,26 @@ const ROWS: RowSpec[] = [
         empty: true,
         render: p => select({...p, options: OPTIONS, enableFilter: true})
     },
-    {id: 'checkbox', value: true, render: p => checkbox(p)},
-    {id: 'switchInput', value: true, render: p => switchInput(p)}
+    {id: 'checkbox', value: true, extra: CONTROL_EXTRA, render: p => checkbox(p)},
+    {id: 'switchInput', value: true, extra: CONTROL_EXTRA, render: p => switchInput(p)},
+    ...(mobileRadioInput
+        ? [
+              {
+                  id: 'radioInput',
+                  value: 'a',
+                  extra: {
+                      unchecked: {value: null},
+                      disabledUnchecked: {value: null, disabled: true},
+                      labelLeft: {labelSide: 'left'}
+                  },
+                  render: p => mobileRadioInput({...p, options: ['a', 'b']})
+              }
+          ]
+        : [])
 ];
 
 function statesFor(row: RowSpec): string[] {
-    return STATES.filter(s => s !== 'empty' || row.empty);
+    return [...STATES.filter(s => s !== 'empty' || row.empty), ...Object.keys(row.extra ?? {})];
 }
 
 const cell = hoistCmp.factory<{model: InputLabPageModel; row: RowSpec; state: string}>({
@@ -116,6 +145,7 @@ const cell = hoistCmp.factory<{model: InputLabPageModel; row: RowSpec; state: st
             } else {
                 p.value = row.value;
             }
+            Object.assign(p, row.extra?.[state]);
             item = row.render(p);
         }
 

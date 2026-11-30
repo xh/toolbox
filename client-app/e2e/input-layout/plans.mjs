@@ -160,6 +160,53 @@ export const KBD_PLANS = {
                 target: 'radioInput.std.rest'
             },
             {label: 'radio.space', key: 'Space', target: 'radioInput.std.rest'},
+            // Controls: Space on unchecked controls, arrows within a radio group, label clicks.
+            {
+                label: 'checkbox.unchecked.space',
+                focus: 'checkbox.std.unchecked',
+                key: 'Space',
+                target: 'checkbox.std.unchecked'
+            },
+            {
+                label: 'checkbox.indeterminate.space',
+                focus: 'checkbox.std.indeterminate',
+                key: 'Space',
+                target: 'checkbox.std.indeterminate'
+            },
+            {
+                label: 'switch.unchecked.space',
+                focus: 'switchInput.std.unchecked',
+                key: 'Space',
+                target: 'switchInput.std.unchecked'
+            },
+            {
+                label: 'radio.arrows.right',
+                focus: 'radioInput.tbar.rest',
+                key: 'ArrowRight',
+                target: 'radioInput.tbar.rest'
+            },
+            {label: 'radio.arrows.left', key: 'ArrowLeft', target: 'radioInput.tbar.rest'},
+            {label: 'radio.arrows.down', key: 'ArrowDown', target: 'radioInput.tbar.rest'},
+            {label: 'radio.arrows.up', key: 'ArrowUp', target: 'radioInput.tbar.rest'},
+            {label: 'radio.arrows.tab', key: 'Tab'},
+            {
+                label: 'checkbox.labelClick',
+                probe: 'css:[data-il-id="checkbox.tbar.unchecked"] label',
+                click: true,
+                target: 'checkbox.tbar.unchecked'
+            },
+            {
+                label: 'switch.labelClick',
+                probe: 'css:[data-il-id="switchInput.tbar.unchecked"] label',
+                click: true,
+                target: 'switchInput.tbar.unchecked'
+            },
+            {
+                label: 'radio.labelClick',
+                probe: 'css:[data-il-id="radioInput.tbar.unchecked"] label:last-of-type',
+                click: true,
+                target: 'radioInput.tbar.unchecked'
+            },
             // Press-to-focus: a press on the icon area focuses the input, but not when the input
             // is disabled, and a press on an edge button keeps focus on the button.
             {

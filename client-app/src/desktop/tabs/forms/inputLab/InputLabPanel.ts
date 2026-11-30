@@ -104,6 +104,8 @@ interface RowSpec {
     sizeable?: boolean;
     /** Render only these states, in every density. */
     onlyStates?: string[];
+    /** Props for each extra state, merged over the cell's own (eg. a value or labelSide). */
+    extraProps?: Record<string, Record<string, any>>;
 }
 
 interface CellProps {
@@ -309,18 +311,45 @@ const ROWS: RowSpec[] = [
         id: 'checkbox',
         value: true,
         hoistInput: true,
+        extra: [
+            'unchecked',
+            'indeterminate',
+            'disabledUnchecked',
+            'labelLeft',
+            'labelLeftUnchecked'
+        ],
+        extraProps: {
+            unchecked: {value: false},
+            indeterminate: {value: null, displayUnsetState: true},
+            disabledUnchecked: {value: false, disabled: true},
+            labelLeft: {labelSide: 'left'},
+            labelLeftUnchecked: {value: false, labelSide: 'left'}
+        },
         render: p => checkbox({...p, label: 'Checkbox'})
     },
     {
         id: 'switchInput',
         value: true,
         hoistInput: true,
+        extra: ['unchecked', 'disabledUnchecked', 'labelLeft', 'labelLeftUnchecked'],
+        extraProps: {
+            unchecked: {value: false},
+            disabledUnchecked: {value: false, disabled: true},
+            labelLeft: {labelSide: 'left'},
+            labelLeftUnchecked: {value: false, labelSide: 'left'}
+        },
         render: p => switchInput({...p, label: 'Switch'})
     },
     {
         id: 'radioInput',
         value: 'a',
         hoistInput: true,
+        extra: ['unchecked', 'disabledUnchecked', 'labelLeft'],
+        extraProps: {
+            unchecked: {value: null},
+            disabledUnchecked: {value: null, disabled: true},
+            labelLeft: {labelSide: 'left'}
+        },
         render: p => radioInput({...p, inline: true, options: ['a', 'b']})
     }
 ];
@@ -366,6 +395,7 @@ const cell = hoistCmp.factory<{
         } else if (!SEVERITY_STATES.includes(state)) {
             p.value = row.value;
         }
+        Object.assign(p, row.extraProps?.[state]);
 
         let item: ReactElement;
         if (SEVERITY_STATES.includes(state)) {
