@@ -663,6 +663,84 @@ section(
 );
 section('14e', 'advisory', 'Grid harness: values fit their column', ghClip);
 
+// 15. Validation and disabled states (lab), per theme and platform: a state box keeps its rest
+// size and text position; every disabled box input shares one fill and one text color; a
+// focused state input rings in its state color.
+const stSize = [],
+    stDisabled = [],
+    stFocus = [];
+const colorOfRing = r =>
+    String(r)
+        .replace(/^[\d.]+px /, '')
+        .replace(/ outside .*$/, '');
+for (const [tag, f] of [
+    ['d light', 'i-d-inputLab.json'],
+    ['d dark', 'i-d-inputLab-dark.json'],
+    ['m light', 'i-m-inputLab.json']
+]) {
+    if (!has(f)) continue;
+    const {rest, focus, texts} = load(f);
+    const ri = rest?.inputs ?? {},
+        fi = focus?.inputs ?? {};
+    const fills = new Map(),
+        colors = new Map();
+    for (const [id, m] of Object.entries(ri)) {
+        const [row, d, state] = id.split('.');
+        if (m.mode === 'control' || !m.box) continue;
+        if (/^(invalid|warning|info)$/.test(state)) {
+            const r = ri[`${row}.${d}.rest`];
+            if (r?.box) {
+                const ins = x => x.text?.insetStart ?? x.glyphs?.insetStart;
+                if (!near(m.box.h, r.box.h))
+                    stSize.push(`${tag} ${id}: box h ${m.box.h}, rest ${r.box.h}`);
+                if (ins(m) != null && ins(r) != null && !near(ins(m), ins(r)))
+                    stSize.push(`${tag} ${id}: text inset ${ins(m)}, rest ${ins(r)}`);
+                for (const k of ['leftEdgeToIcon', 'rightEdgeToIcon'])
+                    if (
+                        m.edges?.[k] != null &&
+                        r.edges?.[k] != null &&
+                        !near(m.edges[k], r.edges[k])
+                    )
+                        stSize.push(`${tag} ${id}: ${k} ${m.edges[k]}, rest ${r.edges[k]}`);
+            }
+            if (fi[id]?.box) {
+                const edge = colorOfRing(ringOf(m.box)),
+                    ring = colorOfRing(ringOf(fi[id].box));
+                if (edge !== ring)
+                    stFocus.push(`${tag} ${id}: focus ring ${ring}, state edge ${edge}`);
+            }
+        }
+        if (state === 'disabled') {
+            const fill = m.layers?.length ? m.layers[0].background : m.box.background;
+            if (!fills.has(fill)) fills.set(fill, []);
+            fills.get(fill).push(`${row}.${d}`);
+            const t = texts?.[id];
+            if (t) {
+                const base = String(t.color).replace(/\s*\/\s*[\d.]+\)$/, ')');
+                const eff = `${base} @ ${Math.round(alphaOf(t.color) * t.opacity * 100) / 100}`;
+                if (!colors.has(eff)) colors.set(eff, []);
+                colors.get(eff).push(`${row}.${d}`);
+            }
+        }
+    }
+    for (const [label, map] of [
+        ['fill', fills],
+        ['text color', colors]
+    ])
+        if (map.size > 1)
+            stDisabled.push(
+                `${tag} disabled ${label}: ${[...map].map(([v, ids]) => `${v} (${ids.length}, eg. ${ids.slice(0, 3).join(', ')})`).join('; ')}`
+            );
+}
+section('15a', 'check', 'Validation states keep the rest box size and text position (lab)', stSize);
+section(
+    '15b',
+    'check',
+    'Disabled inputs share one fill and one text color per theme and platform (lab)',
+    stDisabled
+);
+section('15c', 'check', 'A focused validation-state input rings in its state color (lab)', stFocus);
+
 // 12. Advisory: value text clipped at the lab's default widths (narrow style cells excluded).
 const clipRows = [];
 for (const f of ['c-d-lab.json', 'c-m-inputLab.json'].filter(has)) {

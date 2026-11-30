@@ -18,8 +18,9 @@ async () => {
 
     const labMeasures = async () => {
         const rest = await IL.measure({page: location.pathname});
+        // Rest and validation-state cells: a state focus ring is checked against its edge.
         const ids = Object.keys(rest.inputs).filter(
-            id => /\.rest$/.test(id) && rest.inputs[id].box
+            id => /\.(rest|invalid|warning|info)$/.test(id) && rest.inputs[id].box
         );
         const focus = await IL.measureFocus(ids, {page: location.pathname});
         return {rest, focus};
@@ -195,7 +196,8 @@ async () => {
         if (!isVisible(tb) || scaled(tb)) continue;
         const items = [];
         for (const root of findRoots(tb)) {
-            if (root.closest('.xh-toolbar') !== tb || root.classList.contains('xh-control')) continue;
+            if (root.closest('.xh-toolbar') !== tb || root.classList.contains('xh-control'))
+                continue;
             const box = root.querySelector('.xh-input-group, .xh-select__control, button') || root;
             const b = box.getBoundingClientRect();
             items.push({kind: 'input', id: idOf(root), h: r2(b.height), text: textCenter(box)});
