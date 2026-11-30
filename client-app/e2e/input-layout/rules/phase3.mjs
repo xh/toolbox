@@ -89,10 +89,10 @@ export default [
         name: 'A2. Mobile edge icon buttons: box-tall tap area, box height 36 (accepted)',
         test: d =>
             isMobile(d) &&
-            /^(edges\.(left|right)\[\d+\]\.btn\.(w|x|h|dy)|box\.h|rect\.h|text\.inset(Start|End)|edges\.(textToIcon|rightEdgeToIcon))$/.test(
+            /^(edges\.(left|right)\[\d+\]\.(x|btn\.(w|x|h|dy))|box\.h|rect\.h|text\.inset(Start|End)|edges\.(textToIcon|rightEdgeToIcon))$/.test(
                 d.path
             ) &&
-            /xh-text-input|textInput|TextInput|searchInput|xh-search-input/.test(
+            /xh-text-input|textInput|TextInput|searchInput|xh-search-input|dateInput|xh-date-input/.test(
                 d.rawId + d.variant
             )
     },
@@ -106,5 +106,12 @@ export default [
     {
         name: 'A6. Mobile box cursor matches desktop: text, default (Select), not-allowed (disabled)',
         test: d => isMobile(d) && d.path === 'box.cursor'
+    },
+    {
+        name: 'A7. Mobile disabled TextArea fades its text color (box stays opaque)',
+        test: d =>
+            isMobile(d) &&
+            /textArea|xh-text-area|TextArea/.test(d.rawId + d.variant) &&
+            /^(text|glyphs)\.color$/.test(d.path)
     }
 ];
