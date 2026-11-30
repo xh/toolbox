@@ -430,8 +430,12 @@ async function hostsSuite(page) {
     save('d-hosts-vm-light.json', await task(page, 'hosts-viewmanager'));
     // A real page with compact panel headers and their built-in modal and collapse buttons.
     await goto(page, '/app/layout/sizing');
-    save('d-layoutSizing-light.json', await task(page, 'header-buttons'));
+    save('d-layoutSizing-light.json', await task(page, 'row-buttons'));
+    // Toolbar and standalone buttons, on the sizing lab and the Hosts page.
+    await goto(page, '/app/forms/inputLabSizing');
+    save('d-sizingButtons-light.json', await task(page, 'row-buttons'));
     await goto(page, '/app/forms/inputLabHosts');
+    save('d-hostsButtons-light.json', await task(page, 'row-buttons'));
     save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
     await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
     for (const t of ['light', 'dark']) {

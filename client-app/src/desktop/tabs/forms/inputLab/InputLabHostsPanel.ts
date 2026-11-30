@@ -456,6 +456,59 @@ const HOSTS: HostSpec[] = [
                 })
             })
     })),
+    // Buttons in rows, for the compact size spec: toolbar items of each kind, triggers drawn as
+    // buttons, and standalone compact buttons in a 13px and an 18px parent.
+    ...(['compact', 'std'] as const).map(kind => {
+        const id = `tbar-${kind}-buttons`;
+        return {
+            id,
+            note: `${kind === 'compact' ? 'compact' : 'standard'} toolbar: text, buttons, triggers as buttons, a TextInput`,
+            render: () =>
+                toolbar({
+                    compact: kind === 'compact',
+                    testId: `il-tbar:${id}`,
+                    items: [
+                        span('Label'),
+                        button({text: 'Go', testId: `il-btn:${id}.text`}),
+                        button({text: 'Go', outlined: true, testId: `il-btn:${id}.outlined`}),
+                        button({icon: Icon.gear(), testId: `il-btn:${id}.icon`}),
+                        button({icon: Icon.gear(), minimal: true, testId: `il-btn:${id}.minimal`}),
+                        picker({
+                            value: 'Alpha',
+                            options: OPTIONS,
+                            styleButtonAsInput: false,
+                            testId: `il:${id}.pickerBtn`
+                        }),
+                        iconPicker({
+                            value: 'star',
+                            styleButtonAsInput: false,
+                            testId: `il:${id}.iconPickerBtn`
+                        }),
+                        textInput({value: 'Text value', testId: `il:${id}.textInput`})
+                    ]
+                })
+        };
+    }),
+    ...(
+        [
+            ['button-compact', {}],
+            ['button-compact-font-18', {fontSize: 18}]
+        ] as [string, CSSProperties][]
+    ).map(([id, style]) => ({
+        id,
+        note: `size: 'compact' buttons outside a row, parent style ${JSON.stringify(style)}`,
+        render: () =>
+            frame({...style, display: 'flex', gap: 8, padding: 4}, [
+                button({text: 'Go', size: 'compact', testId: `il-btn:${id}.text`}),
+                button({icon: Icon.gear(), size: 'compact', testId: `il-btn:${id}.icon`}),
+                button({
+                    icon: Icon.gear(),
+                    size: 'compact',
+                    minimal: true,
+                    testId: `il-btn:${id}.minimal`
+                })
+            ])
+    })),
     // 5. Inherited text
     ...(
         [
