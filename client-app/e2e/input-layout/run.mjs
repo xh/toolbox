@@ -4,7 +4,7 @@
  * Input-layout measurement runner. Drives headless Chrome with Playwright through the same steps
  * the Chrome DevTools MCP harness used, and writes the same JSON files to <runs>/<label>/.
  *
- *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd,forced,sizing,clip] [--themes dark,light]
+ *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd,forced,sizing,clip,grid] [--themes dark,light]
  *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
  *       [--font Inter]   (app font, default Inter; 'IBM Plex Sans' matches runs before phase5-ref)
  *       [--no-inv]   (skip the invariant capture and checks, which run by default)
@@ -19,6 +19,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {gridEditSuite} from './grid-suite.mjs';
 import {KBD_PLANS, PLANS} from './plans.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,7 @@ const flag = name => argv.includes(`--${name}`);
 const LABEL = opt('label');
 if (!LABEL) {
     console.error(
-        'usage: pnpm test:input-layout --label <run> [--suites visual,mobile,hosts,kbd,forced,sizing,clip] [--themes dark,light] [--compare <run>] [--rules <file>]'
+        'usage: pnpm test:input-layout --label <run> [--suites visual,mobile,hosts,kbd,forced,sizing,clip,grid] [--themes dark,light] [--compare <run>] [--rules <file>]'
     );
     process.exit(2);
 }
@@ -750,6 +751,8 @@ try {
     if (SUITES.includes('forced')) await timed('forced', () => forcedSuite());
     if (SUITES.includes('sizing')) await timed('sizing', () => sizingSuite(page));
     if (SUITES.includes('clip')) await timed('clip', () => clipSuite(page));
+    if (SUITES.includes('grid'))
+        await timed('grid', () => gridEditSuite({page, save, wait, goto, setTheme, task}));
     if (!flag('no-inv')) await timed('inv', () => invSuite(page));
     // Leave the user pref on the first theme it ran, so later runs start the same way.
     await goto(page, '/app/forms/inputLab');

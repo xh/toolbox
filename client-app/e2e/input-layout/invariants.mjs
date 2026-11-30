@@ -43,6 +43,11 @@ const KNOWN = [
         '13b',
         /\.amount: text end \+2px/,
         'Number editor text sits 2px in from the cell text, predates PR 5'
+    ],
+    [
+        '14a',
+        /\.amount(Narrow)?: text end \+[23](\.\d+)?px/,
+        'Number editor text sits 2px in from the cell text, predates PR 5'
     ]
 ];
 
@@ -509,6 +514,154 @@ for (const theme of ['light', 'dark']) {
     }
 }
 section('13e', 'check', 'Popup grid editors: anchor, size, fill, resize, keys', popRows);
+
+// 14. Grid editing harness (the `grid` suite): per theme, editors against their cells in every
+// sizing mode, single-cell and full-row; the Select menu and Date calendar; popup editors; and
+// how edits start and end, Tab order, states and quickToggle.
+const ghLayout = [],
+    ghFocus = [],
+    ghPop = [],
+    ghBeh = [],
+    ghClip = [];
+for (const theme of ['light', 'dark']) {
+    if (!has(`g-${theme}-layout.json`)) continue;
+    const recs = load(`g-${theme}-layout.json`).layout.inputs;
+    // The focus ring other inputs draw: the lab TextInput, same theme.
+    const labFile = theme === 'light' ? 'i-d-inputLab.json' : 'i-d-inputLab-dark.json';
+    const labF = has(labFile) ? load(labFile).focus?.inputs?.['textInput.std.rest'] : null;
+    const specs = new Map();
+    for (const [key, r] of Object.entries(recs)) {
+        const [mode, style] = key.split('.'),
+            tag = `${theme} ${key}`;
+        if (r.control) continue;
+        if (r.box.topGap > 1 || r.box.bottomGap > 1)
+            ghLayout.push(
+                `${tag}: box ${r.box.h} in a ${r.cellH} cell, gaps ${r.box.topGap} / ${r.box.bottomGap}`
+            );
+        if (r.clip)
+            ghClip.push(`${tag}: "${r.clip.value}" needs ${r.clip.need}px, has ${r.clip.have}px`);
+        if (r.text && r.ref && !r.clip) {
+            const right = /right|end/.test(r.ref.align);
+            const dx = right ? r.text.endX - r.ref.endX : r.text.x - r.ref.x,
+                dy = r.text.cy - r.ref.cy;
+            if (Math.abs(dx) > 1)
+                ghLayout.push(
+                    `${tag}: text ${right ? 'end' : 'start'} ${dx > 0 ? '+' : ''}${Math.round(dx * 100) / 100}px from the cell text`
+                );
+            if (Math.abs(dy) > 1)
+                ghLayout.push(
+                    `${tag}: text center ${dy > 0 ? '+' : ''}${Math.round(dy * 100) / 100}px from the cell text`
+                );
+        }
+        // Focus ring: in single-cell mode the one open editor is focused.
+        if (style === 'single' && r.focused && labF && ringOf(r.box) !== ringOf(labF.box))
+            ghFocus.push(`${tag}: focus ${ringOf(r.box)}, TextInput ${ringOf(labF.box)}`);
+        // Full-row spec: insets and edge of the unfocused editors, outside the focused cell.
+        if (style === 'fullRow' && !r.focused && !r.cellFocused) {
+            if (!specs.has(mode)) specs.set(mode, []);
+            specs
+                .get(mode)
+                .push([
+                    key,
+                    `insets ${r.box.topGap}/${r.box.rightGap}/${r.box.bottomGap}/${r.box.leftGap}, ${edgeOf(r.box)}`
+                ]);
+        }
+    }
+    for (const [, list] of specs) {
+        const counts = new Map();
+        list.forEach(([, sp]) => counts.set(sp, (counts.get(sp) ?? 0) + 1));
+        const common = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+        list.filter(([, sp]) => sp !== common).forEach(([k, sp]) =>
+            ghLayout.push(`${theme} ${k}: ${sp}; most editors: ${common}`)
+        );
+    }
+    for (const [key, p] of Object.entries(load(`g-${theme}-popovers.json`).popovers.inputs)) {
+        const tag = `${theme} ${key}`;
+        if (!p.open) {
+            ghPop.push(`${tag}: did not open`);
+            continue;
+        }
+        if (p.inViewport === false) ghPop.push(`${tag}: outside the viewport`);
+        if (/selectMenu/.test(key)) {
+            if (!near(p.dx, 0, 1) || p.gapBelow < -1 || p.gapBelow > 8)
+                ghPop.push(`${tag}: menu at ${p.dx}, ${p.gapBelow} below the cell`);
+            if (p.menuW < p.cellW - 1)
+                ghPop.push(`${tag}: menu ${p.menuW} narrower than the column ${p.cellW}`);
+            if (!p.arrowMovesActive)
+                ghPop.push(`${tag}: ArrowDown does not move the active option`);
+            if (p.filterOptions !== 'Charlie|Charlotte')
+                ghPop.push(`${tag}: typing "Cha" leaves ${p.filterOptions}`);
+            if (p.enterPicked !== 'Charlie') ghPop.push(`${tag}: Enter picked ${p.enterPicked}`);
+        }
+        if (/dateCalendar/.test(key)) {
+            if (p.placement !== 'bottom')
+                ghPop.push(
+                    `${tag}: calendar opens to the ${p.placement} (dx ${p.dx}, dy ${p.dy}), not below the cell`
+                );
+            if (!p.arrowMovedDay)
+                ghPop.push(
+                    `${tag}: arrow keys stay in the text field (${p.arrowKeyFocus}), not the calendar`
+                );
+            if (p.escapeClosesCalendarOnly === false)
+                ghPop.push(`${tag}: Escape closes the calendar and cancels the edit in one press`);
+        }
+        if (/popup\./.test(key)) {
+            const want = /selectWide/.test(key) ? 600 : p.cellW - 1;
+            if (!near(p.popW, want, 1.5)) ghPop.push(`${tag}: popup ${p.popW} wide, want ${want}`);
+            if (!near(p.dy, 0, 1)) ghPop.push(`${tag}: popup ${p.dy} below the cell top`);
+            if (!p.focusInEditor) ghPop.push(`${tag}: focus not in the editor`);
+        }
+    }
+    const beh = load(`g-${theme}-behavior.json`).behavior.inputs;
+    for (const [key, b] of Object.entries(beh)) {
+        const tag = `${theme} ${key}`;
+        if (/^edit\./.test(key)) {
+            for (const k of [
+                'dblclick',
+                'enter',
+                'f2',
+                'typeToStart',
+                'blurEnds',
+                'singleClick',
+                'escapeRestoresValue'
+            ])
+                if (b[k] !== true) ghBeh.push(`${tag}: ${k} ${b[k]}`);
+            if (b.escapeRestoresText !== true)
+                ghBeh.push(
+                    `${tag}: after typing and Escape the cell shows "${b.escapeRestoresText}" (value restored: ${b.escapeRestoresValue})`
+                );
+            if (!/category/.test(key) && !b.blurCommitted)
+                ghBeh.push(`${tag}: a click on another row did not commit the edit`);
+        }
+        if (key === 'enterDown' && (b.editing || b.focusRow !== '1'))
+            ghBeh.push(`${tag}: Enter left focus on row ${b.focusRow}, editing ${b.editing}`);
+        if (key === 'state.invalid' && !/danger/.test(b.flagAfterValidate))
+            ghBeh.push(
+                `${tag}: an invalid cell shows no flag after validateAsync (flag after an edit: ${b.flagAfterEdit})`
+            );
+        if (/^state\.(readonly|disabled)/.test(key) && (b.dblclick || b.f2 || b.enter))
+            ghBeh.push(`${tag}: an edit started (${JSON.stringify(b)})`);
+        if (key === 'quickToggle.clicks1' && !b.singleClickToggled)
+            ghBeh.push(`${tag}: a single click did not toggle`);
+        if (key === 'quickToggle.clicks2' && b.afterDblclick === b.startedValue)
+            ghBeh.push(`${tag}: a double-click did not toggle`);
+    }
+}
+section(
+    '14a',
+    'check',
+    'Grid harness: editor box, text and spec against the cell, every mode',
+    ghLayout
+);
+section('14b', 'check', 'Grid harness: focused editors draw the input focus ring', ghFocus);
+section('14c', 'check', 'Grid harness: Select menu, Date calendar and popup editors', ghPop);
+section(
+    '14d',
+    'check',
+    'Grid harness: starting and ending edits, Enter down, states, quickToggle',
+    ghBeh
+);
+section('14e', 'advisory', 'Grid harness: values fit their column', ghClip);
 
 // 12. Advisory: value text clipped at the lab's default widths (narrow style cells excluded).
 const clipRows = [];
