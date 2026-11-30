@@ -511,6 +511,136 @@ async function menuProbe(page, sel) {
     return m;
 }
 
+/**
+ * Popup grid editors on the grid lab page, per sizing mode: anchoring and width against the cell,
+ * the editor filling the popup, the TextArea resize handle and a real drag, Shift+Enter for a new
+ * line and Enter to commit, and the JSON linter on invalid input.
+ */
+async function popupProbe(page) {
+    const out = {};
+    const measure = col =>
+        page.evaluate(c => {
+            const r2 = v => Math.round(v * 100) / 100;
+            const pop = document.querySelector('.ag-popup-editor');
+            const g = document.querySelectorAll('.xh-grid')[1];
+            const cell = g.querySelector(`.ag-row[row-index="0"] .ag-cell[col-id="${c}"]`);
+            const C = cell.getBoundingClientRect();
+            if (!pop) return {open: false, cellW: r2(C.width), cellH: r2(C.height)};
+            const P = pop.getBoundingClientRect(),
+                root = pop.querySelector('.xh-input'),
+                box = pop.querySelector('textarea, .cm-editor, .xh-select__control'),
+                B = box?.getBoundingClientRect(),
+                R = root?.getBoundingClientRect();
+            const ae = document.activeElement;
+            return {
+                open: true,
+                cellW: r2(C.width),
+                cellH: r2(C.height),
+                popDx: r2(P.left - C.left),
+                popDy: r2(P.top - C.top),
+                popW: r2(P.width),
+                popH: r2(P.height),
+                rootW: R && r2(R.width),
+                rootH: R && r2(R.height),
+                boxW: B && r2(B.width),
+                boxH: B && r2(B.height),
+                resize: box?.tagName === 'TEXTAREA' ? getComputedStyle(box).resize : undefined,
+                focusInEditor: !!pop.contains(ae),
+                value: box?.tagName === 'TEXTAREA' ? box.value : box?.textContent?.slice(0, 60),
+                lines: pop.querySelectorAll('.cm-line').length || undefined
+            };
+        }, col);
+    const open = async col => {
+        await page.evaluate(c => window.ilPopupEdit(c), col);
+        await wait(600);
+    };
+    const cellText = col =>
+        page.evaluate(
+            c =>
+                document
+                    .querySelectorAll('.xh-grid')[1]
+                    .querySelector(`.ag-row[row-index="0"] .ag-cell[col-id="${c}"]`)
+                    .textContent.trim(),
+            col
+        );
+    for (const mode of ['tiny', 'compact', 'standard', 'large']) {
+        await page.evaluate(m => window.ilGridMode(m), mode);
+        await wait(1500);
+        for (const col of ['notes', 'notesSized', 'config', 'selectWide']) {
+            await open(col);
+            const rec = await measure(col);
+            if (rec.open && (col === 'notes' || col === 'notesSized')) {
+                // Drag the resize handle 40px down.
+                const xy = await page.evaluate(() => {
+                    const b = document
+                        .querySelector('.ag-popup-editor textarea')
+                        .getBoundingClientRect();
+                    return [b.right - 3, b.bottom - 3];
+                });
+                await page.mouse.move(...xy);
+                await page.mouse.down();
+                await page.mouse.move(xy[0], xy[1] + 40, {steps: 5});
+                await page.mouse.up();
+                await wait(200);
+                const after = await measure(col);
+                rec.dragGrewBox = Math.round(((after.boxH ?? 0) - (rec.boxH ?? 0)) * 10) / 10;
+                rec.dragGrewPopup = Math.round(((after.popH ?? 0) - (rec.popH ?? 0)) * 10) / 10;
+                await page.evaluate(() =>
+                    document.querySelector('.ag-popup-editor textarea').focus()
+                );
+            }
+            if (rec.open && col === 'config') {
+                // Lint: replace the text with invalid JSON, then cancel.
+                await page.evaluate(() =>
+                    document.querySelector('.ag-popup-editor .cm-content')?.focus()
+                );
+                await page.keyboard.press('ControlOrMeta+a');
+                await page.keyboard.type('{"a": ');
+                await wait(1200);
+                rec.lintShown = await page.evaluate(
+                    () =>
+                        !!document.querySelector(
+                            '.ag-popup-editor .cm-lint-marker, .ag-popup-editor .cm-lintRange, .ag-popup-editor .cm-diagnostic'
+                        )
+                );
+                await page.keyboard.press('Escape');
+                await wait(400);
+                await open(col);
+                await page.evaluate(() =>
+                    document.querySelector('.ag-popup-editor .cm-content')?.focus()
+                );
+                await page.keyboard.press('ControlOrMeta+End');
+            }
+            if (rec.open && col !== 'selectWide') {
+                // Shift+Enter adds a line and keeps editing; Enter commits.
+                await page.keyboard.type('x');
+                await page.keyboard.press('Shift+Enter');
+                await page.keyboard.type('y');
+                await wait(200);
+                const mid = await measure(col);
+                rec.shiftEnterKeepsEditing = mid.open;
+                // CodeMirror holds lines as elements, so count them; a textarea's value has the \n.
+                rec.shiftEnterNewLine = !mid.open
+                    ? false
+                    : mid.lines != null
+                      ? mid.lines > (rec.lines ?? 1) || `lines ${mid.lines}`
+                      : /x\s*\n\s*y/.test(String(mid.value)) || String(mid.value).slice(-20);
+                await page.keyboard.press('Enter');
+                await wait(400);
+                const end = await measure(col);
+                rec.enterCommits = !end.open;
+                rec.committedText = (await cellText(col)).slice(0, 60);
+            } else if (rec.open) {
+                await page.keyboard.press('Escape');
+                await wait(300);
+            }
+            out[`${mode}.${col}`] = rec;
+        }
+    }
+    await page.evaluate(() => window.ilGridMode('standard'));
+    return {meta: {page: '/app/forms/inputLabGrid', variant: 'popups'}, inputs: out};
+}
+
 async function invSuite(page) {
     await goto(page, INV_PAGES.d[0]);
     await setTheme(page, 'light');
@@ -531,6 +661,7 @@ async function invSuite(page) {
     // Grid editors in every sizing mode, light then dark.
     await goto(page, '/app/forms/inputLabGrid');
     save('i-d-grid-light.json', await task(page, 'grid-editors'));
+    save('i-d-grid-popups-light.json', await popupProbe(page));
     await page.screenshot({path: join(OUT, 'shots', 'i-d-grid-light.png')});
     // The lab and grid again in the dark theme, for the per-theme checks.
     await setTheme(page, 'dark');
@@ -538,6 +669,7 @@ async function invSuite(page) {
     save('i-d-inputLab-dark.json', await task(page, 'invariants'));
     await goto(page, '/app/forms/inputLabGrid');
     save('i-d-grid-dark.json', await task(page, 'grid-editors'));
+    save('i-d-grid-popups-dark.json', await popupProbe(page));
     await setTheme(page, 'light');
     const mp = await newPage(MOBILE);
     await goto(mp, INV_PAGES.m[0]);

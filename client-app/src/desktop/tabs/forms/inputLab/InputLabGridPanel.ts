@@ -5,8 +5,10 @@ import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {
     booleanEditor,
     dateEditor,
+    jsonEditor,
     numberEditor,
     selectEditor,
+    textAreaEditor,
     textEditor
 } from '@xh/hoist/desktop/cmp/grid';
 import {buttonGroupInput} from '@xh/hoist/desktop/cmp/input';
@@ -22,8 +24,11 @@ import './InputLabPanel.scss';
  * editing and the rows below as the reference for cell text. Includes narrow Number and Date
  * columns and a Select holding a long value. Hidden route: /app/forms/inputLabGrid.
  *
- * The harness switches modes with `window.ilGridMode(mode)`, which rebuilds the grid and starts
- * editing again.
+ * A second grid holds popup editors: TextArea at its default size and at 400x200, JsonEditor, and a
+ * Select at 600 wide. These are edited one cell at a time.
+ *
+ * The harness switches modes with `window.ilGridMode(mode)`, which rebuilds both grids and starts
+ * full-row editing again, and opens a popup editor with `window.ilPopupEdit(colId)`.
  */
 export const inputLabGridPanel = hoistCmp.factory({
     displayName: 'InputLabGridPanel',
@@ -41,10 +46,17 @@ export const inputLabGridPanel = hoistCmp.factory({
                 filler(),
                 span(`Editing row 0: ${model.editing ? 'yes' : 'no'}`)
             ],
-            item: div({
-                style: {display: 'flex', width: 1300, height: 260},
-                item: grid({key: model.gridModel.xhId, model: model.gridModel})
-            })
+            items: [
+                div({
+                    style: {display: 'flex', width: 1300, height: 160},
+                    item: grid({key: model.gridModel.xhId, model: model.gridModel})
+                }),
+                // Popup editors, edited one cell at a time.
+                div({
+                    style: {display: 'flex', width: 1300, height: 160, marginTop: 20},
+                    item: grid({key: model.popupGridModel.xhId, model: model.popupGridModel})
+                })
+            ]
         });
     }
 });
@@ -56,17 +68,28 @@ class InputLabGridModel extends HoistModel {
     @bindable accessor mode: SizingMode = 'standard';
     @bindable accessor editing = false;
     @bindableRef accessor gridModel: GridModel = this.createGridModel();
+    @bindableRef accessor popupGridModel: GridModel = this.createPopupGridModel();
 
     constructor() {
         super();
         (window as any).ilGridMode = (m: SizingMode) => (this.mode = m);
+        // Ends the main grid's full-row edit first, so its editors don't hold focus.
+        (window as any).ilPopupEdit = async (colId: string) => {
+            await this.gridModel.endEditAsync();
+            return this.popupGridModel.beginEditAsync({
+                record: this.popupGridModel.store.records[0],
+                colId
+            });
+        };
         this.addReaction({
             track: () => this.mode,
             run: () => {
                 this.editing = false;
-                const old = this.gridModel;
+                const old = this.gridModel,
+                    oldPopup = this.popupGridModel;
                 this.gridModel = this.createGridModel();
-                XH.safeDestroy(old);
+                this.popupGridModel = this.createPopupGridModel();
+                XH.safeDestroy(old, oldPopup);
             }
         });
         this.addReaction({
@@ -83,8 +106,74 @@ class InputLabGridModel extends HoistModel {
 
     override destroy() {
         delete (window as any).ilGridMode;
-        XH.safeDestroy(this.gridModel);
+        delete (window as any).ilPopupEdit;
+        XH.safeDestroy(this.gridModel, this.popupGridModel);
         super.destroy();
+    }
+
+    private createPopupGridModel() {
+        const json = '{"limit": 25000000, "currency": "USD"}';
+        const row = (id: number) => ({
+            id,
+            name: `Record ${id}`,
+            notes: 'A note',
+            notesSized: 'A note',
+            config: json,
+            selectWide: 'Bravo'
+        });
+        return new GridModel({
+            sizingMode: this.mode,
+            clicksToEdit: 2,
+            store: {
+                data: [row(1), row(2)],
+                fields: [
+                    {name: 'name', type: 'string'},
+                    {name: 'notes', type: 'string'},
+                    {name: 'notesSized', type: 'string'},
+                    {name: 'config', type: 'string'},
+                    {name: 'selectWide', type: 'string'}
+                ]
+            },
+            columns: [
+                {field: 'name', width: 140},
+                {
+                    field: 'notes',
+                    width: 160,
+                    editable: true,
+                    editorIsPopup: true,
+                    editor: textAreaEditor
+                },
+                {
+                    field: 'notesSized',
+                    width: 160,
+                    editable: true,
+                    editorIsPopup: true,
+                    editor: p =>
+                        textAreaEditor({
+                            ...p,
+                            inputProps: {...p.inputProps, width: 400, height: 200}
+                        })
+                },
+                {
+                    field: 'config',
+                    width: 220,
+                    editable: true,
+                    editorIsPopup: true,
+                    editor: jsonEditor
+                },
+                {
+                    field: 'selectWide',
+                    width: 140,
+                    editable: true,
+                    editorIsPopup: true,
+                    editor: p =>
+                        selectEditor({
+                            ...p,
+                            inputProps: {...p.inputProps, options: OPTIONS, width: 600}
+                        })
+                }
+            ]
+        });
     }
 
     private createGridModel() {

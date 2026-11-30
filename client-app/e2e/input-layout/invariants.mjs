@@ -463,6 +463,53 @@ section(
 );
 section('13d', 'advisory', 'Grid editor values fit their column', gridClip);
 
+// 13e. Popup grid editors: anchored to the cell, the cell's width (or the width the app set),
+// the editor fills the popup, TextArea keeps its resize handle and grows on a drag, Shift+Enter
+// adds a line, Enter commits, and the JSON linter flags invalid input.
+const popRows = [];
+const SET_W = {notesSized: 400, selectWide: 600};
+const SET_H = {notesSized: 200, notes: 100, config: 100};
+for (const theme of ['light', 'dark']) {
+    const f = `i-d-grid-popups-${theme}.json`;
+    if (!has(f)) continue;
+    for (const [key, r] of Object.entries(load(f).inputs ?? {})) {
+        const col = key.split('.')[1],
+            tag = `${theme} ${key}`;
+        if (!r.open) {
+            popRows.push(`${tag}: popup did not open`);
+            continue;
+        }
+        if (!near(r.popDx, 0, 1) || !(r.popDy >= -1 && r.popDy <= r.cellH + 1))
+            popRows.push(`${tag}: popup at ${r.popDx}, ${r.popDy} from the cell`);
+        const wantW = SET_W[col] ?? r.cellW;
+        if (!near(r.popW, wantW, 1.5)) popRows.push(`${tag}: popup ${r.popW} wide, want ${wantW}`);
+        if (SET_H[col] && !near(r.popH, SET_H[col], 1.5))
+            popRows.push(`${tag}: popup ${r.popH} tall, want ${SET_H[col]}`);
+        if (!near(r.boxW, r.popW, 1.5) || (col !== 'selectWide' && !near(r.boxH, r.popH, 1.5)))
+            popRows.push(`${tag}: editor ${r.boxW}x${r.boxH} in a ${r.popW}x${r.popH} popup`);
+        if (!r.focusInEditor) popRows.push(`${tag}: focus is not in the editor when it opens`);
+        if (/^notes/.test(col)) {
+            if (r.resize !== 'vertical') popRows.push(`${tag}: resize ${r.resize}, want vertical`);
+            if (!(r.dragGrewBox > 20))
+                popRows.push(`${tag}: a 40px drag grew the textarea ${r.dragGrewBox}px`);
+            if (!(r.dragGrewPopup > 20))
+                popRows.push(`${tag}: a 40px drag grew the popup ${r.dragGrewPopup}px`);
+        }
+        if (col === 'config' && !r.lintShown)
+            popRows.push(`${tag}: no lint marker on invalid JSON`);
+        if (col !== 'selectWide') {
+            if (r.shiftEnterKeepsEditing !== true)
+                popRows.push(`${tag}: Shift+Enter ended the edit`);
+            else if (r.shiftEnterNewLine !== true)
+                popRows.push(
+                    `${tag}: Shift+Enter did not add a line (ends "${r.shiftEnterNewLine}")`
+                );
+            if (r.enterCommits !== true) popRows.push(`${tag}: Enter did not end the edit`);
+        }
+    }
+}
+section('13e', 'check', 'Popup grid editors: anchor, size, fill, resize, keys, lint', popRows);
+
 // 12. Advisory: value text clipped at the lab's default widths (narrow style cells excluded).
 const clipRows = [];
 for (const f of ['c-d-lab.json', 'c-m-inputLab.json'].filter(has)) {
