@@ -1038,6 +1038,19 @@ window.IL = {
                     : `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`,
             ownShadow: s.boxShadow,
             boxShadow: box && box !== a ? cs(box).boxShadow : undefined,
+            // A focused checkbox, switch or radio draws its ring on the indicator, not the input.
+            indicator: (() => {
+                const ind = a.closest('.xh-control')?.querySelector('.xh-control__indicator');
+                if (!ind) return undefined;
+                const st = cs(ind);
+                return {
+                    boxShadow: st.boxShadow,
+                    outline:
+                        st.outlineStyle === 'none'
+                            ? 'none'
+                            : `${st.outlineWidth} ${st.outlineStyle} ${st.outlineColor} ${st.outlineOffset}`
+                };
+            })(),
             text: (a.value ?? a.textContent ?? '').toString().trim().slice(0, 40)
         };
     },
