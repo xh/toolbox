@@ -5,7 +5,7 @@
  * the Chrome DevTools MCP harness used, and writes the same JSON files to <runs>/<label>/.
  *
  *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd,forced,sizing,clip,grid] [--themes dark,light]
- *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
+ *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3000] [--headed]
  *       [--font Inter]   (app font, default Inter; 'IBM Plex Sans' matches runs before phase5-ref)
  *       [--no-inv]   (skip the invariant capture and checks, which run by default)
  *       [--quick]   (rest measures only: lab, demo pages, Hosts - a fast targeted check)
@@ -48,7 +48,30 @@ const QUICK = flag('quick');
 // own default is IBM Plex Sans (the desktop `font` pref); Hoist's default is Inter. Mobile and
 // admin always use Inter. Runs before this option were all Plex.
 const FONT = opt('font', 'Inter');
-const BASE = opt('base-url', process.env.IL_BASE_URL ?? 'http://localhost:3002');
+// This worktree's stack, as xh-server reports it. Null where xh-server is missing or fails.
+const STACK = (() => {
+    try {
+        const out = execFileSync('xh-server', [
+            'status',
+            '--json',
+            '--dir',
+            join(here, '../../..')
+        ]);
+        return JSON.parse(out).stacks?.[0] ?? null;
+    } catch {
+        return null;
+    }
+})();
+// Base URL: --base-url, else $IL_BASE_URL, else this worktree's running client, else port 3000.
+const BASE =
+    opt('base-url') ??
+    process.env.IL_BASE_URL ??
+    (STACK?.client?.state === 'running'
+        ? `http://localhost:${STACK.client.port}`
+        : 'http://localhost:3000');
+if (STACK && STACK.server?.state === 'running' && !STACK.server.agentLogin) {
+    console.warn('warning: the server runs without --agent-login, so the runner cannot log in');
+}
 const RUNS = process.env.IL_RUNS_DIR ?? join(here, 'runs');
 const OUT = join(RUNS, LABEL);
 mkdirSync(join(OUT, 'shots'), {recursive: true});
@@ -761,6 +784,21 @@ try {
     await browser.close();
 }
 timings.total = Math.round((Date.now() - t0) / 1000);
+// The hoist-react tree an inline client builds against, as path, branch and commit.
+function hoistReactTree() {
+    const path = STACK?.client?.inline ? STACK.client.hoist : null;
+    if (!path) return null;
+    const git = args => execFileSync('git', ['-C', path, ...args], {encoding: 'utf8'}).trim();
+    try {
+        return {
+            path,
+            branch: git(['branch', '--show-current']),
+            commit: git(['rev-parse', '--short', 'HEAD'])
+        };
+    } catch {
+        return {path};
+    }
+}
 save('timings.json', {
     timings,
     suites: SUITES,
@@ -768,6 +806,7 @@ save('timings.json', {
     font: FONT,
     fonts,
     base: BASE,
+    hoistReact: hoistReactTree(),
     at: new Date().toISOString()
 });
 log('done', timings);

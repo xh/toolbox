@@ -27,7 +27,8 @@ pnpm test:input-layout --label phase2 --suites visual,mobile,hosts,kbd --compare
 - `--themes` - default `dark,light`. The hosts and kbd suites run light.
 - `--compare <run>` writes `<label>/compare-vs-<run>.md` and `.json`. `--rules <file>` also sorts
   the diffs into expected-change buckets (`classified-vs-<run>.md`).
-- `--base-url` - default `http://localhost:3002`, or `$IL_BASE_URL`. `--headed` shows the browser.
+- `--base-url` - default `$IL_BASE_URL`, else the client `xh-server status` reports for this
+  worktree, else `http://localhost:3000`. `--headed` shows the browser.
 
 It uses the installed Chrome (`channel: 'chrome'`), headless. Viewports match the earlier DevTools
 MCP runs: desktop 1600x2600 at DPR 2, mobile 390x844 at DPR 3 with touch, zoom as viewport/DPR
