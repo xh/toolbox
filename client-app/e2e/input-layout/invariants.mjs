@@ -310,6 +310,13 @@ for (const p of ['d', 'm']) {
     for (const [id, s] of Object.entries(load(f).sizing?.inputs ?? {})) {
         if (s.boxFillsRoot === false) fillRows.push(`${p}:${id} box ${s.boxW}, root ${s.root.w}`);
         // An input with a 16px side margin in a block or vbox keeps it on both sides.
+        if (/sz\.ff-margin\./.test(id) && s.formField) {
+            // In a FormField, the margin keeps the input inside the field's slot.
+            if (s.root.w > s.formField.w - 32 + 1)
+                fillRows.push(
+                    `${p}:${id} root ${s.root.w} with 16px margins in a ${s.formField.w} field`
+                );
+        }
         if (/sz\.(block|vbox)-margin\./.test(id) && s.host?.w != null) {
             const right = s.host.w - s.root.xInHost - s.root.w;
             if (!near(s.root.xInHost, 16, 1) || !near(right, 16, 1))

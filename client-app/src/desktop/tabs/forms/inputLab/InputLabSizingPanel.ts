@@ -334,6 +334,12 @@ const CONTEXTS: ContextSpec[] = [
                 vbox({...p, alignItems: 'stretch'})
             )
     },
+    {
+        id: 'ff-margin',
+        note: 'FormField in a 400px block, its input with margin 0 16px',
+        render: (m, id) =>
+            host({width: 400}, field(m, 'ff-margin', input('ff-margin', id, {margin: '0 16px'})))
+    },
     {id: 'width-120', note: 'hbox 520px, width: 120', render: hboxRow('width-120', {width: 120})},
     {id: 'flex-1', note: 'hbox 520px, flex: 1', render: hboxRow('flex-1', {flex: 1})},
     {
