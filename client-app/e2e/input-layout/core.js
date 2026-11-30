@@ -563,6 +563,11 @@ const rootForId = id => {
 };
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// A lab cell id or Hosts testId, or null for a CSS selector (which may contain quotes).
+const byIlId = id =>
+    /^[\w.-]+$/.test(id)
+        ? document.querySelector(`[data-il-id="${id}"], [data-testid="il:${id}"]`)
+        : null;
 // Popover content: the first option row or icon cell, the filter input and the footer.
 const popoverContent = pop => {
     const box = (sel, extra = {}) => {
@@ -982,7 +987,7 @@ window.IL = {
             op = k.ops[k.i];
         const el = sel => {
             if (!sel) return null;
-            const cell = document.querySelector(`[data-il-id="${sel}"], [data-testid="il:${sel}"]`);
+            const cell = byIlId(sel);
             if (cell)
                 return (
                     cell.querySelector(
@@ -999,11 +1004,7 @@ window.IL = {
             }
         }
         if (op.probe) {
-            const isId =
-                !op.probe.startsWith('css:') &&
-                document.querySelector(
-                    `[data-il-id="${op.probe}"], [data-testid="il:${op.probe}"]`
-                );
+            const isId = !op.probe.startsWith('css:') && byIlId(op.probe);
             this.probe(isId || op.probe.startsWith('css:') ? op.probe : 'css:' + op.probe, 'text');
         }
         const action = op.click ? 'click' : op.key ? 'press' : op.text != null ? 'type' : 'none';
@@ -1061,10 +1062,7 @@ window.IL = {
         };
         if (op.tabStep) delete out.readout;
         if (op.target) {
-            const cell =
-                document.querySelector(
-                    `[data-il-id="${op.target}"], [data-testid="il:${op.target}"]`
-                ) || document.querySelector(op.target);
+            const cell = byIlId(op.target) || document.querySelector(op.target);
             if (cell) {
                 const f = cell.querySelector('input:not([type=hidden]), textarea');
                 const trig = cell.querySelector('.xh-button__text, .xh-select__single-value');
