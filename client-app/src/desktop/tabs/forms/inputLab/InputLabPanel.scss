@@ -45,6 +45,9 @@
 
   &__cell-body {
     padding: 4px;
+    // Cells are shrink-to-fit, where a fill input would take its intrinsic width. A fixed width
+    // keeps the lab measuring box internals at one stable size. The sizing pages cover width.
+    --xh-input-width: 200px;
   }
 }
 

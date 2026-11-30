@@ -385,6 +385,7 @@ function statesFor(row: RowSpec, density: Density): string[] {
 }
 
 const SEVERITY_STATES = ['readonly', 'invalid', 'warning', 'info'];
+const CONTROL_ROWS = ['checkbox', 'switchInput', 'radioInput'];
 
 //------------------
 // Cell
@@ -421,6 +422,8 @@ const cell = hoistCmp.factory<{
                     field: 'f',
                     label: null,
                     minimal: true,
+                    // A field slot fills, so give the field the lab's input width (see the SCSS).
+                    width: CONTROL_ROWS.includes(row.id) ? undefined : 200,
                     children: row.render(rest, model, id)
                 })
             });
