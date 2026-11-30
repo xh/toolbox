@@ -1,5 +1,5 @@
 /* eslint-disable */
-// Compact panel-header hosts: their inputs at rest, plus each header's height and its button.
+// Compact panel-header hosts: their inputs at rest, each header's height, and every header button.
 // Runs in the page after core.js, which defines window.IL.
 async () => {
     await IL.ready('[data-testid^="il:panel-header-compact"]');
@@ -8,18 +8,40 @@ async () => {
     const inputs = Object.fromEntries(
         Object.entries(all.inputs).filter(([k]) => k.startsWith('panel-header-compact'))
     );
-    const headers = {};
-    for (const id of ['panel-header-compact', 'panel-header-compact-intent']) {
-        const p = document.querySelector(`[data-testid="il-panel-${id}"]`);
-        const h = p?.querySelector('.xh-panel-header, [class*="panel__header"]');
-        const btn = h?.querySelector('.xh-button:not(.xh-button--as-input)');
+    const headers = {},
+        buttons = {};
+    const r2 = v => Math.round(v * 100) / 100;
+    const panels = document.querySelectorAll('[data-testid^="il-panel-panel-header-compact"]');
+    for (const p of panels) {
+        const id = p.getAttribute('data-testid').slice('il-panel-'.length);
+        const h = p.querySelector('.xh-panel-header, [class*="panel__header"]');
+        // Header buttons only: not the triggers or the edge buttons inside a hosted input.
+        const btns = h
+            ? [...h.querySelectorAll('.xh-button:not(.xh-button--as-input)')].filter(
+                  b => !b.closest('[data-testid^="il:"]')
+              )
+            : [];
+        const btn = btns[0];
         const hb = h?.getBoundingClientRect();
+        // Every header button, keyed by its icon, for the header button size.
+        btns.forEach((b, i) => {
+            const cs = getComputedStyle(b),
+                rb = b.getBoundingClientRect(),
+                icon = b.querySelector('svg')?.getAttribute('data-icon') ?? 'text';
+            buttons[`${id}.btn${i}.${icon}`] = {
+                rect: {w: r2(rb.width), h: r2(rb.height)},
+                fontSize: cs.fontSize,
+                padding: cs.padding,
+                top: r2(rb.top - hb.top),
+                bottom: r2(hb.bottom - rb.bottom)
+            };
+        });
         headers[id] = h && {
-            h: Math.round(hb.height * 100) / 100,
+            h: r2(hb.height),
             bg: getComputedStyle(h).backgroundColor,
             padding: getComputedStyle(h).padding,
             btn: btn && {
-                h: Math.round(btn.getBoundingClientRect().height * 100) / 100,
+                h: r2(btn.getBoundingClientRect().height),
                 color: getComputedStyle(btn).color
             },
             // Each input box against the header: overflow above/below in px (positive = sticks out).
@@ -28,15 +50,15 @@ async () => {
                     const b = el.getBoundingClientRect();
                     return [
                         el.getAttribute('data-testid').slice(3),
-                        {
-                            top: Math.round((hb.top - b.top) * 100) / 100,
-                            bottom: Math.round((b.bottom - hb.bottom) * 100) / 100,
-                            h: Math.round(b.height * 100) / 100
-                        }
+                        {top: r2(hb.top - b.top), bottom: r2(b.bottom - hb.bottom), h: r2(b.height)}
                     ];
                 })
             )
         };
     }
-    return {headers, rest: {meta: all.meta, inputs}};
+    return {
+        headers,
+        rest: {meta: all.meta, inputs},
+        buttons: {meta: {...all.meta, variant: 'compact panel header buttons'}, inputs: buttons}
+    };
 };

@@ -2,12 +2,27 @@ import {button} from '@xh/hoist/cmp/button';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {div, hbox, span, table, tbody, td, tr, vbox} from '@xh/hoist/cmp/layout';
 import type {RuleLike} from '@xh/hoist/data';
-import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
+import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
+import {DateRangePickerModel} from '@xh/hoist/cmp/daterange';
+import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
+import {ViewManagerModel} from '@xh/hoist/cmp/viewmanager';
 import {bindable} from '@xh/hoist/mobx';
+import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
+import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
 import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {dateInput, picker, select} from '@xh/hoist/desktop/cmp/input';
-import {numberInput, textArea, textInput} from '@xh/hoist/cmp/input';
+import {dateInput, iconPicker, picker, select} from '@xh/hoist/desktop/cmp/input';
+import {
+    checkbox,
+    numberInput,
+    radioInput,
+    searchInput,
+    switchInput,
+    textArea,
+    textInput
+} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {LocalDate} from '@xh/hoist/utils/datetime';
@@ -32,6 +47,7 @@ export const inputLabHostsPanel = hoistCmp.factory({
             scrollable: true,
             children: [
                 realDialog({model}),
+                viewManagerHost({model}),
                 ...HOSTS.map(h =>
                     div({
                         className: 'tb-input-lab__row',
@@ -75,6 +91,95 @@ const realDialog = hoistCmp.factory<{model: InputLabHostsModel}>(({model}) =>
         ]
     })
 );
+
+/**
+ * A ViewManager in a compact toolbar. The harness opens its Save As dialog, which renders inside
+ * the toolbar's React tree, and measures the dialog's inputs: a compact bar must not size them.
+ */
+const viewManagerHost = hoistCmp.factory<{model: InputLabHostsModel}>(({model}) =>
+    div({
+        className: 'tb-input-lab__row',
+        children: [
+            div({className: 'tb-input-lab__row-title', children: 'view-manager-compact'}),
+            div({
+                className: 'tb-input-lab__cell-label',
+                children: 'ViewManager in a compact toolbar, Save As dialog'
+            }),
+            model.viewManagerModel
+                ? toolbar({
+                      compact: true,
+                      testId: 'il-view-manager-tbar',
+                      items: [viewManager({model: model.viewManagerModel})]
+                  })
+                : div('Loading...')
+        ]
+    })
+);
+
+/**
+ * Compact panel headers holding every input that takes `size`, split in two so each fits the
+ * page. Each header also shows the built-in modal and collapse buttons.
+ */
+type HeaderInputId =
+    | 'textInput'
+    | 'numberInput'
+    | 'searchInput'
+    | 'select'
+    | 'dateInput'
+    | 'textArea'
+    | 'picker'
+    | 'iconPicker'
+    | 'dateRangePicker'
+    | 'groupingChooser'
+    | 'checkbox'
+    | 'switchInput'
+    | 'radioInput';
+const HEADER_SETS: Record<string, HeaderInputId[]> = {
+    'panel-header-compact-text': [
+        'textInput',
+        'numberInput',
+        'searchInput',
+        'select',
+        'dateInput',
+        'textArea'
+    ],
+    'panel-header-compact-other': [
+        'picker',
+        'iconPicker',
+        'dateRangePicker',
+        'groupingChooser',
+        'checkbox',
+        'switchInput',
+        'radioInput'
+    ]
+};
+
+function headerInput(m: InputLabHostsModel, host: string, id: HeaderInputId): ReactElement {
+    const testId = `il:${host}.${id}`;
+    switch (id) {
+        case 'textInput':
+        case 'numberInput':
+        case 'select':
+        case 'dateInput':
+        case 'textArea':
+        case 'picker':
+            return input(host, id);
+        case 'searchInput':
+            return searchInput({value: 'Search value', testId});
+        case 'iconPicker':
+            return iconPicker({value: 'star', testId});
+        case 'dateRangePicker':
+            return dateRangePicker({model: m.drpModel, testId});
+        case 'groupingChooser':
+            return groupingChooser({model: m.gcModel, testId});
+        case 'checkbox':
+            return checkbox({value: true, label: 'Checkbox', testId});
+        case 'switchInput':
+            return switchInput({value: true, label: 'Switch', testId});
+        case 'radioInput':
+            return radioInput({value: 'a', inline: true, options: ['a', 'b'], testId});
+    }
+}
 
 //------------------
 // Inputs
@@ -325,6 +430,32 @@ const HOSTS: HostSpec[] = [
                 })
         };
     }),
+    ...Object.entries(HEADER_SETS).map(([id, ids]) => ({
+        id,
+        note: 'panel compactHeader with every sized input, modal and collapse buttons, 1500px panel',
+        render: (m: InputLabHostsModel) =>
+            div({
+                className: 'tb-input-lab__density',
+                children: panel({
+                    title: 'Header',
+                    compactHeader: true,
+                    width: 1500,
+                    height: 50,
+                    testId: `il-panel-${id}`,
+                    modelConfig: {
+                        side: 'top',
+                        defaultSize: 50,
+                        collapsible: true,
+                        resizable: false,
+                        showSplitter: false,
+                        showHeaderCollapseButton: true,
+                        modalSupport: true
+                    },
+                    headerItems: ids.map(it => headerInput(m, id, it)),
+                    children: div()
+                })
+            })
+    })),
     // 5. Inherited text
     ...(
         [
@@ -428,12 +559,27 @@ function field(
 //------------------
 class InputLabHostsModel extends HoistModel {
     @bindable accessor dialogOpen = false;
+    @managed @bindable accessor viewManagerModel: ViewManagerModel = null;
+    @managed drpModel = new DateRangePickerModel({initialValue: 'ytd'});
+    @managed gcModel = new GroupingChooserModel({
+        dimensions: [{name: 'city'}, {name: 'winLose', displayName: 'Win/Lose'}, {name: 'active'}],
+        initialValue: ['city', 'winLose']
+    });
 
     private forms = new Map<string, FormModel>();
 
     override destroy() {
         XH.safeDestroy(...this.forms.values());
         super.destroy();
+    }
+
+    override async doLoadAsync() {
+        if (this.viewManagerModel) return;
+        const vm = await ViewManagerModel.createAsync({
+            type: 'toolboxInputLabHosts',
+            enableSharing: false
+        }).catchDefault();
+        if (vm) this.viewManagerModel = vm;
     }
 
     formFor(key: string, el: ReactElement, invalid: boolean): FormModel {

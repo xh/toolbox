@@ -46,7 +46,7 @@ export const inputLabPanel = hoistCmp.factory({
                     ...dataAttr('il-row', row.id),
                     children: [
                         div({className: 'tb-input-lab__row-title', children: row.id}),
-                        ...densitiesFor(row).map(density =>
+                        ...DENSITIES.map(density =>
                             div({
                                 className: 'tb-input-lab__density',
                                 children: [
@@ -70,13 +70,12 @@ export const inputLabPanel = hoistCmp.factory({
 //------------------
 // Matrix definition
 //------------------
-// `sizeCompact`: an explicit `size: 'compact'` in a plain container, on the four triggers only.
-type Density = 'std' | 'tbar' | 'compact' | 'sizeCompact';
-const DENSITIES: Density[] = ['std', 'tbar', 'compact', 'sizeCompact'];
-
-function densitiesFor(row: RowSpec): Density[] {
-    return DENSITIES.filter(d => d !== 'sizeCompact' || row.intents || row.sizeable);
-}
+// `sizeCompact` and `sizeLarge`: an explicit `size` in a plain container. `compactStd`: an
+// explicit `size: 'standard'` in a compact toolbar. Every row renders all of them.
+type Density = 'std' | 'tbar' | 'compact' | 'sizeCompact' | 'sizeLarge' | 'compactStd';
+const DENSITIES: Density[] = ['std', 'tbar', 'compact', 'sizeCompact', 'sizeLarge', 'compactStd'];
+const SIZE_DENSITIES: Density[] = ['sizeCompact', 'sizeLarge', 'compactStd'];
+type Size = 'compact' | 'standard' | 'large';
 
 const BASE_STATES = ['rest', 'empty', 'disabled', 'readonly', 'invalid', 'warning', 'info'];
 const INTENTS: Intent[] = ['primary', 'success', 'warning', 'danger'];
@@ -97,8 +96,6 @@ interface RowSpec {
     empty?: boolean;
     /** Extra states specific to the row. */
     extra?: string[];
-    /** Also render in the `sizeCompact` density (the triggers get it via `intents`). */
-    sizeable?: boolean;
     /** Render only these states, in every density. */
     onlyStates?: string[];
     /** Props for each extra state, merged over the cell's own (eg. a value or labelSide). */
@@ -108,7 +105,7 @@ interface RowSpec {
 interface CellProps {
     disabled?: boolean;
     compact?: boolean;
-    size?: 'compact';
+    size?: Size;
     intent?: Intent;
     placeholder?: string;
     value?: any;
@@ -243,8 +240,13 @@ const ROWS: RowSpec[] = [
         compact: true,
         intents: true,
         empty: true,
-        render: ({intent, ...p}) =>
-            picker({...p, options: PICKER_OPTIONS, buttonProps: intent ? {intent} : undefined})
+        render: ({intent, size, ...p}) =>
+            picker({
+                ...p,
+                ...sizeProp(size),
+                options: PICKER_OPTIONS,
+                buttonProps: intent ? {intent} : undefined
+            })
     },
     {
         id: 'pickerClear',
@@ -252,9 +254,10 @@ const ROWS: RowSpec[] = [
         hoistInput: true,
         compact: true,
         intents: true,
-        render: ({intent, ...p}) =>
+        render: ({intent, size, ...p}) =>
             picker({
                 ...p,
+                ...sizeProp(size),
                 options: PICKER_OPTIONS,
                 enableClear: true,
                 buttonProps: intent ? {intent} : undefined
@@ -264,9 +267,8 @@ const ROWS: RowSpec[] = [
         id: 'pickerMany',
         value: 'Option 1',
         compact: true,
-        sizeable: true,
         onlyStates: ['rest'],
-        render: ({intent, ...p}) => picker({...p, options: MANY_OPTIONS})
+        render: ({intent, size, ...p}) => picker({...p, ...sizeProp(size), options: MANY_OPTIONS})
     },
     {
         id: 'iconPicker',
@@ -275,10 +277,10 @@ const ROWS: RowSpec[] = [
         compact: true,
         intents: true,
         // IconPicker takes `size`, not `compact` - map the compact density onto it.
-        render: ({intent, compact, ...p}) =>
+        render: ({intent, compact, size, ...p}) =>
             iconPicker({
                 ...p,
-                ...sizeProp(compact ? 'compact' : p.size),
+                ...sizeProp(compact ? 'compact' : size),
                 buttonProps: intent ? {intent} : undefined
             })
     },
@@ -372,8 +374,8 @@ const ROWS: RowSpec[] = [
 
 function statesFor(row: RowSpec, density: Density): string[] {
     if (row.onlyStates) return row.onlyStates;
-    if (density === 'sizeCompact')
-        return ['rest', 'disabled', ...INTENTS.map(it => `intent-${it}`)];
+    if (SIZE_DENSITIES.includes(density))
+        return ['rest', 'disabled', ...(row.intents ? INTENTS.map(it => `intent-${it}`) : [])];
     return [
         ...BASE_STATES.filter(s => {
             if (s === 'empty') return row.empty;
@@ -404,6 +406,8 @@ const cell = hoistCmp.factory<{
 
         if (density === 'compact' && row.compact) p.compact = true;
         if (density === 'sizeCompact') p.size = 'compact';
+        if (density === 'sizeLarge') p.size = 'large';
+        if (density === 'compactStd') p.size = 'standard';
         if (state === 'disabled') p.disabled = true;
         if (state.startsWith('intent-')) p.intent = state.replace('intent-', '') as Intent;
         if (state === 'empty') {
@@ -437,9 +441,9 @@ const cell = hoistCmp.factory<{
             ...dataAttr('il-id', id),
             children: [
                 span({className: 'tb-input-lab__cell-label', children: state}),
-                density === 'std' || density === 'sizeCompact'
+                ['std', 'sizeCompact', 'sizeLarge'].includes(density)
                     ? div({className: 'tb-input-lab__cell-body', children: item})
-                    : toolbar({compact: density === 'compact', items: [item]})
+                    : toolbar({compact: density !== 'tbar', items: [item]})
             ]
         });
     }
@@ -505,6 +509,6 @@ function dataAttr(name: string, value: string): object {
 }
 
 /** `size` as a spread, since the installed `@xh/hoist` types may predate the prop. */
-function sizeProp(size: 'compact'): object {
+function sizeProp(size: Size): object {
     return size ? {size} : {};
 }

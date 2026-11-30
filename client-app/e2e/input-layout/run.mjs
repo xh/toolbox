@@ -423,6 +423,15 @@ async function hostsSuite(page) {
     save('d-hosts-light.json', await task(page, 'hosts'));
     if (QUICK) return;
     await reload(page);
+    await page
+        .locator('[data-testid="il-view-manager-tbar"] .xh-view-manager__menu-button')
+        .click();
+    await page.getByText('Save As...', {exact: true}).first().click();
+    save('d-hosts-vm-light.json', await task(page, 'hosts-viewmanager'));
+    // A real page with compact panel headers and their built-in modal and collapse buttons.
+    await goto(page, '/app/layout/sizing');
+    save('d-layoutSizing-light.json', await task(page, 'header-buttons'));
+    await goto(page, '/app/forms/inputLabHosts');
     save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
     await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
     for (const t of ['light', 'dark']) {
@@ -653,7 +662,7 @@ async function invSuite(page) {
     // Select and Picker menus at each lab density, for the menu invariant.
     await goto(page, '/app/forms/inputLab');
     const menus = {};
-    for (const d of ['std', 'compact', 'sizeCompact'])
+    for (const d of ['std', 'compact', 'sizeCompact', 'sizeLarge', 'compactStd'])
         for (const row of ['select', 'picker'])
             menus[`${row}.${d}`] = await menuProbe(
                 page,

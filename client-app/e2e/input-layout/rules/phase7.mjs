@@ -1,0 +1,127 @@
+// Expected changes for phase 7: input size and row context. Base: phase7-ref2 (PR 6 tree with the
+// phase 7 lab coverage, Studio, Inter). An input's size is one class on its root that sets the
+// input tokens. Toolbars and panel headers pass a size through context, and grid editors read the
+// cell's own padding and font. One rule per item in section 8 of pr7/design.md. Mobile stays at
+// one size, so no rule here matches a mobile variant.
+const isMobile = d => /^(m-|i-m-|c-m-)/.test(d.variant);
+const where = d => `${d.variant} ${d.rawId}`;
+
+// Contexts, by lab density, sizing-page id (sz.<ctx>.<input>), Hosts id or demo context path.
+const COMPACT =
+    /\.(compact|sizeCompact)\.|tbar-compact|panel-header-compact|In a Toolbar \/ Compact|\/ compact( |$)/;
+// Contexts where an input takes its natural width today (200px in phase7-ref).
+const NATURAL =
+    /sz\.(hbox-label|tbar|tbar-compact|header|ff-hbox|div-hbox|inline-flex|table-cell)\.|^(vbox-start|panel-header|font-|line-height|overflow-hidden|scale-90)|\.(tbar|compact|compactStd)\.|In a Toolbar|tbar \/ ff:/;
+const TRIGGER =
+    /picker|groupingChooser|grouping-chooser|xh-icon-picker|date-range-picker|dateRangePicker/i;
+const DRP = /dateRangePicker|date-range-picker/i;
+const SELECT = /select|xh-select/i;
+const GRID_EDITOR = /^(g-(light|dark)-layout|i-d-grid-(light|dark)|d-inlineEditing-)/;
+
+// Path groups.
+const WIDTH =
+    /^(unpainted\.w|rect\.w|box\.w|root\.(w|width|flex|minWidth|xInHost)|boxW|boxFillsRoot|rootFillsHost|outer\.w|text\.(fieldRect\.(w|x)|insetEnd|w)|glyphs\.(insetEnd|w)|edges\.(textToIcon|rightEdgeToIcon|rightGaps\[\d+\]|(right|mid|outside)\[\d+\]\.(x|w|btn\.(x|w)|xFromBoxRight)))$/;
+const HEIGHT = /^(rect\.h|box\.h|root\.h|outer\.h|unpainted\.h|text\.fieldRect\.h)$/;
+const INSET =
+    /^(text\.(insetStart|insetEnd|fieldRect\.(x|w)|padding|w)|glyphs\.(insetStart|insetEnd|w)|edges\.(leftEdgeToIcon|rightEdgeToIcon|iconToText|textToIcon|iconToGlyph|(left|right)Gaps\[\d+\]|(left|right|mid)\[\d+\]\.(x|textInset|btn\.(x|w))))$/;
+const FONT =
+    /^(text\.(fontSize|lineHeight|w)|glyphs\.(fontSize|w|dyCenter)|edges\.(left|right|mid)\[\d+\]\.(fontSize|w|h|dyCenter|topInset|bottomInset|text|btn\.(h|w|dy)))$/;
+const EDGE_FIT =
+    /^edges\.(left|right|mid)\[\d+\]\.(h|w|dyCenter|topInset|bottomInset|btn\.(h|w|dy|x))$/;
+const GEOM = p => WIDTH.test(p) || HEIGHT.test(p) || INSET.test(p) || FONT.test(p);
+const ICON_PAINT = /^edges\.(left|right|mid)\[\d+\]\.(color|opacity|btn\.opacity)$/;
+const POPOVER = /^(popover\.|popoverOpen$)/;
+
+export default [
+    {
+        name: '1. Compact toolbar text inputs: inline icons lose the 0.6 opacity, take the muted icon color',
+        test: d => !isMobile(d) && COMPACT.test(where(d)) && ICON_PAINT.test(d.path)
+    },
+    // 2. Compact toolbar controls: no change. Any label gap or indicator shift is a regression.
+    {
+        name: '3. Compact triggers: text inset 5 -> 8px, icon inset 5 -> 4px, height stays 20px',
+        test: d =>
+            !isMobile(d) && COMPACT.test(where(d)) && TRIGGER.test(where(d)) && INSET.test(d.path)
+    },
+    {
+        name: '4. Compact DateRangePicker: label and range take the compact font, not 13px',
+        test: d =>
+            !isMobile(d) &&
+            COMPACT.test(where(d)) &&
+            DRP.test(where(d)) &&
+            (FONT.test(d.path) || INSET.test(d.path) || WIDTH.test(d.path))
+    },
+    {
+        name: '5. Compact panel header inputs: 30 -> 20px, compact font and insets',
+        test: d => /panel-header-compact/.test(d.rawId) && GEOM(d.path)
+    },
+    {
+        name: '6. Triggers in a larger or smaller parent: font follows the parent, not 13px',
+        test: d =>
+            /^(font-|line-height)/.test(d.rawId) &&
+            TRIGGER.test(d.rawId) &&
+            (FONT.test(d.path) || INSET.test(d.path) || WIDTH.test(d.path))
+    },
+    {
+        name: '7. Pickers and IconPickers in a compact toolbar or header: compact popover',
+        test: d => COMPACT.test(where(d)) && /picker/i.test(where(d)) && POPOVER.test(d.path)
+    },
+    {
+        name: '8. Natural width: 200 -> 160px standard, 130px compact, in rows with no width or flex',
+        test: d => !isMobile(d) && NATURAL.test(where(d)) && WIDTH.test(d.path)
+    },
+    {
+        name: '9. Large GroupingChooser: stays 38px; font 1.2em -> 15.6px (same at a 13px parent), insets 16px -> 10px',
+        test: d =>
+            /groupingChooser|grouping-chooser/i.test(where(d)) &&
+            /large/i.test(where(d)) &&
+            (FONT.test(d.path) || INSET.test(d.path) || WIDTH.test(d.path))
+    },
+    {
+        name: '10. GridFindField controls, standard context: stacked buttons 10 -> 15px, count font 10.4 -> 13px',
+        test: d =>
+            /^d-gridFindField-/.test(d.variant) &&
+            !COMPACT.test(where(d)) &&
+            (/^edges\./.test(d.path) || INSET.test(d.path))
+    },
+    {
+        name: '11. Grid editors: edge icons inset by the cell padding, text may move ~1px, offsets may close',
+        test: d =>
+            GRID_EDITOR.test(d.variant) &&
+            /^(text\.|glyphs\.|edges\.|editorText|delta|clip\.|refText)/.test(d.path)
+    },
+    {
+        name: '12. Select: compact and editor Selects fit their height from the shared rule; edge buttons fill',
+        test: d =>
+            !isMobile(d) &&
+            SELECT.test(where(d)) &&
+            (((COMPACT.test(where(d)) || GRID_EDITOR.test(d.variant)) && GEOM(d.path)) ||
+                EDGE_FIT.test(d.path) ||
+                /^glyphs\.dyCenter$/.test(d.path))
+    },
+    {
+        name: '13. LoginPanel: inputs 36 -> 38px, text 13 -> 15.6px, insets 8 -> 10px',
+        test: d => /^d-login-/.test(d.variant) && (GEOM(d.path) || /^text\.fontSize$/.test(d.path))
+    },
+    {
+        name: '14. New lab coverage: explicit compact and large cells, and standard in a compact bar, take their size',
+        test: d =>
+            /^(d-lab|i-d-inputLab|f-lab)/.test(d.variant) &&
+            /\.(sizeCompact|sizeLarge|compactStd)\./.test(d.rawId) &&
+            !/^(picker|pickerClear|pickerMany|iconPicker|groupingChooser|groupingChooserIcon|dateRangePicker|dateRangePickerSteps)\.sizeCompact\./.test(
+                d.rawId
+            )
+    },
+    {
+        name: '15. Compact panel header buttons: 30px -> 24px square, 2px clear in the 28px bar; icon, padding and font unchanged',
+        test: d =>
+            /^d-(hosts-header-|layoutSizing-)/.test(d.variant) &&
+            /\/ buttons$/.test(d.variant) &&
+            !/^std:/.test(d.rawId) &&
+            /^(rect\.(w|h)|top|bottom)$/.test(d.path)
+    },
+    {
+        name: '16. Grid Date editor: Escape with the calendar open closes only the calendar',
+        test: d => /dateCalendar/.test(d.rawId) && /escape/i.test(d.path)
+    }
+];

@@ -397,7 +397,7 @@ section('9', 'check', 'Edge buttons fill the box height (mobile: at least box ta
 const menuRows = [];
 if (has('i-d-menus.json')) {
     const {menus} = load('i-d-menus.json');
-    for (const d of ['std', 'compact', 'sizeCompact']) {
+    for (const d of ['std', 'compact', 'sizeCompact', 'sizeLarge', 'compactStd']) {
         const s = menus[`select.${d}`],
             pk = menus[`picker.${d}`];
         if (s === null || pk === null) continue;

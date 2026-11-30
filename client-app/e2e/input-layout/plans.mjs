@@ -72,7 +72,8 @@ const mobileInteract = [
     ...['select', 'selectFilter', 'dateInput'].map(r => ({op: 'open', id: `${r}.std.rest`}))
 ];
 
-// Explicit size: 'compact' cells (lab density sizeCompact): hover and open every state.
+// Explicit size cells (lab densities sizeCompact, sizeLarge and compactStd): hover and open every
+// state.
 const SIZED_ROWS = [
     'picker',
     'pickerClear',
@@ -83,10 +84,12 @@ const SIZED_ROWS = [
     'dateRangePickerSteps'
 ];
 const labSize = [];
-for (const r of SIZED_ROWS)
-    for (const s of INTENT_STATES) labSize.push({op: 'hover', id: `${r}.sizeCompact.${s}`});
-for (const t of TRIGGERS)
-    for (const s of INTENT_STATES) labSize.push({op: 'openParked', id: `${t}.sizeCompact.${s}`});
+for (const d of ['sizeCompact', 'sizeLarge', 'compactStd']) {
+    for (const r of SIZED_ROWS)
+        for (const s of INTENT_STATES) labSize.push({op: 'hover', id: `${r}.${d}.${s}`});
+    for (const t of TRIGGERS)
+        for (const s of INTENT_STATES) labSize.push({op: 'openParked', id: `${t}.${d}.${s}`});
+}
 
 // Targeted re-measure: compact IconPicker hover and open (subset of lab-interact).
 const labIconPickerCompact = [
@@ -96,7 +99,10 @@ const labIconPickerCompact = [
 
 // Popover content check: open Picker and IconPicker, std and compact.
 const labPopover = ['picker', 'pickerMany', 'iconPicker'].flatMap(t =>
-    ['std', 'compact', 'sizeCompact'].map(d => ({op: 'open', id: `${t}.${d}.rest`}))
+    ['std', 'compact', 'sizeCompact', 'sizeLarge', 'compactStd'].map(d => ({
+        op: 'open',
+        id: `${t}.${d}.rest`
+    }))
 );
 
 export const PLANS = {
