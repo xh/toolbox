@@ -48,10 +48,11 @@ const KNOWN = [
         '14a',
         /\.amount(Narrow)?: text end \+[23](\.\d+)?px/,
         'Number editor text sits 2px in from the cell text, predates PR 5'
-    ][
-        ('14c',
+    ],
+    [
+        '14c',
         /dateCalendar: calendar opens to the/,
-        'Date calendar opens beside the cell, with Anselm')
+        'Date calendar opens beside the cell, with Anselm'
     ],
     [
         '14c',
