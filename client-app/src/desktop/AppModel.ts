@@ -34,6 +34,8 @@ import {fileChooserPanel} from './tabs/components/choosers/FileChooserPanel';
 import {formPanel} from './tabs/forms/FormPanel';
 import {inputsIndexPanel} from './tabs/forms/inputs/InputsIndexPanel';
 import {iconPickerPanel} from './tabs/forms/inputs/IconPickerPanel';
+import {inputLabPanel} from './tabs/forms/inputLab/InputLabPanel';
+import {inputLabHostsPanel} from './tabs/forms/inputLab/InputLabHostsPanel';
 import {intentInputPanel} from './tabs/forms/inputs/IntentInputPanel';
 import {leftRightChooserPanel} from './tabs/components/choosers/LeftRightChooserPanel';
 import {numberInputPanel} from './tabs/forms/inputs/NumberInputPanel';
@@ -324,7 +326,9 @@ export class AppModel extends BaseAppModel {
                             {name: 'slider', path: '/slider'},
                             {name: 'intentInput', path: '/intentInput'},
                             {name: 'iconPicker', path: '/iconPicker'},
-                            {name: 'codeInputs', path: '/codeInputs'}
+                            {name: 'codeInputs', path: '/codeInputs'},
+                            {name: 'inputLab', path: '/inputLab'},
+                            {name: 'inputLabHosts', path: '/inputLabHosts'}
                         ]
                     },
                     {
@@ -601,7 +605,14 @@ export class AppModel extends BaseAppModel {
                             {id: 'slider', title: 'Slider', content: sliderPanel},
                             {id: 'intentInput', title: 'IntentInput', content: intentInputPanel},
                             {id: 'iconPicker', title: 'IconPicker', content: iconPickerPanel},
-                            {id: 'codeInputs', title: 'JsonInput & Code', content: codeInputsPanel}
+                            {id: 'codeInputs', title: 'JsonInput & Code', content: codeInputsPanel},
+                            // Hidden - the input-layout measurement harness's state matrix.
+                            {id: 'inputLab', excludeFromSwitcher: true, content: inputLabPanel},
+                            {
+                                id: 'inputLabHosts',
+                                excludeFromSwitcher: true,
+                                content: inputLabHostsPanel
+                            }
                         ].map(it => ({...it, group: 'inputs'}))
                     ]
                 }

@@ -1,0 +1,49 @@
+// Input States lab - layout only. Nothing here should touch an input's own box or edge styles.
+.tb-input-lab {
+  .xh-panel__content {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--xh-border-color);
+  }
+
+  &__row-title {
+    font-weight: 600;
+  }
+
+  &__density {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  &__density-label {
+    width: 60px;
+    flex: none;
+    color: var(--xh-text-color-muted);
+    font-size: 11px;
+    padding-top: 18px;
+  }
+
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__cell-label {
+    font-size: 10px;
+    color: var(--xh-text-color-muted);
+  }
+
+  &__cell-body {
+    padding: 4px;
+  }
+}
