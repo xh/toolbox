@@ -61,6 +61,10 @@ export default [
         test: d => isMobile(d) && /sz\.hbox-label\./.test(d.rawId) && WIDTH.test(d.path)
     },
     {
+        name: 'G. Grid DateInput editor fills its cell (accepted)',
+        test: d => /grid-editor\.dateInput/.test(d.rawId) && WIDTH.test(d.path)
+    },
+    {
         name: 'P. Picker menus: at least the trigger width, widening to fit the options (matchTargetWidth min)',
         test: d => /^popover\.(rect\.w|content\.(row|filter|footer)\.w)$/.test(d.path)
     },
