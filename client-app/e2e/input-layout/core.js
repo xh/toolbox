@@ -1152,8 +1152,8 @@ window.IL = {
 
     /** Wait for the page to have input roots (and optional selector), then settle. */
     async ready(sel, timeout = 20000) {
-        const t0 = Date.now();
-        while (Date.now() - t0 < timeout) {
+        const t0 = performance.now();
+        while (performance.now() - t0 < timeout) {
             if (
                 window.XH?.appState === 'RUNNING' &&
                 findRoots().length &&
@@ -1164,7 +1164,7 @@ window.IL = {
         }
         await document.fonts.ready;
         await wait(400);
-        return {roots: findRoots().length, ms: Date.now() - t0};
+        return {roots: findRoots().length, ms: performance.now() - t0};
     },
 
     /** Tall viewport height for a full-content screenshot of the main scroll panel. */

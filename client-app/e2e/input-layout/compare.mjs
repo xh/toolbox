@@ -77,6 +77,8 @@ const flatten = (obj, prefix = '', out = {}) => {
 const norm = v => {
     if (typeof v !== 'string') return v;
     v = v.replace(/\s+/g, ' ').trim();
+    // Timestamp readouts (eg. a DateInput demo value) carry the time of day the run happened.
+    v = v.replace(/(\d{4}-\d\d-\d\d)T\d\d:\d\d:\d\d(\.\d+)?Z/g, '$1');
     // A border whose four widths are all 0 draws nothing, whatever its style and color.
     if (/^0px \S+ .+\|/.test(v) && v.split(' | ').every(side => side.startsWith('0px ')))
         return 'none';

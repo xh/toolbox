@@ -4,10 +4,10 @@
 async () => {
     await IL.ready('[data-testid="il-open-dialog"]');
     document.querySelector('[data-testid="il-open-dialog"]').click();
-    const t0 = Date.now();
+    const t0 = performance.now();
     while (
         !document.querySelector('.xh-dialog [data-testid^="il:dialog-real."]') &&
-        Date.now() - t0 < 5000
+        performance.now() - t0 < 5000
     )
         await new Promise(r => setTimeout(r, 100));
     await IL.settle();

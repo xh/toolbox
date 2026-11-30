@@ -7,7 +7,7 @@
  *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd] [--themes dark,light]
  *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
  *       [--quick]   (rest measures only: lab, demo pages, Hosts - a fast targeted check)
- *       [--clock 2026-11-29T12:00:00 | now]   (pinned Date.now, so date-based demo values are stable)
+ *       [--clock 2026-11-29T12:00:00]   (optional pinned Date.now - see the note on CLOCK)
  *
  * Runs go to $IL_RUNS_DIR, else ./runs beside this file (gitignored). The browser logs in with the
  * agent login (agent@xh.io / localDevOnly), so the target stack must run with `--agent-login`.
@@ -58,7 +58,30 @@ const taskFn = name =>
         .trim()
         .replace(/;$/, '');
 const wrap = body => `(async () => {\n${CORE}\n${body}\n})()`;
-const task = (page, name) => page.evaluate(wrap(`return (${taskFn(name)})();`));
+// Every page call is raced against a timeout, so a stalled page names its step instead of hanging.
+const STEP_TIMEOUT = 90000;
+let currentStep = '';
+const ev = (page, expr, arg) =>
+    Promise.race([
+        page.evaluate(expr, arg),
+        new Promise((_, reject) =>
+            setTimeout(
+                () =>
+                    reject(
+                        new Error(`timed out after ${STEP_TIMEOUT / 1000}s in step: ${currentStep}`)
+                    ),
+                STEP_TIMEOUT
+            )
+        )
+    ]);
+const step = name => {
+    currentStep = name;
+    if (flag('verbose')) log('step', name);
+};
+const task = (page, name) => {
+    step(`${page.url().replace(BASE, '')} ${name}`);
+    return ev(page, wrap(`return (${taskFn(name)})();`));
+};
 const loadIL = page => task(page, 'load');
 const save = (file, data) => writeFileSync(join(OUT, file), JSON.stringify(data));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -116,13 +139,14 @@ async function login() {
     await ctx.close();
 }
 
-// Pinned wall clock, so values derived from "now" (DateInput demo values, DateRangePicker labels)
-// match from run to run. Timers keep running. `--clock now` uses the real time.
-const CLOCK = opt('clock', '2026-11-29T12:00:00');
+// Optional pinned wall clock (`--clock 2026-11-29T12:00:00`). Off by default: a frozen Date.now
+// also stalls timing code in the app (eg. lodash debounce), so it can change app behavior. Compare
+// ignores the time of day in timestamp readouts instead.
+const CLOCK = opt('clock');
 
 async function newPage(options) {
     const ctx = await browser.newContext({baseURL: BASE, storageState, ...options});
-    if (CLOCK !== 'now') await ctx.clock.setFixedTime(new Date(CLOCK));
+    if (CLOCK) await ctx.clock.setFixedTime(new Date(CLOCK));
     const page = await ctx.newPage();
     page.on('pageerror', e => log('pageerror:', e.message.slice(0, 200)));
     return page;
@@ -174,7 +198,7 @@ async function plan(page, taskName, file, variant, {doReload = true} = {}) {
     while (!r.done) {
         if (r.error) throw new Error(`${taskName}: ${r.error}`);
         await act(page, r);
-        r = await page.evaluate('IL.next()');
+        r = await ev(page, 'IL.next()');
         steps++;
     }
     save(
@@ -341,7 +365,7 @@ async function kbdSuite(page) {
         while (!r.done) {
             if (r.error) throw new Error(`kbd-${name}: ${r.error}`);
             await act(page, r);
-            r = await page.evaluate('IL.knext()');
+            r = await ev(page, 'IL.knext()');
         }
         save(
             `k-${name}.json`,
