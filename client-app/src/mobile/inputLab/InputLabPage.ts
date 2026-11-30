@@ -71,7 +71,8 @@ const CONTROL_EXTRA = {
 const STYLE_EXTRA = {
     styleMargin: {style: {marginTop: 8}},
     styleWidth: {style: {width: 80}},
-    styleWidthProp: {width: 200, style: {width: 80}}
+    styleWidthProp: {width: 200, style: {width: 80}},
+    disabledEmpty: {disabled: true, value: null, placeholder: 'Placeholder'}
 };
 
 const OPTIONS = ['Alpha', 'Bravo', 'Charlie', 'Delta'];

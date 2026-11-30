@@ -121,11 +121,12 @@ const SELECT_OPTIONS = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
 const DIMENSIONS = [{name: 'city'}, {name: 'winLose', displayName: 'Win/Lose'}, {name: 'active'}];
 
 /** `style` on the root: a margin moves the whole box, and an explicit width prop beats style. */
-const STYLE_EXTRA = ['styleMargin', 'styleWidth', 'styleWidthProp'];
+const STYLE_EXTRA = ['styleMargin', 'styleWidth', 'styleWidthProp', 'disabledEmpty'];
 const STYLE_EXTRA_PROPS = {
     styleMargin: {style: {marginTop: 8}},
     styleWidth: {style: {width: 80}},
-    styleWidthProp: {width: 200, style: {width: 80}}
+    styleWidthProp: {width: 200, style: {width: 80}},
+    disabledEmpty: {disabled: true, value: null, placeholder: 'Placeholder'}
 };
 
 const ROWS: RowSpec[] = [
