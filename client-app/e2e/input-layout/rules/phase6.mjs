@@ -9,9 +9,9 @@ const DISABLED = /\.disabled|disabledEmpty|disabledUnchecked|Disabled|disabled/;
 const EDGE = /^(box\.(border|boxShadow|outline|before|after)|layers)/;
 // A 1px border coming off moves text and edges back to the rest position, and sizes to rest.
 const POSITION =
-    /^(box\.(w|h)|rect\.(w|h)|text\.(inset(Start|End)|fieldRect\.(x|w|h))|glyphs\.(inset(Start|End)|dyCenter)|edges\.(leftEdgeToIcon|rightEdgeToIcon|textToIcon|iconToText|iconToGlyph|(left|right|mid|outside)\[\d+\]\.(x|dyCenter|btn\.(x|dy|h|w))))$/;
+    /^(box\.(w|h)|rect\.(w|h)|text\.(inset(Start|End)|fieldRect\.(x|w|h))|glyphs\.(inset(Start|End)|dyCenter)|edges\.(leftEdgeToIcon|rightEdgeToIcon|textToIcon|iconToText|iconToGlyph|(left|right|mid|outside)\[\d+\]\.(x|h|topInset|bottomInset|dyCenter|btn\.(x|dy|h|w))|rightGaps\[\d+\]|leftGaps\[\d+\]))$/;
 const COLORS =
-    /^(box\.(background|opacity|cursor)|opacity|text\.(color|placeholderColor)|glyphs\.color|edges\.(left|right|mid)\[\d+\]\.(color|btn\.(opacity|cursor|background))|layers|unpainted\.(color|opacity))/;
+    /^(indicators\[\d+\]\.(color|background|boxShadow|border|before|after|opacity)|box\.(background|opacity|cursor)|opacity|text\.(color|placeholderColor)|glyphs\.color|edges\.(left|right|mid)\[\d+\]\.(color|btn\.(opacity|cursor|background))|layers|unpainted\.(color|opacity))/;
 
 export default [
     {
@@ -43,5 +43,17 @@ export default [
     {
         name: 'M. Mobile disabled: gray fill, muted value instead of 50% opacity',
         test: d => isMobile(d) && DISABLED.test(where(d)) && COLORS.test(d.path)
+    },
+    {
+        name: 'K. Keyboard walks: the focused element in a state cell shows its state edge or ring',
+        test: d => /^k-/.test(d.variant) && /^active\.(boxShadow|ownShadow|outline)$/.test(d.path)
+    },
+    {
+        name: 'F. Form demos: the disabled Select (Reason For Leaving) takes the disabled look',
+        test: d => /Reason For Leaving/.test(d.rawId) && COLORS.test(d.path)
+    },
+    {
+        name: 'C. CodeInput is no longer measured in toolbars and headers (Toolbox 10277d56)',
+        test: d => /sz\.(tbar|tbar-compact|header)\.codeInput/.test(d.rawId) && d.path === '(input)'
     }
 ];
