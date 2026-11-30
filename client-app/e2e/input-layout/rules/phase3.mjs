@@ -57,5 +57,54 @@ export default [
             /^(box\.(w|h)|rect\.(w|h)|text\.(fieldRect\.(x|w)|insetEnd)|edges\.(right\[\d+\]\.(x|btn\.x)|textToIcon|rightEdgeToIcon))$/.test(
                 d.path
             )
+    },
+    {
+        name: 'A3. Mobile Select paints the input fill (accepted)',
+        test: d =>
+            isMobile(d) &&
+            /select|xh-select|Select/.test(d.rawId + d.variant) &&
+            /^box\.background$/.test(d.path)
+    },
+    {
+        name: 'A4. Mobile NumberInput and SearchInput fill the row (accepted)',
+        test: d =>
+            isMobile(d) &&
+            /numberInput|searchInput|xh-number-input|xh-search-input|NumberInput|SearchInput/.test(
+                d.rawId + d.variant
+            ) &&
+            /^(box\.w|rect\.w|text\.(fieldRect\.w|insetEnd)|glyphs\.insetEnd|edges\.(right\[\d+\]\.(x|btn\.x)|textToIcon))$/.test(
+                d.path
+            )
+    },
+    {
+        name: 'A5. Mobile DateInput icon gaps 16 -> 6 (accepted)',
+        test: d =>
+            isMobile(d) &&
+            /dateInput|xh-date-input|DateInput/.test(d.rawId + d.variant) &&
+            /^(text\.inset(Start|End)|glyphs\.inset(Start|End)|edges\.(iconToText|iconToGlyph|textToIcon|rightGaps\[\d+\]|(left|right)\[\d+\]\.(x|btn\.x)))$/.test(
+                d.path
+            )
+    },
+    {
+        name: 'A2. Mobile edge icon buttons: box-tall tap area, box height 36 (accepted)',
+        test: d =>
+            isMobile(d) &&
+            /^(edges\.(left|right)\[\d+\]\.btn\.(w|x|h|dy)|box\.h|rect\.h|text\.inset(Start|End)|edges\.(textToIcon|rightEdgeToIcon))$/.test(
+                d.path
+            ) &&
+            /xh-text-input|textInput|TextInput|searchInput|xh-search-input/.test(
+                d.rawId + d.variant
+            )
+    },
+    {
+        name: 'D1. Desktop NumberInput: width/flex on the root - width: 100% fills, root rect matches the box',
+        test: d =>
+            !isMobile(d) &&
+            /numberInput|xh-number-input/.test(d.rawId) &&
+            /^(rect\.w|box\.w|text\.fieldRect\.w)$/.test(d.path)
+    },
+    {
+        name: 'A6. Mobile box cursor matches desktop: text, default (Select), not-allowed (disabled)',
+        test: d => isMobile(d) && d.path === 'box.cursor'
     }
 ];
