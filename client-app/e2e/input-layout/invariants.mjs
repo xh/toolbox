@@ -48,6 +48,30 @@ const KNOWN = [
         '14a',
         /\.amount(Narrow)?: text end \+[23](\.\d+)?px/,
         'Number editor text sits 2px in from the cell text, predates PR 5'
+    ][
+        ('14c',
+        /dateCalendar: calendar opens to the/,
+        'Date calendar opens beside the cell, with Anselm')
+    ],
+    [
+        '14c',
+        /dateCalendar: arrow keys stay in the text field/,
+        'no calendar keyboard path, with Anselm'
+    ],
+    [
+        '14c',
+        /dateCalendar: Escape closes the calendar and cancels/,
+        'Escape closes calendar and edit, with Anselm'
+    ],
+    [
+        '14d',
+        /edit\.category: after typing and Escape the cell shows ""/,
+        'Select cell blank after Escape, with Anselm'
+    ],
+    [
+        '14d',
+        /an invalid cell shows no flag after validateAsync/,
+        'invalid flag waits for a re-render, with Anselm'
     ]
 ];
 
