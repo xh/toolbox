@@ -210,6 +210,19 @@ const CONTEXTS: ContextSpec[] = [
         render: (_m, id) =>
             table(tbody(tr(host({}, input('table-cell', id), td), td('Second column'))))
     },
+    {
+        id: 'block-margin',
+        note: 'bare in a 340px block, with margin 0 16px',
+        render: (_m, id) => host({width: 340}, input('block-margin', id, {margin: '0 16px'}))
+    },
+    {
+        id: 'vbox-margin',
+        note: 'vbox 340px, align-items: stretch, input margin 0 16px',
+        render: (_m, id) =>
+            host({width: 340}, input('vbox-margin', id, {margin: '0 16px'}), p =>
+                vbox({...p, alignItems: 'stretch'})
+            )
+    },
     {id: 'width-120', note: 'hbox 340px, width: 120', render: hboxRow('width-120', {width: 120})},
     {id: 'flex-1', note: 'hbox 340px, flex: 1', render: hboxRow('flex-1', {flex: 1})},
     {

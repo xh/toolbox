@@ -302,6 +302,14 @@ for (const p of ['d', 'm']) {
     if (!has(f)) continue;
     for (const [id, s] of Object.entries(load(f).sizing?.inputs ?? {})) {
         if (s.boxFillsRoot === false) fillRows.push(`${p}:${id} box ${s.boxW}, root ${s.root.w}`);
+        // An input with a 16px side margin in a block or vbox keeps it on both sides.
+        if (/sz\.(block|vbox)-margin\./.test(id) && s.host?.w != null) {
+            const right = s.host.w - s.root.xInHost - s.root.w;
+            if (!near(s.root.xInHost, 16, 1) || !near(right, 16, 1))
+                fillRows.push(
+                    `${p}:${id} margins ${s.root.xInHost} / ${Math.round(right * 10) / 10}, want 16 / 16`
+                );
+        }
         // An input never overflows its FormField or its host (deliberate minWidth cells aside).
         if (s.formField && s.root.w > s.formField.w + TOL)
             fillRows.push(`${p}:${id} root ${s.root.w} overflows its FormField ${s.formField.w}`);
@@ -311,7 +319,7 @@ for (const p of ['d', 'm']) {
             s.root.xInHost + s.root.w > s.host.w + TOL
         )
             fillRows.push(`${p}:${id} root ends at ${s.root.xInHost + s.root.w}, host ${s.host.w}`);
-        const want = /\.textArea$/.test(id) ? 'block' : 'flex';
+        const want = 'flex';
         if (s.root.display !== want)
             fillRows.push(`${p}:${id} display ${s.root.display}, want ${want}`);
     }

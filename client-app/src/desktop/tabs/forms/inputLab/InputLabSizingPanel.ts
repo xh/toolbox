@@ -321,6 +321,19 @@ const CONTEXTS: ContextSpec[] = [
                 })
             )
     },
+    {
+        id: 'block-margin',
+        note: 'bare in a 400px block, with margin 0 16px',
+        render: (_m, id) => host({width: 400}, input('block-margin', id, {margin: '0 16px'}))
+    },
+    {
+        id: 'vbox-margin',
+        note: 'vbox 400px, align-items: stretch, input margin 0 16px',
+        render: (_m, id) =>
+            host({width: 400}, input('vbox-margin', id, {margin: '0 16px'}), p =>
+                vbox({...p, alignItems: 'stretch'})
+            )
+    },
     {id: 'width-120', note: 'hbox 520px, width: 120', render: hboxRow('width-120', {width: 120})},
     {id: 'flex-1', note: 'hbox 520px, flex: 1', render: hboxRow('flex-1', {flex: 1})},
     {
