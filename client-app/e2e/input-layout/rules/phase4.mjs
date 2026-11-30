@@ -75,6 +75,15 @@ export default [
             [8, 10].some(n => Math.abs(d.a - d.b - n) < 0.6)
     },
     {
+        name: 'T1. Mobile disabled text inputs fade the value by color alpha (50%), not opacity',
+        test: d =>
+            isMobile(d) &&
+            /\.disabled$/.test(d.rawId) &&
+            /textInput|numberInput|searchInput/.test(d.rawId) &&
+            d.path === 'text.color' &&
+            /\/ 0\.5\)$/.test(String(d.b))
+    },
+    {
         name: 'N3. Grid controls: indicator size follows the grid font size',
         test: d =>
             /inlineEditing/.test(d.variant) && isControl(d) && /^(indicators|rect\.)/.test(d.path)

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/* global console, process, setTimeout, window, document, location, fetch */
+/* global console, process, setTimeout, window, document, location, fetch, matchMedia */
 /**
  * Input-layout measurement runner. Drives headless Chrome with Playwright through the same steps
  * the Chrome DevTools MCP harness used, and writes the same JSON files to <runs>/<label>/.
  *
- *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd] [--themes dark,light]
+ *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd,forced] [--themes dark,light]
  *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
  *       [--quick]   (rest measures only: lab, demo pages, Hosts - a fast targeted check)
  *       [--clock 2026-11-29T12:00:00]   (optional pinned Date.now - see the note on CLOCK)
@@ -33,7 +33,7 @@ const flag = name => argv.includes(`--${name}`);
 const LABEL = opt('label');
 if (!LABEL) {
     console.error(
-        'usage: pnpm test:input-layout --label <run> [--suites visual,mobile,hosts,kbd] [--themes dark,light] [--compare <run>] [--rules <file>]'
+        'usage: pnpm test:input-layout --label <run> [--suites visual,mobile,hosts,kbd,forced] [--themes dark,light] [--compare <run>] [--rules <file>]'
     );
     process.exit(2);
 }
@@ -375,6 +375,25 @@ async function hostsSuite(page) {
     }
 }
 
+// Forced colors (Windows High Contrast), emulated: the lab at rest and focused, plus the Slider and
+// SegmentedControl pages. Light theme only - forced colors replace the palette either way.
+async function forcedSuite() {
+    const page = await newPage({...DESKTOP, forcedColors: 'active'});
+    await goto(page, '/app/forms/inputLab');
+    await setTheme(page, 'light');
+    await reload(page);
+    const active = await page.evaluate(() => matchMedia('(forced-colors: active)').matches);
+    if (!active) throw new Error('forced colors did not apply');
+    save('f-lab-light.json', await task(page, 'lab'));
+    await tallShot(page, 'f-lab-light', {width: 1600, height: 6400});
+    for (const name of ['slider', 'segmentedControl', 'toggles']) {
+        await goto(page, `/app/forms/${name}`);
+        save(`f-${name}-light.json`, await task(page, 'forced-page'));
+        await page.screenshot({path: join(OUT, 'shots', `f-${name}-light.png`)});
+    }
+    await page.context().close();
+}
+
 async function kbdSuite(page) {
     await goto(page, '/app/forms/inputLab');
     await setTheme(page, 'light');
@@ -415,6 +434,7 @@ try {
         for (const t of THEMES) await timed(`mobile-${t}`, () => mobileTheme(t));
     if (SUITES.includes('hosts')) await timed('hosts', () => hostsSuite(page));
     if (SUITES.includes('kbd')) await timed('kbd', () => kbdSuite(page));
+    if (SUITES.includes('forced')) await timed('forced', () => forcedSuite());
     // Leave the user pref on the first theme it ran, so later runs start the same way.
     await goto(page, '/app/forms/inputLab');
     await setTheme(page, THEMES[0]);
