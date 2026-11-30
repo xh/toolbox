@@ -385,7 +385,7 @@ export const pickerPanel = hoistCmp.factory({
                 picker({
                     bind: 'toolbarStates',
                     ...ambientProps,
-                    compact,
+                    ...toolbarSize(compact),
                     options: usStates,
                     enableMulti: true,
                     enableClear: true,
@@ -398,7 +398,7 @@ export const pickerPanel = hoistCmp.factory({
                 picker({
                     bind: 'toolbarPriority',
                     ...ambientProps,
-                    compact,
+                    ...toolbarSize(compact),
                     options: ['Critical', 'High', 'Medium', 'Low'],
                     placeholder: 'Priority...',
                     buttonProps: {icon: Icon.flag()}
@@ -509,4 +509,12 @@ class PickerPanelModel extends InputDemoModel {
         super.resetInputs();
         this.playground = this.pgMulti ? [] : null;
     }
+}
+
+/**
+ * `size: 'compact'` for the compact demo toolbar - `size` replaces Picker's `compact` prop.
+ * TODO: pass `size` directly once Toolbox takes the @xh/hoist snapshot with Picker `size`.
+ */
+function toolbarSize(compact: boolean): object {
+    return compact ? {size: 'compact'} : {};
 }

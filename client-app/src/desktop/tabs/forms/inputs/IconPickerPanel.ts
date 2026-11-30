@@ -369,7 +369,10 @@ class IconPickerPanelModel extends InputDemoModel {
     }
 }
 
-/** `size: 'compact'` for the compact demo toolbar - `size` replaces IconPicker's `compact` prop. */
+/**
+ * `size: 'compact'` for the compact demo toolbar - `size` replaces IconPicker's `compact` prop.
+ * TODO: pass `size` directly once Toolbox takes the @xh/hoist snapshot with IconPicker `size`.
+ */
 function toolbarSize(compact: boolean): object {
     return compact ? {size: 'compact'} : {};
 }

@@ -526,7 +526,10 @@ const PREV_FISCAL_YEAR: DateRangePreset = {
     }
 };
 
-/** `size` as a spread - the installed `@xh/hoist` types may predate DateRangePicker's `size` prop. */
+/**
+ * `size` as a spread, since the installed `@xh/hoist` types predate DateRangePicker's `size` prop.
+ * TODO: remove once Toolbox takes the @xh/hoist snapshot with DateRangePicker `size`.
+ */
 function sizeProp(size: 'standard' | 'compact'): object {
     return size ? {size} : {};
 }
