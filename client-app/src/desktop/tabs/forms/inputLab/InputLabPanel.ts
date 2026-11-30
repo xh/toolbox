@@ -264,7 +264,13 @@ const ROWS: RowSpec[] = [
         hoistInput: true,
         compact: true,
         intents: true,
-        render: ({intent, ...p}) => iconPicker({...p, buttonProps: intent ? {intent} : undefined})
+        // IconPicker takes `size`, not `compact` - map the compact density onto it.
+        render: ({intent, compact, ...p}) =>
+            iconPicker({
+                ...p,
+                ...sizeProp(compact ? 'compact' : p.size),
+                buttonProps: intent ? {intent} : undefined
+            })
     },
     {
         id: 'groupingChooser',
