@@ -7,6 +7,7 @@
  *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd] [--themes dark,light]
  *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
  *       [--quick]   (rest measures only: lab, demo pages, Hosts - a fast targeted check)
+ *       [--clock 2026-11-29T12:00:00 | now]   (pinned Date.now, so date-based demo values are stable)
  *
  * Runs go to $IL_RUNS_DIR, else ./runs beside this file (gitignored). The browser logs in with the
  * agent login (agent@xh.io / localDevOnly), so the target stack must run with `--agent-login`.
@@ -115,8 +116,13 @@ async function login() {
     await ctx.close();
 }
 
+// Pinned wall clock, so values derived from "now" (DateInput demo values, DateRangePicker labels)
+// match from run to run. Timers keep running. `--clock now` uses the real time.
+const CLOCK = opt('clock', '2026-11-29T12:00:00');
+
 async function newPage(options) {
     const ctx = await browser.newContext({baseURL: BASE, storageState, ...options});
+    if (CLOCK !== 'now') await ctx.clock.setFixedTime(new Date(CLOCK));
     const page = await ctx.newPage();
     page.on('pageerror', e => log('pageerror:', e.message.slice(0, 200)));
     return page;
