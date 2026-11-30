@@ -427,6 +427,17 @@ async function sizingSuite(page) {
     await setTheme(page, 'light');
     await reload(page);
     save('d-sizing-light.json', await task(page, 'sizing'));
+    // Picker and Select menus against their triggers in each context.
+    const menus = {};
+    for (const ctx of ['block', 'tbar', 'tbar-compact', 'header', 'ff-stacked', 'ff-inline'])
+        for (const inp of ['picker', 'iconPicker', 'select'])
+            menus[`sz.${ctx}.${inp}`] = await menuProbe(
+                page,
+                `[data-testid="il:sz.${ctx}.${inp}"]`
+            );
+    save('d-sizing-menus-light.json', {
+        menus: {meta: {page: '/app/forms/inputLabSizing', variant: 'menus'}, inputs: menus}
+    });
     await tallShot(page, 'd-sizing-light', {width: 1600, height: 6400});
     const mp = await newPage(MOBILE);
     await goto(mp, '/mobile/inputLabSizing');
@@ -442,6 +453,7 @@ async function sizingSuite(page) {
 const INV_PAGES = {
     d: [
         '/app/forms/inputLab',
+        '/app/forms/toolbarForms',
         '/app/forms/inputLabSizing',
         '/app/forms/inputLabHosts',
         '/app/forms/toggles',
@@ -449,6 +461,48 @@ const INV_PAGES = {
     ],
     m: ['/mobile/inputLab', '/mobile/inputLabSizing', '/mobile/inputs']
 };
+/**
+ * Open a Select or Picker menu with a real click and measure it against its trigger: menu width,
+ * gap below the trigger, first option height. `sel` is a CSS selector for the input's root.
+ */
+async function menuProbe(page, sel) {
+    const xy = await page.evaluate(s => {
+        const root = document.querySelector(s);
+        if (!root) return null;
+        root.scrollIntoView({block: 'center'});
+        const t = root.querySelector('.xh-select__control, button') || root;
+        const b = t.getBoundingClientRect();
+        return [b.left + b.width / 2, b.top + b.height / 2];
+    }, sel);
+    if (!xy) return null;
+    await page.mouse.click(...xy);
+    await wait(600);
+    const m = await page.evaluate(s => {
+        const r2 = v => Math.round(v * 100) / 100;
+        const root = document.querySelector(s),
+            t = (root.querySelector('.xh-select__control, button') || root).getBoundingClientRect();
+        const menu =
+            document.querySelector('.xh-select__menu') ||
+            document.querySelector('.xh-popover__floating .xh-popover__content');
+        if (!menu) return {open: false};
+        const r = menu.getBoundingClientRect(),
+            item = menu.querySelector('.xh-select__option, .xh-picker__option'),
+            ics = item && getComputedStyle(item);
+        return {
+            open: true,
+            triggerW: r2(t.width),
+            menuW: r2(r.width),
+            gap: r2(r.top >= t.bottom ? r.top - t.bottom : t.top - r.bottom),
+            itemH: item ? r2(item.getBoundingClientRect().height) : null,
+            itemFontSize: ics?.fontSize,
+            itemPadding: ics?.padding
+        };
+    }, sel);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    return m;
+}
+
 async function invSuite(page) {
     await goto(page, INV_PAGES.d[0]);
     await setTheme(page, 'light');
@@ -456,6 +510,21 @@ async function invSuite(page) {
         await goto(page, path);
         save(`i-d-${path.split('/').pop()}.json`, await task(page, 'invariants'));
     }
+    // Select and Picker menus at each lab density, for the menu invariant.
+    await goto(page, '/app/forms/inputLab');
+    const menus = {};
+    for (const d of ['std', 'compact', 'sizeCompact'])
+        for (const row of ['select', 'picker'])
+            menus[`${row}.${d}`] = await menuProbe(
+                page,
+                `[data-il-id="${row}.${d}.rest"] .xh-input`
+            );
+    save('i-d-menus.json', {menus});
+    // The lab again in the dark theme, for the per-theme focus ring and edge.
+    await setTheme(page, 'dark');
+    await goto(page, '/app/forms/inputLab');
+    save('i-d-inputLab-dark.json', await task(page, 'invariants'));
+    await setTheme(page, 'light');
     const mp = await newPage(MOBILE);
     await goto(mp, INV_PAGES.m[0]);
     await setTheme(mp, 'light');

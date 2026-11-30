@@ -2,15 +2,11 @@
 /* global console, process */
 /**
  * Invariant checks for one run - properties the input system should hold on its own, whatever the
- * previous run looked like. Reads the i-*.json files the `inv` suite writes, and writes
- * invariants.md in the run folder.
+ * previous run looked like. Reads the i-*.json files the `inv` suite writes (plus the sizing and
+ * clip files when present), and writes invariants.md in the run folder.
  *
- * 1. Edge icons: an svg icon's content box (inside padding) is 1em tall, and the same glyph at the
- *    same font size renders at the same size in every input.
- * 2. Control gaps: the space between a Checkbox, Switch or Radio indicator and the text beside it
- *    (its label, or sibling text after a label-less control) is --xh-control-label-gap.
- * 3. Shared box metrics: at each lab density, every input matches TextInput's box height, text
- *    inset, left edge-to-icon and icon-to-text, and right edge-to-icon. ALLOW lists exceptions.
+ * Each section is a gate (a failure is a regression), a check (a finding), or advisory. KNOWN
+ * lists accepted failures with their reason. They are reported apart and never counted.
  *
  *   node invariants.mjs <run>
  */
@@ -26,15 +22,26 @@ if (!run) {
     process.exit(2);
 }
 const dir = join(RUNS, run);
-const files = readdirSync(dir).filter(f => /^i-.*\.json$/.test(f));
+const has = f => existsSync(join(dir, f));
 const load = f => JSON.parse(readFileSync(join(dir, f), 'utf8'));
+const iFiles = readdirSync(dir).filter(f => /^i-.*\.json$/.test(f));
 const TOL = 0.5;
-const near = (a, b) => typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= TOL;
+const near = (a, b, tol = TOL) =>
+    typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= tol;
 
-/**
- * Accepted exceptions to the box metrics, as [row pattern, metric, reason]. A row is
- * `<lab row>.<density>` with a `d:` or `m:` platform prefix.
- */
+/** Accepted failures: [section number, pattern on the failure line, reason]. */
+const KNOWN = [
+    ['1a', /svg @ [\d.]+px: content 14x14/, 'react-select chip remove icon, predates the stack'],
+    ['2', /\.compact\.|tbar-compact/, 'compact toolbar override, PR 7'],
+    [
+        '3',
+        /^d:(picker|pickerClear|pickerMany|iconPicker)\.compact /,
+        'compact toolbar override, PR 7'
+    ],
+    ['5', /\(compact\)/, 'compact toolbar override, PR 7']
+];
+
+/** Accepted exceptions to the box metrics, as [row pattern, metric, reason]. */
 const ALLOW = [
     [/textArea/, 'h', 'TextArea is multi-line'],
     [/selectMulti/, 'insetStart', 'tags carry their own padding'],
@@ -42,55 +49,85 @@ const ALLOW = [
 ];
 const allowed = (row, metric) => ALLOW.find(([re, m]) => m === metric && re.test(row))?.[2];
 
-const md = [`# Invariants - ${run}`, ''];
-let failures = 0;
-const section = (title, rows) => {
-    failures += rows.length;
-    md.push(`## ${title} - ${rows.length ? `${rows.length} FAIL` : 'pass'}`, '');
-    rows.slice(0, 60).forEach(r => md.push(`- ${r}`));
-    if (rows.length > 60) md.push(`- ... ${rows.length - 60} more`);
+const md = [];
+const totals = {gate: 0, check: 0, advisory: 0, known: 0};
+const knownLines = [];
+/** Report a section: kind is 'gate', 'check' or 'advisory'. Known failures move to their own list. */
+const section = (num, kind, title, rows) => {
+    const open = [];
+    for (const r of rows) {
+        const k = KNOWN.find(([n, re]) => n === num && re.test(r));
+        if (k) knownLines.push(`${num}. ${r} - known: ${k[2]}`);
+        else open.push(r);
+    }
+    totals[kind] += open.length;
+    const label = kind === 'gate' ? 'GATE' : kind === 'advisory' ? 'advisory' : 'check';
+    md.push(`## ${num}. ${title} [${label}] - ${open.length ? `${open.length} FAIL` : 'pass'}`, '');
+    open.slice(0, 60).forEach(r => md.push(`- ${r}`));
+    if (open.length > 60) md.push(`- ... ${open.length - 60} more`);
     md.push('');
 };
+const group = (items, keyFn, idFn) => {
+    const m = new Map();
+    for (const i of items) {
+        const k = keyFn(i);
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(idFn(i));
+    }
+    return [...m].map(([k, ids]) => `${k} - ${ids.length}x, eg. ${ids.slice(0, 2).join(', ')}`);
+};
+// The dark lab pass only feeds the per-theme edge check (6), so it is left out here.
+const fromFiles = key =>
+    iFiles
+        .filter(f => f !== 'i-d-inputLab-dark.json')
+        .flatMap(f => (load(f)[key] ?? []).map(x => ({...x, file: f.slice(2, -5)})));
+const labFile = p => (has(`i-${p}-inputLab.json`) ? load(`i-${p}-inputLab.json`) : null);
 
 // 1. Edge icons
-const icons = files.flatMap(f => (load(f).icons ?? []).map(i => ({...i, file: f.slice(2, -5)})));
-const notEm = icons.filter(i => !near(i.content.h, i.fontSize));
+const icons = fromFiles('icons');
+section(
+    '1a',
+    'check',
+    `Edge icon content box is 1em tall (${icons.length} icons)`,
+    group(
+        icons.filter(i => !near(i.content.h, i.fontSize)),
+        i =>
+            `${i.glyph} @ ${i.fontSize}px: content ${i.content.w}x${i.content.h}, padding ${i.padding}`,
+        i => `${i.file} :: ${i.id}`
+    )
+);
 const byGlyph = new Map();
 for (const i of icons) {
-    const k = `${i.glyph} @ ${i.fontSize}px`;
-    const size = `${Math.round(i.glyphBox.w * 2) / 2}x${Math.round(i.glyphBox.h * 2) / 2}`;
+    const k = `${i.glyph} @ ${i.fontSize}px`,
+        size = `${Math.round(i.glyphBox.w * 2) / 2}x${Math.round(i.glyphBox.h * 2) / 2}`;
     if (!byGlyph.has(k)) byGlyph.set(k, new Map());
     const sizes = byGlyph.get(k);
     if (!sizes.has(size)) sizes.set(size, []);
     sizes.get(size).push(`${i.file} :: ${i.id}`);
 }
-const glyphRows = [];
-for (const [k, sizes] of byGlyph) {
-    if (sizes.size < 2) continue;
-    const parts = [...sizes].map(([s, ids]) => `${s} (${ids.length}, eg. ${ids[0]})`);
-    glyphRows.push(`${k}: ${parts.join('; ')}`);
-}
-// One line per distinct problem: glyph, font size, content box and padding.
-const notEmGroups = new Map();
-for (const i of notEm) {
-    const k = `${i.glyph} @ ${i.fontSize}px: content ${i.content.w}x${i.content.h}, padding ${i.padding}`;
-    if (!notEmGroups.has(k)) notEmGroups.set(k, []);
-    notEmGroups.get(k).push(`${i.file} :: ${i.id}`);
-}
 section(
-    `1a. Edge icon content box is 1em tall (${icons.length} icons)`,
-    [...notEmGroups].map(([k, ids]) => `${k} - ${ids.length}x, eg. ${ids.slice(0, 2).join(', ')}`)
+    '1b',
+    'check',
+    'Same glyph, same font size, same rendered size',
+    [...byGlyph]
+        .filter(([, sizes]) => sizes.size > 1)
+        .map(
+            ([k, sizes]) =>
+                `${k}: ${[...sizes].map(([s, ids]) => `${s} (${ids.length}, eg. ${ids[0]})`).join('; ')}`
+        )
 );
-section('1b. Same glyph, same font size, same rendered size', glyphRows);
 
-// 2. Control gaps
-const controls = files.flatMap(f =>
-    (load(f).controls ?? []).map(c => ({...c, file: f.slice(2, -5)}))
-);
+// 2. Control gaps.
+const controls = fromFiles('controls');
+// A block-level control aligned right puts its indicator at the far edge, so stacked options line
+// up in a column - by design (Anselm), so it is skipped.
+const farEdge = c => c.inline === false && c.alignRight;
 section(
-    `2. Control indicator to text is --xh-control-label-gap (${controls.length} controls)`,
+    '2',
+    'check',
+    `Control indicator to text is --xh-control-label-gap (${controls.length} controls)`,
     controls
-        .filter(c => !near(c.gap, c.want))
+        .filter(c => !farEdge(c) && !near(c.gap, c.want))
         .map(
             c =>
                 `${c.file} :: ${c.id} (${c.kind}, ${c.labelled ? 'label' : 'sibling text'} "${c.text}" on the ${c.side}): gap ${c.gap}, want ${c.want}`
@@ -99,14 +136,9 @@ section(
 
 // 3. Shared box metrics, per platform and density, against TextInput.
 const boxRows = [];
-for (const [p, f] of [
-    ['d', 'i-d-inputLab.json'],
-    ['m', 'i-m-inputLab.json']
-]) {
-    if (!existsSync(join(dir, f))) continue;
-    const inputs = load(f).rest?.inputs ?? {};
-    const densities = new Set(Object.keys(inputs).map(k => k.split('.')[1]));
-    for (const d of densities) {
+for (const p of ['d', 'm']) {
+    const inputs = labFile(p)?.rest?.inputs ?? {};
+    for (const d of new Set(Object.keys(inputs).map(k => k.split('.')[1]))) {
         const ref = inputs[`textInput.${d}.rest`],
             refIcons = inputs[`textInputIcons.${d}.rest`];
         if (!ref) continue;
@@ -121,24 +153,239 @@ for (const [p, f] of [
             const [row, dd, state] = id.split('.');
             if (dd !== d || state !== 'rest' || m.mode === 'control' || !m.box) continue;
             const e = m.edges ?? {};
-            const have = {
+            const haveIt = {
                 h: m.box.h,
                 insetStart: e.left?.length ? undefined : m.text?.insetStart,
                 leftEdgeToIcon: e.left?.length ? e.leftEdgeToIcon : undefined,
                 iconToText: e.left?.length ? e.iconToText : undefined,
                 rightEdgeToIcon: e.right?.length ? e.rightEdgeToIcon : undefined
             };
-            for (const [metric, v] of Object.entries(have)) {
+            for (const [metric, v] of Object.entries(haveIt)) {
                 if (v == null || want[metric] == null || near(v, want[metric])) continue;
-                const key = `${p}:${row}.${d}`,
-                    why = allowed(key, metric);
-                if (!why) boxRows.push(`${key} ${metric}: ${v}, TextInput ${want[metric]}`);
+                const key = `${p}:${row}.${d}`;
+                if (!allowed(key, metric))
+                    boxRows.push(`${key} ${metric}: ${v}, TextInput ${want[metric]}`);
             }
         }
     }
 }
-section('3. Box metrics match TextInput at each density (lab, rest)', boxRows);
+section('3', 'check', 'Box metrics match TextInput at each density (lab, rest)', boxRows);
 
-md.splice(2, 0, failures ? `**${failures} invariant failures.**` : '**All invariants pass.**', '');
-writeFileSync(join(dir, 'invariants.md'), md.join('\n') + '\n');
-console.log(md.join('\n'));
+// 4. Vertical centering: shown text and edge icons centered in the box (lab, rest).
+const centerRows = [];
+for (const p of ['d', 'm']) {
+    for (const [id, m] of Object.entries(labFile(p)?.rest?.inputs ?? {})) {
+        if (!/\.rest$/.test(id) || m.mode === 'control' || !m.box || /textArea/.test(id)) continue;
+        if (m.glyphs && !near(m.glyphs.dyCenter, 0))
+            centerRows.push(`${p}:${id} text dyCenter ${m.glyphs.dyCenter}`);
+        for (const side of ['left', 'right'])
+            for (const it of m.edges?.[side] ?? [])
+                if (!near(it.dyCenter, 0))
+                    centerRows.push(
+                        `${p}:${id} ${side} ${it.cls?.split(' ')[0]} dyCenter ${it.dyCenter}`
+                    );
+    }
+}
+section('4', 'check', 'Text and edge icons are vertically centered (lab, rest)', centerRows);
+
+// 5. Toolbars: inputs and buttons share height and text center.
+const tbRows = [];
+for (const tb of fromFiles('toolbars')) {
+    const ref =
+        tb.items.find(i => i.kind === 'button' && i.text) ||
+        tb.items.find(i => i.kind === 'button');
+    // Multi-line inputs (TextArea, CodeInput) are taller by design.
+    for (const it of tb.items.filter(
+        i => i !== ref && !/textArea|codeInput|text-area|code-input/i.test(i.id)
+    )) {
+        const tag = `${tb.file} :: ${tb.id}${tb.compact ? ' (compact)' : ''}: ${it.kind} ${it.id}`;
+        if (!near(it.h, ref.h)) tbRows.push(`${tag} height ${it.h}, button ${ref.id} ${ref.h}`);
+        if (it.text && ref.text && it.text.fs === ref.text.fs && !near(it.text.c, ref.text.c))
+            tbRows.push(`${tag} text center ${it.text.c}, button ${ref.id} ${ref.text.c}`);
+    }
+}
+section('5', 'check', 'Inputs and buttons in a toolbar share height and text center', tbRows);
+
+// 6. Focus ring and rest edge match TextInput, per theme and density (lab).
+const edgeRows = [];
+/**
+ * The visible ring of a box: an inset outline (`Wpx solid C -Wpx`) draws above any shadow, else
+ * the widest inset box-shadow, else a border. Triggers ring with an outline, other inputs with a
+ * shadow - the same look, so only width, color and radius are compared.
+ */
+const ringOf = b => {
+    if (!b) return null;
+    const o = String(b.outline).match(/^([\d.]+)px solid (.+) -([\d.]+)px$/);
+    if (o && o[1] === o[3]) return `${o[1]}px ${o[2]}`;
+    let best = null;
+    for (const sh of String(b.boxShadow).split(/,(?![^(]*\))/)) {
+        const m = sh.trim().match(/^(.+?) 0px 0px 0px ([\d.]+)px inset$/);
+        if (m && (!best || +m[2] > best.w)) best = {w: +m[2], c: m[1]};
+    }
+    if (best) return `${best.w}px ${best.c}`;
+    const bd = String(b.border)
+        .split('|')[0]
+        .trim()
+        .match(/^([\d.]+)px solid (.+)$/);
+    return bd && +bd[1] > 0 ? `${bd[1]}px ${bd[2]}` : 'none';
+};
+const edgeOf = b => b && `${ringOf(b)}, radius ${b.radius}`;
+for (const [tag, f] of [
+    ['d light', 'i-d-inputLab.json'],
+    ['d dark', 'i-d-inputLab-dark.json'],
+    ['m light', 'i-m-inputLab.json']
+]) {
+    if (!has(f)) continue;
+    const {rest, focus} = load(f);
+    const ri = rest?.inputs ?? {},
+        fi = focus?.inputs ?? {};
+    for (const d of new Set(Object.keys(ri).map(k => k.split('.')[1]))) {
+        const ref = `textInput.${d}.rest`;
+        if (!ri[ref]) continue;
+        for (const [id, m] of Object.entries(ri)) {
+            const [, dd, state] = id.split('.');
+            if (dd !== d || state !== 'rest' || m.mode === 'control' || !m.box) continue;
+            if (edgeOf(m.box) !== edgeOf(ri[ref].box))
+                edgeRows.push(
+                    `${tag} ${id} rest edge ${edgeOf(m.box)}, TextInput ${edgeOf(ri[ref].box)}`
+                );
+            if (fi[id] && fi[ref] && edgeOf(fi[id].box) !== edgeOf(fi[ref].box))
+                edgeRows.push(
+                    `${tag} ${id} focus ${edgeOf(fi[id].box)}, TextInput ${edgeOf(fi[ref].box)}`
+                );
+        }
+    }
+}
+section(
+    '6',
+    'check',
+    'Rest edge and focus ring match TextInput, per theme and density (lab)',
+    edgeRows
+);
+
+// 7. Disabled and placeholder text: effective color matches TextInput's (lab).
+const alphaOf = c => {
+    const m = String(c).match(/\/\s*([\d.]+)\)$/) || String(c).match(/^rgba\([^)]*,\s*([\d.]+)\)$/);
+    return m ? +m[1] : 1;
+};
+const baseOf = c =>
+    String(c)
+        .replace(/\s*\/\s*[\d.]+\)$/, ')')
+        .replace(/^rgba\(([^,]+,[^,]+,[^,]+),\s*[\d.]+\)$/, 'rgb($1)');
+const textRows = [];
+for (const [p, f] of [
+    ['d', 'i-d-inputLab.json'],
+    ['m', 'i-m-inputLab.json']
+]) {
+    if (!has(f)) continue;
+    const texts = load(f).texts ?? {};
+    for (const [id, t] of Object.entries(texts)) {
+        const [row, d, state] = id.split('.'),
+            ref = texts[`textInput.${d}.${state}`];
+        if (!ref || /radioInput|checkbox|switchInput/.test(row)) continue;
+        const eff = x =>
+            `${baseOf(x.color)} @ ${Math.round(alphaOf(x.color) * x.opacity * 100) / 100}`;
+        if (eff(t) !== eff(ref)) textRows.push(`${p}:${id} ${eff(t)}, TextInput ${eff(ref)}`);
+    }
+}
+section(
+    '7',
+    'check',
+    'Disabled and placeholder text match TextInput (lab, effective color)',
+    textRows
+);
+
+// 8. Gate: the inner box fills the root, and roots share one display type (sizing pages).
+const fillRows = [];
+for (const p of ['d', 'm']) {
+    const f = `${p}-sizing-light.json`;
+    if (!has(f)) continue;
+    for (const [id, s] of Object.entries(load(f).sizing?.inputs ?? {})) {
+        if (s.boxFillsRoot === false) fillRows.push(`${p}:${id} box ${s.boxW}, root ${s.root.w}`);
+        const want = /\.textArea$/.test(id) ? 'block' : 'flex';
+        if (s.root.display !== want)
+            fillRows.push(`${p}:${id} display ${s.root.display}, want ${want}`);
+    }
+}
+section('8', 'gate', 'Inner box fills the root, one display type (sizing pages)', fillRows);
+
+// 9. Edge buttons fill the box height on desktop; mobile tap targets are at least box tall.
+const btnRows = [];
+for (const p of ['d', 'm']) {
+    for (const [id, m] of Object.entries(labFile(p)?.rest?.inputs ?? {})) {
+        if (!/\.rest$/.test(id) || m.mode === 'control' || !m.box || /textArea/.test(id)) continue;
+        for (const side of ['left', 'right'])
+            for (const it of m.edges?.[side] ?? []) {
+                if (it.kind !== 'button' || !it.btn || !it.cls) continue;
+                const ok = p === 'd' ? near(it.btn.h, m.box.h) : it.btn.h >= m.box.h - TOL;
+                if (!ok)
+                    btnRows.push(
+                        `${p}:${id} ${side} ${it.cls?.split(' ')[0]} button ${it.btn.w}x${it.btn.h}, box h ${m.box.h}`
+                    );
+            }
+    }
+}
+section('9', 'check', 'Edge buttons fill the box height (mobile: at least box tall)', btnRows);
+
+// 10. Select and Picker menus: same gap below the trigger and option height, per density.
+const menuRows = [];
+if (has('i-d-menus.json')) {
+    const {menus} = load('i-d-menus.json');
+    for (const d of ['std', 'compact', 'sizeCompact']) {
+        const s = menus[`select.${d}`],
+            pk = menus[`picker.${d}`];
+        if (s === null || pk === null) continue;
+        if (!s?.open || !pk?.open) {
+            menuRows.push(`${d}: menu did not open (select ${!!s?.open}, picker ${!!pk?.open})`);
+            continue;
+        }
+        if (!near(s.gap, pk.gap)) menuRows.push(`${d}: gap select ${s.gap}, picker ${pk.gap}`);
+        if (!near(s.itemH, pk.itemH))
+            menuRows.push(`${d}: option height select ${s.itemH}, picker ${pk.itemH}`);
+    }
+}
+section('10', 'check', 'Select and Picker menus share gap and option height (lab)', menuRows);
+
+// 11. Font family: text inside inputs uses the app font (code editors excepted).
+section(
+    '11',
+    'check',
+    'Text inside inputs uses the app font family',
+    group(
+        fromFiles('fonts'),
+        x => `${x.el} in ${x.family}`,
+        x => `${x.file} :: ${x.id}`
+    )
+);
+
+// 12. Advisory: value text clipped at the lab's default widths (narrow style cells excluded).
+const clipRows = [];
+for (const f of ['c-d-lab.json', 'c-m-inputLab.json'].filter(has)) {
+    for (const [k, v] of Object.entries(load(f).clipped ?? {}))
+        if (!/styleWidth/.test(k))
+            clipRows.push(
+                `${f.slice(2, -5)} :: ${k}: "${v.text}" needs ${v.need}px, has ${v.have}px`
+            );
+}
+section('12', 'advisory', 'Value text fits at default widths (lab)', clipRows);
+
+// Header, known failures and far-edge controls.
+const head = [
+    `# Invariants - ${run}`,
+    '',
+    `**Gates: ${totals.gate} failures. Checks: ${totals.check}. Advisory: ${totals.advisory}. Known: ${knownLines.length}.**`,
+    ''
+];
+const tail = [];
+if (knownLines.length) {
+    tail.push(`## Known failures - ${knownLines.length}, not counted`, '');
+    group(
+        knownLines,
+        l => l.replace(/^([\d.ab]+)\. .* - known: (.*)$/, '$1: $2'),
+        l => l.replace(/ - known: .*$/, '').replace(/^[\d.ab]+\. /, '')
+    ).forEach(l => tail.push(`- ${l}`));
+    tail.push('');
+}
+const out = [...head, ...md, ...tail].join('\n') + '\n';
+writeFileSync(join(dir, 'invariants.md'), out);
+console.log(out);

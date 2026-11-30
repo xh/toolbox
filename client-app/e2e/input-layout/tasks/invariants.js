@@ -16,6 +16,15 @@ async () => {
         return contextId(root) || location.pathname;
     };
 
+    const labMeasures = async () => {
+        const rest = await IL.measure({page: location.pathname});
+        const ids = Object.keys(rest.inputs).filter(
+            id => /\.rest$/.test(id) && rest.inputs[id].box
+        );
+        const focus = await IL.measureFocus(ids, {page: location.pathname});
+        return {rest, focus};
+    };
+
     // 1. Edge icons: svg content box (inside padding and border) and rendered glyph bounds.
     const icons = [];
     const roots = findRoots(document);
@@ -122,8 +131,11 @@ async () => {
         if (next.rect.top > I.bottom || next.rect.bottom < I.top) continue;
         const rtl = getComputedStyle(ctl).direction === 'rtl';
         const leftSide = next.rect.right <= I.left + 0.5;
+        const ccls = clsOf(ctl);
         controls.push({
             id: idOf(ctl),
+            inline: /xh-control--inline/.test(ccls),
+            alignRight: /xh-control--align-right/.test(ccls),
             kind: (clsOf(ctl).match(/xh-control--(checkbox|switch|radio)/) || [])[1] || 'control',
             labelled: !!own,
             side: leftSide ? 'left' : 'right',
@@ -133,11 +145,122 @@ async () => {
         });
     }
 
+    // 4. Font: every element with its own text inside an input uses the app font family.
+    const appFont = getComputedStyle(document.body)
+        .fontFamily.split(',')[0]
+        .replace(/["']/g, '')
+        .trim();
+    const fonts = [];
+    for (const root of roots) {
+        if (scaled(root)) continue;
+        for (const el of [root, ...root.querySelectorAll('*')]) {
+            const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+            const field = el.matches('input, textarea');
+            if (!own && !field) continue;
+            if (!isVisible(el) || el.closest('.xh-code-input, .CodeMirror, .cm-editor')) continue;
+            const fam = getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '').trim();
+            if (fam !== appFont)
+                fonts.push({
+                    id: idOf(el),
+                    el: `${el.tagName.toLowerCase()}.${clsOf(el).split(' ')[0]}`,
+                    family: fam
+                });
+        }
+    }
+
+    // 5. Toolbars: input box heights and text centers beside button heights and text centers.
+    const textCenter = el => {
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) {
+            if (!n.textContent.trim()) continue;
+            const r = document.createRange();
+            r.selectNodeContents(n);
+            const b = r.getBoundingClientRect();
+            if (b.height)
+                return {
+                    c: r2((b.top + b.bottom) / 2),
+                    fs: getComputedStyle(n.parentElement).fontSize
+                };
+        }
+        const f = el.querySelector('input');
+        if (f && f.value) {
+            const b = f.getBoundingClientRect();
+            return {c: r2((b.top + b.bottom) / 2), fs: getComputedStyle(f).fontSize};
+        }
+        return null;
+    };
+    const toolbars = [];
+    for (const tb of document.querySelectorAll('.xh-toolbar')) {
+        if (!isVisible(tb) || scaled(tb)) continue;
+        const items = [];
+        for (const root of findRoots(tb)) {
+            if (root.closest('.xh-toolbar') !== tb || clsOf(root).includes('xh-control')) continue;
+            const box = root.querySelector('.xh-input-group, .xh-select__control, button') || root;
+            const b = box.getBoundingClientRect();
+            items.push({kind: 'input', id: idOf(root), h: r2(b.height), text: textCenter(box)});
+        }
+        for (const btn of tb.querySelectorAll('.xh-button')) {
+            if (btn.closest(ROOT_SEL) || btn.closest('.xh-toolbar') !== tb || !isVisible(btn))
+                continue;
+            const b = btn.getBoundingClientRect();
+            items.push({
+                kind: 'button',
+                id: (
+                    btn.textContent.trim() || clsOf(btn.querySelector('svg') || btn).split(' ')[0]
+                ).slice(0, 20),
+                h: r2(b.height),
+                text: textCenter(btn)
+            });
+        }
+        if (items.some(i => i.kind === 'input') && items.some(i => i.kind === 'button'))
+            toolbars.push({
+                id: contextId(tb) || location.pathname,
+                compact: tb.matches('.xh-toolbar--compact'),
+                items
+            });
+    }
+
+    // 6. Lab disabled and placeholder text: effective color, alpha and opacity of the shown text.
+    const texts = {};
+    for (const cell of document.querySelectorAll(
+        '[data-il-id$=".disabled"], [data-il-id$=".empty"]'
+    )) {
+        const id = cell.getAttribute('data-il-id');
+        const root = cell.querySelector(ROOT_SEL);
+        if (!root || clsOf(root).includes('xh-control')) continue;
+        const field = root.querySelector('input:not([type=hidden]), textarea');
+        let el = null,
+            color = null;
+        if (field && (field.value || (id.endsWith('.empty') && field.placeholder))) {
+            el = field;
+            color = field.value
+                ? getComputedStyle(field).color
+                : getComputedStyle(field, '::placeholder').color;
+        } else {
+            const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            let n;
+            while ((n = w.nextNode())) if (n.textContent.trim()) break;
+            if (n) {
+                el = n.parentElement;
+                color = getComputedStyle(el).color;
+            }
+        }
+        if (!el) continue;
+        let opacity = 1;
+        for (let a = el; a && a !== cell; a = a.parentElement)
+            opacity *= +getComputedStyle(a).opacity;
+        texts[id] = {color, opacity: r2(opacity)};
+    }
+
     const isLab = /inputLab$/.test(location.pathname);
     return {
         page: location.pathname,
         icons,
         controls,
-        rest: isLab ? await IL.measure({page: location.pathname}) : undefined
+        fonts,
+        toolbars,
+        texts,
+        ...(isLab ? await labMeasures() : {})
     };
 };
