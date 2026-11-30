@@ -11,13 +11,21 @@ async () => {
     const page = location.pathname;
     const rest = await IL.measure({page});
     const r1 = v => Math.round(v * 10) / 10;
+    const ancestors = function* (el) {
+        for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) yield a;
+    };
     const inputs = {};
     const seen = {};
     // Every input root on the page, hidden ones too (a 0px-tall input is a finding), skipping
     // mobile FormField labels, which also carry xh-input.
+    // A minimal FormField wraps its input in a tooltip target that also carries xh-input, so
+    // skip that wrapper and take the input inside it.
+    const isRoot = el =>
+        !el.matches('.xh-input-label, .xh-tooltip-target') &&
+        ![...ancestors(el)].some(a => a.matches('.xh-input') && !a.matches('.xh-tooltip-target'));
     const roots = [
         ...document.querySelectorAll('.tb-sz-host .xh-input, .ag-cell .xh-input')
-    ].filter(el => !el.matches('.xh-input-label') && !el.parentElement.closest('.xh-input'));
+    ].filter(isRoot);
     for (const root of roots) {
         let id = contextId(root);
         if (!id || !id.startsWith('sz.')) continue;

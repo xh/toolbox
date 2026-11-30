@@ -1,6 +1,6 @@
 // Expected changes for phase 5: input width and FormField layout. Base: phase5-ref (PR 4 tree with
 // the Select edge fixes, in Inter). Every sized input's root takes its layout props and `style`,
-// and its inner layers fill it. The default width is CSS: 100%, or 200px (--xh-input-row-width) in a
+// and its inner layers fill it. The default width is CSS: 100%, or 200px (--xh-input-natural-width) in a
 // toolbar or panel header. FormField's slot resets it to 100%. Roots are flex, TextArea block.
 const isMobile = d => /^m-/.test(d.variant);
 const where = d => `${d.variant} ${d.rawId}`;

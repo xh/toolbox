@@ -302,12 +302,28 @@ for (const p of ['d', 'm']) {
     if (!has(f)) continue;
     for (const [id, s] of Object.entries(load(f).sizing?.inputs ?? {})) {
         if (s.boxFillsRoot === false) fillRows.push(`${p}:${id} box ${s.boxW}, root ${s.root.w}`);
+        // An input never overflows its FormField or its host (deliberate minWidth cells aside).
+        if (s.formField && s.root.w > s.formField.w + TOL)
+            fillRows.push(`${p}:${id} root ${s.root.w} overflows its FormField ${s.formField.w}`);
+        else if (
+            s.host?.w != null &&
+            !/minWidth-300/.test(id) &&
+            s.root.xInHost + s.root.w > s.host.w + TOL
+        )
+            fillRows.push(
+                `${p}:${id} root ends at ${s.root.xInHost + s.root.w}, host ${s.host.w}`
+            );
         const want = /\.textArea$/.test(id) ? 'block' : 'flex';
         if (s.root.display !== want)
             fillRows.push(`${p}:${id} display ${s.root.display}, want ${want}`);
     }
 }
-section('8', 'gate', 'Inner box fills the root, one display type (sizing pages)', fillRows);
+section(
+    '8',
+    'gate',
+    'Inner box fills the root, one display type, no overflow (sizing pages)',
+    fillRows
+);
 
 // 9. Edge buttons fill the box height on desktop; mobile tap targets are at least box tall.
 const btnRows = [];
