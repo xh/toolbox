@@ -32,6 +32,7 @@ const MOBILE_ROWS = [
     'dateInput',
     'dateInputIcons',
     'select',
+    'selectFilter',
     'checkbox',
     'switchInput'
 ];
@@ -65,7 +66,11 @@ for (const t of TRIGGERS)
         labRetint.push({op: 'hover', id: `${t}.std.${s}`}, {op: 'openParked', id: `${t}.std.${s}`});
 
 // Mobile lab: hover means little on touch, but the box has :hover rules - record rest cells.
-const mobileInteract = MOBILE_ROWS.map(r => ({op: 'hover', id: `${r}.std.rest`}));
+const mobileInteract = [
+    ...MOBILE_ROWS.map(r => ({op: 'hover', id: `${r}.std.rest`})),
+    // Open the inputs that show a picker on mobile, as they move onto the shared box.
+    ...['select', 'selectFilter', 'dateInput'].map(r => ({op: 'open', id: `${r}.std.rest`}))
+];
 
 // Explicit size: 'compact' cells (lab density sizeCompact): hover and open every state.
 const SIZED_ROWS = [

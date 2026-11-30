@@ -83,6 +83,12 @@ const ROWS: RowSpec[] = [
             dateInput({...p, valueType: 'localDate', leftIcon: Icon.calendar(), enableClear: true})
     },
     {id: 'select', value: 'Alpha', empty: true, render: p => select({...p, options: OPTIONS})},
+    {
+        id: 'selectFilter',
+        value: 'Alpha',
+        empty: true,
+        render: p => select({...p, options: OPTIONS, enableFilter: true})
+    },
     {id: 'checkbox', value: true, render: p => checkbox(p)},
     {id: 'switchInput', value: true, render: p => switchInput(p)}
 ];
