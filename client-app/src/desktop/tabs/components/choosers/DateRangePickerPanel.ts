@@ -14,7 +14,14 @@ import {
     type LocalDateRange
 } from '@xh/hoist/desktop/cmp/daterange';
 import {button} from '@xh/hoist/cmp/button';
-import {dateInput, intentInput, picker, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {
+    dateInput,
+    intentInput,
+    picker,
+    segmentedControl,
+    select,
+    switchInput
+} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -100,6 +107,16 @@ export const dateRangePickerPanel = hoistCmp.factory({
                             label: 'Footer note',
                             propName: 'DateRangePickerProps.footerNote',
                             control: switchInput({bind: 'showFooterNote'})
+                        }),
+                        wrapperOption({
+                            label: 'Size',
+                            propName: 'DateRangePickerProps.size',
+                            control: segmentedControl({
+                                bind: 'size',
+                                fill: false,
+                                compact: true,
+                                options: ['standard', 'compact']
+                            })
                         }),
                         wrapperOption({
                             label: 'Intent',
@@ -241,7 +258,8 @@ export const dateRangePickerPanel = hoistCmp.factory({
                                 showRange: model.showRange ? undefined : false,
                                 showStepButtons: model.showStepButtons || undefined,
                                 footerNote: model.showFooterNote ? undefined : null,
-                                intent: model.intent || undefined
+                                intent: model.intent || undefined,
+                                ...sizeProp(model.size === 'standard' ? null : model.size)
                             }),
                             children: dateRangePicker({
                                 model: model.pickerModel,
@@ -249,6 +267,7 @@ export const dateRangePickerPanel = hoistCmp.factory({
                                 showRange: model.showRange,
                                 showStepButtons: model.showStepButtons,
                                 intent: model.intent,
+                                ...sizeProp(model.size),
                                 footerNote: model.showFooterNote ? undefined : null,
                                 testId: 'drp'
                             })
@@ -378,6 +397,7 @@ class DateRangePickerPanelModel extends HoistModel {
     @bindable accessor showStepButtons = true;
     @bindable accessor showFooterNote = true;
     @bindable accessor intent: Intent = null;
+    @bindable accessor size: 'standard' | 'compact' = 'standard';
 
     // Model options
     @bindableRef accessor tabs: DateRangePickerTab[] = [...DATE_RANGE_PICKER_TABS];
@@ -505,3 +525,8 @@ const PREV_FISCAL_YEAR: DateRangePreset = {
         return {start: end.add(1, 'days').subtract(1, 'years'), end};
     }
 };
+
+/** `size` as a spread - the installed `@xh/hoist` types may predate DateRangePicker's `size` prop. */
+function sizeProp(size: 'standard' | 'compact'): object {
+    return size ? {size} : {};
+}

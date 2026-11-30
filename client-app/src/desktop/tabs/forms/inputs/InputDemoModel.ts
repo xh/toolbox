@@ -14,13 +14,18 @@ import type {DemoConfigProps} from '../../../common/Demo';
 export interface AmbientInputProps {
     disabled: boolean;
     compact?: boolean;
+    size?: InputDemoSize;
     commitOnChange?: boolean;
 }
+
+export type InputDemoSize = 'standard' | 'compact';
 
 /** Per-page declaration of which ambient options apply, and how the input behaves by default. */
 export interface InputDemoConfig {
     /** True for inputs with a `compact` prop - shows the ambient Compact switch. */
     supportsCompact?: boolean;
+    /** True for inputs with a `size` prop - shows the ambient Size control. */
+    supportsSize?: boolean;
     /**
      * The input's own default for `commitOnChange`, or null when it has no such prop. The ambient
      * switch starts in that state and the snippet shows the prop only when it differs.
@@ -38,6 +43,8 @@ export interface InputDemoConfig {
 export abstract class InputDemoModel extends HoistModel {
     /** Ambient - `compact` on inputs that support it (SegmentedControl, IntentInput, Picker). */
     @bindable accessor compact = false;
+    /** Ambient - `size` on inputs that support it (Picker, IconPicker). */
+    @bindable accessor size: InputDemoSize = 'standard';
     /** Ambient - `disabled` on every input. */
     @bindable accessor disabled = false;
     /** Ambient - `commitOnChange` on every input that supports it. */
@@ -45,6 +52,9 @@ export abstract class InputDemoModel extends HoistModel {
 
     /** True for inputs with a `compact` prop - shows the ambient Compact switch. */
     readonly supportsCompact: boolean;
+
+    /** True for inputs with a `size` prop - shows the ambient Size control. */
+    readonly supportsSize: boolean;
 
     /**
      * The input's own default for `commitOnChange`, or null when it has no such prop. The ambient
@@ -58,10 +68,15 @@ export abstract class InputDemoModel extends HoistModel {
     /** Seed values for every input field, keyed by property name. Also applied on reset. */
     abstract get inputSeeds(): PlainObject;
 
-    constructor({supportsCompact = false, commitOnChangeDefault = false}: InputDemoConfig = {}) {
+    constructor({
+        supportsCompact = false,
+        supportsSize = false,
+        commitOnChangeDefault = false
+    }: InputDemoConfig = {}) {
         super();
 
         this.supportsCompact = supportsCompact;
+        this.supportsSize = supportsSize;
         this.commitOnChangeDefault = commitOnChangeDefault;
         this.commitOnChange = commitOnChangeDefault ?? false;
 
@@ -77,20 +92,24 @@ export abstract class InputDemoModel extends HoistModel {
 
     /** Props every input spreads so the ambient options reach it. */
     get ambientProps(): AmbientInputProps {
-        const {disabled, compact, commitOnChange, supportsCompact, commitOnChangeDefault} = this;
+        const {disabled, compact, size, commitOnChange, supportsCompact, supportsSize} = this,
+            {commitOnChangeDefault} = this;
         return {
             disabled,
             ...(supportsCompact ? {compact} : {}),
+            ...(supportsSize ? {size} : {}),
             ...(commitOnChangeDefault != null ? {commitOnChange} : {})
         };
     }
 
     /** Ambient entries for a Playground snippet - shown only where they differ from the default. */
     get ambientSnippetProps(): DemoConfigProps<AmbientInputProps> {
-        const {disabled, compact, commitOnChange, supportsCompact, commitOnChangeDefault} = this;
+        const {disabled, compact, size, commitOnChange, supportsCompact, supportsSize} = this,
+            {commitOnChangeDefault} = this;
         return {
             disabled: disabled || undefined,
             compact: supportsCompact && compact ? true : undefined,
+            size: supportsSize && size !== 'standard' ? size : undefined,
             commitOnChange:
                 commitOnChangeDefault != null && commitOnChange !== commitOnChangeDefault
                     ? commitOnChange

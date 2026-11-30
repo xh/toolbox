@@ -1,6 +1,6 @@
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {isEmpty} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
@@ -53,7 +53,7 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
         toolbarItems,
         form
     }) {
-        const {supportsCompact, commitOnChangeDefault} = model;
+        const {supportsCompact, supportsSize, commitOnChangeDefault} = model;
         return wrapper({
             title,
             icon: entry.icon(),
@@ -71,6 +71,17 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                 wrapperOptionGroup({
                     label: 'All inputs on the page',
                     children: [
+                        wrapperOption({
+                            omit: !supportsSize,
+                            label: 'Size',
+                            propName: `${entry.name}Props.size`,
+                            control: segmentedControl({
+                                bind: 'size',
+                                fill: false,
+                                compact: true,
+                                options: ['standard', 'compact']
+                            })
+                        }),
                         wrapperOption({
                             omit: !supportsCompact,
                             label: 'Compact',

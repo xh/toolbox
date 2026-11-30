@@ -1,12 +1,18 @@
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {filler} from '@xh/hoist/cmp/layout';
-import type {LoadSpec, Side} from '@xh/hoist/core';
+import type {Intent, LoadSpec, Side} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import type {GroupingChooserProps} from '@xh/hoist/desktop/cmp/grouping';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
-import {iconPicker, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {
+    iconPicker,
+    intentInput,
+    segmentedControl,
+    select,
+    switchInput
+} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -68,6 +74,21 @@ export const groupingChooserPanel = hoistCmp.factory({
                         control: iconPicker({bind: 'icon', valueField: 'name', width: 120})
                     }),
                     wrapperOption({
+                        label: 'Size',
+                        propName: 'GroupingChooserProps.size',
+                        control: segmentedControl({
+                            bind: 'size',
+                            fill: false,
+                            compact: true,
+                            options: ['standard', 'compact']
+                        })
+                    }),
+                    wrapperOption({
+                        label: 'Intent',
+                        propName: 'GroupingChooserProps.intent',
+                        control: intentInput({bind: 'intent', enableClear: true})
+                    }),
+                    wrapperOption({
                         label: 'Favorites side',
                         propName: 'GroupingChooserProps.favoritesSide',
                         info: 'Where the favorites list sits in the popover.',
@@ -94,14 +115,18 @@ export const groupingChooserPanel = hoistCmp.factory({
                                 favoritesSide:
                                     model.favoritesSide === 'right'
                                         ? undefined
-                                        : model.favoritesSide
+                                        : model.favoritesSide,
+                                size: model.size === 'standard' ? undefined : model.size,
+                                intent: model.intent || undefined
                             }),
                             value: model.groupingChooserModel.value,
                             children: groupingChooser({
                                 model: model.groupingChooserModel,
                                 icon: model.icon ? Icon.get(model.icon) : undefined,
                                 styleButtonAsInput: model.styleButtonAsInput,
-                                favoritesSide: model.favoritesSide
+                                favoritesSide: model.favoritesSide,
+                                size: model.size,
+                                intent: model.intent
                             })
                         })
                     }),
@@ -167,6 +192,8 @@ class GroupingChooserPanelModel extends HoistModel {
     /** `Icon` name for the button icon - rendered with `Icon.get()`, shown as a call in the snippet. */
     @bindable accessor icon: string = 'stack';
     @bindable accessor favoritesSide: Side = 'right';
+    @bindable accessor size: 'standard' | 'compact' = 'standard';
+    @bindable accessor intent: Intent = null;
 
     constructor() {
         super();

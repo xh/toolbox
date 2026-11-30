@@ -1,11 +1,12 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {PickerProps} from '@xh/hoist/desktop/cmp/input';
-import {picker, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {intentInput, picker, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -133,6 +134,11 @@ export const pickerPanel = hoistCmp.factory({
                     propName: 'PickerProps.multiSelectShowCount',
                     info: 'With the values style.',
                     control: switchInput({bind: 'pgShowCount'})
+                }),
+                wrapperOption({
+                    label: 'Intent',
+                    propName: 'PickerProps.buttonProps.intent',
+                    control: intentInput({bind: 'pgIntent', enableClear: true})
                 })
             ],
             playground: demoPlayground({
@@ -146,7 +152,11 @@ export const pickerPanel = hoistCmp.factory({
                         model.pgButtonStyle === 'summary' ? undefined : model.pgButtonStyle,
                     multiSelectShowCount: model.pgShowCount || undefined,
                     displayNoun: 'state',
-                    buttonProps: raw('{icon: Icon.globe()}'),
+                    buttonProps: raw(
+                        model.pgIntent
+                            ? `{icon: Icon.globe(), intent: '${model.pgIntent}'}`
+                            : '{icon: Icon.globe()}'
+                    ),
                     width: 240,
                     ...ambientSnippetProps
                 }),
@@ -161,7 +171,7 @@ export const pickerPanel = hoistCmp.factory({
                     multiSelectButtonStyle: model.pgButtonStyle,
                     multiSelectShowCount: model.pgShowCount,
                     displayNoun: 'state',
-                    buttonProps: {icon: Icon.globe()},
+                    buttonProps: {icon: Icon.globe(), intent: model.pgIntent},
                     width: 240
                 })
             }),
@@ -453,6 +463,7 @@ class PickerPanelModel extends InputDemoModel {
     @bindable accessor pgSelectAll = true;
     @bindable accessor pgButtonStyle: 'summary' | 'values' = 'summary';
     @bindable accessor pgShowCount = false;
+    @bindable accessor pgIntent: Intent = null;
 
     // Inputs
     @bindableRef accessor playground: string | string[] = SEEDS.playground;
@@ -484,7 +495,7 @@ class PickerPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({supportsCompact: true, commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Multi and single modes hold different value shapes - reset the value when it flips.
         this.addReaction({
             track: () => this.pgMulti,

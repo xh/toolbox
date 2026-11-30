@@ -1,15 +1,23 @@
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {hbox, span} from '@xh/hoist/cmp/layout';
+import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {IconPickerProps} from '@xh/hoist/desktop/cmp/input';
-import {iconPicker, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {iconPicker, intentInput, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import type {HoistIconPrefix} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
-import {demoFrame, demoGrid, demoPlayground, demoRow, fmtDemoConfig} from '../../../common/Demo';
+import {
+    demoFrame,
+    demoGrid,
+    demoPlayground,
+    demoRow,
+    fmtDemoConfig,
+    raw
+} from '../../../common/Demo';
 import {wrapperOption} from '../../../common/Wrapper';
 import {inputEntry} from './InputCatalog';
 import {InputDemoModel} from './InputDemoModel';
@@ -109,6 +117,11 @@ export const iconPickerPanel = hoistCmp.factory({
                     })
                 }),
                 wrapperOption({
+                    label: 'Intent',
+                    propName: 'IconPickerProps.buttonProps.intent',
+                    control: intentInput({bind: 'pgIntent', enableClear: true})
+                }),
+                wrapperOption({
                     label: 'Weight',
                     propName: 'IconPickerProps.prefix',
                     info: 'Icons not registered in a weight fall back to their default.',
@@ -128,6 +141,7 @@ export const iconPickerPanel = hoistCmp.factory({
                     enableClear: model.pgEnableClear ? undefined : false,
                     prefix: model.pgPrefix === 'far' ? undefined : model.pgPrefix,
                     valueField: model.pgValueField === 'faName' ? undefined : model.pgValueField,
+                    buttonProps: model.pgIntent ? raw(`{intent: '${model.pgIntent}'}`) : undefined,
                     ...ambientSnippetProps
                 }),
                 value: model.playground,
@@ -138,7 +152,8 @@ export const iconPickerPanel = hoistCmp.factory({
                     enableFilter: model.pgEnableFilter,
                     enableClear: model.pgEnableClear,
                     prefix: model.pgPrefix,
-                    valueField: model.pgValueField
+                    valueField: model.pgValueField,
+                    buttonProps: {intent: model.pgIntent}
                 })
             }),
             variants: [
@@ -253,11 +268,16 @@ export const iconPickerPanel = hoistCmp.factory({
                 iconPicker({
                     bind: 'tbarIcon',
                     ...ambientProps,
-                    compact,
+                    ...toolbarSize(compact),
                     showName: false
                 }),
                 toolbarSep(),
-                iconPicker({bind: 'tbarNamedIcon', ...ambientProps, compact, width: 180})
+                iconPicker({
+                    bind: 'tbarNamedIcon',
+                    ...ambientProps,
+                    ...toolbarSize(compact),
+                    width: 180
+                })
             ],
             form: demoGrid({
                 columns: 2,
@@ -308,6 +328,7 @@ class IconPickerPanelModel extends InputDemoModel {
     @bindable accessor pgEnableClear = true;
     @bindable accessor pgPrefix: HoistIconPrefix = 'far';
     @bindable accessor pgValueField: 'faName' | 'name' = 'faName';
+    @bindable accessor pgIntent: Intent = null;
 
     // Inputs
     @bindable accessor playground: string = SEEDS.playground;
@@ -342,8 +363,13 @@ class IconPickerPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({supportsCompact: true, commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }
+}
+
+/** `size: 'compact'` for the compact demo toolbar - `size` replaces IconPicker's `compact` prop. */
+function toolbarSize(compact: boolean): object {
+    return compact ? {size: 'compact'} : {};
 }
