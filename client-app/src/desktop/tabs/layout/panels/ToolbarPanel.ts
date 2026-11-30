@@ -1,7 +1,8 @@
 import {filler, hframe, placeholder, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button, menuButton} from '@xh/hoist/cmp/button';
-import {segmentedControl, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl, select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon, xhLogo} from '@xh/hoist/icon';

@@ -3,15 +3,8 @@ import {vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {
-    dateInput,
-    numberInput,
-    segmentedControl,
-    select,
-    switchInput,
-    textArea,
-    textInput
-} from '@xh/hoist/mobile/cmp/input';
+import {dateInput, segmentedControl, select} from '@xh/hoist/mobile/cmp/input';
+import {numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {exampleAction, exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';

@@ -1,7 +1,8 @@
 import {div, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/mobile/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import type {ReactElement, ReactNode} from 'react';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';

@@ -9,18 +9,15 @@ import {DateRangePickerModel} from '@xh/hoist/cmp/daterange';
 import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
+import {dateInput, iconPicker, picker, select} from '@xh/hoist/desktop/cmp/input';
 import {
     checkbox,
-    dateInput,
-    iconPicker,
     numberInput,
-    picker,
     radioInput,
-    select,
     switchInput,
     textArea,
     textInput
-} from '@xh/hoist/desktop/cmp/input';
+} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';

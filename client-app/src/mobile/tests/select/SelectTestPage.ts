@@ -1,7 +1,8 @@
 import {div, hbox, label, p, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {numberInput, select} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/mobile/cmp/input';
+import {numberInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {isEmpty} from 'lodash';
 import {SelectTestPageModel} from './SelectTestPageModel';

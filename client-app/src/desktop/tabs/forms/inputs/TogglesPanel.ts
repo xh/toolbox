@@ -4,18 +4,10 @@ import type {HSide} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import type {Constraint} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {
-    CheckboxButtonProps,
-    CheckboxProps,
-    SwitchInputProps
-} from '@xh/hoist/desktop/cmp/input';
-import {
-    checkbox,
-    checkboxButton,
-    segmentedControl,
-    switchInput,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import type {CheckboxButtonProps} from '@xh/hoist/desktop/cmp/input';
+import type {CheckboxProps, SwitchInputProps} from '@xh/hoist/cmp/input';
+import {checkboxButton, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {checkbox, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';

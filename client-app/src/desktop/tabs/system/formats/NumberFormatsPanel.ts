@@ -1,13 +1,8 @@
 import {code, fragment, hbox, input, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {
-    numberInput,
-    segmentedControl,
-    select,
-    switchInput,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl, select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {lowerFirst, range} from 'lodash';
 import type {ReactNode} from 'react';

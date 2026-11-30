@@ -4,24 +4,26 @@ import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {
     buttonGroupInput,
-    checkbox,
     checkboxButton,
     codeInput,
     dateInput,
     iconPicker,
     intentInput,
     jsonInput,
-    numberInput,
     picker,
     radioCardInput,
-    radioInput,
     segmentedControl,
     select,
-    slider,
+    slider
+} from '@xh/hoist/desktop/cmp/input';
+import {
+    checkbox,
+    numberInput,
+    radioInput,
     switchInput,
     textArea,
     textInput
-} from '@xh/hoist/desktop/cmp/input';
+} from '@xh/hoist/cmp/input';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef, computed} from '@xh/hoist/mobx';

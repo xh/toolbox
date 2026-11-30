@@ -3,8 +3,9 @@ import type {HSide} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {RadioInputProps} from '@xh/hoist/desktop/cmp/input';
-import {radioInput, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import type {RadioInputProps} from '@xh/hoist/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {radioInput, switchInput} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {
     demoFrame,

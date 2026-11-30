@@ -5,7 +5,7 @@ import {div, filler, hbox, hframe, hspacer, placeholder, span} from '@xh/hoist/c
 import {creates, hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button, menuButton} from '@xh/hoist/cmp/button';
 import {dockContainer} from '@xh/hoist/desktop/cmp/dock';
-import {textArea, textInput} from '@xh/hoist/desktop/cmp/input';
+import {textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';

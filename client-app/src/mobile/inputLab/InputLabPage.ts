@@ -3,17 +3,16 @@ import type {RuleLike} from '@xh/hoist/data';
 import {div, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import * as mobileInputs from '@xh/hoist/mobile/cmp/input';
+import {dateInput, select} from '@xh/hoist/mobile/cmp/input';
 import {
     checkbox,
-    dateInput,
     numberInput,
+    radioInput,
     searchInput,
-    select,
     switchInput,
     textArea,
     textInput
-} from '@xh/hoist/mobile/cmp/input';
+} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {LocalDate} from '@xh/hoist/utils/datetime';
@@ -60,12 +59,6 @@ interface RowSpec {
     extra?: Record<string, Record<string, any>>;
 }
 
-// Mobile RadioInput arrives with the shared Control (input-layout phase 4). Look it up at runtime
-// so the lab still loads on earlier Hoist builds - the row is skipped when it is missing.
-// The key is computed: the bundler checks static namespace member access and would fail the build.
-const RADIO_INPUT_KEY = ['radio', 'Input'].join('');
-const mobileRadioInput = (mobileInputs as Record<string, any>)[RADIO_INPUT_KEY];
-
 /** Control extras: unchecked, disabled unchecked, and a label on each side. */
 const CONTROL_EXTRA = {
     unchecked: {value: false},
@@ -108,20 +101,16 @@ const ROWS: RowSpec[] = [
     },
     {id: 'checkbox', value: true, extra: CONTROL_EXTRA, render: p => checkbox(p)},
     {id: 'switchInput', value: true, extra: CONTROL_EXTRA, render: p => switchInput(p)},
-    ...(mobileRadioInput
-        ? [
-              {
-                  id: 'radioInput',
-                  value: 'a',
-                  extra: {
-                      unchecked: {value: null},
-                      disabledUnchecked: {value: null, disabled: true},
-                      labelLeft: {labelSide: 'left'}
-                  },
-                  render: p => mobileRadioInput({...p, options: ['a', 'b']})
-              }
-          ]
-        : [])
+    {
+        id: 'radioInput',
+        value: 'a',
+        extra: {
+            unchecked: {value: null},
+            disabledUnchecked: {value: null, disabled: true},
+            labelLeft: {labelSide: 'left'}
+        },
+        render: p => radioInput({...p, options: ['a', 'b']})
+    }
 ];
 
 function statesFor(row: RowSpec): string[] {

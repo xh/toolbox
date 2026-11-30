@@ -7,17 +7,13 @@ import {formField} from '@xh/hoist/desktop/cmp/form';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {
     buttonGroupInput,
-    checkbox,
     checkboxButton,
     dateInput,
-    numberInput,
     picker,
-    radioInput,
     segmentedControl,
-    select,
-    switchInput,
-    textInput
+    select
 } from '@xh/hoist/desktop/cmp/input';
+import {checkbox, numberInput, radioInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {usStates} from '../../../core/data/USStates';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 import {ToolbarFormPanelModel} from './ToolbarFormPanelModel';

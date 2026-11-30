@@ -19,9 +19,9 @@ import {
     intentInput,
     picker,
     segmentedControl,
-    select,
-    switchInput
+    select
 } from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';

@@ -6,14 +6,8 @@ import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {
-    dateInput,
-    numberInput,
-    picker,
-    select,
-    textArea,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, picker, select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {LocalDate} from '@xh/hoist/utils/datetime';
