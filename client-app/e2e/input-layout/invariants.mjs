@@ -79,7 +79,7 @@ const group = (items, keyFn, idFn) => {
 // The dark lab pass only feeds the per-theme edge check (6), so it is left out here.
 const fromFiles = key =>
     iFiles
-        .filter(f => f !== 'i-d-inputLab-dark.json')
+        .filter(f => f !== 'i-d-inputLab-dark.json' && !/^i-d-grid-/.test(f))
         .flatMap(f => (load(f)[key] ?? []).map(x => ({...x, file: f.slice(2, -5)})));
 const labFile = p => (has(`i-${p}-inputLab.json`) ? load(`i-${p}-inputLab.json`) : null);
 
@@ -310,9 +310,7 @@ for (const p of ['d', 'm']) {
             !/minWidth-300/.test(id) &&
             s.root.xInHost + s.root.w > s.host.w + TOL
         )
-            fillRows.push(
-                `${p}:${id} root ends at ${s.root.xInHost + s.root.w}, host ${s.host.w}`
-            );
+            fillRows.push(`${p}:${id} root ends at ${s.root.xInHost + s.root.w}, host ${s.host.w}`);
         const want = /\.textArea$/.test(id) ? 'block' : 'flex';
         if (s.root.display !== want)
             fillRows.push(`${p}:${id} display ${s.root.display}, want ${want}`);
@@ -373,6 +371,63 @@ section(
         x => `${x.file} :: ${x.id}`
     )
 );
+
+// 13. Grid editors, per sizing mode and theme: the box fills the cell height, editor text lines
+// up with the cell text below it (x and center, within 1px), and every editor shares the text
+// editor's insets and edge.
+const gridFill = [],
+    gridText = [],
+    gridSpec = [],
+    gridClip = [];
+for (const theme of ['light', 'dark']) {
+    const f = `i-d-grid-${theme}.json`;
+    if (!has(f)) continue;
+    const recs = load(f).inputs ?? {};
+    for (const [key, r] of Object.entries(recs)) {
+        const tag = `${theme} ${key}`;
+        if (r.box.topGap > 1 || r.box.bottomGap > 1)
+            gridFill.push(
+                `${tag}: box ${r.box.h} in a ${r.cellH} cell, gaps ${r.box.topGap} top / ${r.box.bottomGap} bottom`
+            );
+        if (r.clip)
+            gridClip.push(`${tag}: "${r.clip.value}" needs ${r.clip.need}px, has ${r.clip.have}px`);
+        if (r.control || !r.text || !r.ref) continue;
+        const right = /right|end/.test(r.ref.align);
+        const dx = right ? r.text.endX - r.ref.endX : r.text.x - r.ref.x;
+        if (Math.abs(dx) > 1)
+            gridText.push(
+                `${tag}: text ${right ? 'end' : 'start'} ${dx > 0 ? '+' : ''}${Math.round(dx * 100) / 100}px from the cell text`
+            );
+        const dy = r.text.cy - r.ref.cy;
+        if (Math.abs(dy) > 1)
+            gridText.push(
+                `${tag}: text center ${dy > 0 ? '+' : ''}${Math.round(dy * 100) / 100}px from the cell text`
+            );
+        // Reference: the Text editor. The capture parks focus in the Number editor.
+        const mode = key.split('.')[0],
+            ref = recs[`${mode}.name`];
+        if (!ref || key === `${mode}.name` || r.focused || ref.focused) continue;
+        for (const k of ['topGap', 'bottomGap', 'leftGap', 'rightGap'])
+            if (!near(r.box[k], ref.box[k], 0.5))
+                gridSpec.push(`${tag}: ${k} ${r.box[k]}, Text editor ${ref.box[k]}`);
+        if (edgeOf(r.box) !== edgeOf(ref.box))
+            gridSpec.push(`${tag}: edge ${edgeOf(r.box)}, Text editor ${edgeOf(ref.box)}`);
+    }
+}
+section('13a', 'check', 'Grid editors fill the cell height', gridFill);
+section(
+    '13b',
+    'check',
+    'Grid editor text lines up with the cell text (x and center, 1px)',
+    gridText
+);
+section(
+    '13c',
+    'check',
+    'Grid editors share the Text editor insets and edge, per mode (focused editor excluded)',
+    gridSpec
+);
+section('13d', 'advisory', 'Grid editor values fit their column', gridClip);
 
 // 12. Advisory: value text clipped at the lab's default widths (narrow style cells excluded).
 const clipRows = [];

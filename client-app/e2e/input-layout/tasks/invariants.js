@@ -195,7 +195,7 @@ async () => {
         if (!isVisible(tb) || scaled(tb)) continue;
         const items = [];
         for (const root of findRoots(tb)) {
-            if (root.closest('.xh-toolbar') !== tb || clsOf(root).includes('xh-control')) continue;
+            if (root.closest('.xh-toolbar') !== tb || root.classList.contains('xh-control')) continue;
             const box = root.querySelector('.xh-input-group, .xh-select__control, button') || root;
             const b = box.getBoundingClientRect();
             items.push({kind: 'input', id: idOf(root), h: r2(b.height), text: textCenter(box)});
@@ -228,7 +228,7 @@ async () => {
     )) {
         const id = cell.getAttribute('data-il-id');
         const root = cell.querySelector(ROOT_SEL);
-        if (!root || clsOf(root).includes('xh-control')) continue;
+        if (!root || root.classList.contains('xh-control')) continue;
         const field = root.querySelector('input:not([type=hidden]), textarea');
         let el = null,
             color = null;

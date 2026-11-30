@@ -439,7 +439,15 @@ async function sizingSuite(page) {
         menus: {meta: {page: '/app/forms/inputLabSizing', variant: 'menus'}, inputs: menus}
     });
     await tallShot(page, 'd-sizing-light', {width: 1600, height: 6400});
+    // Realistic forms, written with the input defaults.
+    await goto(page, '/app/forms/inputLabForms');
+    save('d-forms-light.json', await task(page, 'forms'));
+    await tallShot(page, 'd-forms-light', {width: 1600, height: 2400});
     const mp = await newPage(MOBILE);
+    await goto(mp, '/mobile/inputLabForms');
+    await setTheme(mp, 'light');
+    save('m-forms-light.json', await task(mp, 'forms'));
+    await tallShot(mp, 'm-forms-light', {width: 390, height: 2400});
     await goto(mp, '/mobile/inputLabSizing');
     await setTheme(mp, 'light');
     await reload(mp);
@@ -520,10 +528,16 @@ async function invSuite(page) {
                 `[data-il-id="${row}.${d}.rest"] .xh-input`
             );
     save('i-d-menus.json', {menus});
-    // The lab again in the dark theme, for the per-theme focus ring and edge.
+    // Grid editors in every sizing mode, light then dark.
+    await goto(page, '/app/forms/inputLabGrid');
+    save('i-d-grid-light.json', await task(page, 'grid-editors'));
+    await page.screenshot({path: join(OUT, 'shots', 'i-d-grid-light.png')});
+    // The lab and grid again in the dark theme, for the per-theme checks.
     await setTheme(page, 'dark');
     await goto(page, '/app/forms/inputLab');
     save('i-d-inputLab-dark.json', await task(page, 'invariants'));
+    await goto(page, '/app/forms/inputLabGrid');
+    save('i-d-grid-dark.json', await task(page, 'grid-editors'));
     await setTheme(page, 'light');
     const mp = await newPage(MOBILE);
     await goto(mp, INV_PAGES.m[0]);
