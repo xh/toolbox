@@ -154,7 +154,27 @@ export const KBD_PLANS = {
                 key: 'ArrowRight',
                 target: 'radioInput.std.rest'
             },
-            {label: 'radio.space', key: 'Space', target: 'radioInput.std.rest'}
+            {label: 'radio.space', key: 'Space', target: 'radioInput.std.rest'},
+            // Press-to-focus: a press on the icon area focuses the input, but not when the input
+            // is disabled, and a press on an edge button keeps focus on the button.
+            {
+                label: 'press.icon',
+                focus: 'textInput.std.rest',
+                probe: 'css:[data-il-id="textInputIcons.std.rest"] svg',
+                click: true
+            },
+            {
+                label: 'press.disabledIcon',
+                focus: 'textInput.std.rest',
+                probe: 'css:[data-il-id="textInputIcons.std.disabled"] svg',
+                click: true
+            },
+            {
+                label: 'press.edgeButton',
+                focus: 'textInput.std.rest',
+                probe: 'css:[data-il-id="textInputRightBtn.std.rest"] button',
+                click: true
+            }
         ]
     },
     hosts: {

@@ -86,6 +86,12 @@ export default [
             Math.abs(d.a - d.b) <= 1.3
     },
     {
+        name: 'S. Hosts scale(0.9): right-edge spacing now scales correctly (old JS padding fix, accepted)',
+        test: d =>
+            /^scale-90\./.test(d.rawId) &&
+            /^(edges\.(textToIcon|right\[\d+\]\.x)|text\.insetEnd)$/.test(d.path)
+    },
+    {
         name: '5. Dark disabled/empty placeholder uses the disabled text color',
         test: d => /^text\.placeholderColor$/.test(d.path) && /dark/.test(d.variant)
     },

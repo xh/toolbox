@@ -6,6 +6,7 @@
  *
  *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd] [--themes dark,light]
  *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
+ *       [--quick]   (rest measures only: lab, demo pages, Hosts - a fast targeted check)
  *
  * Runs go to $IL_RUNS_DIR, else ./runs beside this file (gitignored). The browser logs in with the
  * agent login (agent@xh.io / localDevOnly), so the target stack must run with `--agent-login`.
@@ -37,6 +38,8 @@ if (!LABEL) {
 }
 const SUITES = opt('suites', 'visual,mobile').split(',');
 const THEMES = opt('themes', 'dark,light').split(',');
+// Quick: rest measures only (lab, demo pages, Hosts) - no hover/open/re-tint plans, inline, zoom.
+const QUICK = flag('quick');
 const BASE = opt('base-url', process.env.IL_BASE_URL ?? 'http://localhost:3002');
 const RUNS = process.env.IL_RUNS_DIR ?? join(here, 'runs');
 const OUT = join(RUNS, LABEL);
@@ -213,6 +216,13 @@ async function desktopTheme(page, t) {
     await reload(page);
     save(`d-lab-${t}.json`, await task(page, 'lab'));
     await tallShot(page, `d-lab-${t}`, {width: 1600, height: 6400});
+    if (QUICK) {
+        for (const [name, path] of PAGES) {
+            await goto(page, path);
+            save(`d-${name}-${t}.json`, await task(page, 'page'));
+        }
+        return;
+    }
     await plan(page, 'plan-lab-interact', `d-lab-${t}-interact`, 'interact');
     await plan(page, 'plan-lab-size', `d-lab-${t}-size`, 'size');
     await plan(page, 'plan-lab-popover', `d-lab-${t}-popover`, 'popover');
@@ -291,6 +301,7 @@ async function hostsSuite(page) {
     await setTheme(page, 'light');
     await reload(page);
     save('d-hosts-light.json', await task(page, 'hosts'));
+    if (QUICK) return;
     await reload(page);
     save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
     await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
@@ -347,7 +358,7 @@ try {
     const page = await newPage(DESKTOP);
     if (SUITES.includes('visual')) {
         for (const t of THEMES) await timed(`desktop-${t}`, () => desktopTheme(page, t));
-        for (const t of THEMES) await timed(`login-${t}`, () => loginPanel(page, t));
+        if (!QUICK) for (const t of THEMES) await timed(`login-${t}`, () => loginPanel(page, t));
     }
     if (SUITES.includes('mobile'))
         for (const t of THEMES) await timed(`mobile-${t}`, () => mobileTheme(t));
