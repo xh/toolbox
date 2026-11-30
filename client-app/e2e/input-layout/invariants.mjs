@@ -777,16 +777,32 @@ for (const f of ['c-d-lab.json', 'c-m-inputLab.json'].filter(has)) {
 }
 section('12', 'advisory', 'Value text fits at default widths (lab)', clipRows);
 
-// 16. Row items stay in their row: a fill input beside a button in a 120px row, wrapped in a
-// `flex: 1` div or as the direct flex item (Hosts flex-row cases).
-const rowRows = [];
-if (has('d-hostsFlexRow-light.json'))
+// 16. Row items stay in their row: a fill input beside a 30px button in a 120px row (Hosts
+// flex-row cases). As the direct flex item, or in a `flex: 1` wrapper with `min-width: 0`, the
+// button must stay in the row. In a plain `flex: 1` wrapper the input keeps its natural width and
+// pushes the button out, as a native input does: advisory, recorded only.
+const rowOf = re => {
+    const rows = [];
+    if (!has('d-hostsFlexRow-light.json')) return rows;
     for (const [id, r] of Object.entries(load('d-hostsFlexRow-light.json').rows?.inputs ?? {}))
-        if (r.btnOverflow > TOL)
-            rowRows.push(
+        if (re.test(id) && r.btnOverflow > TOL)
+            rows.push(
                 `${id}: button sticks out ${r.btnOverflow}px past the ${r.rowW}px row (input ${r.inputW}px)`
             );
-section('16', 'check', 'A button beside a fill input stays inside its row (Hosts)', rowRows);
+    return rows;
+};
+section(
+    '16a',
+    'gate',
+    'A button beside a fill input stays in its row: direct flex item or min-width 0 wrapper (Hosts)',
+    rowOf(/^flex-row-(direct|wrappedMinW0)\./)
+);
+section(
+    '16b',
+    'advisory',
+    'A plain flex: 1 wrapper keeps its input at natural width, like a native input (Hosts)',
+    rowOf(/^flex-row-wrapped\./)
+);
 
 // Header, known failures and far-edge controls.
 const head = [

@@ -243,6 +243,12 @@ const each = (
         children: INPUT_IDS.map(id => wrap(input(host, id, props), id))
     });
 
+const FLEX_ROW_NOTES = {
+    direct: 'with flex: 1',
+    wrappedMinW0: 'in a flex: 1, minWidth: 0 div',
+    wrapped: 'in a flex: 1 div'
+};
+
 const frame = (style: CSSProperties, children: ReactNode) =>
     div({style: {outline: '1px dashed var(--xh-border-color)', ...style}, children});
 
@@ -515,22 +521,31 @@ const HOSTS: HostSpec[] = [
                 })
             ])
     })),
-    // A fill input beside a 30px button in a 120px row: wrapped in a `flex: 1` div, and as the
-    // direct flex item. The button must stay inside the row (from the GroupingChooser bug).
+    // A fill input beside a 30px button in a 120px row: as the direct flex item, in a `flex: 1`
+    // div with `minWidth: 0` (the documented fix for apps), and in a plain `flex: 1` div, which
+    // overflows like a native input (from the GroupingChooser bug).
     ...(['textInput', 'select'] as const).flatMap(it =>
-        (['wrapped', 'direct'] as const).map(kind => {
+        (['direct', 'wrappedMinW0', 'wrapped'] as const).map(kind => {
             const id = `flex-row-${kind}`,
                 el = input(id, it, kind === 'direct' ? {flex: 1} : {});
             return {
                 id: `${id}.${it}`,
-                note: `120px hbox: ${it} ${kind === 'wrapped' ? 'in a flex: 1 div' : 'with flex: 1'}, then a 30px button`,
+                note: `120px hbox: ${it} ${FLEX_ROW_NOTES[kind]}, then a 30px button`,
                 render: () =>
                     hbox({
                         width: 120,
                         style: {outline: '1px dashed var(--xh-border-color)'},
                         testId: `il-row:${id}.${it}`,
                         items: [
-                            kind === 'wrapped' ? div({style: {flex: 1}, children: el}) : el,
+                            kind === 'direct'
+                                ? el
+                                : div({
+                                      style: {
+                                          flex: 1,
+                                          minWidth: kind === 'wrapped' ? undefined : 0
+                                      },
+                                      children: el
+                                  }),
                             button({icon: Icon.gear(), testId: `il-rowbtn:${id}.${it}`})
                         ]
                     })
