@@ -67,10 +67,23 @@ const CONTROL_EXTRA = {
     labelLeft: {label: 'Label', labelSide: 'left'}
 };
 
+/** `style` on the root: a margin moves the whole box, and an explicit width prop beats style. */
+const STYLE_EXTRA = {
+    styleMargin: {style: {marginTop: 8}},
+    styleWidth: {style: {width: 80}},
+    styleWidthProp: {width: 200, style: {width: 80}}
+};
+
 const OPTIONS = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
 
 const ROWS: RowSpec[] = [
-    {id: 'textInput', value: 'Text value', empty: true, render: p => textInput(p)},
+    {
+        id: 'textInput',
+        value: 'Text value',
+        empty: true,
+        extra: STYLE_EXTRA,
+        render: p => textInput(p)
+    },
     {
         id: 'textInputIcons',
         value: 'Text value',
@@ -78,7 +91,13 @@ const ROWS: RowSpec[] = [
         render: p => textInput({...p, leftIcon: Icon.search(), enableClear: true})
     },
     {id: 'searchInput', value: 'Search value', empty: true, render: p => searchInput(p)},
-    {id: 'numberInput', value: 12345.67, empty: true, render: p => numberInput(p)},
+    {
+        id: 'numberInput',
+        value: 12345.67,
+        empty: true,
+        extra: STYLE_EXTRA,
+        render: p => numberInput(p)
+    },
     {id: 'textArea', value: 'Text area value', empty: true, render: p => textArea(p)},
     {
         id: 'dateInput',

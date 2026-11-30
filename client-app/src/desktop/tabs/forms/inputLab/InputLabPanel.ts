@@ -120,12 +120,22 @@ const MANY_OPTIONS = Array.from({length: 150}, (_, i) => `Option ${i + 1}`);
 const SELECT_OPTIONS = ['Alpha', 'Bravo', 'Charlie', 'Delta'];
 const DIMENSIONS = [{name: 'city'}, {name: 'winLose', displayName: 'Win/Lose'}, {name: 'active'}];
 
+/** `style` on the root: a margin moves the whole box, and an explicit width prop beats style. */
+const STYLE_EXTRA = ['styleMargin', 'styleWidth', 'styleWidthProp'];
+const STYLE_EXTRA_PROPS = {
+    styleMargin: {style: {marginTop: 8}},
+    styleWidth: {style: {width: 80}},
+    styleWidthProp: {width: 200, style: {width: 80}}
+};
+
 const ROWS: RowSpec[] = [
     {
         id: 'textInput',
         value: 'Text value',
         hoistInput: true,
         empty: true,
+        extra: STYLE_EXTRA,
+        extraProps: STYLE_EXTRA_PROPS,
         render: p => textInput(p)
     },
     {
@@ -163,6 +173,8 @@ const ROWS: RowSpec[] = [
         value: 12345.67,
         hoistInput: true,
         empty: true,
+        extra: STYLE_EXTRA,
+        extraProps: STYLE_EXTRA_PROPS,
         render: p => numberInput(p)
     },
     {
