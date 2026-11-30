@@ -777,6 +777,17 @@ for (const f of ['c-d-lab.json', 'c-m-inputLab.json'].filter(has)) {
 }
 section('12', 'advisory', 'Value text fits at default widths (lab)', clipRows);
 
+// 16. Row items stay in their row: a fill input beside a button in a 120px row, wrapped in a
+// `flex: 1` div or as the direct flex item (Hosts flex-row cases).
+const rowRows = [];
+if (has('d-hostsFlexRow-light.json'))
+    for (const [id, r] of Object.entries(load('d-hostsFlexRow-light.json').rows?.inputs ?? {}))
+        if (r.btnOverflow > TOL)
+            rowRows.push(
+                `${id}: button sticks out ${r.btnOverflow}px past the ${r.rowW}px row (input ${r.inputW}px)`
+            );
+section('16', 'check', 'A button beside a fill input stays inside its row (Hosts)', rowRows);
+
 // Header, known failures and far-edge controls.
 const head = [
     `# Invariants - ${run}`,

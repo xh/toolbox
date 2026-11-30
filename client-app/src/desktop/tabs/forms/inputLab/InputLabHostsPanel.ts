@@ -506,9 +506,37 @@ const HOSTS: HostSpec[] = [
                     size: 'compact',
                     minimal: true,
                     testId: `il-btn:${id}.minimal`
+                }),
+                button({
+                    icon: Icon.gear(),
+                    text: 'Go',
+                    size: 'compact',
+                    testId: `il-btn:${id}.iconText`
                 })
             ])
     })),
+    // A fill input beside a 30px button in a 120px row: wrapped in a `flex: 1` div, and as the
+    // direct flex item. The button must stay inside the row (from the GroupingChooser bug).
+    ...(['textInput', 'select'] as const).flatMap(it =>
+        (['wrapped', 'direct'] as const).map(kind => {
+            const id = `flex-row-${kind}`,
+                el = input(id, it, kind === 'direct' ? {flex: 1} : {});
+            return {
+                id: `${id}.${it}`,
+                note: `120px hbox: ${it} ${kind === 'wrapped' ? 'in a flex: 1 div' : 'with flex: 1'}, then a 30px button`,
+                render: () =>
+                    hbox({
+                        width: 120,
+                        style: {outline: '1px dashed var(--xh-border-color)'},
+                        testId: `il-row:${id}.${it}`,
+                        items: [
+                            kind === 'wrapped' ? div({style: {flex: 1}, children: el}) : el,
+                            button({icon: Icon.gear(), testId: `il-rowbtn:${id}.${it}`})
+                        ]
+                    })
+            };
+        })
+    ),
     // 5. Inherited text
     ...(
         [

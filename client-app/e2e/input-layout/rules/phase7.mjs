@@ -53,6 +53,13 @@ export default [
         test: d => BUTTONS(d) && COMPACT_KEY.test(d.rawId)
     },
     {
+        name: 'B15b. Standalone compact button with icon and text: icon-to-text gap 6 -> 4px',
+        test: d =>
+            BUTTONS(d) &&
+            /^btn:button-compact\.iconText$/.test(d.rawId) &&
+            /^(iconGap|rect\.w)$/.test(d.path)
+    },
+    {
         name: '6. Triggers in a larger or smaller parent: font follows the parent, not 13px',
         test: d =>
             /^(font-|line-height)/.test(d.rawId) &&

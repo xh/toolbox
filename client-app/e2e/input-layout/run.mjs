@@ -436,6 +436,7 @@ async function hostsSuite(page) {
     save('d-sizingButtons-light.json', await task(page, 'row-buttons'));
     await goto(page, '/app/forms/inputLabHosts');
     save('d-hostsButtons-light.json', await task(page, 'row-buttons'));
+    save('d-hostsFlexRow-light.json', await task(page, 'hosts-flexrow'));
     save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
     await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
     for (const t of ['light', 'dark']) {

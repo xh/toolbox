@@ -23,6 +23,12 @@ async () => {
                 padding: cs.padding,
                 iconH: r2(svg?.getBoundingClientRect().height ?? 0)
             };
+        // Icon to text gap, for buttons with both.
+        const txt = [...b.querySelectorAll('span, .xh-button__text')].find(
+            e => e.textContent.trim() && !e.querySelector('svg')
+        );
+        if (svg && txt)
+            out.iconGap = r2(txt.getBoundingClientRect().left - svg.getBoundingClientRect().right);
         if (bar) {
             const hb = bar.getBoundingClientRect();
             out.top = r2(rb.top - hb.top);
