@@ -37,6 +37,7 @@ import {inputsIndexPanel} from './tabs/forms/inputs/InputsIndexPanel';
 import {iconPickerPanel} from './tabs/forms/inputs/IconPickerPanel';
 import {inputLabPanel} from './tabs/forms/inputLab/InputLabPanel';
 import {inputLabHostsPanel} from './tabs/forms/inputLab/InputLabHostsPanel';
+import {inputLabSizingPanel} from './tabs/forms/inputLab/InputLabSizingPanel';
 import {intentInputPanel} from './tabs/forms/inputs/IntentInputPanel';
 import {leftRightChooserPanel} from './tabs/components/choosers/LeftRightChooserPanel';
 import {numberInputPanel} from './tabs/forms/inputs/NumberInputPanel';
@@ -329,7 +330,8 @@ export class AppModel extends BaseAppModel {
                             {name: 'iconPicker', path: '/iconPicker'},
                             {name: 'codeInputs', path: '/codeInputs'},
                             {name: 'inputLab', path: '/inputLab'},
-                            {name: 'inputLabHosts', path: '/inputLabHosts'}
+                            {name: 'inputLabHosts', path: '/inputLabHosts'},
+                            {name: 'inputLabSizing', path: '/inputLabSizing'}
                         ]
                     },
                     {
@@ -613,6 +615,11 @@ export class AppModel extends BaseAppModel {
                                 id: 'inputLabHosts',
                                 excludeFromSwitcher: true,
                                 content: inputLabHostsPanel
+                            },
+                            {
+                                id: 'inputLabSizing',
+                                excludeFromSwitcher: true,
+                                content: inputLabSizingPanel
                             }
                         ].map(it => ({...it, group: 'inputs'}))
                     ]

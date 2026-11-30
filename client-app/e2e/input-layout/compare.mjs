@@ -215,6 +215,33 @@ const fmt = v => (v === undefined ? '-' : '`' + String(v).replace(/`/g, "'") + '
 const nDiffs = report.groups.reduce((n, g) => n + g.diffs.length, 0);
 const md = [];
 md.push(`# Compare ${basename(dirA)} -> ${basename(dirB)}`, '');
+// Runs record their font in timings.json (runs before the font option recorded none - Plex).
+const fontOf = dir => {
+    try {
+        return JSON.parse(readFileSync(join(dir, 'timings.json'), 'utf8')).font ?? 'IBM Plex Sans';
+    } catch {
+        return 'unknown';
+    }
+};
+const fontA = fontOf(dirA),
+    fontB = fontOf(dirB),
+    fontNote =
+        fontA === fontB
+            ? `Font: ${fontA}.`
+            : `FONT DIFFERS: ${fontA} -> ${fontB}. Text widths and font-driven sizes will differ.`;
+md.push(fontNote, '');
+// The run's invariant results lead the report, as their own section.
+if (existsSync(join(dirB, 'invariants.md')))
+    md.push(
+        ...readFileSync(join(dirB, 'invariants.md'), 'utf8')
+            .replace(/^# /, '## ')
+            .replace(/\n## /g, '\n### ')
+            .trimEnd()
+            .split('\n'),
+        '',
+        '## Compare',
+        ''
+    );
 md.push(
     `Tolerance ${tol}px. ${nDiffs} differing values across ${report.groups.length} input/variant pairs.`,
     ''
@@ -264,6 +291,7 @@ console.log(
     `${nDiffs} differing values in ${report.groups.length} input/variant pairs (tol ${tol}px)`
 );
 console.log(`report: ${outMd}`);
+console.log(fontNote);
 if (report.newCoverage.length)
     console.log(`new coverage (not diffs): ${report.newCoverage.length} inputs/blocks`);
 for (const p of report.patterns.slice(0, 10))

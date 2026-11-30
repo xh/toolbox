@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-/* global console, process, setTimeout, window, document, location, fetch, matchMedia */
+/* global console, process, setTimeout, window, document, location, fetch, matchMedia, getComputedStyle */
 /**
  * Input-layout measurement runner. Drives headless Chrome with Playwright through the same steps
  * the Chrome DevTools MCP harness used, and writes the same JSON files to <runs>/<label>/.
  *
- *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd,forced] [--themes dark,light]
+ *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd,forced,sizing,clip] [--themes dark,light]
  *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
+ *       [--font Inter]   (app font, default Inter; 'IBM Plex Sans' matches runs before phase5-ref)
+ *       [--no-inv]   (skip the invariant capture and checks, which run by default)
  *       [--quick]   (rest measures only: lab, demo pages, Hosts - a fast targeted check)
  *       [--clock 2026-11-29T12:00:00]   (optional pinned Date.now - see the note on CLOCK)
  *
@@ -33,7 +35,7 @@ const flag = name => argv.includes(`--${name}`);
 const LABEL = opt('label');
 if (!LABEL) {
     console.error(
-        'usage: pnpm test:input-layout --label <run> [--suites visual,mobile,hosts,kbd,forced] [--themes dark,light] [--compare <run>] [--rules <file>]'
+        'usage: pnpm test:input-layout --label <run> [--suites visual,mobile,hosts,kbd,forced,sizing,clip] [--themes dark,light] [--compare <run>] [--rules <file>]'
     );
     process.exit(2);
 }
@@ -41,6 +43,10 @@ const SUITES = opt('suites', 'visual,mobile').split(',');
 const THEMES = opt('themes', 'dark,light').split(',');
 // Quick: rest measures only (lab, demo pages, Hosts) - no hover/open/re-tint plans, inline, zoom.
 const QUICK = flag('quick');
+// App font, forced for every run so results do not depend on the agent user's saved pref. Toolbox's
+// own default is IBM Plex Sans (the desktop `font` pref); Hoist's default is Inter. Mobile and
+// admin always use Inter. Runs before this option were all Plex.
+const FONT = opt('font', 'Inter');
 const BASE = opt('base-url', process.env.IL_BASE_URL ?? 'http://localhost:3002');
 const RUNS = process.env.IL_RUNS_DIR ?? join(here, 'runs');
 const OUT = join(RUNS, LABEL);
@@ -144,15 +150,50 @@ async function login() {
 // ignores the time of day in timestamp readouts instead.
 const CLOCK = opt('clock');
 
+/** Set the desktop app's `font` pref, then confirm the body renders in it. */
+async function setFont() {
+    const page = await newPage(DESKTOP);
+    await goto(page, '/app', {fontCheck: false});
+    await page.evaluate(f => window.XH.prefService.pushAsync('font', f), FONT);
+    await goto(page, '/app');
+    await page.context().close();
+}
+
+/** The body's first font family, checked against FONT on each page load and kept for the run. */
+const fonts = {};
+async function checkFont(page, path) {
+    const app = path.split('/')[1];
+    const family = await page.evaluate(() =>
+        getComputedStyle(document.body).fontFamily.split(',')[0].replace(/["']/g, '').trim()
+    );
+    fonts[app] = family;
+    // The desktop app reads the pref and mobile gets the injected vars. Admin is always Inter.
+    const want = app === 'admin' ? 'Inter' : FONT;
+    if (!family.startsWith(want)) throw new Error(`${path} renders in ${family}, not ${want}`);
+}
+
 async function newPage(options) {
     const ctx = await browser.newContext({baseURL: BASE, storageState, ...options});
     if (CLOCK) await ctx.clock.setFixedTime(new Date(CLOCK));
+    // Toolbox mobile ships IBM Plex unconditionally (src/mobile/App.scss), with no pref. For an
+    // Inter run, restore Hoist's default font vars there, from hoist-react styles/vars.scss.
+    if (FONT === 'Inter')
+        await ctx.addInitScript(() => {
+            if (!location.pathname.startsWith('/mobile')) return;
+            document.addEventListener('DOMContentLoaded', () => {
+                const style = document.createElement('style');
+                style.textContent =
+                    'html body.xh-app {--xh-font-family: InterVariable, system-ui, sans-serif; ' +
+                    '--xh-font-family-mono: Monaco, Consolas, monospace;}';
+                document.head.appendChild(style);
+            });
+        });
     const page = await ctx.newPage();
     page.on('pageerror', e => log('pageerror:', e.message.slice(0, 200)));
     return page;
 }
 
-const goto = async (page, path) => {
+const goto = async (page, path, {fontCheck = true} = {}) => {
     await page.goto(path, {waitUntil: 'domcontentloaded'});
     await page.waitForFunction(
         () => ['RUNNING', 'LOGIN_REQUIRED'].includes(window.XH?.appState),
@@ -160,6 +201,8 @@ const goto = async (page, path) => {
         {timeout: 60000}
     );
     await assertBuildOk(page);
+    if (fontCheck && (await page.evaluate(() => window.XH.appState === 'RUNNING')))
+        await checkFont(page, path);
 };
 
 // The dev server shows its build-error overlay over a stale bundle. Measuring through it silently
@@ -181,6 +224,8 @@ const reload = async page => {
 async function setTheme(page, theme) {
     const cls = await page.evaluate(async t => {
         window.XH.setTheme(t);
+        // Save the pref now - a buffered push can lose the race with the next page load.
+        await window.XH.prefService.pushPendingAsync();
         await new Promise(r => setTimeout(r, 1500));
         return document.body.className;
     }, theme);
@@ -375,6 +420,78 @@ async function hostsSuite(page) {
     }
 }
 
+// Sizing: each input in the contexts that decide its width (desktop and mobile), light theme only -
+// widths do not depend on the theme.
+async function sizingSuite(page) {
+    await goto(page, '/app/forms/inputLabSizing');
+    await setTheme(page, 'light');
+    await reload(page);
+    save('d-sizing-light.json', await task(page, 'sizing'));
+    await tallShot(page, 'd-sizing-light', {width: 1600, height: 6400});
+    const mp = await newPage(MOBILE);
+    await goto(mp, '/mobile/inputLabSizing');
+    await setTheme(mp, 'light');
+    await reload(mp);
+    save('m-sizing-light.json', await task(mp, 'sizing'));
+    await tallShot(mp, 'm-sizing-light', {width: 390, height: 9000});
+    await mp.context().close();
+}
+
+// Invariants: edge icons, control gaps and the lab's box metrics, captured on every run (skip with
+// --no-inv) and checked by invariants.mjs, apart from any compare.
+const INV_PAGES = {
+    d: [
+        '/app/forms/inputLab',
+        '/app/forms/inputLabSizing',
+        '/app/forms/inputLabHosts',
+        '/app/forms/toggles',
+        '/app/grids/treeWithCheckBox'
+    ],
+    m: ['/mobile/inputLab', '/mobile/inputLabSizing', '/mobile/inputs']
+};
+async function invSuite(page) {
+    await goto(page, INV_PAGES.d[0]);
+    await setTheme(page, 'light');
+    for (const path of INV_PAGES.d) {
+        await goto(page, path);
+        save(`i-d-${path.split('/').pop()}.json`, await task(page, 'invariants'));
+    }
+    const mp = await newPage(MOBILE);
+    await goto(mp, INV_PAGES.m[0]);
+    await setTheme(mp, 'light');
+    for (const path of INV_PAGES.m) {
+        await goto(mp, path);
+        save(`i-m-${path.split('/').pop()}.json`, await task(mp, 'invariants'));
+    }
+    await mp.context().close();
+}
+
+// Clipped text: every element whose text overflows a box that hides it, and fields whose value
+// does not fit, on the labs and demo pages in the light theme. clip-diff.mjs compares two runs,
+// eg. the same tree in two fonts.
+async function clipSuite(page) {
+    const desktop = [
+        ['lab', '/app/forms/inputLab'],
+        ['hosts', '/app/forms/inputLabHosts'],
+        ['sizing', '/app/forms/inputLabSizing'],
+        ...PAGES
+    ];
+    await goto(page, desktop[0][1]);
+    await setTheme(page, 'light');
+    for (const [name, path] of desktop) {
+        await goto(page, path);
+        save(`c-d-${name}.json`, await task(page, 'clip'));
+    }
+    const mp = await newPage(MOBILE);
+    await goto(mp, '/mobile/inputLab');
+    await setTheme(mp, 'light');
+    for (const name of ['inputLab', 'inputLabSizing', 'inputs', 'form', 'select']) {
+        await goto(mp, `/mobile/${name}`);
+        save(`c-m-${name}.json`, await task(mp, 'clip'));
+    }
+    await mp.context().close();
+}
+
 // Forced colors (Windows High Contrast), emulated: the lab at rest and focused, plus the Slider and
 // SegmentedControl pages. Light theme only - forced colors replace the palette either way.
 async function forcedSuite() {
@@ -399,6 +516,8 @@ async function kbdSuite(page) {
     await setTheme(page, 'light');
     for (const [name, {url, ops}] of Object.entries(KBD_PLANS)) {
         await goto(page, url);
+        if (await page.evaluate(() => document.body.classList.contains('xh-dark')))
+            throw new Error(`kbd-${name}: page loaded in the dark theme, not light`);
         let r = await page.evaluate(
             wrap(`await IL.ready();\nreturn IL.kstart(${JSON.stringify(ops)}, 'kbd-${name}');`)
         );
@@ -425,6 +544,7 @@ async function kbdSuite(page) {
 const t0 = Date.now();
 try {
     await login();
+    await setFont();
     const page = await newPage(DESKTOP);
     if (SUITES.includes('visual')) {
         for (const t of THEMES) await timed(`desktop-${t}`, () => desktopTheme(page, t));
@@ -435,6 +555,9 @@ try {
     if (SUITES.includes('hosts')) await timed('hosts', () => hostsSuite(page));
     if (SUITES.includes('kbd')) await timed('kbd', () => kbdSuite(page));
     if (SUITES.includes('forced')) await timed('forced', () => forcedSuite());
+    if (SUITES.includes('sizing')) await timed('sizing', () => sizingSuite(page));
+    if (SUITES.includes('clip')) await timed('clip', () => clipSuite(page));
+    if (!flag('no-inv')) await timed('inv', () => invSuite(page));
     // Leave the user pref on the first theme it ran, so later runs start the same way.
     await goto(page, '/app/forms/inputLab');
     await setTheme(page, THEMES[0]);
@@ -446,10 +569,21 @@ save('timings.json', {
     timings,
     suites: SUITES,
     themes: THEMES,
+    font: FONT,
+    fonts,
     base: BASE,
     at: new Date().toISOString()
 });
 log('done', timings);
+
+// Invariants first - they stand on their own, whatever the compare says.
+if (!flag('no-inv'))
+    console.log(
+        execFileSync('node', [join(here, 'invariants.mjs'), LABEL], {
+            env: {...process.env, IL_RUNS_DIR: RUNS},
+            encoding: 'utf8'
+        })
+    );
 
 // Compare and classify, so a caller only needs to read the report.
 const BASE_RUN = opt('compare');

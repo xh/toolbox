@@ -47,3 +47,10 @@
     padding: 4px;
   }
 }
+
+// Sizing page: a zero-size inline-block whose bottom sits on the running text's baseline.
+.tb-sz-baseline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
