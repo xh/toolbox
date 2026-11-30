@@ -1,0 +1,387 @@
+#!/usr/bin/env node
+/* global console, process, setTimeout, window, document, location, fetch */
+/**
+ * Input-layout measurement runner. Drives headless Chrome with Playwright through the same steps
+ * the Chrome DevTools MCP harness used, and writes the same JSON files to <runs>/<label>/.
+ *
+ *   pnpm test:input-layout --label phase2 [--suites visual,mobile,hosts,kbd] [--themes dark,light]
+ *       [--compare phase1b] [--rules rules/phase2.mjs] [--base-url http://localhost:3002] [--headed]
+ *
+ * Runs go to $IL_RUNS_DIR, else ./runs beside this file (gitignored). The browser logs in with the
+ * agent login (agent@xh.io / localDevOnly), so the target stack must run with `--agent-login`.
+ */
+import {chromium} from '@playwright/test';
+import {execFileSync} from 'node:child_process';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {KBD_PLANS, PLANS} from './plans.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+//------------------
+// Args
+//------------------
+const argv = process.argv.slice(2).filter(a => a !== '--');
+const opt = (name, dflt) => {
+    const i = argv.indexOf(`--${name}`);
+    return i < 0 ? dflt : argv[i + 1];
+};
+const flag = name => argv.includes(`--${name}`);
+const LABEL = opt('label');
+if (!LABEL) {
+    console.error(
+        'usage: pnpm test:input-layout --label <run> [--suites visual,mobile,hosts,kbd] [--themes dark,light] [--compare <run>] [--rules <file>]'
+    );
+    process.exit(2);
+}
+const SUITES = opt('suites', 'visual,mobile').split(',');
+const THEMES = opt('themes', 'dark,light').split(',');
+const BASE = opt('base-url', process.env.IL_BASE_URL ?? 'http://localhost:3002');
+const RUNS = process.env.IL_RUNS_DIR ?? join(here, 'runs');
+const OUT = join(RUNS, LABEL);
+mkdirSync(join(OUT, 'shots'), {recursive: true});
+
+//------------------
+// Page-side tasks: core.js plus a task body, with plans inlined - as the MCP harness built them.
+//------------------
+const CORE = readFileSync(join(here, 'core.js'), 'utf8').replace(/^\/\*\*[\s\S]*?\*\/\s*/, '');
+// Each task file is one `async () => {...}` expression; it runs after core.js in the same scope.
+const taskFn = name =>
+    readFileSync(join(here, 'tasks', `${name}.js`), 'utf8')
+        .replace(/PLAN\('([\w-]+)'\)/g, (_, n) => JSON.stringify(PLANS[n]))
+        .replace(/^\/\*\s*eslint-disable\s*\*\/\s*/, '')
+        .trim()
+        .replace(/;$/, '');
+const wrap = body => `(async () => {\n${CORE}\n${body}\n})()`;
+const task = (page, name) => page.evaluate(wrap(`return (${taskFn(name)})();`));
+const loadIL = page => task(page, 'load');
+const save = (file, data) => writeFileSync(join(OUT, file), JSON.stringify(data));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const log = (...a) => console.log(`[${new Date().toISOString().slice(11, 19)}]`, ...a);
+const timings = {};
+const timed = async (name, fn) => {
+    const t0 = Date.now();
+    await fn();
+    timings[name] = Math.round((Date.now() - t0) / 1000);
+    log(`${name}: ${timings[name]}s`);
+};
+
+//------------------
+// Browser
+//------------------
+const DESKTOP = {viewport: {width: 1600, height: 2600}, deviceScaleFactor: 2};
+const MOBILE = {
+    viewport: {width: 390, height: 844},
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true
+};
+const ZOOMS = [
+    ['z090', {width: 1778, height: 2889}, 1.8],
+    ['z110', {width: 1455, height: 2364}, 2.2],
+    ['z125', {width: 1280, height: 2080}, 2.5]
+];
+
+// Headless as close to a headed window as possible. Playwright's headless defaults hide scrollbars
+// (every panel then gains the scrollbar width) and force hover/pointer media types (which override
+// mobile touch emulation, so `pointer: coarse` styles stop applying). Both break parity with the
+// headed DevTools MCP runs.
+const browser = await chromium.launch({
+    channel: 'chrome',
+    headless: !flag('headed'),
+    ignoreDefaultArgs: [
+        '--hide-scrollbars',
+        '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'
+    ]
+});
+let storageState;
+
+async function login() {
+    const ctx = await browser.newContext({baseURL: BASE});
+    const res = await ctx.request.post('/api/xh/login', {
+        form: {username: 'agent@xh.io', password: 'localDevOnly'}
+    });
+    const body = await res.json();
+    if (!body.success)
+        throw new Error(
+            `agent login failed on ${BASE} - is the server running with --agent-login?`
+        );
+    storageState = await ctx.storageState();
+    await ctx.close();
+}
+
+async function newPage(options) {
+    const ctx = await browser.newContext({baseURL: BASE, storageState, ...options});
+    const page = await ctx.newPage();
+    page.on('pageerror', e => log('pageerror:', e.message.slice(0, 200)));
+    return page;
+}
+
+const goto = async (page, path) => {
+    await page.goto(path, {waitUntil: 'domcontentloaded'});
+    await page.waitForFunction(
+        () => ['RUNNING', 'LOGIN_REQUIRED'].includes(window.XH?.appState),
+        null,
+        {timeout: 60000}
+    );
+};
+const reload = async page => {
+    await page.reload({waitUntil: 'domcontentloaded'});
+    await page.waitForFunction(() => window.XH?.appState === 'RUNNING', null, {timeout: 60000});
+};
+
+async function setTheme(page, theme) {
+    const cls = await page.evaluate(async t => {
+        window.XH.setTheme(t);
+        await new Promise(r => setTimeout(r, 1500));
+        return document.body.className;
+    }, theme);
+    if (cls.includes('xh-dark') !== (theme === 'dark'))
+        throw new Error(`theme ${theme} did not apply: ${cls}`);
+}
+
+/** Probe center - where the MCP hover/click on the probe element moved the mouse. */
+const probeXY = page =>
+    page.evaluate(() => {
+        const r = document.getElementById('il-probe').getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+    });
+
+async function act(page, r) {
+    if (r.action === 'hover') await page.mouse.move(...(await probeXY(page)));
+    else if (r.action === 'click') await page.mouse.click(...(await probeXY(page)));
+    else if (r.action === 'dblclick') await page.mouse.dblclick(...(await probeXY(page)));
+    else if (r.action === 'press') await page.keyboard.press(r.key);
+    else if (r.action === 'type') await page.keyboard.type(r.text);
+}
+
+/** Run a hover/open plan task to completion and save its buffer. */
+async function plan(page, taskName, file, variant, {doReload = true} = {}) {
+    if (doReload) await reload(page);
+    let r = await task(page, taskName);
+    let steps = 0;
+    while (!r.done) {
+        if (r.error) throw new Error(`${taskName}: ${r.error}`);
+        await act(page, r);
+        r = await page.evaluate('IL.next()');
+        steps++;
+    }
+    save(
+        `${file}.json`,
+        await page.evaluate(v => window.IL.flush({page: location.pathname, variant: v}), variant)
+    );
+    return steps;
+}
+
+async function tallShot(page, file, size) {
+    const vp = page.viewportSize();
+    await page.setViewportSize(size);
+    await wait(300);
+    await page.screenshot({path: join(OUT, 'shots', `${file}.png`)});
+    await page.setViewportSize(vp);
+}
+
+//------------------
+// Suites
+//------------------
+const PAGES = [
+    ['textInput', '/app/forms/textInput'],
+    ['textArea', '/app/forms/textArea'],
+    ['numberInput', '/app/forms/numberInput'],
+    ['dateInput', '/app/forms/dateInput'],
+    ['select', '/app/forms/select'],
+    ['picker', '/app/forms/picker'],
+    ['iconPicker', '/app/forms/iconPicker'],
+    ['toggles', '/app/forms/toggles'],
+    ['radioInput', '/app/forms/radioInput'],
+    ['form', '/app/forms/form'],
+    ['toolbarForms', '/app/forms/toolbarForms'],
+    ['gridStandard', '/app/grids/standard'],
+    ['filterChooser', '/app/grids/filterChooser'],
+    ['gridFindField', '/app/grids/gridFindField'],
+    ['storeFilterField', '/app/grids/storeFilterField'],
+    ['groupingChooser', '/app/grids/groupingChooser'],
+    ['dateRangePicker', '/app/components/dateRangePicker'],
+    ['theme', '/app/system/theme']
+];
+
+async function desktopTheme(page, t) {
+    await goto(page, '/app/forms/inputLab');
+    await setTheme(page, t);
+    await reload(page);
+    save(`d-lab-${t}.json`, await task(page, 'lab'));
+    await tallShot(page, `d-lab-${t}`, {width: 1600, height: 6400});
+    await plan(page, 'plan-lab-interact', `d-lab-${t}-interact`, 'interact');
+    await plan(page, 'plan-lab-size', `d-lab-${t}-size`, 'size');
+    await plan(page, 'plan-lab-popover', `d-lab-${t}-popover`, 'popover');
+    // Re-tint: seeds on body, then the plan without its own reload.
+    await reload(page);
+    await loadIL(page);
+    await page.evaluate(
+        s => window.IL.setSeeds(s),
+        t === 'dark' ? {hue: 160, tint: 2, depth: 0.03} : {hue: 160, tint: 2}
+    );
+    await plan(page, 'plan-lab-retint', `d-retint-${t}`, 'retint', {doReload: false});
+    await page.evaluate(() => window.IL.setSeeds(null));
+    for (const [name, path] of PAGES) {
+        await goto(page, path);
+        save(`d-${name}-${t}.json`, await task(page, 'page'));
+        await page.screenshot({path: join(OUT, 'shots', `d-${name}-${t}.png`)});
+    }
+    // Inline editing: full-row edit on row 0, started by a real double-click.
+    await goto(page, '/app/grids/inlineEditing');
+    await task(page, 'inline-prep');
+    await page.mouse.dblclick(...(await probeXY(page)));
+    await wait(500);
+    save(
+        `d-inlineEditing-${t}.json`,
+        await page.evaluate(async () => {
+            window.IL.probe('park');
+            return {
+                editing: await window.IL.measure({page: location.pathname, variant: 'editing'}),
+                gridText: window.IL.gridText()
+            };
+        })
+    );
+    await page.screenshot({path: join(OUT, 'shots', `d-inlineEditing-${t}.png`)});
+}
+
+async function loginPanel(page, t) {
+    await page.evaluate(() => fetch('/api/xh/logout'));
+    await goto(page, '/app');
+    await loadIL(page);
+    if (t === 'dark') await page.evaluate(() => window.XH.setTheme('dark', false));
+    save(
+        `d-login-${t}.json`,
+        await page.evaluate(async () => {
+            await window.IL.ready('input[type=password]');
+            const rest = await window.IL.measure({page: 'login'});
+            const focus = await window.IL.measureFocus(Object.keys(rest.inputs), {page: 'login'});
+            return {rest, focus};
+        })
+    );
+    await page.screenshot({path: join(OUT, 'shots', `d-login-${t}.png`)});
+    const res = await page.request.post('/api/xh/login', {
+        form: {username: 'agent@xh.io', password: 'localDevOnly'}
+    });
+    if (!(await res.json()).success) throw new Error('re-login failed');
+}
+
+async function mobileTheme(t) {
+    const page = await newPage(MOBILE);
+    await goto(page, '/mobile/inputLab');
+    await setTheme(page, t);
+    await reload(page);
+    save(`m-lab-${t}.json`, await task(page, 'lab'));
+    await tallShot(page, `m-lab-${t}`, {width: 390, height: 6121});
+    await plan(page, 'plan-mobile-interact', `m-lab-${t}-interact`, 'interact');
+    await page.setViewportSize({width: 390, height: 3000});
+    for (const name of ['inputs', 'form', 'select']) {
+        await goto(page, `/mobile/${name}`);
+        save(`m-${name}-${t}.json`, await task(page, 'page'));
+        await page.screenshot({path: join(OUT, 'shots', `m-${name}-${t}.png`)});
+    }
+    await page.context().close();
+}
+
+async function hostsSuite(page) {
+    await goto(page, '/app/forms/inputLabHosts');
+    await setTheme(page, 'light');
+    await reload(page);
+    save('d-hosts-light.json', await task(page, 'hosts'));
+    await reload(page);
+    save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
+    await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
+    for (const t of ['light', 'dark']) {
+        await setTheme(page, t);
+        await reload(page);
+        save(`d-hosts-header-${t}.json`, await task(page, 'hosts-header'));
+        await plan(page, 'plan-hosts-header', `d-hosts-header-${t}-interact`, 'interact');
+    }
+    await setTheme(page, 'light');
+    await goto(page, '/app/forms/inputLab');
+    save('d-lab-light.json', await task(page, 'lab'));
+    await plan(page, 'plan-lab-popover', 'd-lab-light-popover', 'popover');
+    for (const [z, viewport, deviceScaleFactor] of ZOOMS) {
+        const zp = await newPage({viewport, deviceScaleFactor});
+        await goto(zp, '/app/forms/inputLab');
+        save(`d-lab-light-${z}.json`, await task(zp, 'lab'));
+        await zp.screenshot({path: join(OUT, 'shots', `d-lab-light-${z}.png`)});
+        await zp.context().close();
+    }
+}
+
+async function kbdSuite(page) {
+    await goto(page, '/app/forms/inputLab');
+    await setTheme(page, 'light');
+    for (const [name, {url, ops}] of Object.entries(KBD_PLANS)) {
+        await goto(page, url);
+        let r = await page.evaluate(
+            wrap(`await IL.ready();\nreturn IL.kstart(${JSON.stringify(ops)}, 'kbd-${name}');`)
+        );
+        while (!r.done) {
+            if (r.error) throw new Error(`kbd-${name}: ${r.error}`);
+            await act(page, r);
+            r = await page.evaluate('IL.knext()');
+        }
+        save(
+            `k-${name}.json`,
+            await page.evaluate(
+                n => window.IL.flush({page: location.pathname, variant: `kbd-${n}`}),
+                name
+            )
+        );
+        if (name === 'lab' || name === 'hosts')
+            save(`k-${name}-tabbables.json`, await page.evaluate(() => window.IL.tabbables()));
+    }
+}
+
+//------------------
+// Main
+//------------------
+const t0 = Date.now();
+try {
+    await login();
+    const page = await newPage(DESKTOP);
+    if (SUITES.includes('visual')) {
+        for (const t of THEMES) await timed(`desktop-${t}`, () => desktopTheme(page, t));
+        for (const t of THEMES) await timed(`login-${t}`, () => loginPanel(page, t));
+    }
+    if (SUITES.includes('mobile'))
+        for (const t of THEMES) await timed(`mobile-${t}`, () => mobileTheme(t));
+    if (SUITES.includes('hosts')) await timed('hosts', () => hostsSuite(page));
+    if (SUITES.includes('kbd')) await timed('kbd', () => kbdSuite(page));
+    // Leave the user pref on the first theme it ran, so later runs start the same way.
+    await goto(page, '/app/forms/inputLab');
+    await setTheme(page, THEMES[0]);
+} finally {
+    await browser.close();
+}
+timings.total = Math.round((Date.now() - t0) / 1000);
+save('timings.json', {
+    timings,
+    suites: SUITES,
+    themes: THEMES,
+    base: BASE,
+    at: new Date().toISOString()
+});
+log('done', timings);
+
+// Compare and classify, so a caller only needs to read the report.
+const BASE_RUN = opt('compare');
+if (BASE_RUN) {
+    const env = {...process.env, IL_RUNS_DIR: RUNS};
+    console.log(
+        execFileSync('node', [join(here, 'compare.mjs'), BASE_RUN, LABEL], {env, encoding: 'utf8'})
+    );
+    const rules = opt('rules');
+    if (rules)
+        console.log(
+            execFileSync('node', [join(here, 'classify.mjs'), LABEL, rules, BASE_RUN], {
+                env,
+                encoding: 'utf8'
+            })
+        );
+}
