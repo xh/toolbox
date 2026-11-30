@@ -40,6 +40,7 @@ import {inputLabHostsPanel} from './tabs/forms/inputLab/InputLabHostsPanel';
 import {inputLabSizingPanel} from './tabs/forms/inputLab/InputLabSizingPanel';
 import {inputLabGridPanel} from './tabs/forms/inputLab/InputLabGridPanel';
 import {inputLabFormsPanel} from './tabs/forms/inputLab/InputLabFormsPanel';
+import {inputLabGridEditPanel} from './tabs/forms/inputLab/InputLabGridEditPanel';
 import {intentInputPanel} from './tabs/forms/inputs/IntentInputPanel';
 import {leftRightChooserPanel} from './tabs/components/choosers/LeftRightChooserPanel';
 import {numberInputPanel} from './tabs/forms/inputs/NumberInputPanel';
@@ -335,7 +336,8 @@ export class AppModel extends BaseAppModel {
                             {name: 'inputLabHosts', path: '/inputLabHosts'},
                             {name: 'inputLabSizing', path: '/inputLabSizing'},
                             {name: 'inputLabGrid', path: '/inputLabGrid'},
-                            {name: 'inputLabForms', path: '/inputLabForms'}
+                            {name: 'inputLabForms', path: '/inputLabForms'},
+                            {name: 'inputLabGridEdit', path: '/inputLabGridEdit'}
                         ]
                     },
                     {
@@ -634,6 +636,11 @@ export class AppModel extends BaseAppModel {
                                 id: 'inputLabForms',
                                 excludeFromSwitcher: true,
                                 content: inputLabFormsPanel
+                            },
+                            {
+                                id: 'inputLabGridEdit',
+                                excludeFromSwitcher: true,
+                                content: inputLabGridEditPanel
                             }
                         ].map(it => ({...it, group: 'inputs'}))
                     ]
