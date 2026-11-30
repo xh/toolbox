@@ -2,6 +2,7 @@ import {grid, gridCountLabel, GridModel} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
 import type {HoistProps, TaskObserver} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
+import {fmtMillions} from '@xh/hoist/format';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import type {ReactNode} from 'react';
 import {nameCol} from '../../../../core/columns/General';
@@ -21,7 +22,8 @@ const DIMS = ['fund', 'sector', 'trader'];
 /**
  * Tree grid over the mock portfolio, grouped by fund, sector and trader. It starts collapsed, so a
  * find that matches a nested row has to expand the tree to show it. Commission sits in a collapsed
- * Costs column group, for the same reason.
+ * Costs column group, for the same reason. Mkt Value sets a `searchValue`, to match its figure as
+ * shown.
  */
 export function createPositionsTreeGridModel(): GridModel {
     return new GridModel({
@@ -32,7 +34,8 @@ export function createPositionsTreeGridModel(): GridModel {
         levelLabels: ['Fund', 'Sector', 'Trader'],
         columns: [
             {...nameCol, isTreeColumn: true},
-            mktValCol,
+            // Match the figure as shown, in millions, not the raw value.
+            {...mktValCol, searchValue: v => fmtMillions(v, {precision: 3, asString: true})},
             pnlCol,
             dayPnlCol,
             {

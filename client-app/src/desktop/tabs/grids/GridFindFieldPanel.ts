@@ -2,7 +2,7 @@ import type {GridModel} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import type {FilterMatchMode, FilterMatchOn} from '@xh/hoist/data';
+import type {FilterMatchMode} from '@xh/hoist/data';
 import {button} from '@xh/hoist/desktop/cmp/button';
 import type {GridFindFieldMode, GridFindFieldProps} from '@xh/hoist/desktop/cmp/grid';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
@@ -94,19 +94,6 @@ export const gridFindFieldPanel = hoistCmp.factory({
                         })
                     }),
                     wrapperOption({
-                        label: 'Match on',
-                        propName: 'GridFindFieldProps.matchOn',
-                        info:
-                            "'value' matches raw values. 'rendered' matches the text shown, such " +
-                            "as Mkt Value in millions, and suits small grids. 'all' matches either.",
-                        control: select({
-                            bind: 'matchOn',
-                            enableFilter: false,
-                            width: 130,
-                            options: ['value', 'rendered', 'all']
-                        })
-                    }),
-                    wrapperOption({
                         label: 'Query buffer',
                         propName: 'GridFindFieldProps.queryBuffer',
                         info: 'Delay in ms before searching. 0 searches on every keystroke.',
@@ -136,7 +123,9 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                 model.mode === 'cells'
                                     ? 'Try "energy", then press Enter to step through matches. ' +
                                       'Click a cell to step on from there. With headers on, ' +
-                                      'try "p&l". A commission match expands the Costs group.'
+                                      'try "p&l". A commission match expands the Costs group. ' +
+                                      'Mkt Value sets a searchValue, so it matches its figure ' +
+                                      'in millions, as shown.'
                                     : 'Try "klecko", then press Enter to step through matches.',
                             config: fmtDemoConfig<GridFindFieldProps>('gridFindField', {
                                 gridModel: raw('gridModel'),
@@ -147,7 +136,6 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                     model.matchMode === defaultMatchMode(model.mode)
                                         ? undefined
                                         : model.matchMode,
-                                matchOn: model.matchOn === 'value' ? undefined : model.matchOn,
                                 queryBuffer:
                                     model.queryBuffer === 200 ? undefined : model.queryBuffer,
                                 enableHotkey: model.enableHotkey || undefined
@@ -159,7 +147,6 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                 mode: model.mode,
                                 includeHeaders: model.includeHeaders,
                                 matchMode: model.matchMode,
-                                matchOn: model.matchOn,
                                 queryBuffer: model.queryBuffer,
                                 enableHotkey: model.enableHotkey,
                                 width: '100%'
@@ -221,7 +208,6 @@ class GridFindFieldPanelModel extends HoistModel {
     @bindable accessor mode: GridFindFieldMode = 'rows';
     @bindable accessor includeHeaders = false;
     @bindable accessor matchMode: FilterMatchMode = 'startWord';
-    @bindable accessor matchOn: FilterMatchOn = 'value';
     @bindable accessor queryBuffer = 200;
     @bindable accessor enableHotkey = false;
 
