@@ -5,7 +5,8 @@ import {required} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {ButtonGroupInputProps} from '@xh/hoist/desktop/cmp/input';
-import {buttonGroupInput, intentInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {buttonGroupInput, intentInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -42,7 +43,7 @@ export const buttonGroupInputPanel = hoistCmp.factory({
     model: creates(() => ButtonGroupInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -187,11 +188,11 @@ export const buttonGroupInputPanel = hoistCmp.factory({
                 })
             ],
             toolbarItems: () => [
-                buttonGroupInput({bind: 'tbarChart', ...ambientProps, children: chartButtons()}),
+                buttonGroupInput({bind: 'tbarChart', ...rowAmbientProps, children: chartButtons()}),
                 toolbarSep(),
                 buttonGroupInput({
                     bind: 'tbarView',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     outlined: true,
                     children: viewButtons()
                 })
@@ -273,7 +274,7 @@ class ButtonGroupInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Playground value type flips between string and string[] with multi-select - reset it
         // whenever that toggle changes, since a stale value would no longer match the input's
         // mode.

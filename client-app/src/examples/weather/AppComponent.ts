@@ -26,8 +26,7 @@ export const AppComponent = hoistCmp({
                         model: weatherDashModel,
                         bind: 'selectedCity',
                         options: CITIES,
-                        enableFilter: true,
-                        width: 200
+                        enableFilter: true
                     }),
                     '-',
                     viewManager({model: viewManagers.weatherDashboard})
