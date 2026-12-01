@@ -113,7 +113,9 @@ const formDemo = hoistCmp.factory<FormPageModel>(({model}) => {
                             children: textInput({
                                 leftIcon: Icon.mail(),
                                 enableClear: true,
-                                placeholder: 'user@company.com'
+                                placeholder: 'user@company.com',
+                                inputMode: 'email',
+                                autoCapitalize: 'none'
                             })
                         }),
                         formField({

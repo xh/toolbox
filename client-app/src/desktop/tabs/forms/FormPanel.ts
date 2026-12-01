@@ -175,7 +175,9 @@ const email = hoistCmp.factory(() =>
         children: textInput({
             placeholder: 'user@company.com',
             leftIcon: Icon.mail(),
-            enableClear: true
+            enableClear: true,
+            inputMode: 'email',
+            autoCapitalize: 'none'
         })
     })
 );
@@ -283,7 +285,11 @@ const references = hoistCmp.factory<FormPanelModel>(({model}) => {
                         formField({
                             field: 'email',
                             flex: 1,
-                            children: textInput({placeholder: 'Email'})
+                            children: textInput({
+                                placeholder: 'Email',
+                                inputMode: 'email',
+                                autoCapitalize: 'none'
+                            })
                         }),
                         formField({
                             field: 'relationship',
