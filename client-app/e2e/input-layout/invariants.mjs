@@ -34,13 +34,23 @@ const KNOWN = [
     ['1a', /svg @ [\d.]+px: content 14x14/, 'react-select chip remove icon, predates the stack'],
     [
         '13b',
-        /\.amount: text end \+2px/,
-        'Number editor text sits 2px in from the cell text, predates PR 5'
+        / tiny\.amount(Narrow)?: text end \+2px/,
+        'Number editor text sits 2px in from the cell text in tiny, for focus ring clearance'
     ],
     [
         '14a',
-        /\.amount(Narrow)?: text end \+[23](\.\d+)?px/,
-        'Number editor text sits 2px in from the cell text, predates PR 5'
+        / tiny\.\w+\.amount(Narrow)?: text end \+2px/,
+        'Number editor text sits 2px in from the cell text in tiny, for focus ring clearance'
+    ],
+    [
+        '13b',
+        / compact\.(fullRow\.)?amountNarrow: text end \+1(\.\d+)?px/,
+        "Narrow Number cell: the cell's own text overflows its padding, so the editor is right and the cell is off"
+    ],
+    [
+        '14a',
+        / compact\.(fullRow\.)?amountNarrow: text end \+1(\.\d+)?px/,
+        "Narrow Number cell: the cell's own text overflows its padding, so the editor is right and the cell is off"
     ],
     [
         '14c',

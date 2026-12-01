@@ -716,6 +716,7 @@ class InputLabHostsModel extends HoistModel {
             {
                 id: 'dock-compact',
                 title: 'Dock compact',
+                width: 300,
                 icon: Icon.gear(),
                 content: () => div('Docked')
             }
@@ -726,6 +727,7 @@ class InputLabHostsModel extends HoistModel {
             {
                 id: 'dock-std',
                 title: 'Dock standard',
+                width: 300,
                 icon: Icon.gear(),
                 content: () => div('Docked')
             }
