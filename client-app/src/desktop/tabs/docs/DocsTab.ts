@@ -363,7 +363,6 @@ const feedbackPanel = hoistCmp.factory<DocsPanelModel>({
             children: textArea({
                 bind: 'feedbackMessage',
                 placeholder: 'Describe the issue or suggestion...',
-                width: '100%',
                 height: 250,
                 commitOnChange: true,
                 autoFocus: true

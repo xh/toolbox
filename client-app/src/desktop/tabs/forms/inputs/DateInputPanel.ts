@@ -122,8 +122,7 @@ export const dateInputPanel = hoistCmp.factory({
                         minDate: moment().subtract(5, 'weeks').toDate(),
                         maxDate: moment().add(2, 'weeks').toDate(),
                         enableClear: true,
-                        placeholder: 'YYYY-MM-DD',
-                        width: '100%'
+                        placeholder: 'YYYY-MM-DD'
                     })
                 }),
                 demoRow({
@@ -132,8 +131,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'localDate',
                         ...ambientProps,
-                        valueType: 'localDate',
-                        width: '100%'
+                        valueType: 'localDate'
                     })
                 }),
                 demoRow({
@@ -142,8 +140,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'dateTime',
                         ...ambientProps,
-                        timePrecision: 'second',
-                        width: '100%'
+                        timePrecision: 'second'
                     })
                 }),
                 demoRow({
@@ -152,8 +149,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'customFormat',
                         ...ambientProps,
-                        formatString: 'MM/DD/YYYY',
-                        width: '100%'
+                        formatString: 'MM/DD/YYYY'
                     })
                 }),
                 demoRow({
@@ -162,8 +158,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'disabledDate',
                         ...ambientProps,
-                        disabled: true,
-                        width: '100%'
+                        disabled: true
                     })
                 }),
                 demoRow({
@@ -189,8 +184,7 @@ export const dateInputPanel = hoistCmp.factory({
                     ...rowAmbientProps,
                     valueType: 'localDate',
                     leftIcon: Icon.history(),
-                    enableClear: true,
-                    width: 160
+                    enableClear: true
                 })
             ],
             form: demoGrid({

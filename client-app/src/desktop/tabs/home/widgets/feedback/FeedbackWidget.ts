@@ -72,7 +72,6 @@ const commentPrompt = hoistCmp.factory<FeedbackWidgetModel>({
                         ? 'What is missing, broken, or confusing?'
                         : 'Optional - but we would love to hear more.',
                     flex: 1,
-                    width: '100%',
                     autoFocus: negative
                 }),
                 hbox({

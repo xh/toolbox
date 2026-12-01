@@ -356,8 +356,7 @@ export const selectPanel = hoistCmp.factory({
                     ...rowAmbientProps,
                     options: usStates,
                     enableClear: true,
-                    placeholder: 'State...',
-                    width: 200
+                    placeholder: 'State...'
                 }),
                 toolbarSep(),
                 select({

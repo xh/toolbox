@@ -56,7 +56,6 @@ const tbar = hoistCmp.factory(() => {
             textInput({
                 bind: 'searchQuery',
                 placeholder: 'Keyword Search',
-                width: 250,
                 commitOnChange: true,
                 enableClear: true
             }),

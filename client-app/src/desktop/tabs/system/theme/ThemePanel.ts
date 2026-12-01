@@ -296,10 +296,10 @@ const controlsFrame = hoistCmp.factory<ThemePanelModel>(({model}) =>
                     model: model.formModel,
                     fieldDefaults: {inline: true, labelWidth: 60},
                     children: [
-                        formField({field: 'symbol', children: textInput({width: 160})}),
+                        formField({field: 'symbol', children: textInput()}),
                         formField({
                             field: 'side',
-                            children: select({options: ['Buy', 'Sell'], width: 160})
+                            children: select({options: ['Buy', 'Sell']})
                         }),
                         formField({field: 'live', label: 'Live', children: switchInput()})
                     ]

@@ -69,4 +69,4 @@ export const gridTreeMapPanel = hoistCmp.factory({
     }
 });
 
-const tbar = hoistCmp.factory<GridTreeMapModel>(() => toolbar(groupingChooser({width: 200})));
+const tbar = hoistCmp.factory<GridTreeMapModel>(() => toolbar(groupingChooser()));

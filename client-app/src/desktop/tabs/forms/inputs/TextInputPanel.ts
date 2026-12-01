@@ -173,8 +173,7 @@ export const textInputPanel = hoistCmp.factory({
                     bind: 'tbarSearch',
                     ...rowAmbientProps,
                     placeholder: 'Search...',
-                    leftIcon: Icon.search(),
-                    width: 200
+                    leftIcon: Icon.search()
                 }),
                 toolbarSep(),
                 textInput({

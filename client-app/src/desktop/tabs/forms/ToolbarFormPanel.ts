@@ -128,7 +128,6 @@ export const toolbarFormPanel = hoistCmp.factory({
                                 formField({
                                     field: 'buttonGroup1',
                                     children: segmentedControl({
-                                        compact: model.compact,
                                         options: [
                                             {
                                                 value: 'button1',
@@ -186,12 +185,13 @@ export const toolbarFormPanel = hoistCmp.factory({
                                 formField({
                                     field: 'option2',
                                     children: picker({
-                                        compact: model.compact,
                                         options: usStates,
                                         enableMulti: true,
                                         enableClear: true,
                                         displayNoun: 'state',
                                         buttonProps: {icon: Icon.globe()},
+                                        // A fixed width, as the summary text changes with the
+                                        // selection.
                                         width: 180
                                     })
                                 })

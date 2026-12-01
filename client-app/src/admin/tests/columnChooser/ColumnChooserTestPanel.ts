@@ -78,8 +78,7 @@ export const columnChooserTestPanel = hoistCmp.factory({
                             value: model.columnStateJson,
                             readonly: true,
                             language: 'json',
-                            flex: 1,
-                            width: '100%'
+                            flex: 1
                         })
                     })
                 ),

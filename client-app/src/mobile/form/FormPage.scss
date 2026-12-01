@@ -6,12 +6,6 @@
     &:last-of-type {
       margin: 0;
     }
-
-    // 16px minimum input text in production avoids iOS Safari auto-zoom on focus.
-    input,
-    textarea {
-      font-size: 16px;
-    }
   }
 
   // Field Sets become light, collapsible small-caps section headers - no bordered panel-in-panel.

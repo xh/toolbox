@@ -212,7 +212,6 @@ const startAndEndDate = hoistCmp.factory<FormPanelModel>(({model}) => {
                 flex,
                 children: dateInput({
                     valueType: 'localDate',
-                    width: 150,
                     ...dateFormatProps
                 })
             }),
@@ -221,7 +220,6 @@ const startAndEndDate = hoistCmp.factory<FormPanelModel>(({model}) => {
                 flex,
                 children: dateInput({
                     valueType: 'localDate',
-                    width: 150,
                     enableClear: true,
                     ...dateFormatProps
                 })

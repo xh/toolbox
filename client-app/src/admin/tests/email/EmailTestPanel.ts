@@ -57,8 +57,7 @@ const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
                                 {label: 'InputStreamSource', value: 'inputStreamSource'},
                                 {label: 'Invalid (String)', value: 'invalid'}
                             ],
-                            enableFilter: false,
-                            width: 200
+                            enableFilter: false
                         })
                     }),
                     formField({field: 'markImportant', children: switchInput()}),

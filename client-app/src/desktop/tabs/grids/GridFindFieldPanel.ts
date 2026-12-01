@@ -120,8 +120,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             info: "includeFields: ['company'] - a city name finds nothing here.",
                             children: gridFindField({
                                 gridModel: model.gridModel,
-                                includeFields: ['company'],
-                                width: 260
+                                includeFields: ['company']
                             })
                         })
                     }),

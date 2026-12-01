@@ -152,8 +152,7 @@ const tbar = hoistCmp.factory<GridTestBenchmarkModel>(({model}) =>
         select({
             bind: 'scenario',
             options: model.scenarioOptions,
-            enableFilter: false,
-            width: 200
+            enableFilter: false
         }),
         tooltip({
             content: 'Iterations per run - results are reported as a min/median/max spread.',
