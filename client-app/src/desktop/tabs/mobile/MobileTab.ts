@@ -180,7 +180,10 @@ const featureTour = hoistCmp.factory<MobileTabModel>({
                     vbox({
                         className: 'tb-tour__nav',
                         children: [
-                            div({className: 'tb-tour__nav-label', children: 'Select a Feature'}),
+                            div({
+                                className: 'tb-tour__nav-label xh-caps',
+                                children: 'Select a Feature'
+                            }),
                             ...FEATURES.map((f, idx) => featureCard(f, idx, model))
                         ]
                     }),

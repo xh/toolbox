@@ -1,7 +1,7 @@
 import {vframe} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {appBar} from '@xh/hoist/desktop/cmp/appbar';
-import {themeToggleButton} from '@xh/hoist/desktop/cmp/button';
+import {themeToggleButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {AppModel} from './AppModel';

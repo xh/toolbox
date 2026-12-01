@@ -78,4 +78,4 @@ export const splitTreeMapPanel = hoistCmp.factory({
     }
 });
 
-const tbar = hoistCmp.factory<SplitTreeMapPanelModel>(() => toolbar(groupingChooser({width: 200})));
+const tbar = hoistCmp.factory<SplitTreeMapPanelModel>(() => toolbar(groupingChooser()));

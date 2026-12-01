@@ -1,7 +1,7 @@
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {box, filler, frame, p, placeholder} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {wrapper} from '../../../common/Wrapper';

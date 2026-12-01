@@ -3,8 +3,8 @@ import {vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {lengthIs, required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {TextAreaProps} from '@xh/hoist/desktop/cmp/input';
-import {numberInput, switchInput, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
+import type {TextAreaProps} from '@xh/hoist/cmp/input';
+import {numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {demoFrame, demoGrid, demoPlayground, demoRow, fmtDemoConfig} from '../../../common/Demo';
 import {wrapperOption} from '../../../common/Wrapper';
@@ -21,6 +21,7 @@ export const textAreaPanel = hoistCmp.factory({
     render({model}) {
         const {
             ambientProps,
+            formInputProps,
             ambientSnippetProps,
             formFieldProps,
             pgPlaceholder,
@@ -150,7 +151,7 @@ export const textAreaPanel = hoistCmp.factory({
                 }),
                 demoRow({
                     label: 'Invalid',
-                    info: 'Bound to a failing FormField rule',
+                    info: 'Bound to a failing FormField rule - type a bit more to pass it',
                     children: form({
                         model: model.formModel,
                         children: formField({
@@ -158,6 +159,8 @@ export const textAreaPanel = hoistCmp.factory({
                             label: null,
                             minimal: true,
                             ...formFieldProps,
+                            // Validate as the user types, so the error clears without a blur.
+                            commitOnChange: true,
                             children: textArea({width: '100%'})
                         })
                     })
@@ -173,7 +176,7 @@ export const textAreaPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'notes',
                                 ...formFieldProps,
-                                children: textArea({width: '100%'})
+                                children: textArea({...formInputProps, width: '100%'})
                             })
                         })
                     }),
@@ -185,7 +188,7 @@ export const textAreaPanel = hoistCmp.factory({
                                 field: 'inlineNotes',
                                 inline: true,
                                 ...formFieldProps,
-                                children: textArea({width: '100%'})
+                                children: textArea({...formInputProps, width: '100%'})
                             })
                         })
                     })
@@ -235,7 +238,7 @@ class TextAreaPanelModel extends InputDemoModel {
                 initialValue: '',
                 rules: [required]
             },
-            {name: 'invalidNotes', initialValue: 'Too short', rules: [lengthIs({min: 10})]}
+            {name: 'invalidNotes', initialValue: 'Too short', rules: [lengthIs({min: 15})]}
         ]
     });
 
@@ -244,7 +247,7 @@ class TextAreaPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super();
+        super({supportsSize: true});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

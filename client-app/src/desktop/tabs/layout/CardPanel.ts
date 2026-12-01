@@ -3,7 +3,8 @@ import {card} from '@xh/hoist/cmp/card';
 import {p, placeholder} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
-import {intentInput, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {intentInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon, xhLogo} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {

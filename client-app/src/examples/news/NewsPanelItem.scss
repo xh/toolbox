@@ -118,7 +118,7 @@
 .news-item__meta,
 .tb-news-detail__meta {
   font-size: var(--xh-font-size-small);
-  text-transform: uppercase;
+  text-transform: var(--xh-caps-text-transform);
   color: var(--xh-text-color-accent);
 }
 
