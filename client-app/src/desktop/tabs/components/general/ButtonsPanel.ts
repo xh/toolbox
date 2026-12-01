@@ -117,7 +117,6 @@ export const buttonsPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'pgSize',
                                 fill: false,
-                                compact: true,
                                 options: [
                                     {value: 'compact', label: 'Compact'},
                                     {value: 'standard', label: 'Standard'},
@@ -136,7 +135,6 @@ export const buttonsPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'pgStyle',
                                 fill: false,
-                                compact: true,
                                 options: [
                                     {value: 'minimal', label: 'Minimal'},
                                     {value: 'standard', label: 'Standard'},

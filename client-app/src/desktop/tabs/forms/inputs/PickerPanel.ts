@@ -126,7 +126,6 @@ export const pickerPanel = hoistCmp.factory({
                     control: segmentedControl({
                         bind: 'pgButtonStyle',
                         fill: false,
-                        compact: true,
                         options: ['summary', 'values']
                     })
                 }),
@@ -185,8 +184,7 @@ export const pickerPanel = hoistCmp.factory({
                         ...ambientProps,
                         disabled: true,
                         options: usStates,
-                        placeholder: 'Disabled...',
-                        width: 200
+                        placeholder: 'Disabled...'
                     })
                 }),
                 demoRow({
@@ -197,8 +195,7 @@ export const pickerPanel = hoistCmp.factory({
                         ...ambientProps,
                         options: usStates,
                         popoverMinimal: true,
-                        placeholder: 'Minimal...',
-                        width: 200
+                        placeholder: 'Minimal...'
                     })
                 }),
                 demoRow({
@@ -231,7 +228,6 @@ export const pickerPanel = hoistCmp.factory({
                         enableMulti: true,
                         enableClear: true,
                         buttonProps: {icon: Icon.filter()},
-                        width: 180,
                         placeholder: 'Filters...',
                         buttonTextRenderer: selected => {
                             if (!selected.length) return 'Filters...';
@@ -240,7 +236,6 @@ export const pickerPanel = hoistCmp.factory({
                                 children: [
                                     span('Filters'),
                                     badge({
-                                        compact: true,
                                         intent: 'primary',
                                         className: 'tb-picker-panel__badge',
                                         children: selected.length
@@ -259,7 +254,6 @@ export const pickerPanel = hoistCmp.factory({
                         options: STATUS_OPTIONS,
                         placeholder: 'Status...',
                         enableFilter: false,
-                        width: 200,
                         buttonTextRenderer: selected => {
                             if (!selected.length) return 'Status...';
                             const opt = selected[0] as any;
@@ -302,8 +296,7 @@ export const pickerPanel = hoistCmp.factory({
                         rowBorders: true,
                         popoverWidth: 300,
                         maxMenuHeight: 200,
-                        placeholder: 'Wide popover...',
-                        width: 200
+                        placeholder: 'Wide popover...'
                     })
                 }),
                 demoRow({
@@ -314,8 +307,7 @@ export const pickerPanel = hoistCmp.factory({
                         ...ambientProps,
                         options: usStates,
                         styleButtonAsInput: false,
-                        placeholder: 'Select...',
-                        width: 200
+                        placeholder: 'Select...'
                     })
                 }),
                 demoRow({
@@ -329,8 +321,7 @@ export const pickerPanel = hoistCmp.factory({
                         enableClear: true,
                         enableSelectAll: true,
                         displayNoun: 'item',
-                        stripeRows: true,
-                        width: 200
+                        stripeRows: true
                     })
                 }),
                 demoRow({
@@ -341,8 +332,7 @@ export const pickerPanel = hoistCmp.factory({
                         ...ambientProps,
                         options: usStates,
                         buttonProps: {icon: Icon.globe(), intent: 'primary'},
-                        placeholder: 'Region...',
-                        width: 180
+                        placeholder: 'Region...'
                     })
                 }),
                 demoRow({
@@ -353,8 +343,7 @@ export const pickerPanel = hoistCmp.factory({
                         ...ambientProps,
                         options: usStates,
                         buttonProps: {icon: Icon.checkCircle(), intent: 'success'},
-                        placeholder: 'Approved...',
-                        width: 180
+                        placeholder: 'Approved...'
                     })
                 }),
                 demoRow({
@@ -365,8 +354,7 @@ export const pickerPanel = hoistCmp.factory({
                         ...ambientProps,
                         options: usStates,
                         buttonProps: {icon: Icon.warning(), intent: 'warning'},
-                        placeholder: 'Review...',
-                        width: 180
+                        placeholder: 'Review...'
                     })
                 }),
                 demoRow({
@@ -377,8 +365,7 @@ export const pickerPanel = hoistCmp.factory({
                         ...ambientProps,
                         options: usStates,
                         buttonProps: {icon: Icon.skull(), intent: 'danger'},
-                        placeholder: 'Critical...',
-                        width: 180
+                        placeholder: 'Critical...'
                     })
                 })
             ],
@@ -392,6 +379,7 @@ export const pickerPanel = hoistCmp.factory({
                     enableSelectAll: true,
                     displayNoun: 'state',
                     buttonProps: {icon: Icon.globe()},
+                    // A fixed width, as the summary text changes with the selection.
                     width: 200
                 }),
                 toolbarSep(),

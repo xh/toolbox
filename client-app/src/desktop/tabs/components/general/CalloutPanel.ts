@@ -108,8 +108,7 @@ export const calloutPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'size',
                                 fill: false,
-                                compact: true,
-                                options: ['standard', 'compact']
+                                options: ['compact', 'standard']
                             })
                         }),
                         wrapperOption({

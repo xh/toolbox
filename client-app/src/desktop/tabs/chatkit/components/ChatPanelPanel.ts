@@ -145,7 +145,6 @@ export const chatPanelPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'composerLayout',
                                 fill: false,
-                                compact: true,
                                 options: ['stacked', 'inline']
                             })
                         }),
@@ -257,7 +256,6 @@ export const chatPanelPanel = hoistCmp.factory({
                                 className: 'tb-chatkit-chat-panel__custom',
                                 children: [
                                     toolbar({
-                                        compact: true,
                                         children: [
                                             Icon.ai(),
                                             span('Research desk'),

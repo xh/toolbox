@@ -168,7 +168,7 @@ export const propertyTablePanel = hoistCmp.factory({
                                 enableFilter: false,
                                 enableClear: true,
                                 width: 120,
-                                options: ['standard', 'compact']
+                                options: ['compact', 'standard']
                             })
                         }),
                         wrapperOption({

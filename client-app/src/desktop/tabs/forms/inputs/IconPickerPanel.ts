@@ -113,7 +113,6 @@ export const iconPickerPanel = hoistCmp.factory({
                     control: segmentedControl({
                         bind: 'pgValueField',
                         fill: false,
-                        compact: true,
                         options: ['faName', 'name']
                     })
                 }),
@@ -129,7 +128,6 @@ export const iconPickerPanel = hoistCmp.factory({
                     control: segmentedControl({
                         bind: 'pgPrefix',
                         fill: false,
-                        compact: true,
                         options: ['far', 'fas', 'fal', 'fat']
                     })
                 })
@@ -275,6 +273,7 @@ export const iconPickerPanel = hoistCmp.factory({
                 iconPicker({
                     bind: 'tbarNamedIcon',
                     ...rowAmbientProps,
+                    // A fixed width, as the icon name changes with the selection.
                     width: 180
                 })
             ],
@@ -287,7 +286,7 @@ export const iconPickerPanel = hoistCmp.factory({
                             model: model.formModel,
                             children: formField({
                                 field: 'icon',
-                                children: iconPicker({...formInputProps, width: 220})
+                                children: iconPicker(formInputProps)
                             })
                         })
                     }),

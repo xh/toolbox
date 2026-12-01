@@ -145,7 +145,6 @@ export const bannerPanel = hoistCmp.factory({
                                 height: 280,
                                 banner: [model.bannerSpec, model.secondBannerSpec],
                                 tbar: toolbar({
-                                    compact: true,
                                     children: [
                                         storeFilterField({gridModel: model.gridModel}),
                                         filler(),
@@ -154,7 +153,6 @@ export const bannerPanel = hoistCmp.factory({
                                 }),
                                 children: grid({model: model.gridModel}),
                                 bbar: toolbar({
-                                    compact: true,
                                     children: [
                                         filler(),
                                         gridCountLabel({
@@ -218,7 +216,6 @@ export const bannerPanel = hoistCmp.factory({
                                             }),
                                             banner({
                                                 intent: 'primary',
-                                                compact: true,
                                                 message:
                                                     'Compact - for dense layouts and bottom bars.'
                                             }),

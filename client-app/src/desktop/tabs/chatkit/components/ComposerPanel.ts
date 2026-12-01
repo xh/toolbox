@@ -99,7 +99,6 @@ export const composerPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'layout',
                                 fill: false,
-                                compact: true,
                                 options: ['stacked', 'inline']
                             })
                         }),

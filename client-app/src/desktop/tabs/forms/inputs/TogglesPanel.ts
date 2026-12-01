@@ -70,7 +70,6 @@ export const togglesPanel = hoistCmp.factory({
                     control: segmentedControl({
                         bind: 'pgLabelSide',
                         fill: false,
-                        compact: true,
                         options: ['left', 'right']
                     })
                 }),
