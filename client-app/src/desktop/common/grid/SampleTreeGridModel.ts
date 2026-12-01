@@ -4,7 +4,7 @@ import {GridModel} from '@xh/hoist/cmp/grid';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import {GroupingChooserModel} from '@xh/hoist/desktop/cmp/grouping';
 import {fragment} from '@xh/hoist/cmp/layout';
-import {checkbox} from '@xh/hoist/desktop/cmp/input';
+import {checkbox} from '@xh/hoist/cmp/input';
 import {action} from '@xh/hoist/mobx';
 import type {StoreRecord} from '@xh/hoist/data';
 import {

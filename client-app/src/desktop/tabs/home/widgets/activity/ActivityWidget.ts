@@ -34,7 +34,6 @@ const bbar = hoistCmp.factory({
                 toolbarSep(),
                 segmentedControl({
                     bind: 'groupBy',
-                    compact: true,
                     options: [
                         {value: 'committedDay', icon: Icon.calendar()},
                         {value: 'repo', icon: Icon.code()},

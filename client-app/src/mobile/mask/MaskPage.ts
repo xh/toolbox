@@ -3,7 +3,7 @@ import {mask} from '@xh/hoist/cmp/mask';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
-import {switchInput} from '@xh/hoist/mobile/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';

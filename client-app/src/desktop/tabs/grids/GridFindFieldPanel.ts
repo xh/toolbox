@@ -1,12 +1,13 @@
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
-import type {LoadSpec} from '@xh/hoist/core';
+import type {ComponentSize, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
 import type {GridFindFieldMode, GridFindFieldProps} from '@xh/hoist/desktop/cmp/grid';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
-import {select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -27,6 +28,7 @@ import {
     loadPositionsAsync,
     positionsTreeGridFrame
 } from './helpers/PositionsTreeGrid';
+import {sizeOption} from '../../common/SizeOption';
 
 export const gridFindFieldPanel = hoistCmp.factory({
     displayName: 'GridFindFieldPanel',
@@ -104,6 +106,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             options: [0, 200, 500, 1000]
                         })
                     }),
+                    sizeOption({propName: 'GridFindFieldProps.size'}),
                     wrapperOption({
                         label: 'Ctrl+F hotkey',
                         propName: 'GridFindFieldProps.enableHotkey',
@@ -136,6 +139,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                         : model.matchMode,
                                 queryBuffer:
                                     model.queryBuffer === 200 ? undefined : model.queryBuffer,
+                                size: model.size === 'standard' ? undefined : model.size,
                                 enableHotkey: model.enableHotkey || undefined
                             }),
                             // The field reads `mode` once, when it mounts - remount it on change.
@@ -146,6 +150,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                 includeHeaders: model.includeHeaders,
                                 matchMode: model.matchMode,
                                 queryBuffer: model.queryBuffer,
+                                size: model.size,
                                 enableHotkey: model.enableHotkey,
                                 width: '100%'
                             })
@@ -207,6 +212,7 @@ class GridFindFieldPanelModel extends HoistModel {
     @bindable accessor includeHeaders = false;
     @bindable accessor matchMode: FilterMatchMode = 'startWord';
     @bindable accessor queryBuffer = 200;
+    @bindable accessor size: ComponentSize = 'standard';
     @bindable accessor enableHotkey = false;
 
     constructor() {

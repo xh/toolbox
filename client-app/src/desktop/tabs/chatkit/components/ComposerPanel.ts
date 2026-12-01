@@ -11,13 +11,8 @@ import {div, filler, hframe, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {
-    numberInput,
-    segmentedControl,
-    select,
-    switchInput,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl, select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {fmtTime} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
@@ -104,7 +99,6 @@ export const composerPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'layout',
                                 fill: false,
-                                compact: true,
                                 options: ['stacked', 'inline']
                             })
                         }),
