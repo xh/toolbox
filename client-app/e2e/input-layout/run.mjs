@@ -10,11 +10,13 @@
  *       [--no-inv]   (skip the invariant capture and checks, which run by default)
  *       [--quick]   (rest measures only: lab, demo pages, Hosts - a fast targeted check)
  *       [--clock 2026-11-29T12:00:00]   (optional pinned Date.now - see the note on CLOCK)
+ *       [--browser webkit]   (default chromium; webkit runs mobile as an iPhone 15 at 390x844)
+ *       [--dpr 1.25]   (desktop device scale factor, default 2)
  *
  * Runs go to $IL_RUNS_DIR, else ./runs beside this file (gitignored). The browser logs in with the
  * agent login (agent@xh.io / localDevOnly), so the target stack must run with `--agent-login`.
  */
-import {chromium} from '@playwright/test';
+import {chromium, devices, webkit} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
@@ -128,8 +130,11 @@ const timed = async (name, fn) => {
 //------------------
 // Browser
 //------------------
-const DESKTOP = {viewport: {width: 1600, height: 2600}, deviceScaleFactor: 2};
+const BROWSER = opt('browser', 'chromium');
+const DESKTOP = {viewport: {width: 1600, height: 2600}, deviceScaleFactor: +opt('dpr', 2)};
 const MOBILE = {
+    // WebKit takes the iPhone profile (Mobile Safari UA, touch, DSF 3) at the Chromium viewport.
+    ...(BROWSER === 'webkit' ? devices['iPhone 15'] : {}),
     viewport: {width: 390, height: 844},
     deviceScaleFactor: 3,
     isMobile: true,
@@ -145,14 +150,17 @@ const ZOOMS = [
 // (every panel then gains the scrollbar width) and force hover/pointer media types (which override
 // mobile touch emulation, so `pointer: coarse` styles stop applying). Both break parity with the
 // headed DevTools MCP runs.
-const browser = await chromium.launch({
-    channel: 'chrome',
-    headless: !flag('headed'),
-    ignoreDefaultArgs: [
-        '--hide-scrollbars',
-        '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'
-    ]
-});
+const browser =
+    BROWSER === 'webkit'
+        ? await webkit.launch({headless: !flag('headed')})
+        : await chromium.launch({
+              channel: 'chrome',
+              headless: !flag('headed'),
+              ignoreDefaultArgs: [
+                  '--hide-scrollbars',
+                  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'
+              ]
+          });
 let storageState;
 
 async function login() {
@@ -895,6 +903,8 @@ save('timings.json', {
     font: FONT,
     fonts,
     base: BASE,
+    browser: BROWSER,
+    dpr: DESKTOP.deviceScaleFactor,
     hoistReact: hoistReactTree(),
     at: new Date().toISOString()
 });
