@@ -12,7 +12,15 @@ const COMPACT =
     /\.(compact|sizeCompact)\.|tbar-compact|panel-header-compact|In a Toolbar \/ Compact|\/ compact( |$)/;
 // Contexts where an input takes its natural width today (200px in phase7-ref).
 const NATURAL =
-    /sz\.(hbox-label|tbar|tbar-compact|header|ff-hbox|div-hbox|inline-flex|table-cell)\.|^(vbox-start|panel-header|font-|line-height|overflow-hidden|scale-90)|\.(tbar|compact|compactStd)\.|In a Toolbar|tbar \/ ff:/;
+    /sz\.(hbox-label|tbar|tbar-compact|header|ff-hbox|div-hbox|inline-flex|table-cell)\.|\.(tbar|compact|compactStd)\.|In a Toolbar|tbar \/ ff:/;
+// The same, by Hosts id, and the demo rows (a flex row, so an input without a width takes its
+// natural width there).
+const NATURAL_ID =
+    /^(vbox-start|panel-header|font-|line-height|overflow-hidden|scale-90|table-cell|flex-row-wrapped)/;
+const DEMO_ROW = d =>
+    /^d-\w+-(light|dark) \/ (rest|disabled)$/.test(d.variant) &&
+    /^(Playground|Variants) /.test(d.rawId);
+const natural = d => NATURAL.test(where(d)) || NATURAL_ID.test(d.rawId) || DEMO_ROW(d);
 const TRIGGER =
     /picker|groupingChooser|grouping-chooser|xh-icon-picker|date-range-picker|dateRangePicker/i;
 const SELECT = /select|xh-select/i;
@@ -20,12 +28,12 @@ const GRID_EDITOR = /^(g-(light|dark)-layout|i-d-grid-(light|dark)|d-inlineEditi
 
 // Path groups.
 const WIDTH =
-    /^(unpainted\.w|rect\.w|box\.w|root\.(w|width|flex|minWidth|xInHost)|boxW|boxFillsRoot|rootFillsHost|outer\.w|text\.(fieldRect\.(w|x)|insetEnd|w)|glyphs\.(insetEnd|w)|edges\.(textToIcon|rightEdgeToIcon|rightGaps\[\d+\]|(right|mid|outside)\[\d+\]\.(x|w|btn\.(x|w)|xFromBoxRight)))$/;
+    /^(host\.(w|innerW)|formField\.w|menuW|triggerW|inputW|btnOverflow|unpainted\.w|rect\.w|box\.w|root\.(w|width|flex|minWidth|xInHost)|boxW|boxFillsRoot|rootFillsHost|outer\.w|text\.(fieldRect\.(w|x)|insetEnd|w)|glyphs\.(insetEnd|w)|edges\.(textToIcon|rightEdgeToIcon|rightGaps\[\d+\]|(right|mid|outside)\[\d+\]\.(x|w|btn\.(x|w)|xFromBoxRight)))$/;
 const HEIGHT = /^(rect\.h|box\.h|root\.h|outer\.h|unpainted\.h|text\.fieldRect\.h)$/;
 const INSET =
     /^(text\.(insetStart|insetEnd|fieldRect\.(x|w)|padding|w)|glyphs\.(insetStart|insetEnd|w)|edges\.(leftEdgeToIcon|rightEdgeToIcon|iconToText|textToIcon|iconToGlyph|(left|right)Gaps\[\d+\]|(left|right|mid)\[\d+\]\.(x|textInset|btn\.(x|w))))$/;
 const FONT =
-    /^(text\.(fontSize|lineHeight|w)|glyphs\.(fontSize|w|dyCenter)|edges\.(left|right|mid)\[\d+\]\.(fontSize|w|h|dyCenter|topInset|bottomInset|text|btn\.(h|w|dy)))$/;
+    /^(text\.(fontSize|lineHeight|w)|glyphs\.(fontSize|w|dyCenter)|edges\.(left|right|mid|outside)\[\d+\]\.(fontSize|w|h|dyCenter|topInset|bottomInset|text|btn\.(h|w|dy)))$/;
 const EDGE_FIT =
     /^edges\.(left|right|mid)\[\d+\]\.(h|w|dyCenter|topInset|bottomInset|btn\.(h|w|dy|x))$/;
 const GEOM = p => WIDTH.test(p) || HEIGHT.test(p) || INSET.test(p) || FONT.test(p);
@@ -33,7 +41,7 @@ const ICON_PAINT = /^edges\.(left|right|mid)\[\d+\]\.(color|opacity|btn\.opacity
 const POPOVER = /^(popover\.|popoverOpen$)/;
 // Checkbox, Switch and Radio indicators and their label gap.
 const INDICATOR =
-    /^(indicators\[\d+\]\.(w|h|x|y|radius|after\.(w|h|left|transform)|before\.(w|h|left|transform))|text\.gapFromIndicator)$/;
+    /^(indicators\[\d+\]\.(w|h|x|y|radius|after\.(w|h|left|transform)|before\.(w|h|left|transform))|text\.(gapFromIndicator|x))$/;
 // Row button blocks (row-buttons and hosts-header tasks): compact keys, and std keys as a guard.
 const BUTTONS = d => /\/ buttons$/.test(d.variant);
 // A standalone compact button changes only in a non-13px parent.
@@ -68,11 +76,14 @@ export default [
     },
     {
         name: '7. Pickers and IconPickers in a compact toolbar or header: compact popover',
-        test: d => COMPACT.test(where(d)) && /picker/i.test(where(d)) && POPOVER.test(d.path)
+        test: d =>
+            COMPACT.test(where(d)) &&
+            /picker/i.test(where(d)) &&
+            (POPOVER.test(d.path) || /^(itemH|itemPadding|menuW)$/.test(d.path))
     },
     {
         name: '8. Natural width: 200px -> 160px standard, scaled by the font when compact, in rows with no width or flex',
-        test: d => !isMobile(d) && NATURAL.test(where(d)) && WIDTH.test(d.path)
+        test: d => !isMobile(d) && natural(d) && WIDTH.test(d.path)
     },
     {
         name: '9. Large triggers: stay 38px; font 1.2em -> 15.6px (same at a 13px parent), insets from the large button padding to 10px',
@@ -91,7 +102,7 @@ export default [
     {
         name: '11. Grid editors: edge icons inset by the cell padding, text may move ~1px, offsets may close',
         test: d =>
-            GRID_EDITOR.test(d.variant) &&
+            (GRID_EDITOR.test(d.variant) || /^sz\.grid-editor\./.test(d.rawId)) &&
             /^(text\.|glyphs\.|edges\.|editorText|delta|clip\.|refText)/.test(d.path)
     },
     {
@@ -100,6 +111,8 @@ export default [
             !isMobile(d) &&
             SELECT.test(where(d)) &&
             ((GRID_EDITOR.test(d.variant) && GEOM(d.path)) ||
+                // A larger parent font no longer grows the Select (33 -> 30px at 18px).
+                (/^font-/.test(d.rawId) && HEIGHT.test(d.path)) ||
                 EDGE_FIT.test(d.path) ||
                 /^glyphs\.dyCenter$/.test(d.path))
     },
@@ -121,5 +134,16 @@ export default [
     {
         name: '16. Grid Date editor: Escape with the calendar open closes only the calendar',
         test: d => /dateCalendar/.test(d.rawId) && /escape/i.test(d.path)
+    },
+    {
+        name: 'K. Keyboard walks: focused buttons gain the xh-button--compact class (bookkeeping only)',
+        test: d =>
+            /^k-/.test(d.variant) &&
+            /(^|\.)desc$/.test(d.path) &&
+            String(d.a).split(' ')[0] === String(d.b).split(' ')[0]
+    },
+    {
+        name: 'N. Noise: the DateInput keyboard readout shows the day the run happened',
+        test: d => d.path === 'readout' && /^Date \d{4}-/.test(String(d.a))
     }
 ];
