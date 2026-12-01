@@ -206,7 +206,8 @@ function toolbarItems(gridModel: GridModel): ReactNode[] {
 }
 
 class GridFindFieldPanelModel extends HoistModel {
-    @managed gridModel: GridModel = createPositionsTreeGridModel();
+    // GridFindField mode `cells` selects each match as a cell range.
+    @managed gridModel: GridModel = createPositionsTreeGridModel({cellSelectionModel: true});
 
     @bindable accessor mode: GridFindFieldMode = 'rows';
     @bindable accessor includeHeaders = false;
