@@ -273,5 +273,9 @@ export default [
             BUTTONS(d) &&
             /^(compact:|dock-compact:|dash-compact:|panel-header-compact)/.test(d.rawId) &&
             /^(left|right)$/.test(d.path)
+    },
+    {
+        name: '8b. Natural width knock-on: buttons after a narrower input in a standard toolbar move left',
+        test: d => BUTTONS(d) && /^tbar-std:/.test(d.rawId) && /^(left|right)$/.test(d.path)
     }
 ];
