@@ -7,6 +7,7 @@ import {DEFAULT_PADDING, DEFAULT_RADIUS, normalizeSpec} from './FaviconSpec';
  * Curated starting designs. The first ('Hoist Classic') is also the app default - keep it in sync
  * with `DEFAULT_SPEC`. `radius` is used only for 'rounded'.
  */
+// Favicon colors are demo data, not app UI, so they stay fixed. #f7931c is the XH brand color.
 export const FAVICON_PRESETS: FaviconPreset[] = [
     preset('Hoist Classic', 'rocket', 'fas', '#263238', '#f7931c', 'rounded'),
     preset('House Style', 'bolt', 'fas', '#f7931c', '#ffffff', 'none'),

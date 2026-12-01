@@ -1,18 +1,14 @@
 import {div, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {
     buttonGroupInput,
-    checkbox,
     checkboxButton,
     dateInput,
-    numberInput,
-    segmentedControl,
-    switchInput,
-    textArea,
-    textInput
+    segmentedControl
 } from '@xh/hoist/mobile/cmp/input';
+import {checkbox, numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import type {ReactElement, ReactNode} from 'react';
@@ -79,7 +75,9 @@ const textCard = hoistCmp.factory<InputsPageModel>(({model}) =>
                 disabled: model.disabled,
                 placeholder: 'user@company.com',
                 leftIcon: Icon.mail(),
-                enableClear: true
+                enableClear: true,
+                inputMode: 'email',
+                autoCapitalize: 'none'
             })
         }),
         demoRow({

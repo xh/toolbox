@@ -89,13 +89,13 @@
 
   // Links
   a {
-    color: var(--xh-blue);
+    color: var(--xh-intent-primary-text-color);
     text-decoration: none;
     border-bottom: 1px solid transparent;
     transition: border-color 0.15s ease;
   }
   a:hover {
-    border-bottom-color: var(--xh-blue);
+    border-bottom-color: var(--xh-intent-primary-text-color);
   }
 
   // Lists

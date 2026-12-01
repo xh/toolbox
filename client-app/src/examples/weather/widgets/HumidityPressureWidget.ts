@@ -88,7 +88,7 @@ class HumidityPressureModel extends HoistModel {
                 type: 'spline',
                 data: humidityData,
                 yAxis: 0,
-                color: '#7cb5ec',
+                color: 'var(--xh-chart-color-1)',
                 lineWidth: 2,
                 marker: {enabled: false},
                 tooltip: {valueSuffix: '%'}
@@ -98,7 +98,7 @@ class HumidityPressureModel extends HoistModel {
                 type: 'spline',
                 data: pressureData,
                 yAxis: 1,
-                color: '#90ed7d',
+                color: 'var(--xh-chart-color-3)',
                 lineWidth: 2,
                 marker: {enabled: false},
                 tooltip: {valueSuffix: ' hPa'}

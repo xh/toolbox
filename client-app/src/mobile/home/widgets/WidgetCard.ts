@@ -41,7 +41,7 @@ export const widgetCard = hoistCmp.factory<WidgetCardProps>({
                     onClick: onToggleCollapsed,
                     children: [
                         div({className: 'tb-widget-card__header-icon', children: icon}),
-                        div({className: 'tb-widget-card__header-title', children: title}),
+                        div({className: 'tb-widget-card__header-title xh-caps', children: title}),
                         filler(),
                         div({
                             className: 'tb-widget-card__header-chevron',

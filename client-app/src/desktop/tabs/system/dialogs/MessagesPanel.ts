@@ -1,8 +1,9 @@
 import {hbox, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, type Intent, type MessageSpec, XH} from '@xh/hoist/core';
 import {lengthIs, required} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {intentInput, switchInput, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {intentInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {MINUTES} from '@xh/hoist/utils/datetime';
