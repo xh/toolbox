@@ -32,13 +32,6 @@ const near = (a, b, tol = TOL) =>
 /** Accepted failures: [section number, pattern on the failure line, reason]. */
 const KNOWN = [
     ['1a', /svg @ [\d.]+px: content 14x14/, 'react-select chip remove icon, predates the stack'],
-    ['2', /\.compact\.|tbar-compact/, 'compact toolbar override, PR 7'],
-    [
-        '3',
-        /^d:(picker|pickerClear|pickerMany|iconPicker)\.compact /,
-        'compact toolbar override, PR 7'
-    ],
-    ['5', /\(compact\)/, 'compact toolbar override, PR 7'],
     [
         '13b',
         /\.amount: text end \+2px/,
@@ -58,11 +51,6 @@ const KNOWN = [
         '14c',
         /dateCalendar: arrow keys stay in the text field/,
         'no calendar keyboard path, with Anselm'
-    ],
-    [
-        '14c',
-        /dateCalendar: Escape closes the calendar and cancels/,
-        'Escape closes calendar and edit, with Anselm'
     ],
     [
         '14d',
