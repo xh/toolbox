@@ -86,29 +86,7 @@ const topBar = hoistCmp.factory<ToolbarPanelModel>(({model}) =>
                 ]
             }),
             filler(),
-            // One item, so the switch and the button it arms overflow together. A wider gap, not
-            // a separator, sets it apart from the buttons after it: a separator would be left
-            // dangling when those buttons overflow.
-            hbox({
-                alignItems: 'center',
-                gap: true,
-                marginRight: 'var(--xh-spacing-double)',
-                children: [
-                    switchInput({
-                        bind: 'enableTerminate',
-                        label: 'Danger mode'
-                    }),
-                    button({
-                        icon: Icon.skull(),
-                        text: 'Terminate',
-                        intent: 'danger',
-                        disabled: !model.enableTerminate,
-                        onClick: () =>
-                            XH.toast({message: 'Game over!', icon: Icon.skull(), intent: 'danger'})
-                    })
-                ]
-            }),
-            // On a narrow screen these move into the overflow menu first, from the end.
+            // On a narrow screen items move into the overflow menu from the end.
             button({
                 icon: Icon.refresh(),
                 text: 'Refresh'
@@ -120,6 +98,28 @@ const topBar = hoistCmp.factory<ToolbarPanelModel>(({model}) =>
             button({
                 icon: Icon.print(),
                 text: 'Print'
+            }),
+            // One item, with its separator inside, so the group overflows as a unit and never
+            // leaves a separator behind.
+            hbox({
+                alignItems: 'center',
+                gap: 'var(--xh-toolbar-item-spacing)',
+                children: [
+                    toolbarSep(),
+                    switchInput({
+                        bind: 'enableTerminate',
+                        label: 'Danger mode'
+                    }),
+                    button({
+                        icon: Icon.skull(),
+                        text: 'Terminate',
+                        intent: 'danger',
+                        outlined: true,
+                        disabled: !model.enableTerminate,
+                        onClick: () =>
+                            XH.toast({message: 'Game over!', icon: Icon.skull(), intent: 'danger'})
+                    })
+                ]
             })
         ]
     })
