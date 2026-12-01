@@ -34,7 +34,11 @@ export const docsSearchPage = hoistCmp.factory({
                     commitOnChange: true,
                     enableClear: true,
                     leftIcon: Icon.search(),
-                    placeholder: 'Search the docs'
+                    placeholder: 'Search the docs',
+                    // Opened from the landing page's search box, so it arrives ready to type.
+                    autoFocus: true,
+                    inputMode: 'search',
+                    autoCapitalize: 'none'
                 })
             }),
             scrollable: true,
