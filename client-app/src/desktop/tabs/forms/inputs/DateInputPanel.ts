@@ -188,7 +188,7 @@ export const dateInputPanel = hoistCmp.factory({
                     bind: 'tbarLocalDate',
                     ...rowAmbientProps,
                     valueType: 'localDate',
-                    leftIcon: Icon.calendar(),
+                    leftIcon: Icon.history(),
                     enableClear: true,
                     width: 160
                 })

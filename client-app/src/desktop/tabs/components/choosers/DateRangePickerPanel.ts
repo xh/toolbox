@@ -21,13 +21,7 @@ import {
     type LocalDateRange
 } from '@xh/hoist/desktop/cmp/daterange';
 import {button} from '@xh/hoist/cmp/button';
-import {
-    dateInput,
-    intentInput,
-    picker,
-    segmentedControl,
-    select
-} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, intentInput, picker, select} from '@xh/hoist/desktop/cmp/input';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -47,6 +41,7 @@ import {
 } from '../../../common/Demo';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import './DateRangePickerPanel.scss';
+import {sizeOption} from '../../../common/SizeOption';
 
 export const dateRangePickerPanel = hoistCmp.factory({
     displayName: 'DateRangePickerPanel',
@@ -115,15 +110,7 @@ export const dateRangePickerPanel = hoistCmp.factory({
                             propName: 'DateRangePickerProps.footerNote',
                             control: switchInput({bind: 'showFooterNote'})
                         }),
-                        wrapperOption({
-                            label: 'Size',
-                            propName: 'DateRangePickerProps.size',
-                            control: segmentedControl({
-                                bind: 'size',
-                                fill: false,
-                                options: ['standard', 'compact', 'large']
-                            })
-                        }),
+                        sizeOption({propName: 'DateRangePickerProps.size'}),
                         wrapperOption({
                             label: 'Intent',
                             propName: 'DateRangePickerProps.intent',

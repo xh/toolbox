@@ -6,7 +6,7 @@ import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import type {GroupingChooserProps} from '@xh/hoist/desktop/cmp/grouping';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
-import {iconPicker, intentInput, segmentedControl, select} from '@xh/hoist/desktop/cmp/input';
+import {iconPicker, intentInput, select} from '@xh/hoist/desktop/cmp/input';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -23,6 +23,7 @@ import {
 } from '../../common/Demo';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
 import {createTradesGridModel, loadTradesAsync, tradesGridFrame} from './helpers/TradesGrid';
+import {sizeOption} from '../../common/SizeOption';
 
 export const groupingChooserPanel = hoistCmp.factory({
     displayName: 'GroupingChooserPanel',
@@ -68,15 +69,7 @@ export const groupingChooserPanel = hoistCmp.factory({
                         propName: 'GroupingChooserProps.icon',
                         control: iconPicker({bind: 'icon', valueField: 'name', width: 120})
                     }),
-                    wrapperOption({
-                        label: 'Size',
-                        propName: 'GroupingChooserProps.size',
-                        control: segmentedControl({
-                            bind: 'size',
-                            fill: false,
-                            options: ['standard', 'compact', 'large']
-                        })
-                    }),
+                    sizeOption({propName: 'GroupingChooserProps.size'}),
                     wrapperOption({
                         label: 'Intent',
                         propName: 'GroupingChooserProps.intent',

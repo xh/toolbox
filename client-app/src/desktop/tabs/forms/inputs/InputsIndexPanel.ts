@@ -39,6 +39,7 @@ import {INPUT_CATALOG, INPUT_CATEGORIES} from './InputCatalog';
 import {InputDemoModel, sizePropsFor} from './InputDemoModel';
 import './InputsIndexPanel.scss';
 import {chartThumb} from './RadioCardPreviews';
+import {sizeOption} from '../../../common/SizeOption';
 
 export const inputsIndexPanel = hoistCmp.factory({
     displayName: 'InputsIndexPanel',
@@ -80,15 +81,7 @@ export const inputsIndexPanel = hoistCmp.factory({
             options: wrapperOptionGroup({
                 label: 'All inputs on the page',
                 children: [
-                    wrapperOption({
-                        label: 'Size',
-                        info: '`size` where the input takes it, else `compact` for the compact size.',
-                        control: segmentedControl({
-                            bind: 'size',
-                            fill: false,
-                            options: ['standard', 'compact', 'large']
-                        })
-                    }),
+                    sizeOption({info: 'On every input that takes `size`.'}),
                     wrapperOption({
                         label: 'Disabled',
                         propName: 'HoistInputProps.disabled',

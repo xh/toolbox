@@ -6,7 +6,7 @@ import type {FilterMatchMode} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
 import type {GridFindFieldProps} from '@xh/hoist/desktop/cmp/grid';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
-import {segmentedControl, select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -23,6 +23,7 @@ import {
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
 import {MATCH_MODE_OPTIONS} from './helpers/MatchModes';
 import {createTradesGridModel, loadTradesAsync, tradesGridFrame} from './helpers/TradesGrid';
+import {sizeOption} from '../../common/SizeOption';
 
 export const gridFindFieldPanel = hoistCmp.factory({
     displayName: 'GridFindFieldPanel',
@@ -74,15 +75,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             options: [0, 200, 500, 1000]
                         })
                     }),
-                    wrapperOption({
-                        label: 'Size',
-                        propName: 'GridFindFieldProps.size',
-                        control: segmentedControl({
-                            bind: 'size',
-                            fill: false,
-                            options: ['standard', 'compact', 'large']
-                        })
-                    })
+                    sizeOption({propName: 'GridFindFieldProps.size'})
                 ]
             }),
             children: demoPanel({

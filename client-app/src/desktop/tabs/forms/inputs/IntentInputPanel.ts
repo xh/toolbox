@@ -21,7 +21,7 @@ export const intentInputPanel = hoistCmp.factory({
     model: creates(() => IntentInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -124,13 +124,12 @@ export const intentInputPanel = hoistCmp.factory({
                     })
                 })
             ],
-            toolbarItems: compact => [
-                intentInput({bind: 'tbarIntent', ...ambientProps, compact}),
+            toolbarItems: () => [
+                intentInput({bind: 'tbarIntent', ...rowAmbientProps}),
                 toolbarSep(),
                 intentInput({
                     bind: 'tbarNamedIntent',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     showNames: true
                 })
             ],
@@ -204,7 +203,7 @@ class IntentInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({supportsCompact: true, commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

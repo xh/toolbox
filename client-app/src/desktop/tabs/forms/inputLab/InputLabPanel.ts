@@ -211,7 +211,7 @@ const ROWS: RowSpec[] = [
         value: LocalDate.get('2026-01-15'),
         hoistInput: true,
         render: p =>
-            dateInput({...p, valueType: 'localDate', leftIcon: Icon.calendar(), enableClear: true})
+            dateInput({...p, valueType: 'localDate', leftIcon: Icon.history(), enableClear: true})
     },
     {
         id: 'select',

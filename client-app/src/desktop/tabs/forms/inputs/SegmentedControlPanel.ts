@@ -43,7 +43,7 @@ export const segmentedControlPanel = hoistCmp.factory({
     model: creates(() => SegmentedControlPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -185,19 +185,17 @@ export const segmentedControlPanel = hoistCmp.factory({
                     })
                 })
             ],
-            toolbarItems: compact => [
+            toolbarItems: () => [
                 segmentedControl({
                     bind: 'tbarSegment',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     fill: false,
                     options: SC_OPTIONS
                 }),
                 toolbarSep(),
                 segmentedControl({
                     bind: 'tbarLevel',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     fill: false,
                     options: ['Low', 'Medium', 'High']
                 })
@@ -279,7 +277,7 @@ class SegmentedControlPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({supportsCompact: true, commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing 'level' rule on load - FormField displays messages only after
         // validation runs.
         this.formModel.validateAsync();
