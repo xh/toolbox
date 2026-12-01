@@ -366,7 +366,7 @@ const VARIABLES: Array<[group: string, name: string, def: string]> = [
     ],
     ['Composer', '--xh-chat-composer-bg', '--xh-input-bg'],
     ['Composer', '--xh-chat-composer-border-color', '--xh-border-color'],
-    ['Composer', '--xh-chat-composer-focus-border-color', '--xh-form-field-focused-border-color'],
+    ['Composer', '--xh-chat-composer-focus-border-color', '--xh-input-focused-border-color'],
     ['Composer', '--xh-chat-composer-pill-height', '24px'],
     ['Motion', '--xh-chat-motion-enter, -rise, -stagger', '360ms, 8px, 60ms, for the settle'],
     ['Motion', '--xh-chat-motion-grow', '160ms, for composer growth. 0ms turns it off']
