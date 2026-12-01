@@ -1,6 +1,6 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {form} from '@xh/hoist/cmp/form';
-import {div, filler, hbox, hframe, hspacer, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, hframe, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
@@ -198,8 +198,7 @@ const modelValueDisplay = hoistCmp.factory<ViewManagerTestModel>({
                     intent: 'success',
                     children: 'Clean',
                     omit: !showPendingValue || model.viewManagerModel?.isValueDirty
-                }),
-                hspacer()
+                })
             ],
             flex: 1,
             children: jsonInput({
@@ -374,10 +373,8 @@ const persistedComp = hoistCmp.factory({
                     icon: Icon.target(),
                     intent: focused ? 'danger' : null,
                     minimal: !focused,
-                    width: 38,
                     onClick: () => (model.focusedPersistable = focused ? null : persistPath)
-                }),
-                hspacer()
+                })
             ],
             className: 'tb-vm-test__comp',
             children
