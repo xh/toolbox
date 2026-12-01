@@ -36,6 +36,7 @@ import {demoGallery, demoGalleryTile, demoPanel, demoSection} from '../../../com
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {InputCatalogEntry} from './InputCatalog';
 import {INPUT_CATALOG, INPUT_CATEGORIES} from './InputCatalog';
+import type {InputDemoSize} from './InputDemoModel';
 import {InputDemoModel, sizePropsFor} from './InputDemoModel';
 import './InputsIndexPanel.scss';
 import {chartThumb} from './RadioCardPreviews';
@@ -141,9 +142,12 @@ interface GalleryProps extends HoistProps<InputsIndexModel> {
     entries: InputCatalogEntry[];
 }
 
+// Large inputs need wider tiles - the ButtonGroupInput overflows a 240px tile at that size.
+const TILE_WIDTHS: Record<InputDemoSize, number> = {compact: 220, standard: 240, large: 350};
+
 const gallery = hoistCmp.factory<GalleryProps>(({model, entries}) =>
     demoGallery({
-        minTileWidth: model.showInputs ? 240 : 180,
+        minTileWidth: model.showInputs ? TILE_WIDTHS[model.size] : 180,
         children: entries.map(entry =>
             demoGalleryTile({
                 key: entry.name,
