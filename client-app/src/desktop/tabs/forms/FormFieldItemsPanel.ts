@@ -1,15 +1,15 @@
+import {button, menuButton} from '@xh/hoist/cmp/button';
 import {chip} from '@xh/hoist/cmp/chip';
 import type {FieldModel} from '@xh/hoist/cmp/form';
 import {form, FormModel} from '@xh/hoist/cmp/form';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {numberIs, required} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
 import {defaultReadonlyRenderer, formField} from '@xh/hoist/desktop/cmp/form';
-import {numberInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
-import {menu, menuItem, popover} from '@xh/hoist/kit/blueprint';
 import {bindable} from '@xh/hoist/mobx';
 import {isEqual} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
@@ -159,25 +159,17 @@ const bindMenu = hoistCmp.factory<HoistProps & {field: FieldModel}>({
     model: false,
     render({field}) {
         const bound = isBinding(field.value);
-        return popover({
+        return menuButton({
+            icon: Icon.link(),
+            intent: bound ? 'primary' : null,
+            minimal: true,
             disabled: field.disabled,
-            content: menu({
-                children: VARIABLES.map(v =>
-                    menuItem({
-                        key: v,
-                        text: v,
-                        icon: Icon.link(),
-                        onClick: () => field.setValue({$var: v})
-                    })
-                )
-            }),
-            children: button({
+            tooltip: bound ? 'Change binding' : 'Bind to a variable',
+            menuItems: VARIABLES.map(v => ({
+                text: v,
                 icon: Icon.link(),
-                intent: bound ? 'primary' : null,
-                minimal: true,
-                disabled: field.disabled,
-                tooltip: bound ? 'Change binding' : 'Bind to a variable'
-            })
+                actionFn: () => field.setValue({$var: v})
+            }))
         });
     }
 });
