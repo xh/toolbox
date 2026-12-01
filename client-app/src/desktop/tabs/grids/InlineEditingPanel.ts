@@ -75,7 +75,7 @@ export const inlineEditingPanel = hoistCmp.factory({
                 }),
                 wrapperOption({
                     label: 'Cell selection',
-                    propName: 'GridConfig.cellSelection',
+                    propName: 'GridConfig.cellSelectionModel',
                     control: switchInput({model, bind: 'cellSelection'}),
                     info: 'Select ranges of cells, as in Excel. Delete clears the editable cells in a range.'
                 }),

@@ -272,7 +272,7 @@ export class InlineEditingPanelModel extends HoistModel {
             stripeRows: false,
             fullRowEditing: this.fullRowEditing,
             clicksToEdit: this.clicksToEdit,
-            cellSelection: this.cellSelection,
+            cellSelectionModel: this.cellSelection,
             store: this.store,
             columns: [
                 {
