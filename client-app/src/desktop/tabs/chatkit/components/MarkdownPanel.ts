@@ -7,7 +7,7 @@ import {chatMarkdown} from '@xh/hoist-chat-kit/cmp/markdown';
 import {CHAT_MARKDOWN_COMPONENTS, chatCodeBlock} from '@xh/hoist-chat-kit/desktop/cmp/chat';
 import {code, div, span, table, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import {switchInput, textArea} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textArea} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';

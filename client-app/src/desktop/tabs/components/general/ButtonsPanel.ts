@@ -3,13 +3,8 @@ import type {ComponentSize, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, TaskObserver, XH} from '@xh/hoist/core';
 import type {ButtonGroupProps, ButtonProps} from '@xh/hoist/cmp/button';
 import {button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
-import {
-    iconPicker,
-    intentInput,
-    segmentedControl,
-    switchInput,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import {iconPicker, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -122,7 +117,6 @@ export const buttonsPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'pgSize',
                                 fill: false,
-                                compact: true,
                                 options: [
                                     {value: 'compact', label: 'Compact'},
                                     {value: 'standard', label: 'Standard'},
@@ -141,7 +135,6 @@ export const buttonsPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'pgStyle',
                                 fill: false,
-                                compact: true,
                                 options: [
                                     {value: 'minimal', label: 'Minimal'},
                                     {value: 'standard', label: 'Standard'},

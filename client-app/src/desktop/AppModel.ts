@@ -8,7 +8,8 @@ import {
     sizingModeAppOption,
     themeAppOption
 } from '@xh/hoist/desktop/cmp/appOption';
-import {radioCardInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {radioCardInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {fmtDateTimeSec} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {runInAction} from '@xh/hoist/mobx';
@@ -34,6 +35,12 @@ import {fileChooserPanel} from './tabs/components/choosers/FileChooserPanel';
 import {formPanel} from './tabs/forms/FormPanel';
 import {inputsIndexPanel} from './tabs/forms/inputs/InputsIndexPanel';
 import {iconPickerPanel} from './tabs/forms/inputs/IconPickerPanel';
+import {inputLabPanel} from './tabs/forms/inputLab/InputLabPanel';
+import {inputLabHostsPanel} from './tabs/forms/inputLab/InputLabHostsPanel';
+import {inputLabSizingPanel} from './tabs/forms/inputLab/InputLabSizingPanel';
+import {inputLabGridPanel} from './tabs/forms/inputLab/InputLabGridPanel';
+import {inputLabFormsPanel} from './tabs/forms/inputLab/InputLabFormsPanel';
+import {inputLabGridEditPanel} from './tabs/forms/inputLab/InputLabGridEditPanel';
 import {intentInputPanel} from './tabs/forms/inputs/IntentInputPanel';
 import {leftRightChooserPanel} from './tabs/components/choosers/LeftRightChooserPanel';
 import {numberInputPanel} from './tabs/forms/inputs/NumberInputPanel';
@@ -324,7 +331,13 @@ export class AppModel extends BaseAppModel {
                             {name: 'slider', path: '/slider'},
                             {name: 'intentInput', path: '/intentInput'},
                             {name: 'iconPicker', path: '/iconPicker'},
-                            {name: 'codeInputs', path: '/codeInputs'}
+                            {name: 'codeInputs', path: '/codeInputs'},
+                            {name: 'inputLab', path: '/inputLab'},
+                            {name: 'inputLabHosts', path: '/inputLabHosts'},
+                            {name: 'inputLabSizing', path: '/inputLabSizing'},
+                            {name: 'inputLabGrid', path: '/inputLabGrid'},
+                            {name: 'inputLabForms', path: '/inputLabForms'},
+                            {name: 'inputLabGridEdit', path: '/inputLabGridEdit'}
                         ]
                     },
                     {
@@ -601,7 +614,34 @@ export class AppModel extends BaseAppModel {
                             {id: 'slider', title: 'Slider', content: sliderPanel},
                             {id: 'intentInput', title: 'IntentInput', content: intentInputPanel},
                             {id: 'iconPicker', title: 'IconPicker', content: iconPickerPanel},
-                            {id: 'codeInputs', title: 'JsonInput & Code', content: codeInputsPanel}
+                            {id: 'codeInputs', title: 'JsonInput & Code', content: codeInputsPanel},
+                            // Hidden - the input-layout measurement harness's state matrix.
+                            {id: 'inputLab', excludeFromSwitcher: true, content: inputLabPanel},
+                            {
+                                id: 'inputLabHosts',
+                                excludeFromSwitcher: true,
+                                content: inputLabHostsPanel
+                            },
+                            {
+                                id: 'inputLabSizing',
+                                excludeFromSwitcher: true,
+                                content: inputLabSizingPanel
+                            },
+                            {
+                                id: 'inputLabGrid',
+                                excludeFromSwitcher: true,
+                                content: inputLabGridPanel
+                            },
+                            {
+                                id: 'inputLabForms',
+                                excludeFromSwitcher: true,
+                                content: inputLabFormsPanel
+                            },
+                            {
+                                id: 'inputLabGridEdit',
+                                excludeFromSwitcher: true,
+                                content: inputLabGridEditPanel
+                            }
                         ].map(it => ({...it, group: 'inputs'}))
                     ]
                 }

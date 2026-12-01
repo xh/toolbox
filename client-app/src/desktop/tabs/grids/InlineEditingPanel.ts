@@ -3,7 +3,8 @@ import {filler, hbox, hspacer, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {ValidationState} from '@xh/hoist/data';
 import {button, buttonGroup} from '@xh/hoist/cmp/button';
-import {segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -82,7 +83,6 @@ export const inlineEditingPanel = hoistCmp.factory({
                     control: segmentedControl({
                         model,
                         bind: 'clicksToEdit',
-                        compact: true,
                         options: [
                             {value: 2, label: '2 clicks'},
                             {value: 1, label: '1 click'},

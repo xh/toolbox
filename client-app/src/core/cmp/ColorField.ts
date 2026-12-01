@@ -1,7 +1,7 @@
 import {div, hbox, input, label} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
-import {textInput} from '@xh/hoist/desktop/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import classNames from 'classnames';
 import {isString} from 'lodash';
 import './ColorField.scss';

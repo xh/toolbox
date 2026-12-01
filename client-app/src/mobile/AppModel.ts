@@ -32,6 +32,9 @@ import {zoneGridPage} from './grids/zone/ZoneGridPage';
 import {homePage} from './home/HomePage';
 import {iconPage} from './icons/IconPage';
 import {inputsPage} from './inputs/InputsPage';
+import {inputLabPage} from './inputLab/InputLabPage';
+import {inputLabSizingPage} from './inputLab/InputLabSizingPage';
+import {inputLabFormsPage} from './inputLab/InputLabFormsPage';
 import {maskPage} from './mask/MaskPage';
 import {panelsPage} from './panels/PanelsPage';
 import {pinPadPage} from './pinPad/PinPadPage';
@@ -76,6 +79,10 @@ export class AppModel extends BaseAppModel {
             {id: 'icons', content: iconPage},
             {id: 'mask', content: maskPage},
             {id: 'pinPad', content: pinPadPage},
+            // Hidden - the input-layout measurement harness's state matrix.
+            {id: 'inputLab', content: inputLabPage},
+            {id: 'inputLabSizing', content: inputLabSizingPage},
+            {id: 'inputLabForms', content: inputLabFormsPage},
             ...mobileTests().map(it => ({id: it.id, content: it.content})),
             // Standalone Docs section: landing (corpus chooser) -> corpus -> category -> reader,
             // plus a dedicated search screen. The reader (`doc`) is reused at every mount point.
@@ -125,7 +132,10 @@ export class AppModel extends BaseAppModel {
             {name: 'buttons', path: '/buttons', children: []},
             {name: 'icons', path: '/icons', children: []},
             {name: 'mask', path: '/mask', children: []},
-            {name: 'pinPad', path: '/pinPad', children: []}
+            {name: 'pinPad', path: '/pinPad', children: []},
+            {name: 'inputLab', path: '/inputLab', children: []},
+            {name: 'inputLabSizing', path: '/inputLabSizing', children: []},
+            {name: 'inputLabForms', path: '/inputLabForms', children: []}
         ];
 
         return [

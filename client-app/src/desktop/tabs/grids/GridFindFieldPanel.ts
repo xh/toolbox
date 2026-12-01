@@ -1,6 +1,6 @@
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
-import type {LoadSpec} from '@xh/hoist/core';
+import type {ComponentSize, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
@@ -23,6 +23,7 @@ import {
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
 import {MATCH_MODE_OPTIONS} from './helpers/MatchModes';
 import {createTradesGridModel, loadTradesAsync, tradesGridFrame} from './helpers/TradesGrid';
+import {sizeOption} from '../../common/SizeOption';
 
 export const gridFindFieldPanel = hoistCmp.factory({
     displayName: 'GridFindFieldPanel',
@@ -73,7 +74,8 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             width: 130,
                             options: [0, 200, 500, 1000]
                         })
-                    })
+                    }),
+                    sizeOption({propName: 'GridFindFieldProps.size'})
                 ]
             }),
             children: demoPanel({
@@ -89,12 +91,14 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                 matchMode:
                                     model.matchMode === 'startWord' ? undefined : model.matchMode,
                                 queryBuffer:
-                                    model.queryBuffer === 200 ? undefined : model.queryBuffer
+                                    model.queryBuffer === 200 ? undefined : model.queryBuffer,
+                                size: model.size === 'standard' ? undefined : model.size
                             }),
                             children: gridFindField({
                                 gridModel: model.gridModel,
                                 matchMode: model.matchMode,
                                 queryBuffer: model.queryBuffer,
+                                size: model.size,
                                 width: '100%'
                             })
                         })
@@ -116,8 +120,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             info: "includeFields: ['company'] - a city name finds nothing here.",
                             children: gridFindField({
                                 gridModel: model.gridModel,
-                                includeFields: ['company'],
-                                width: 260
+                                includeFields: ['company']
                             })
                         })
                     }),
@@ -149,6 +152,7 @@ class GridFindFieldPanelModel extends HoistModel {
 
     @bindable accessor matchMode: FilterMatchMode = 'startWord';
     @bindable accessor queryBuffer = 200;
+    @bindable accessor size: ComponentSize = 'standard';
 
     override async doLoadAsync(loadSpec: LoadSpec) {
         await loadTradesAsync(this.gridModel);

@@ -383,6 +383,7 @@
     font-size: var(--xh-font-size-small);
   }
 
+  // Frames the CodeInput by hand until CodeInput takes the shared input box (a follow-up).
   &__editor {
     border: var(--xh-border-solid);
     border-radius: 4px;

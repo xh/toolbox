@@ -7,7 +7,8 @@ import {popover} from '@xh/hoist/cmp/popover';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {dialog} from '@xh/hoist/mobile/cmp/dialog';
 import {button} from '@xh/hoist/cmp/button';
-import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/mobile/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
 

@@ -1,18 +1,10 @@
 .tb-form-page {
-  padding: var(--xh-spacing);
-
   // Room to breathe: label-above fields on a steady vertical rhythm.
   .xh-form-field {
     margin: 0 0 var(--xh-spacing-double);
 
     &:last-of-type {
       margin: 0;
-    }
-
-    // 16px minimum input text in production avoids iOS Safari auto-zoom on focus.
-    input,
-    textarea {
-      font-size: 16px;
     }
   }
 

@@ -3,7 +3,8 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {RadioCardInputProps, RadioCardOption} from '@xh/hoist/desktop/cmp/input';
-import {radioCardInput, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {radioCardInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {

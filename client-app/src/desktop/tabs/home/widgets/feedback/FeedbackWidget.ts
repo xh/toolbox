@@ -1,7 +1,7 @@
 import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {textArea} from '@xh/hoist/desktop/cmp/input';
+import {textArea} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import './FeedbackWidget.scss';
@@ -72,7 +72,6 @@ const commentPrompt = hoistCmp.factory<FeedbackWidgetModel>({
                         ? 'What is missing, broken, or confusing?'
                         : 'Optional - but we would love to hear more.',
                     flex: 1,
-                    width: '100%',
                     autoFocus: negative
                 }),
                 hbox({

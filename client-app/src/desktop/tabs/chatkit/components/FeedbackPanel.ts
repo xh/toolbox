@@ -12,7 +12,8 @@ import {chatCopyButton, chatFeedbackControls, chatPanel} from '@xh/hoist-chat-ki
 import {ScriptedChatTransport, scriptedDelay, textEvents} from '@xh/hoist-chat-kit/transport';
 import {box, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {numberInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed, observableRef} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';

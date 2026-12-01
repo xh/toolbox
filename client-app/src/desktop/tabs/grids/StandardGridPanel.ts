@@ -82,7 +82,6 @@ export const standardGridPanel = hoistCmp.factory({
                     control: segmentedControl({
                         model,
                         bind: 'cellFormatting',
-                        compact: true,
                         options: [
                             {value: 'textRenderer', label: 'Text Renderer'},
                             {value: 'renderer', label: 'Renderer'}
