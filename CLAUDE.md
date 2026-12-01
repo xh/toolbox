@@ -387,6 +387,32 @@ snapshot and release builds run it before building.
 Read the "Unit Tests in an App" section of hoist-react's `docs/unit-testing.md` before writing
 specs. The MCP doc id is `docs/unit-testing.md`.
 
+### End-to-End Tests (Playwright)
+
+The suite in `playwright/` drives a running Toolbox in Chromium. Its first layer is a smoke crawl.
+It loads every client app, visits every route in light and dark themes, and fails on console
+errors, page errors, failed requests, HTTP errors, exception dialogs and rendered error messages.
+
+- It needs running servers with password login and does not start them. The client dev server and a
+  throwaway-database server must be up. See
+  [Agent-driven sessions](docs/running-locally.md#agent-driven-sessions-with-a-throwaway-database).
+  The suite targets `XH_E2E_BASE_URL`, or else `http://localhost:${XH_DEV_PORT ?? 3000}`. Pre-flight
+  checks the target and names what to start.
+- From `playwright/`, run `pnpm install` and `pnpm install:browser` once. Then run `pnpm test` for
+  everything, or `pnpm test --grep @admin` for one tag. Tags are `@smoke`, `@desktop`, `@admin`,
+  `@mobile`, `@examples`, `@<app>` for each example app, such as `@weather`, and `@toolkit` for the
+  toolkit self-tests.
+- Run it after changes to hoist-react or to Toolbox UI code, especially framework changes developed
+  inline with `pnpm startWithHoist`.
+- On a failure, fix the cause. Add an entry to `playwright/toolbox/knownIssues.ts` only for an
+  environment limit, a deliberate demo error, or a real bug that is out of scope. Give it a
+  specific `reason` and the narrowest `app`, `route`, `type` and `theme` scope. Flag it
+  `intermittent` if it does not show on every run.
+- `playwright/hoist/` is an app-agnostic toolkit that will move into `@xh/hoist`. Put nothing
+  Toolbox-specific in it. App code goes in `playwright/toolbox/` and `playwright/tests/`.
+
+See `playwright/README.md` for the full guide.
+
 ### Pre-commit Hooks
 Husky runs automatically on commit: `lint-staged` (prettier + eslint on staged files) and conditionally the TypeScript compiler (`pnpm typecheck`) if TS/JS/package files are staged. Note that `tsc` type-checks against the installed `@xh/hoist` in `node_modules`, not a local sibling checkout, unless the `paths` block in `client-app/tsconfig.json` is uncommented for inline hoist-react work (see [`docs/running-locally.md`](docs/running-locally.md)).
 
