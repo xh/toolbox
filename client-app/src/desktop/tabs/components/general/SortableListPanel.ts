@@ -4,13 +4,8 @@ import type {SortableListProps} from '@xh/hoist/cmp/sortablelist';
 import {sortableList} from '@xh/hoist/cmp/sortablelist';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
-import {
-    numberInput,
-    segmentedControl,
-    select,
-    slider,
-    switchInput
-} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput} from '@xh/hoist/cmp/input';
+import {segmentedControl, select, slider} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observableRef} from '@xh/hoist/mobx';
 import {
@@ -119,7 +114,6 @@ export const sortableListPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'sizing',
                                 fill: false,
-                                compact: true,
                                 options: [
                                     {value: 'max', label: 'maxHeight'},
                                     {value: 'fixed', label: 'height'}
@@ -132,7 +126,6 @@ export const sortableListPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'variant',
                                 fill: false,
-                                compact: true,
                                 options: ['plain', 'divided', 'spaced']
                             })
                         }),
@@ -142,7 +135,6 @@ export const sortableListPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'handle',
                                 fill: false,
-                                compact: true,
                                 options: ['start', 'end', 'item']
                             })
                         }),
@@ -170,7 +162,6 @@ export const sortableListPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'addMode',
                                 fill: false,
-                                compact: true,
                                 options: [
                                     {value: 'none', label: 'none'},
                                     {value: 'button', label: 'getNewItem'},
@@ -350,7 +341,6 @@ const dimPicker = hoistCmp.factory<HoistProps & {add: (e: Entry) => void; chosen
             disabled: !options.length,
             leftIcon: Icon.add(),
             flex: 1,
-            width: null,
             enableFilter: true,
             hideDropdownIndicator: true,
             hideSelectedOptionCheck: true,
