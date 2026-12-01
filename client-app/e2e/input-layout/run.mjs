@@ -468,8 +468,50 @@ async function hostsSuite(page) {
     await wait(800);
     save('d-gridFindFieldQuery-light.json', await task(page, 'page'));
     save('d-gridFindFieldControls-light.json', await task(page, 'gff-controls'));
+    // CodeInput search: the admin config editor's JSON value editors.
+    await goto(page, '/admin/general/config');
+    await page
+        .locator('.ag-row .ag-cell', {hasText: /^entraIdConfig$/})
+        .first()
+        .dblclick({force: true});
+    save('d-codeSearchAdmin-light.json', await task(page, 'code-search'));
+    // Desktop FeedbackDialog.
+    await goto(page, '/app');
+    await page.evaluate(() => window.XH.showFeedbackDialog());
+    save('d-feedbackDialog-light.json', await task(page, 'feedback-dialog'));
+    // GroupingChooser popover rows, at rest and with the first Select focused: Playground and
+    // the compact demo toolbar.
+    const gc = {};
+    await goto(page, '/app/grids/groupingChooser');
+    for (const [key, sel] of [
+        ['std', '.tbox-demo-playground .xh-grouping-chooser-button'],
+        ['compact', '.xh-toolbar--compact .xh-grouping-chooser-button']
+    ]) {
+        await reload(page);
+        await page.locator(sel).first().click();
+        gc[`${key}.rest`] = (await task(page, 'gc-rows')).rows;
+        await page.locator('.xh-grouping-chooser__row__select input').first().focus();
+        gc[`${key}.focus`] = (await task(page, 'gc-rows')).rows;
+    }
+    save('d-gcRows-light.json', gc);
     // Back to the Hosts page for the real dialog, its interact plan and the compact headers.
     await goto(page, '/app/forms/inputLabHosts');
+    save('d-codeSearchHosts-light.json', await task(page, 'code-search'));
+    // FilterChooser in popover mode, compact and standard toolbars: content against the trigger.
+    const fc = {};
+    for (const kind of ['compact', 'std']) {
+        await reload(page);
+        await page.evaluate(k => (window.IL_ARG = k), kind);
+        await page.locator(`[data-testid="il-fc:${kind}"] .xh-filter-chooser__trigger`).click();
+        Object.assign(fc, await task(page, 'fc-popover'));
+    }
+    save('d-fcPopover-light.json', {
+        popover: {
+            meta: {page: '/app/forms/inputLabHosts', variant: 'filter chooser popover'},
+            inputs: fc
+        }
+    });
+    await reload(page);
     save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
     await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
     for (const t of ['light', 'dark']) {

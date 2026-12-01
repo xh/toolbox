@@ -12,9 +12,11 @@ import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
 import {dockContainer, DockContainerModel} from '@xh/hoist/desktop/cmp/dock';
+import {FilterChooserModel} from '@xh/hoist/cmp/filter';
+import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
 import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {dateInput, iconPicker, picker, select} from '@xh/hoist/desktop/cmp/input';
+import {codeInput, dateInput, iconPicker, picker, select} from '@xh/hoist/desktop/cmp/input';
 import {
     checkbox,
     numberInput,
@@ -566,6 +568,38 @@ const HOSTS: HostSpec[] = [
                 })
             })
     })),
+    // FilterChooser in popover mode, in a compact and a standard toolbar.
+    ...(['compact', 'std'] as const).map(kind => ({
+        id: `fc-popover-${kind}`,
+        note: `FilterChooser popover: true in a ${kind === 'compact' ? 'compact' : 'standard'} toolbar`,
+        render: (m: InputLabHostsModel) =>
+            toolbar({
+                compact: kind === 'compact',
+                testId: `il-fc:${kind}`,
+                items: [
+                    span('Filter'),
+                    filterChooser({model: m.fcModel, popover: true, width: 240})
+                ]
+            })
+    })),
+    // CodeInput with search, wide and narrow: the search field caps at 225px.
+    ...(
+        [
+            ['code-search-wide', 600],
+            ['code-search-narrow', 260]
+        ] as [string, number][]
+    ).map(([id, width]) => ({
+        id,
+        note: `codeInput enableSearch, ${width}px`,
+        render: () =>
+            codeInput({
+                value: 'const x = 1;',
+                enableSearch: true,
+                width,
+                height: 100,
+                testId: `il:${id}.codeInput`
+            })
+    })),
     // 5. Inherited text
     ...(
         [
@@ -671,6 +705,12 @@ class InputLabHostsModel extends HoistModel {
     @bindable accessor dialogOpen = false;
     @managed @bindable accessor viewManagerModel: ViewManagerModel = null;
     @managed drpModel = new DateRangePickerModel({initialValue: 'ytd'});
+    @managed fcModel = new FilterChooserModel({
+        fieldSpecs: [
+            {field: 'color', values: ['green', 'blue', 'red']},
+            {field: 'grade', values: ['A', 'B', 'C', 'D']}
+        ]
+    });
     @managed dockCompactModel = new DockContainerModel({
         views: [
             {
