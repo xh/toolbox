@@ -78,14 +78,17 @@ const tbar = hoistCmp.factory(() =>
                         field: 'colCount',
                         children: numberInput({min: 1, width: 80})
                     }),
+                    toolbarSeparator(),
+                    // The checkbox carries its own label, so it sits on the text line.
                     formField({
                         field: 'isColVirtualizationEnabled',
-                        children: checkbox()
+                        label: null,
+                        children: checkbox({label: 'Col Virtualization'})
                     }),
+                    toolbarSeparator(),
                     formField({
                         field: 'cellFormatting',
                         children: select({
-                            width: 110,
                             enableFilter: false,
                             hideSelectedOptionCheck: true,
                             options: [
@@ -95,6 +98,7 @@ const tbar = hoistCmp.factory(() =>
                             ]
                         })
                     }),
+                    toolbarSeparator(),
                     // Here, so Apply moves with the fields and the toolbar has three items. With
                     // four, Blueprint's overflow list can keep one in the menu after a big widening.
                     applyButton()
