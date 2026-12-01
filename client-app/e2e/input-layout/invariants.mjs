@@ -336,8 +336,12 @@ for (const p of ['d', 'm']) {
                 );
         }
         if (/sz\.(block|vbox)-margin\./.test(id) && s.host?.w != null) {
-            const right = s.host.w - s.root.xInHost - s.root.w;
-            if (!near(s.root.xInHost, 16, 1) || !near(right, 16, 1))
+            const right = s.host.w - s.root.xInHost - s.root.w,
+                // Desktop DateInput keeps its format width in a stacking parent, so it only
+                // needs room for its right margin.
+                keepsWidth = p === 'd' && /\.dateInput$/.test(id),
+                rightOk = keepsWidth ? right >= 16 - 1 : near(right, 16, 1);
+            if (!near(s.root.xInHost, 16, 1) || !rightOk)
                 fillRows.push(
                     `${p}:${id} margins ${s.root.xInHost} / ${Math.round(right * 10) / 10}, want 16 / 16`
                 );

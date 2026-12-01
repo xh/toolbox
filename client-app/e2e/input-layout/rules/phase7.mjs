@@ -232,7 +232,8 @@ export default [
         name: 'FD. Desktop FeedbackDialog: the text area loses its 2px bottom margin',
         test: d =>
             /^d-feedbackDialog-/.test(d.variant) &&
-            /^(gap|marginBottom|textArea\.h|toolbar\.y)$/.test(d.path)
+            // The dialog re-centers by 1px once the margin goes.
+            /^(gap|marginBottom|textArea\.(h|y)|toolbar\.y)$/.test(d.path)
     },
     {
         name: 'GR. GroupingChooser rows: the Select is the row flex item, transparent at rest, with the input fill and ring on focus',
@@ -247,5 +248,23 @@ export default [
             (/dateInput|date-input/i.test(where(d)) ||
                 (/^d-forms?-/.test(d.variant) && /Date/.test(d.rawId))) &&
             (WIDTH.test(d.path) || INSET.test(d.path))
+    },
+    {
+        name: 'CT. CodeInput search toolbar is a compact toolbar: its search field and buttons take the compact spec (24px, 11.7px)',
+        test: d =>
+            (/^d-codeSearch/.test(d.variant) && d.path === 'searchH') ||
+            (/^code-search-/.test(d.rawId) &&
+                /^(box\.h|glyphs\.dyCenter|edges\.(left|right|mid)\[\d+\]\.(h|w|dyCenter|topInset|bottomInset|btn\.(h|w|dy|x)))$/.test(
+                    d.path
+                ))
+    },
+    {
+        name: 'CD. Disabled CodeInput: the disabled fill and not-allowed cursor, syntax colors kept',
+        test: d =>
+            /code-?input|jsonInput/i.test(where(d)) &&
+            /disabled|Disabled/.test(where(d)) &&
+            /^(box\.(background|cursor)|layers\[\d+\]\.(background|cursor)|text\.color|cursor)$/.test(
+                d.path
+            )
     }
 ];
