@@ -1,8 +1,10 @@
 import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
 import {a, filler, p, placeholder, span, vframe} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
-import {button, colChooserButton} from '@xh/hoist/desktop/cmp/button';
-import {buttonGroupInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
+import {buttonGroupInput} from '@xh/hoist/desktop/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -54,7 +56,6 @@ const tbar = hoistCmp.factory(() => {
             textInput({
                 bind: 'searchQuery',
                 placeholder: 'Keyword Search',
-                width: 250,
                 commitOnChange: true,
                 enableClear: true
             }),
@@ -75,7 +76,7 @@ const tbar = hoistCmp.factory(() => {
             gridCountLabel({unit: 'latest recall'}),
             toolbarSep(),
             button({
-                title: 'About the API',
+                tooltip: 'About the API',
                 text: 'About',
                 icon: Icon.questionCircle(),
                 onClick: () =>

@@ -1,13 +1,8 @@
 import {box, hbox, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, type Intent, type ToastSpec, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {
-    intentInput,
-    numberInput,
-    select,
-    switchInput,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {intentInput, select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {SECONDS} from '@xh/hoist/utils/datetime';

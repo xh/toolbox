@@ -1,17 +1,10 @@
 import {form, formFieldSet} from '@xh/hoist/cmp/form';
 import {box, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {
-    checkbox,
-    dateInput,
-    numberInput,
-    select,
-    switchInput,
-    textArea,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, select} from '@xh/hoist/desktop/cmp/input';
+import {checkbox, numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import type {SubformsFieldModel} from '@xh/hoist/cmp/form';
@@ -182,7 +175,9 @@ const email = hoistCmp.factory(() =>
         children: textInput({
             placeholder: 'user@company.com',
             leftIcon: Icon.mail(),
-            enableClear: true
+            enableClear: true,
+            inputMode: 'email',
+            autoCapitalize: 'none'
         })
     })
 );
@@ -219,7 +214,6 @@ const startAndEndDate = hoistCmp.factory<FormPanelModel>(({model}) => {
                 flex,
                 children: dateInput({
                     valueType: 'localDate',
-                    width: 150,
                     ...dateFormatProps
                 })
             }),
@@ -228,7 +222,6 @@ const startAndEndDate = hoistCmp.factory<FormPanelModel>(({model}) => {
                 flex,
                 children: dateInput({
                     valueType: 'localDate',
-                    width: 150,
                     enableClear: true,
                     ...dateFormatProps
                 })
@@ -292,7 +285,11 @@ const references = hoistCmp.factory<FormPanelModel>(({model}) => {
                         formField({
                             field: 'email',
                             flex: 1,
-                            children: textInput({placeholder: 'Email'})
+                            children: textInput({
+                                placeholder: 'Email',
+                                inputMode: 'email',
+                                autoCapitalize: 'none'
+                            })
                         }),
                         formField({
                             field: 'relationship',
@@ -335,7 +332,7 @@ const bbar = hoistCmp.factory<FormPanelModel>(({model}) =>
     toolbar(
         button({
             text: 'Reset',
-            icon: Icon.reset({className: 'xh-red'}),
+            icon: Icon.reset({intent: 'danger'}),
             onClick: () => model.reset(),
             disabled: !model.formModel.isDirty
         }),

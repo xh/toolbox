@@ -4,7 +4,8 @@ import {filler} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {hoistCmp, HoistModel, managed, uses, XH} from '@xh/hoist/core';
 import type {StoreRecord} from '@xh/hoist/data';
-import {colAutosizeButton, colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
+import {colAutosizeButton} from '@xh/hoist/cmp/button';
+import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {fmtMillions, fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
@@ -104,7 +105,7 @@ export class SampleColumnGroupsGridModel extends HoistModel {
                             groupId: 'projected',
                             borders: false,
                             headerAlign: 'center',
-                            headerClass: 'xh-blue',
+                            headerClass: 'xh-blue-text-color',
                             children: [
                                 {...projectedUnitsSoldCol},
                                 {...projectedGrossCol, ...millionsAwareCol}
@@ -114,7 +115,7 @@ export class SampleColumnGroupsGridModel extends HoistModel {
                             groupId: 'actual',
                             borders: false,
                             headerAlign: 'center',
-                            headerClass: 'xh-red',
+                            headerClass: 'xh-red-text-color',
                             children: [
                                 {...actualUnitsSoldCol},
                                 {...actualGrossCol, ...millionsAwareCol}

@@ -1,7 +1,8 @@
 import {hbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, type BannerSpec, type Intent, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {intentInput, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {intentInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {

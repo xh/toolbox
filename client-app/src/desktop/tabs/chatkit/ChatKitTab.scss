@@ -122,10 +122,10 @@
 
   &__head {
     color: var(--xh-chat-meta-text-color);
-    font-size: var(--xh-font-size-small);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--xh-caps-font-size);
+    font-weight: var(--xh-caps-font-weight);
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: var(--xh-caps-text-transform);
   }
 
   &__list {

@@ -8,7 +8,8 @@ import {
     sizingModeAppOption,
     themeAppOption
 } from '@xh/hoist/desktop/cmp/appOption';
-import {radioCardInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {radioCardInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {fmtDateTimeSec} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {runInAction} from '@xh/hoist/mobx';
@@ -103,6 +104,8 @@ import {statCardPanel} from './tabs/components/general/StatCardPanel';
 import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
 import {relativeTimestampPanel} from './tabs/components/general/relativetimestamp/RelativeTimestampPanel';
 import {simpleRoutingPanel} from './tabs/system/routing/SimpleRoutingPanel';
+import {themePanel} from './tabs/system/theme/ThemePanel';
+import {ThemeTintModel} from './tabs/system/theme/ThemeTintModel';
 import {bannerPanel} from './tabs/layout/panels/BannerPanel';
 import {basicPanel} from './tabs/layout/panels/BasicPanel';
 import {loadingIndicatorPanel} from './tabs/layout/panels/LoadingIndicatorPanel';
@@ -120,6 +123,10 @@ import {githubIcon} from '../core/Icons';
 export class AppModel extends BaseAppModel {
     /** Singleton instance reference - installed by XH upon init. */
     static instance: AppModel;
+
+    /** Theme seed adjustments from the System > Theme demo, applied app-wide. */
+    @managed
+    themeTintModel = new ThemeTintModel();
 
     @managed
     tabModel: TabContainerModel = this.createTabContainerModel();
@@ -376,6 +383,7 @@ export class AppModel extends BaseAppModel {
                                 path: '/simpleRouting',
                                 children: [{name: 'recordId', path: '/:recordId'}]
                             },
+                            {name: 'theme', path: '/theme'},
                             {name: 'toast', path: '/toast'}
                         ]
                     },
@@ -690,6 +698,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'jsx', title: 'Factories vs. JSX', content: jsxPanel},
                             {id: 'inspector', content: inspectorPanel},
                             {id: 'simpleRouting', content: simpleRoutingPanel},
+                            {id: 'theme', content: themePanel},
                             {
                                 id: 'updatesIdle',
                                 title: 'Updates & Idle',

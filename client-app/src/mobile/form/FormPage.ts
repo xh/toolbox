@@ -3,15 +3,8 @@ import {vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {formField} from '@xh/hoist/mobile/cmp/form';
-import {
-    dateInput,
-    numberInput,
-    segmentedControl,
-    select,
-    switchInput,
-    textArea,
-    textInput
-} from '@xh/hoist/mobile/cmp/input';
+import {dateInput, segmentedControl, select} from '@xh/hoist/mobile/cmp/input';
+import {numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {exampleAction, exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
@@ -98,6 +91,8 @@ const formDemo = hoistCmp.factory<FormPageModel>(({model}) => {
     const {minimal, commitOnChange, requiredMarkers, density} = model;
     return panel({
         scrollable: true,
+        // Pad the content box, which scrolls, so the scrollbar sits at the screen edge.
+        contentBoxProps: {padding: true},
         className: `tb-form-page tb-form-page--${density}`,
         children: form({
             fieldDefaults: {
@@ -118,7 +113,9 @@ const formDemo = hoistCmp.factory<FormPageModel>(({model}) => {
                             children: textInput({
                                 leftIcon: Icon.mail(),
                                 enableClear: true,
-                                placeholder: 'user@company.com'
+                                placeholder: 'user@company.com',
+                                inputMode: 'email',
+                                autoCapitalize: 'none'
                             })
                         }),
                         formField({

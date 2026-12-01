@@ -2,7 +2,7 @@ import {badge} from '@xh/hoist/cmp/badge';
 import {hbox, label} from '@xh/hoist/cmp/layout';
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {bindable} from '@xh/hoist/mobx';
 import {find} from 'lodash';
