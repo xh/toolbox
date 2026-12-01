@@ -4,8 +4,9 @@ import type {ComponentSize, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
-import type {GridFindFieldProps} from '@xh/hoist/desktop/cmp/grid';
+import type {GridFindFieldMode, GridFindFieldProps} from '@xh/hoist/desktop/cmp/grid';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {select} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -22,7 +23,11 @@ import {
 } from '../../common/Demo';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
 import {MATCH_MODE_OPTIONS} from './helpers/MatchModes';
-import {createTradesGridModel, loadTradesAsync, tradesGridFrame} from './helpers/TradesGrid';
+import {
+    createPositionsTreeGridModel,
+    loadPositionsAsync,
+    positionsTreeGridFrame
+} from './helpers/PositionsTreeGrid';
 import {sizeOption} from '../../common/SizeOption';
 
 export const gridFindFieldPanel = hoistCmp.factory({
@@ -40,7 +45,11 @@ export const gridFindFieldPanel = hoistCmp.factory({
                 '`groupBy` field) unless `includeFields` or `excludeFields` say otherwise.',
                 '',
                 'The field shows a match count with previous and next buttons. Enter and the',
-                'down arrow step forward, and Shift+Enter and the up arrow step back.'
+                'down arrow step forward, and Shift+Enter and the up arrow step back.',
+                '',
+                "With `mode: 'cells'`, it finds matching cells instead and moves between them",
+                "like Excel's Find, selecting the row of each match. Set `includeHeaders` to",
+                'find column headers too.'
             ],
             links: [
                 {
@@ -54,6 +63,28 @@ export const gridFindFieldPanel = hoistCmp.factory({
                 icon: Icon.experiment(),
                 intent: 'primary',
                 children: [
+                    wrapperOption({
+                        label: 'Mode',
+                        propName: 'GridFindFieldProps.mode',
+                        info:
+                            "'rows' selects matching rows. 'cells' moves between matching " +
+                            'cells, like Excel Find, and selects the row of each.',
+                        control: select({
+                            bind: 'mode',
+                            enableFilter: false,
+                            width: 130,
+                            options: ['rows', 'cells']
+                        })
+                    }),
+                    wrapperOption({
+                        label: 'Headers',
+                        propName: 'GridFindFieldProps.includeHeaders',
+                        info: "Also find column headers. Mode 'cells' only.",
+                        control: switchInput({
+                            bind: 'includeHeaders',
+                            disabled: model.mode !== 'cells'
+                        })
+                    }),
                     wrapperOption({
                         label: 'Match mode',
                         propName: 'GridFindFieldProps.matchMode',
@@ -75,7 +106,13 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             options: [0, 200, 500, 1000]
                         })
                     }),
-                    sizeOption({propName: 'GridFindFieldProps.size'})
+                    sizeOption({propName: 'GridFindFieldProps.size'}),
+                    wrapperOption({
+                        label: 'Ctrl+F hotkey',
+                        propName: 'GridFindFieldProps.enableHotkey',
+                        info: "Ctrl+F (Cmd+F) focuses the field in place of the browser's find.",
+                        control: switchInput({bind: 'enableHotkey'})
+                    })
                 ]
             }),
             children: demoPanel({
@@ -85,20 +122,36 @@ export const gridFindFieldPanel = hoistCmp.factory({
                         intent: 'primary',
                         children: demoPlayground({
                             showValue: false,
-                            caption: 'Try "boston", then press Enter to step through matches.',
+                            caption:
+                                model.mode === 'cells'
+                                    ? 'Try "energy", then press Enter to step through matches. ' +
+                                      'Click a cell to step on from there. With headers on, ' +
+                                      'try "p&l". A commission match expands the Costs group.'
+                                    : 'Try "klecko", then press Enter to step through matches.',
                             config: fmtDemoConfig<GridFindFieldProps>('gridFindField', {
                                 gridModel: raw('gridModel'),
+                                mode: model.mode === 'rows' ? undefined : model.mode,
+                                includeHeaders:
+                                    (model.mode === 'cells' && model.includeHeaders) || undefined,
                                 matchMode:
-                                    model.matchMode === 'startWord' ? undefined : model.matchMode,
+                                    model.matchMode === defaultMatchMode(model.mode)
+                                        ? undefined
+                                        : model.matchMode,
                                 queryBuffer:
                                     model.queryBuffer === 200 ? undefined : model.queryBuffer,
-                                size: model.size === 'standard' ? undefined : model.size
+                                size: model.size === 'standard' ? undefined : model.size,
+                                enableHotkey: model.enableHotkey || undefined
                             }),
+                            // The field reads `mode` once, when it mounts - remount it on change.
                             children: gridFindField({
+                                key: model.mode,
                                 gridModel: model.gridModel,
+                                mode: model.mode,
+                                includeHeaders: model.includeHeaders,
                                 matchMode: model.matchMode,
                                 queryBuffer: model.queryBuffer,
                                 size: model.size,
+                                enableHotkey: model.enableHotkey,
                                 width: '100%'
                             })
                         })
@@ -106,21 +159,26 @@ export const gridFindFieldPanel = hoistCmp.factory({
                     demoSection({
                         title: 'Searched Grid',
                         note: 'Every field on this page searches this grid.',
-                        children: tradesGridFrame({
+                        children: positionsTreeGridFrame({
                             gridModel: model.gridModel,
                             label: 'gridModel: gridModel',
-                            info: 'Matches are selected - the row count stays the same.',
+                            info:
+                                'A tree grid that starts collapsed. Find expands it to show ' +
+                                (model.mode === 'cells'
+                                    ? 'the active match, which is outlined, and selects its row.'
+                                    : 'each match, which is selected.'),
                             mask: [model.loadObserver]
                         })
                     }),
                     demoSection({
                         title: 'Variants',
                         children: demoRow({
-                            label: 'Company names only',
-                            info: "includeFields: ['company'] - a city name finds nothing here.",
+                            label: 'Names only',
+                            info: "includeFields: ['name'] - a P&L figure finds nothing here.",
                             children: gridFindField({
                                 gridModel: model.gridModel,
-                                includeFields: ['company']
+                                includeFields: ['name'],
+                                width: 260
                             })
                         })
                     }),
@@ -148,13 +206,29 @@ function toolbarItems(gridModel: GridModel): ReactNode[] {
 }
 
 class GridFindFieldPanelModel extends HoistModel {
-    @managed gridModel: GridModel = createTradesGridModel();
+    @managed gridModel: GridModel = createPositionsTreeGridModel();
 
+    @bindable accessor mode: GridFindFieldMode = 'rows';
+    @bindable accessor includeHeaders = false;
     @bindable accessor matchMode: FilterMatchMode = 'startWord';
     @bindable accessor queryBuffer = 200;
     @bindable accessor size: ComponentSize = 'standard';
+    @bindable accessor enableHotkey = false;
+
+    constructor() {
+        super();
+        // Each mode has its own default match mode.
+        this.addReaction({
+            track: () => this.mode,
+            run: mode => (this.matchMode = defaultMatchMode(mode))
+        });
+    }
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        await loadTradesAsync(this.gridModel);
+        await loadPositionsAsync(this.gridModel);
     }
+}
+
+function defaultMatchMode(mode: GridFindFieldMode): FilterMatchMode {
+    return mode === 'cells' ? 'any' : 'startWord';
 }
