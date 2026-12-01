@@ -198,13 +198,16 @@ export default [
     {
         name: 'FC. The FilterChooser popover takes the row size',
         test: d =>
-            /filterChooser|filter-chooser/i.test(where(d)) &&
-            COMPACT.test(where(d)) &&
-            (POPOVER.test(d.path) || GEOM(d.path))
+            (/filterChooser|filter-chooser/i.test(where(d)) &&
+                COMPACT.test(where(d)) &&
+                (POPOVER.test(d.path) || GEOM(d.path))) ||
+            (/^d-fcPopover-/.test(d.variant) && d.rawId === 'compact')
     },
     {
-        name: 'CI. The CodeInput search field is 225px (400px full screen)',
-        test: d => /code-?input|jsonInput/i.test(where(d)) && WIDTH.test(d.path)
+        name: 'CI. The CodeInput search field has a 225px shrinkable basis (400px full screen)',
+        test: d =>
+            (/code-?input|jsonInput/i.test(where(d)) && WIDTH.test(d.path)) ||
+            (/^d-codeSearch/.test(d.variant) && /^(searchW|toolbarW)$/.test(d.path))
     },
     {
         name: 'P. The pickerMany popover equals its trigger (200px); the ref +10px was accidental',
@@ -224,5 +227,25 @@ export default [
             /^(edges\.left\[\d+\]\.(w|h|x|dyCenter|kind)|edges\.(leftEdgeToIcon|iconToText|iconToGlyph|textToIcon|leftGaps\[\d+\])|text\.(insetStart|insetEnd|fieldRect\.(x|w))|glyphs\.(insetStart|insetEnd|w))$/.test(
                 d.path
             )
+    },
+    {
+        name: 'FD. Desktop FeedbackDialog: the text area loses its 2px bottom margin',
+        test: d =>
+            /^d-feedbackDialog-/.test(d.variant) &&
+            /^(gap|marginBottom|textArea\.h|toolbar\.y)$/.test(d.path)
+    },
+    {
+        name: 'GR. GroupingChooser rows: the Select is the row flex item, transparent at rest, with the input fill and ring on focus',
+        test: d =>
+            /^d-gcRows-/.test(d.variant) &&
+            /^(select\.(background|boxShadow|h|w)|row\.(w|h)|removeOverflow)$/.test(d.path)
+    },
+    {
+        name: 'D3. Desktop DateInput keeps its format width in every parent (140px date, 130px compact, 170px large)',
+        test: d =>
+            !isMobile(d) &&
+            (/dateInput|date-input/i.test(where(d)) ||
+                (/^d-forms?-/.test(d.variant) && /Date/.test(d.rawId))) &&
+            (WIDTH.test(d.path) || INSET.test(d.path))
     }
 ];
