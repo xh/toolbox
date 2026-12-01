@@ -7,6 +7,7 @@ import {textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import type {ReactNode} from 'react';
+import {useLayoutEffect, useRef} from 'react';
 import type {DocSearchResult} from '../../../core/svc/DocService';
 import {SEARCH_UNAVAILABLE_MSG} from '../../../core/docs/DocsUnavailable';
 import {docsUnavailable} from '../cmp/DocsUnavailable';
@@ -24,6 +25,12 @@ export const docsSearchPage = hoistCmp.factory({
     model: creates(DocsSearchModel),
 
     render({model}) {
+        // Opened from the landing page's search box, so the input arrives ready to type. A layout
+        // effect focuses it in the same commit as the tap, so iOS still raises the keyboard, and
+        // preventScroll stops iOS scrolling it into view while the page is still sliding in.
+        const inputRef = useRef<HTMLInputElement>(null);
+        useLayoutEffect(() => inputRef.current?.focus({preventScroll: true}), []);
+
         return panel({
             className: 'tb-docs-search',
             tbar: toolbar({
@@ -35,8 +42,7 @@ export const docsSearchPage = hoistCmp.factory({
                     enableClear: true,
                     leftIcon: Icon.search(),
                     placeholder: 'Search the docs',
-                    // Opened from the landing page's search box, so it arrives ready to type.
-                    autoFocus: true,
+                    inputRef,
                     inputMode: 'search',
                     autoCapitalize: 'none'
                 })
