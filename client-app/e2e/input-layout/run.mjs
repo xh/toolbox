@@ -442,17 +442,24 @@ async function hostsSuite(page) {
     save('d-dashCanvas-light.json', await task(page, 'row-buttons'));
     // Grid column header filters on a text, a number and a date column: Values, then Custom.
     const hf = {};
+    await goto(page, '/app/grids/columnFiltering');
     for (const col of ['company', 'trade_volume', 'trade_date']) {
-        await goto(page, '/app/grids/columnFiltering');
+        // A fresh page per column, so no popover or backdrop is left from the last one.
+        await reload(page);
         await page
             .locator(`.ag-header-cell[col-id="${col}"] .xh-column-header-filter__icon > div`)
             .first()
             .click();
-        hf[`${col}.values`] = await task(page, 'header-filter');
-        await page
-            .locator('.xh-column-header-filter__tab-switcher__button', {hasText: 'Custom'})
-            .click();
-        hf[`${col}.custom`] = await task(page, 'header-filter');
+        // Some columns (trade_volume) show one tab and no switcher.
+        const custom = page.locator('.xh-column-header-filter__tab-switcher__button', {
+            hasText: 'Custom'
+        });
+        const hasSwitcher = (await custom.count()) > 0;
+        hf[`${col}.${hasSwitcher ? 'values' : 'only'}`] = await task(page, 'header-filter');
+        if (hasSwitcher) {
+            await custom.click();
+            hf[`${col}.custom`] = await task(page, 'header-filter');
+        }
     }
     save('d-headerFilter-light.json', hf);
     // GridFindField with a query, so its match count and step buttons show.
@@ -460,6 +467,9 @@ async function hostsSuite(page) {
     for (const f of await page.locator('.xh-grid-find-field input').all()) await f.fill('bo');
     await wait(800);
     save('d-gridFindFieldQuery-light.json', await task(page, 'page'));
+    save('d-gridFindFieldControls-light.json', await task(page, 'gff-controls'));
+    // Back to the Hosts page for the real dialog, its interact plan and the compact headers.
+    await goto(page, '/app/forms/inputLabHosts');
     save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
     await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
     for (const t of ['light', 'dark']) {

@@ -96,9 +96,10 @@ export default [
     {
         name: '10. GridFindField controls, standard context: stacked buttons 10 -> 15px, count font 10.4 -> 13px',
         test: d =>
-            /^d-gridFindField(Query)?-/.test(d.variant) &&
+            /^d-gridFindField(Query|Controls)?-/.test(d.variant) &&
             !COMPACT.test(where(d)) &&
-            (/^edges\./.test(d.path) || INSET.test(d.path))
+            !/^compact\./.test(d.rawId) &&
+            (/^(edges\.|buttons\[|controls\.|countFont)/.test(d.path) || INSET.test(d.path))
     },
     {
         name: '11. Grid editors: edge icons inset by the cell padding, text may move ~1px, offsets may close',
@@ -167,5 +168,9 @@ export default [
             /^d-lab-(light|dark)-interact/.test(d.variant) &&
             /^selectMulti\.(compact|sizeCompact)\./.test(d.rawId) &&
             /^edges\.mid\[\d+\]\.btn\.background$/.test(d.path)
+    },
+    {
+        name: '10b. GridFindField controls in a compact bar follow the compact spec (knock-on)',
+        test: d => /^d-gridFindFieldControls-/.test(d.variant) && /^compact\./.test(d.rawId)
     }
 ];

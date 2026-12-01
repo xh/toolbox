@@ -66,7 +66,8 @@ async () => {
     root.querySelectorAll('.xh-custom-filter-tab__row').forEach((row, i) => {
         const rr = row.getBoundingClientRect();
         let over = 0;
-        row.querySelectorAll('*').forEach(el => {
+        // Input and button roots only: react-select keeps hidden sizing helpers in the row.
+        row.querySelectorAll('.xh-input, .xh-button').forEach(el => {
             const er = el.getBoundingClientRect();
             if (er.width) over = Math.max(over, er.right - rr.right);
         });
