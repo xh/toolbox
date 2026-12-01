@@ -91,7 +91,11 @@ export default [
         test: d =>
             TRIGGER.test(where(d)) &&
             /large/i.test(where(d)) &&
-            (FONT.test(d.path) || INSET.test(d.path) || WIDTH.test(d.path))
+            (FONT.test(d.path) ||
+                INSET.test(d.path) ||
+                WIDTH.test(d.path) ||
+                // Large buttons use a fixed large font, so outlined large triggers are 38px.
+                (HEIGHT.test(d.path) && d.b === 38))
     },
     {
         name: '10. GridFindField controls, standard context: stacked buttons 10 -> 15px, count font 10.4 -> 13px',
@@ -172,5 +176,53 @@ export default [
     {
         name: '10b. GridFindField controls in a compact bar follow the compact spec (knock-on)',
         test: d => /^d-gridFindFieldControls-/.test(d.variant) && /^compact\./.test(d.rawId)
+    },
+    {
+        name: 'M. Multi-select chips are centered; the toolbar line-height 1.2 is gone',
+        test: d =>
+            !isMobile(d) &&
+            /selectMulti|xh-select/i.test(where(d)) &&
+            /^(glyphs\.dyCenter|text\.lineHeight|edges\.mid\[\d+\]\.(dyCenter|topInset|bottomInset|h|btn\.dy))$/.test(
+                d.path
+            )
+    },
+    {
+        name: 'SC. SegmentedControl and IntentInput follow size and the row; options use the control font, not 14px',
+        test: d =>
+            !isMobile(d) &&
+            (/segmented|intent-?input/i.test(where(d)) ||
+                // ToolbarForms' SegmentedControl measures as a bare 'input'.
+                (/^d-toolbarForms-/.test(d.variant) && /\/ input( #\d+)?$/.test(d.rawId))) &&
+            !/(color|background|boxShadow|border|outline|opacity|cursor)/i.test(d.path)
+    },
+    {
+        name: 'FC. The FilterChooser popover takes the row size',
+        test: d =>
+            /filterChooser|filter-chooser/i.test(where(d)) &&
+            COMPACT.test(where(d)) &&
+            (POPOVER.test(d.path) || GEOM(d.path))
+    },
+    {
+        name: 'CI. The CodeInput search field is 225px (400px full screen)',
+        test: d => /code-?input|jsonInput/i.test(where(d)) && WIDTH.test(d.path)
+    },
+    {
+        name: 'P. The pickerMany popover equals its trigger (200px); the ref +10px was accidental',
+        test: d =>
+            /^d-lab-(light|dark)-popover/.test(d.variant) &&
+            /^pickerMany\./.test(d.rawId) &&
+            /^popover\.(rect\.w|content\.(row|filter)\.w)$/.test(d.path)
+    },
+    {
+        name: 'G. DateInput lab cells and demo toolbar: the left icon is Icon.history(), not a calendar (glyph change, desktop and mobile)',
+        test: d =>
+            (/dateInputIcons\./.test(d.rawId) ||
+                (/^d-dateInput-/.test(d.variant) &&
+                    /^In a Toolbar \/ \w+ \/ tbar(-compact)? \/ xh-text-input #2$/.test(
+                        d.rawId
+                    ))) &&
+            /^(edges\.left\[\d+\]\.(w|h|x|dyCenter|kind)|edges\.(leftEdgeToIcon|iconToText|iconToGlyph|textToIcon|leftGaps\[\d+\])|text\.(insetStart|insetEnd|fieldRect\.(x|w))|glyphs\.(insetStart|insetEnd|w))$/.test(
+                d.path
+            )
     }
 ];
