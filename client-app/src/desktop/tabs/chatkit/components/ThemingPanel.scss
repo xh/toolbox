@@ -26,9 +26,9 @@
 
     th {
       color: var(--xh-text-color-muted);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
+      text-transform: var(--xh-caps-text-transform);
     }
 
     td:first-child {

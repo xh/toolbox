@@ -311,7 +311,7 @@ export class InlineEditingPanelModel extends HoistModel {
                     resizable: false,
                     editable: true,
                     editor: booleanEditor,
-                    renderer: v => (v ? Icon.lock({className: 'xh-warning'}) : '')
+                    renderer: v => (v ? Icon.lock({intent: 'warning'}) : '')
                 },
                 {
                     field: 'enabled',

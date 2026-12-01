@@ -1,7 +1,7 @@
 import {a} from '@xh/hoist/cmp/layout';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {appBar, appBarSeparator} from '@xh/hoist/desktop/cmp/appbar';
+import {appBar} from '@xh/hoist/desktop/cmp/appbar';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {AppModel} from './AppModel';
@@ -29,7 +29,7 @@ export const AppComponent = hoistCmp({
                         bind: 'lastLoadCompleted',
                         prefix: 'Last Updated:'
                     }),
-                    appBarSeparator()
+                    '-'
                 ],
                 appMenuButtonProps: {hideLogoutItem: false}
             }),

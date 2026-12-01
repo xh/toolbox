@@ -1,13 +1,15 @@
-import {filler, hbox} from '@xh/hoist/cmp/layout';
-import type {Intent} from '@xh/hoist/core';
-import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button, buttonGroup} from '@xh/hoist/desktop/cmp/button';
-import {intentInput, segmentedControl, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {hbox} from '@xh/hoist/cmp/layout';
+import type {ComponentSize, Intent} from '@xh/hoist/core';
+import {creates, hoistCmp, HoistModel, TaskObserver, XH} from '@xh/hoist/core';
+import type {ButtonGroupProps, ButtonProps} from '@xh/hoist/cmp/button';
+import {button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
+import {iconPicker, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
-import type {ReactNode} from 'react';
+import {wait} from '@xh/hoist/promise';
+import type {ReactElement, ReactNode} from 'react';
 import type {DemoConfigProps} from '../../../common/Demo';
 import {
     demoGrid,
@@ -30,6 +32,26 @@ const STYLE_PROPS: Record<ButtonStyle, Pick<ButtonProps, 'minimal' | 'outlined'>
     outlined: {outlined: true}
 };
 
+const SIZES: ComponentSize[] = ['compact', 'standard', 'large'];
+
+const SAVE_MENU_ITEMS = [
+    {text: 'Save As...', icon: Icon.copy(), actionFn: () => XH.toast({message: 'Save As...'})},
+    {text: 'Save a Copy', icon: Icon.add(), actionFn: () => XH.toast({message: 'Saved a copy'})}
+];
+
+const EXPORT_MENU_ITEMS = [
+    {
+        text: 'Export to Excel',
+        icon: Icon.fileExcel(),
+        actionFn: () => XH.toast({message: 'Exported to Excel'})
+    },
+    {
+        text: 'Export to CSV',
+        icon: Icon.fileCsv(),
+        actionFn: () => XH.toast({message: 'Exported to CSV'})
+    }
+];
+
 /** The four Hoist intents, in their conventional order. */
 const INTENTS: Intent[] = ['primary', 'success', 'warning', 'danger'];
 
@@ -43,19 +65,25 @@ export const buttonsPanel = hoistCmp.factory({
             title: 'Buttons',
             icon: Icon.checkCircle(),
             description: [
-                'Hoist desktop Buttons wrap the Blueprint button and accept all of its props,',
-                'adding layout support and a `minimal` default for reduced chrome.',
+                'Hoist Buttons are shared by desktop and mobile, with layout support and a `minimal`',
+                'default on desktop for reduced chrome.',
                 '',
                 'Three looks are available: `minimal` (the default), standard (`minimal: false`)',
-                'and `outlined`. Each pairs with an optional `intent`.'
+                'and `outlined`. Each pairs with an optional `intent`, and comes in three sizes.',
+                '`loading` shows a spinner while a task runs, and `splitButton` joins a primary',
+                'action to a menu of related ones.'
             ],
             links: [
                 {
                     url: '$TB/client-app/src/desktop/tabs/components/general/ButtonsPanel.ts',
                     notes: 'This example.'
                 },
-                {url: '$HR/desktop/cmp/button/Button.ts', notes: 'Hoist component.'},
-                {url: '$HR/desktop/cmp/button/ButtonGroup.ts', notes: 'Joins adjacent buttons.'},
+                {url: '$HR/cmp/button/Button.ts', notes: 'Hoist component.'},
+                {url: '$HR/cmp/button/ButtonGroup.ts', notes: 'Joins adjacent buttons.'},
+                {
+                    url: '$HR/cmp/button/SplitButton.ts',
+                    notes: 'A button with a menu of related actions.'
+                },
                 {
                     url: '$HR/desktop/cmp/input/ButtonGroupInput.ts',
                     notes: 'Bindable input that groups buttons into a single-select control.'
@@ -76,7 +104,7 @@ export const buttonsPanel = hoistCmp.factory({
                         wrapperOption({
                             label: 'Icon',
                             propName: 'ButtonProps.icon',
-                            control: switchInput({bind: 'pgIcon'})
+                            control: iconPicker({bind: 'pgIcon', valueField: 'name', width: 120})
                         }),
                         wrapperOption({
                             label: 'Intent',
@@ -84,12 +112,29 @@ export const buttonsPanel = hoistCmp.factory({
                             control: intentInput({bind: 'pgIntent', enableClear: true})
                         }),
                         wrapperOption({
+                            label: 'Size',
+                            propName: 'ButtonProps.size',
+                            control: segmentedControl({
+                                bind: 'pgSize',
+                                fill: false,
+                                options: [
+                                    {value: 'compact', label: 'Compact'},
+                                    {value: 'standard', label: 'Standard'},
+                                    {value: 'large', label: 'Large'}
+                                ]
+                            })
+                        }),
+                        wrapperOption({
+                            label: 'Loading',
+                            propName: 'ButtonProps.loading',
+                            control: switchInput({bind: 'pgLoading'})
+                        }),
+                        wrapperOption({
                             label: 'Style',
                             propName: 'ButtonProps.minimal / outlined',
                             control: segmentedControl({
                                 bind: 'pgStyle',
                                 fill: false,
-                                compact: true,
                                 options: [
                                     {value: 'minimal', label: 'Minimal'},
                                     {value: 'standard', label: 'Standard'},
@@ -126,8 +171,10 @@ export const buttonsPanel = hoistCmp.factory({
                             showValue: false,
                             config: fmtDemoConfig<ButtonProps>('button', {
                                 text: model.pgText || undefined,
-                                icon: model.pgIcon ? raw('Icon.check()') : undefined,
+                                icon: model.pgIcon ? raw(`Icon.${model.pgIcon}()`) : undefined,
                                 intent: model.pgIntent || undefined,
+                                size: model.pgSize !== 'standard' ? model.pgSize : undefined,
+                                loading: model.pgLoading || undefined,
                                 ...styleSnippetProps(pgStyle),
                                 ...ambientSnippetProps
                             }),
@@ -135,8 +182,10 @@ export const buttonsPanel = hoistCmp.factory({
                                 ...ambientProps,
                                 ...STYLE_PROPS[pgStyle],
                                 text: model.pgText,
-                                icon: model.pgIcon ? Icon.check() : null,
+                                icon: model.pgIcon ? Icon.get(model.pgIcon) : null,
                                 intent: model.pgIntent,
+                                size: model.pgSize,
+                                loading: model.pgLoading,
                                 onClick: () => XH.toast({message: 'Clicked!'})
                             })
                         })
@@ -204,27 +253,88 @@ export const buttonsPanel = hoistCmp.factory({
                                         )
                                     }),
                                     demoRow({
-                                        label: 'In a ButtonGroup',
-                                        info: 'buttonGroup joins adjacent buttons - see ButtonGroupInput to bind one as a value',
-                                        children: buttonGroup({
-                                            children: [
+                                        label: 'Sizes',
+                                        info: "size: 'compact', 'standard' (the default) or 'large'",
+                                        children: buttonRow(
+                                            ...SIZES.map(size =>
                                                 button({
                                                     ...ambientProps,
-                                                    icon: Icon.chartLine(),
-                                                    text: 'Linear'
-                                                }),
-                                                button({
-                                                    ...ambientProps,
-                                                    icon: Icon.chartArea(),
-                                                    text: 'Area'
-                                                }),
-                                                button({
-                                                    ...ambientProps,
-                                                    icon: Icon.chartBar(),
-                                                    text: 'Bar'
+                                                    ...STYLE_PROPS.standard,
+                                                    size,
+                                                    icon: Icon.checkCircle(),
+                                                    text: capitalize(size)
                                                 })
-                                            ]
-                                        })
+                                            )
+                                        )
+                                    }),
+                                    demoRow({
+                                        label: 'Loading',
+                                        info: 'loading: true or a TaskObserver - the spinner takes the icon, or covers the content',
+                                        children: buttonRow(
+                                            button({
+                                                ...ambientProps,
+                                                ...STYLE_PROPS.standard,
+                                                intent: 'primary',
+                                                icon: Icon.check(),
+                                                text: 'Save',
+                                                loading: model.saveTask,
+                                                onClick: () => model.saveAsync()
+                                            }),
+                                            button({
+                                                ...ambientProps,
+                                                ...STYLE_PROPS.outlined,
+                                                text: 'Submit',
+                                                loading: model.saveTask,
+                                                onClick: () => model.saveAsync()
+                                            }),
+                                            button({
+                                                ...ambientProps,
+                                                icon: Icon.refresh(),
+                                                tooltip: 'Refresh',
+                                                loading: model.saveTask,
+                                                onClick: () => model.saveAsync()
+                                            })
+                                        )
+                                    }),
+                                    demoRow({
+                                        label: 'SplitButton',
+                                        info: 'splitButton joins a primary action to a menu of related ones',
+                                        children: buttonRow(
+                                            splitButton({
+                                                ...ambientProps,
+                                                icon: Icon.check(),
+                                                text: 'Save',
+                                                onClick: () => model.saveAsync(),
+                                                loading: model.saveTask,
+                                                menuItems: SAVE_MENU_ITEMS
+                                            }),
+                                            splitButton({
+                                                ...ambientProps,
+                                                ...STYLE_PROPS.standard,
+                                                intent: 'primary',
+                                                icon: Icon.check(),
+                                                text: 'Save',
+                                                onClick: () => model.saveAsync(),
+                                                loading: model.saveTask,
+                                                menuItems: SAVE_MENU_ITEMS
+                                            }),
+                                            splitButton({
+                                                ...ambientProps,
+                                                ...STYLE_PROPS.outlined,
+                                                text: 'Export',
+                                                icon: Icon.download(),
+                                                onClick: () => XH.toast({message: 'Exported'}),
+                                                menuItems: EXPORT_MENU_ITEMS
+                                            })
+                                        )
+                                    }),
+                                    demoRow({
+                                        label: 'In a ButtonGroup',
+                                        info: 'buttonGroup joins adjacent buttons - its style, intent and size apply to each one. See ButtonGroupInput to bind one as a value.',
+                                        children: buttonRow(
+                                            chartTypeGroup(model, {outlined: true}),
+                                            chartTypeGroup(model, {minimal: false})
+                                        )
                                     })
                                 ]
                             })
@@ -286,28 +396,72 @@ function capitalize(s: string) {
     return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function toolbarItems(model: ButtonsModel): ReactNode[] {
+/** A group of three chart-type buttons, styled by the group rather than each button. */
+function chartTypeGroup(model: ButtonsModel, groupProps: ButtonGroupProps) {
     const {ambientProps} = model;
+    return buttonGroup({
+        ...groupProps,
+        children: [
+            button({...ambientProps, icon: Icon.chartLine(), text: 'Line'}),
+            button({...ambientProps, icon: Icon.chartArea(), text: 'Area'}),
+            button({...ambientProps, icon: Icon.chartBar(), text: 'Bar'})
+        ]
+    });
+}
+
+function toolbarItems(model: ButtonsModel): ReactNode[] {
+    const {ambientProps, tbChartType, tbFilterOn} = model;
     return [
         button({...ambientProps, icon: Icon.add(), text: 'New', intent: 'success'}),
         button({...ambientProps, icon: Icon.edit(), text: 'Edit', intent: 'primary'}),
         toolbarSep(),
         buttonGroup({
-            children: [
-                button({...ambientProps, icon: Icon.chartLine(), tooltip: 'Linear'}),
-                button({...ambientProps, icon: Icon.chartBar(), tooltip: 'Bar'})
-            ]
+            children: CHART_TYPES.map(({type, icon, label}) =>
+                button({
+                    ...ambientProps,
+                    icon,
+                    tooltip: label,
+                    active: ambientProps.active || tbChartType === type,
+                    onClick: () => (model.tbChartType = type)
+                })
+            )
         }),
-        filler(),
+        toolbarSep(),
         button({
+            ...ambientProps,
+            icon: Icon.filter(),
+            text: 'Filter',
+            active: ambientProps.active || tbFilterOn,
+            onClick: () => (model.tbFilterOn = !tbFilterOn)
+        }),
+        button({
+            ...ambientProps,
+            icon: Icon.refresh(),
+            tooltip: 'Refresh',
+            loading: model.refreshTask,
+            onClick: () => model.demoRefreshAsync()
+        }),
+        toolbarSep(),
+        splitButton({
             ...ambientProps,
             ...STYLE_PROPS.outlined,
             icon: Icon.download(),
-            text: 'Export'
+            text: 'Export',
+            onClick: () => XH.toast({message: 'Exported'}),
+            menuItems: EXPORT_MENU_ITEMS
         }),
+        toolbarSep(),
         button({...ambientProps, icon: Icon.skull(), text: 'Terminate', intent: 'danger'})
     ];
 }
+
+type ChartType = 'line' | 'area' | 'bar';
+
+const CHART_TYPES: {type: ChartType; icon: ReactElement; label: string}[] = [
+    {type: 'line', icon: Icon.chartLine(), label: 'Line'},
+    {type: 'area', icon: Icon.chartArea(), label: 'Area'},
+    {type: 'bar', icon: Icon.chartBar(), label: 'Bar'}
+];
 
 //------------------------------------------------------------------
 // Model
@@ -315,9 +469,32 @@ function toolbarItems(model: ButtonsModel): ReactNode[] {
 class ButtonsModel extends HoistModel {
     // Playground props
     @bindable accessor pgText = 'Submit';
-    @bindable accessor pgIcon = true;
+    /** `Icon` name for the Playground button's icon, or null for none. */
+    @bindable accessor pgIcon: string = 'check';
     @bindable accessor pgIntent: Intent = 'primary';
     @bindable accessor pgStyle: ButtonStyle = 'minimal';
+    @bindable accessor pgSize: ComponentSize = 'standard';
+    @bindable accessor pgLoading = false;
+
+    /** Tracks the demo save, so the Loading buttons show their spinner while it runs. */
+    saveTask = TaskObserver.trackLast();
+
+    async saveAsync() {
+        await wait(2000).linkTo(this.saveTask);
+        XH.toast({message: 'Saved'});
+    }
+
+    // Toolbar state - the chart group and Filter button act as toggles.
+    @bindable accessor tbChartType: ChartType = 'line';
+    @bindable accessor tbFilterOn = false;
+
+    /** Tracks the toolbar refresh, kept apart from the save so each spins alone. */
+    refreshTask = TaskObserver.trackLast();
+
+    async demoRefreshAsync() {
+        await wait(1500).linkTo(this.refreshTask);
+        XH.toast({message: 'Refreshed'});
+    }
 
     /** Ambient - applied to every button on the page. */
     @bindable accessor disabled = false;

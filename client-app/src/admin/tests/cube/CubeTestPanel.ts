@@ -1,7 +1,8 @@
 import {cubeGrid} from '@xh/hoist/cmp/cubegrid';
 import {filler, fragment, hframe, hspacer} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
-import {select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
@@ -9,7 +10,8 @@ import {Icon} from '@xh/hoist/icon';
 import {CubeTestModel, PIVOT_MEASURES} from './CubeTestModel';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {diagnosticsPanel} from './DiagnosticsPanel';
-import {colChooserButton, button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import './CubeTestPanel.scss';
 
 export const CubeTestPanel = hoistCmp({

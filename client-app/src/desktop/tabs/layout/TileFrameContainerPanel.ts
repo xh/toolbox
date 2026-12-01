@@ -1,6 +1,6 @@
 import {tileFrame} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
-import {numberInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon, xhLogo} from '@xh/hoist/icon';
 import {action, bindable} from '@xh/hoist/mobx';

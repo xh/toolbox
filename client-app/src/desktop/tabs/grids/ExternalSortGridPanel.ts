@@ -2,12 +2,8 @@ import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
 import {filler, span} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {
-    colAutosizeButton,
-    colChooserButton,
-    exportButton,
-    refreshButton
-} from '@xh/hoist/desktop/cmp/button';
+import {colAutosizeButton, refreshButton} from '@xh/hoist/cmp/button';
+import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
 import {select} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';

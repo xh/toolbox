@@ -1,14 +1,15 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {form} from '@xh/hoist/cmp/form';
-import {div, filler, hbox, hframe, hspacer, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, hframe, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {dashCanvas, dashContainer} from '@xh/hoist/desktop/cmp/dash';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
-import {jsonInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {jsonInput, select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
@@ -197,8 +198,7 @@ const modelValueDisplay = hoistCmp.factory<ViewManagerTestModel>({
                     intent: 'success',
                     children: 'Clean',
                     omit: !showPendingValue || model.viewManagerModel?.isValueDirty
-                }),
-                hspacer()
+                })
             ],
             flex: 1,
             children: jsonInput({
@@ -373,10 +373,8 @@ const persistedComp = hoistCmp.factory({
                     icon: Icon.target(),
                     intent: focused ? 'danger' : null,
                     minimal: !focused,
-                    width: 38,
                     onClick: () => (model.focusedPersistable = focused ? null : persistPath)
-                }),
-                hspacer()
+                })
             ],
             className: 'tb-vm-test__comp',
             children

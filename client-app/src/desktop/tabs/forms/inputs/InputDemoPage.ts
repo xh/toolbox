@@ -1,6 +1,6 @@
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {isEmpty} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
@@ -9,6 +9,7 @@ import {demoGrid, demoPanel, demoSection, demoToolbar} from '../../../common/Dem
 import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {InputCatalogEntry} from './InputCatalog';
 import {InputDemoModel} from './InputDemoModel';
+import {sizeOption} from '../../../common/SizeOption';
 
 export interface InputDemoPageProps extends HoistProps<InputDemoModel> {
     /** Catalog entry - supplies the rail title and icon. */
@@ -25,10 +26,11 @@ export interface InputDemoPageProps extends HoistProps<InputDemoModel> {
     /** Variant cards (`demoRow` elements), laid out three across. */
     variants?: ReactElement[];
     /**
-     * Items for the two demo toolbars, built per density. Omit entirely for inputs that are not
-     * supported in toolbars (TextArea, JsonInput, CodeInput).
+     * Items for the standard and compact demo toolbars. Inputs follow the toolbar's size, so build
+     * them with `rowAmbientProps`. Omit entirely for inputs that are not supported in toolbars
+     * (TextArea, JsonInput, CodeInput).
      */
-    toolbarItems?: (compact: boolean) => ReactNode[];
+    toolbarItems?: () => ReactNode[];
     /** In a Form section body - typically two `demoFrame` cards in a `demoGrid({columns: 2})`. */
     form?: ReactElement;
 }
@@ -53,7 +55,7 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
         toolbarItems,
         form
     }) {
-        const {supportsCompact, commitOnChangeDefault} = model;
+        const {supportsSize, commitOnChangeDefault} = model;
         return wrapper({
             title,
             icon: entry.icon(),
@@ -71,12 +73,7 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                 wrapperOptionGroup({
                     label: 'All inputs on the page',
                     children: [
-                        wrapperOption({
-                            omit: !supportsCompact,
-                            label: 'Compact',
-                            propName: `${entry.name}Props.compact`,
-                            control: switchInput({bind: 'compact'})
-                        }),
+                        sizeOption({omit: !supportsSize, propName: `${entry.name}Props.size`}),
                         wrapperOption({
                             label: 'Disabled',
                             propName: 'HoistInputProps.disabled',
@@ -114,11 +111,11 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                     demoSection({
                         omit: !toolbarItems,
                         title: 'In a Toolbar',
-                        note: 'Alongside the controls it usually sits with.',
+                        note: 'Each toolbar provides its size. Inputs in the compact one are compact unless they set `size`.',
                         children: toolbarItems
                             ? [
-                                  demoToolbar({children: toolbarItems(false)}),
-                                  demoToolbar({compact: true, children: toolbarItems(true)})
+                                  demoToolbar({children: toolbarItems()}),
+                                  demoToolbar({compact: true, children: toolbarItems()})
                               ]
                             : null
                     }),

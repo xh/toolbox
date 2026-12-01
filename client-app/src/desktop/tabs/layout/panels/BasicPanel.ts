@@ -1,8 +1,8 @@
 import {filler, hbox, p, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {intentInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
-import {menuButton} from '@xh/hoist/desktop/cmp/menu';
+import {button, menuButton} from '@xh/hoist/cmp/button';
+import {intentInput, select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';

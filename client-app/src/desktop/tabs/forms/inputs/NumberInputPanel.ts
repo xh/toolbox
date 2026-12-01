@@ -2,8 +2,9 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {numberIs, required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {NumberInputProps} from '@xh/hoist/desktop/cmp/input';
-import {numberInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import type {NumberInputProps} from '@xh/hoist/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import type {NumericPrecision} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
@@ -21,7 +22,8 @@ export const numberInputPanel = hoistCmp.factory({
     model: creates(() => NumberInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, formFieldProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, formFieldProps} =
+            model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -175,11 +177,11 @@ export const numberInputPanel = hoistCmp.factory({
                 })
             ],
             toolbarItems: () => [
-                numberInput({bind: 'tbarQty', ...ambientProps, placeholder: '####', width: 100}),
+                numberInput({bind: 'tbarQty', ...rowAmbientProps, placeholder: '####', width: 100}),
                 toolbarSep(),
                 numberInput({
                     bind: 'tbarAmount',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     displayWithCommas: true,
                     enableShorthandUnits: true,
                     placeholder: 'Amount',
@@ -196,7 +198,7 @@ export const numberInputPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'quantity',
                                 ...formFieldProps,
-                                children: numberInput({displayWithCommas: true})
+                                children: numberInput({...formInputProps, displayWithCommas: true})
                             })
                         })
                     }),
@@ -208,7 +210,7 @@ export const numberInputPanel = hoistCmp.factory({
                                 field: 'amount',
                                 inline: true,
                                 ...formFieldProps,
-                                children: numberInput()
+                                children: numberInput(formInputProps)
                             })
                         })
                     })
@@ -270,7 +272,7 @@ class NumberInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super();
+        super({supportsSize: true});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

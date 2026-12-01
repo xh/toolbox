@@ -2,9 +2,11 @@ import {cubeGrid} from '@xh/hoist/cmp/cubegrid';
 import {box, div, filler, hbox, hframe, span, vbox} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button, colChooserButton} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
-import {numberInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -166,7 +168,7 @@ const gridPivotTab = hoistCmp.factory<CubeGridTestModel>(({model}) => {
                 button({
                     icon: Icon.expand(),
                     text: 'Expand all',
-                    title: 'pivotModel.expandAll()',
+                    tooltip: 'pivotModel.expandAll()',
                     outlined: true,
                     onClick: () => cubeGridModel?.pivotModel.expandAll()
                 }),
@@ -174,7 +176,7 @@ const gridPivotTab = hoistCmp.factory<CubeGridTestModel>(({model}) => {
                 button({
                     icon: Icon.collapse(),
                     text: 'Collapse all',
-                    title: 'pivotModel.collapseAll()',
+                    tooltip: 'pivotModel.collapseAll()',
                     outlined: true,
                     onClick: () => cubeGridModel?.pivotModel.collapseAll()
                 })
@@ -204,7 +206,7 @@ const gridCoreTab = hoistCmp.factory<CubeGridTestModel>(({model}) => {
                 button({
                     icon: Icon.filter(),
                     text: 'Filter dialog',
-                    title: 'filterModel.openDialog()',
+                    tooltip: 'filterModel.openDialog()',
                     outlined: true,
                     disabled: !cubeGridModel?.gridModel.filterModel,
                     onClick: () => cubeGridModel.gridModel.filterModel.openDialog()
@@ -213,7 +215,7 @@ const gridCoreTab = hoistCmp.factory<CubeGridTestModel>(({model}) => {
                 colChooserButton({
                     gridModel: cubeGridModel?.gridModel,
                     text: 'Choose columns',
-                    title: 'Fixed columns only - pivot columns are not chooser-managed.',
+                    tooltip: 'Fixed columns only - pivot columns are not chooser-managed.',
                     outlined: true,
                     disabled: !cubeGridModel
                 })
@@ -234,31 +236,31 @@ const dataTab = hoistCmp.factory<CubeGridTestModel>(({model}) =>
         updateButton({
             icon: Icon.reset(),
             text: 'Reload initial data',
-            title: 'Reload the leaves as first generated, undoing every update below.',
+            tooltip: 'Reload the leaves as first generated, undoing every update below.',
             onClick: () => model.reloadDataAsync()
         }),
         updateButton({
             icon: Icon.bolt(),
             text: 'Tick measures',
-            title: 'Perturb 2% of measures - no dimension moves, so columns must hold.',
+            tooltip: 'Perturb 2% of measures - no dimension moves, so columns must hold.',
             onClick: () => model.tickAsync()
         }),
         updateButton({
             icon: Icon.add(),
             text: 'Add pivot value',
-            title: 'Structural - the new value must mint its own cell fields and columns.',
+            tooltip: 'Structural - the new value must mint its own cell fields and columns.',
             onClick: () => model.addPivotValueAsync()
         }),
         updateButton({
             icon: Icon.questionCircle(),
             text: 'Blank pivot values',
-            title: 'Null and blank pivot values form their own labelled path segment.',
+            tooltip: 'Null and blank pivot values form their own labelled path segment.',
             onClick: () => model.blankPivotValuesAsync()
         }),
         updateButton({
             icon: Icon.arrowsLeftRight(),
             text: 'Lengthen pivot values',
-            title: 'Long innermost values, to see leaf labels fitted and truncated.',
+            tooltip: 'Long innermost values, to see leaf labels fitted and truncated.',
             onClick: () => model.lengthenPivotValuesAsync()
         })
     )
@@ -293,8 +295,8 @@ function tabBody(...items: ReactNode[]) {
 
 function section(title: string) {
     return div({
-        className: 'xh-bold xh-text-color-muted xh-font-size-small',
-        style: {margin: '12px 0 6px', textTransform: 'uppercase'},
+        className: 'xh-caps xh-text-color-muted',
+        style: {margin: '12px 0 6px'},
         children: title
     });
 }
