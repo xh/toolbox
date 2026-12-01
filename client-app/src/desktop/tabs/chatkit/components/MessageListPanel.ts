@@ -11,8 +11,8 @@ import {ScriptedChatTransport, scriptedDelay, textEvents} from '@xh/hoist-chat-k
 import {box, span} from '@xh/hoist/cmp/layout';
 import type {ReactNode} from 'react';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, observableRef} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';

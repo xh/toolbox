@@ -1,23 +1,19 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {filler, span, vbox} from '@xh/hoist/cmp/layout';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {form} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {
     buttonGroupInput,
-    checkbox,
     checkboxButton,
     dateInput,
-    numberInput,
     picker,
-    radioInput,
     segmentedControl,
-    select,
-    switchInput,
-    textInput
+    select
 } from '@xh/hoist/desktop/cmp/input';
+import {checkbox, numberInput, radioInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {usStates} from '../../../core/data/USStates';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 import {ToolbarFormPanelModel} from './ToolbarFormPanelModel';
@@ -132,7 +128,6 @@ export const toolbarFormPanel = hoistCmp.factory({
                                 formField({
                                     field: 'buttonGroup1',
                                     children: segmentedControl({
-                                        compact: model.compact,
                                         options: [
                                             {
                                                 value: 'button1',
@@ -190,12 +185,13 @@ export const toolbarFormPanel = hoistCmp.factory({
                                 formField({
                                     field: 'option2',
                                     children: picker({
-                                        compact: model.compact,
                                         options: usStates,
                                         enableMulti: true,
                                         enableClear: true,
                                         displayNoun: 'state',
                                         buttonProps: {icon: Icon.globe()},
+                                        // A fixed width, as the summary text changes with the
+                                        // selection.
                                         width: 180
                                     })
                                 })

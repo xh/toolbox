@@ -1,6 +1,7 @@
 import {markdown} from '@xh/hoist/cmp/markdown';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
-import {codeInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {codeInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';

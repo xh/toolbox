@@ -27,7 +27,7 @@
 
     &--cited {
       border-left-color: var(--xh-intent-warning);
-      background-color: color-mix(in srgb, var(--xh-intent-warning) 15%, transparent);
+      background-color: var(--xh-intent-warning-trans1);
     }
   }
 }

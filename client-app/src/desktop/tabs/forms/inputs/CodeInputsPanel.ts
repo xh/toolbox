@@ -4,7 +4,8 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {isValidJson} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {JsonInputProps} from '@xh/hoist/desktop/cmp/input';
-import {codeInput, jsonInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {codeInput, jsonInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {demoFrame, demoGrid, demoPlayground, demoRow, fmtDemoConfig} from '../../../common/Demo';
 import {wrapperOption} from '../../../common/Wrapper';
@@ -133,11 +134,12 @@ export const codeInputsPanel = hoistCmp.factory({
                 }),
                 demoRow({
                     label: 'Read-only',
-                    info: 'readonly: true',
+                    info: "readonly: true, language: 'javascript' - highlighted at the normal fill",
                     children: codeInput({
                         bind: 'readonlyCode',
                         ...ambientProps,
                         readonly: true,
+                        language: 'javascript',
                         height: 140,
                         width: '100%'
                     })
@@ -148,7 +150,7 @@ export const codeInputsPanel = hoistCmp.factory({
                     children: codeInput({
                         bind: 'styledCode',
                         ...ambientProps,
-                        lineStyles: [{lines: [2], className: 'xh-intent-warning'}],
+                        lineStyles: [{lines: [2], className: 'xh-text-color-accent'}],
                         height: 140,
                         width: '100%'
                     })

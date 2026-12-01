@@ -1,5 +1,11 @@
 import {faGithub, faMarkdown, faReact} from '@fortawesome/free-brands-svg-icons';
-import {faFaceFrown, faFaceMeh, faFaceSmile, faIcons} from '@fortawesome/pro-regular-svg-icons';
+import {
+    faFaceFrown,
+    faFaceMeh,
+    faFaceSmile,
+    faIcons,
+    faPalette
+} from '@fortawesome/pro-regular-svg-icons';
 import {Icon} from '@xh/hoist/icon';
 
 /**
@@ -24,6 +30,12 @@ export const markdownIcon = Icon.register({name: 'markdown', defs: faMarkdown});
 export const reactIcon = Icon.register({name: 'react', defs: faReact});
 
 export const iconsIcon = Icon.register({name: 'icons', defs: faIcons, keywords: ['glyph']});
+
+export const paletteIcon = Icon.register({
+    name: 'palette',
+    defs: faPalette,
+    keywords: ['theme', 'color']
+});
 
 export const [faceFrownIcon, faceMehIcon, faceSmileIcon] = Icon.registerAll([
     {name: 'faceFrown', defs: faFaceFrown, keywords: ['feedback', 'sad', 'emoji']},

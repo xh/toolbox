@@ -3,10 +3,11 @@ import {div, filler, hbox, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {textInput} from '@xh/hoist/mobile/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import type {ReactNode} from 'react';
+import {useLayoutEffect, useRef} from 'react';
 import type {DocSearchResult} from '../../../core/svc/DocService';
 import {SEARCH_UNAVAILABLE_MSG} from '../../../core/docs/DocsUnavailable';
 import {docsUnavailable} from '../cmp/DocsUnavailable';
@@ -24,6 +25,12 @@ export const docsSearchPage = hoistCmp.factory({
     model: creates(DocsSearchModel),
 
     render({model}) {
+        // Opened from the landing page's search box, so the input arrives ready to type. A layout
+        // effect focuses it in the same commit as the tap, so iOS still raises the keyboard, and
+        // preventScroll stops iOS scrolling it into view while the page is still sliding in.
+        const inputRef = useRef<HTMLInputElement>(null);
+        useLayoutEffect(() => inputRef.current?.focus({preventScroll: true}), []);
+
         return panel({
             className: 'tb-docs-search',
             tbar: toolbar({
@@ -34,7 +41,10 @@ export const docsSearchPage = hoistCmp.factory({
                     commitOnChange: true,
                     enableClear: true,
                     leftIcon: Icon.search(),
-                    placeholder: 'Search the docs'
+                    placeholder: 'Search the docs',
+                    inputRef,
+                    inputMode: 'search',
+                    autoCapitalize: 'none'
                 })
             }),
             scrollable: true,
@@ -62,7 +72,10 @@ const recents = hoistCmp.factory<DocsSearchModel>({
         return div({
             className: 'tb-docs-search__recents',
             children: [
-                div({className: 'tb-docs-search__group-header', children: 'Recent searches'}),
+                div({
+                    className: 'tb-docs-search__group-header xh-caps',
+                    children: 'Recent searches'
+                }),
                 ...recentSearches.map(term =>
                     hbox({
                         key: term,
@@ -114,7 +127,7 @@ const results = hoistCmp.factory<DocsSearchModel>({
                     className: 'tb-docs-search__group',
                     children: [
                         div({
-                            className: 'tb-docs-search__group-header',
+                            className: 'tb-docs-search__group-header xh-caps',
                             children: [span(g.label), badge({children: g.results.length})]
                         }),
                         ...g.results.map(r =>

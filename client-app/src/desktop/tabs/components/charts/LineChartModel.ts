@@ -1,12 +1,11 @@
 import {ChartModel} from '@xh/hoist/cmp/chart';
 import type {ChartMenuContext, ChartMenuToken} from '@xh/hoist/cmp/chart/Types';
-import {div, hr} from '@xh/hoist/cmp/layout';
+import {div, separator} from '@xh/hoist/cmp/layout';
 import {type ContextMenuSpec, HoistModel, managed, XH} from '@xh/hoist/core';
 import {fmtDate} from '@xh/hoist/format';
 import {bindable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {Icon} from '@xh/hoist/icon';
 import {pluralize} from '@xh/hoist/utils/js';
-import Highcharts from 'highcharts/highstock';
 import {isEmpty} from 'lodash';
 import type {ChartContextMenuMode} from '../../../common/charts/ChartOptions';
 
@@ -92,7 +91,7 @@ export class LineChartModel extends HoistModel {
     }
 
     private getChartModelCfg() {
-        const fillColor = Highcharts.getOptions().colors[0];
+        const fillColor = 'var(--xh-chart-color-1)';
         return {
             chart: {zoomType: 'x'},
             navigator: {enabled: true},
@@ -109,7 +108,7 @@ export class LineChartModel extends HoistModel {
                         linearGradient: {x1: 0, y1: 0, x2: 0, y2: 1},
                         stops: [
                             [0, fillColor],
-                            [1, 'rgba(255,255,255,0)']
+                            [1, `rgb(from ${fillColor} r g b / 0)`]
                         ]
                     },
                     lineWidth: 1,
@@ -150,7 +149,7 @@ export class LineChartModel extends HoistModel {
                                   ...(!otherPtsCount
                                       ? []
                                       : [
-                                            hr(),
+                                            separator({margin: '8px 0'}),
                                             `${otherPtsCount} other ${pluralize('point', otherPtsCount)} available.`
                                         ])
                               ]

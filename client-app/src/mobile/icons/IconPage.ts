@@ -1,11 +1,12 @@
-import {box, div, placeholder, span} from '@xh/hoist/cmp/layout';
+import {div, placeholder, span} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import type {IconCatalogEntry} from '@xh/hoist/icon';
 import {Icon} from '@xh/hoist/icon';
-import {select, textInput} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/mobile/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
+import {toolbar, toolbarSep} from '@xh/hoist/mobile/cmp/toolbar';
 import {bindable, computed} from '@xh/hoist/mobx';
 import {copyToClipboard} from '@xh/hoist/utils/js';
 import {isEmpty} from 'lodash';
@@ -89,17 +90,16 @@ export const iconPage = hoistCmp.factory({
 
 const tbar = hoistCmp.factory<IconPageModel>(({model}) =>
     toolbar(
-        box({
+        textInput({
+            model,
+            bind: 'query',
             flex: 1,
-            children: textInput({
-                model,
-                bind: 'query',
-                leftIcon: Icon.search(),
-                enableClear: true,
-                placeholder: 'Filter by name or keyword...',
-                commitOnChange: true
-            })
+            leftIcon: Icon.search(),
+            enableClear: true,
+            placeholder: 'Filter by name or keyword...',
+            commitOnChange: true
         }),
+        toolbarSep(),
         span({className: 'tb-icon-page__count', children: `${model.entries.length}`})
     )
 );

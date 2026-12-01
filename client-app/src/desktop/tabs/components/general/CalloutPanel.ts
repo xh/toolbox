@@ -10,14 +10,11 @@ import {formField} from '@xh/hoist/desktop/cmp/form';
 import {
     iconPicker,
     intentInput,
-    numberInput,
     segmentedControl,
     select,
-    slider,
-    switchInput,
-    textArea,
-    textInput
+    slider
 } from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {numberRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -111,8 +108,7 @@ export const calloutPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'size',
                                 fill: false,
-                                compact: true,
-                                options: ['standard', 'compact']
+                                options: ['compact', 'standard']
                             })
                         }),
                         wrapperOption({

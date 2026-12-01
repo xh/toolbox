@@ -163,11 +163,11 @@ export class RecallsPanelModel extends HoistModel {
     private classificationRenderer(val: string) {
         switch (val) {
             case 'Class I':
-                return Icon.skull({className: 'xh-red'});
+                return Icon.skull({intent: 'danger'});
             case 'Class II':
-                return Icon.warning({className: 'xh-orange'});
+                return Icon.warning({intent: 'warning'});
             case 'Class III':
-                return Icon.info({className: 'xh-blue'});
+                return Icon.info({intent: 'primary'});
             default:
                 return null;
         }
