@@ -27,6 +27,8 @@ export function createPositionsTreeGridModel(): GridModel {
     return new GridModel({
         treeMode: true,
         selModel: 'single',
+        // GridFindField mode `cells` selects each match as a cell range.
+        cellSelectionModel: true,
         sortBy: 'pnl|desc|abs',
         emptyText: 'No positions.',
         levelLabels: ['Fund', 'Sector', 'Trader'],

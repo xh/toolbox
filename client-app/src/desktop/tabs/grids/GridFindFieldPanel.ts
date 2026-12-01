@@ -165,7 +165,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             info:
                                 'A tree grid that starts collapsed. Find expands it to show ' +
                                 (model.mode === 'cells'
-                                    ? 'the active match, which is outlined, and selects its row.'
+                                    ? 'the active match, which is selected as a cell.'
                                     : 'each match, which is selected.'),
                             mask: [model.loadObserver]
                         })
