@@ -123,9 +123,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                 model.mode === 'cells'
                                     ? 'Try "energy", then press Enter to step through matches. ' +
                                       'Click a cell to step on from there. With headers on, ' +
-                                      'try "p&l". A commission match expands the Costs group. ' +
-                                      'Mkt Value sets a searchValue, so it matches its figure ' +
-                                      'in millions, as shown.'
+                                      'try "p&l". A commission match expands the Costs group.'
                                     : 'Try "klecko", then press Enter to step through matches.',
                             config: fmtDemoConfig<GridFindFieldProps>('gridFindField', {
                                 gridModel: raw('gridModel'),
