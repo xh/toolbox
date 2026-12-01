@@ -153,6 +153,21 @@ export const dateInputPanel = hoistCmp.factory({
                     })
                 }),
                 demoRow({
+                    label: '12-hour time',
+                    info: [
+                        "formatString: 'YYYY-MM-DD h:mm a' - shows and parses 12-hour time. The",
+                        "calendar's time stays 24-hour. width: '14em', as the natural width fits",
+                        'only the default format.'
+                    ].join(' '),
+                    children: dateInput({
+                        bind: 'twelveHour',
+                        ...ambientProps,
+                        timePrecision: 'minute',
+                        formatString: 'YYYY-MM-DD h:mm a',
+                        width: '14em'
+                    })
+                }),
+                demoRow({
                     label: 'Disabled',
                     info: 'disabled: true',
                     children: dateInput({
@@ -225,6 +240,7 @@ const SEEDS = {
     localDate: LocalDate.today(),
     dateTime: moment().startOf('hour').toDate(),
     customFormat: new Date(),
+    twelveHour: moment().hour(12).minute(59).startOf('minute').toDate(),
     disabledDate: new Date(),
     tbarDate: null,
     tbarLocalDate: null
@@ -244,6 +260,7 @@ class DateInputPanelModel extends InputDemoModel {
     @bindableRef accessor localDate: LocalDate = SEEDS.localDate;
     @bindableRef accessor dateTime: Date = SEEDS.dateTime;
     @bindableRef accessor customFormat: Date = SEEDS.customFormat;
+    @bindableRef accessor twelveHour: Date = SEEDS.twelveHour;
     @bindableRef accessor disabledDate: Date = SEEDS.disabledDate;
     @bindableRef accessor tbarDate: Date = SEEDS.tbarDate;
     @bindableRef accessor tbarLocalDate: LocalDate = SEEDS.tbarLocalDate;
