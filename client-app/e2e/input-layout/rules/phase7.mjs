@@ -16,7 +16,7 @@ const NATURAL =
 // The same, by Hosts id, and the demo rows (a flex row, so an input without a width takes its
 // natural width there).
 const NATURAL_ID =
-    /^(vbox-start|panel-header|font-|line-height|overflow-hidden|scale-90|table-cell|flex-row-wrapped)/;
+    /^(vbox-start|panel-header|font-|line-height|overflow-hidden|scale-90|table-cell|flex-row-wrapped|tbar-)/;
 const DEMO_ROW = d =>
     /^d-\w+-(light|dark) \/ (rest|disabled)$/.test(d.variant) &&
     /^(Playground|Variants) /.test(d.rawId);
