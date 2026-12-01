@@ -4,7 +4,7 @@ import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {dragDropContext, draggable, droppable} from '@xh/hoist/kit/react-beautiful-dnd';
 import {button} from '@xh/hoist/cmp/button';
-import {switchInput} from '@xh/hoist/mobile/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import classNames from 'classnames';
 import {isEmpty} from 'lodash';
 import type {ReactElement} from 'react';

@@ -247,7 +247,7 @@ export const [DemoToolbar, demoToolbar] = hoistCmp.withFactory<DemoToolbarProps>
             className,
             label: compact ? 'Compact' : 'Standard',
             info: compact
-                ? 'compact: true - smaller type and controls throughout'
+                ? "compact: true - provides size: 'compact' to its items"
                 : 'Default toolbar height, 30px controls',
             chip: readCssVar(compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'),
             children: toolbar({compact, children})

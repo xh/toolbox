@@ -3,7 +3,8 @@ import {div, filler, hframe, pre, vframe} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select, switchInput, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -56,8 +57,7 @@ const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
                                 {label: 'InputStreamSource', value: 'inputStreamSource'},
                                 {label: 'Invalid (String)', value: 'invalid'}
                             ],
-                            enableFilter: false,
-                            width: 200
+                            enableFilter: false
                         })
                     }),
                     formField({field: 'markImportant', children: switchInput()}),

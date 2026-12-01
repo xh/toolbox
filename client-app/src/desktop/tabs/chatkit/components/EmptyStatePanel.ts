@@ -12,7 +12,7 @@ import {ScriptedChatTransport, scriptedDelay, textEvents} from '@xh/hoist-chat-k
 import {div, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {numberInput, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import type {ReactNode} from 'react';

@@ -75,7 +75,6 @@ export const toolbarPage = hoistCmp.factory({
                     toolbar(
                         filler(),
                         select({
-                            width: 200,
                             placeholder: 'Select a State...',
                             options: model.options,
                             bind: 'state'

@@ -6,7 +6,8 @@ import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, lookup, managed, XH} from '@xh/hoist/core';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select, slider, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select, slider} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {numberRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
@@ -295,10 +296,10 @@ const controlsFrame = hoistCmp.factory<ThemePanelModel>(({model}) =>
                     model: model.formModel,
                     fieldDefaults: {inline: true, labelWidth: 60},
                     children: [
-                        formField({field: 'symbol', children: textInput({width: 160})}),
+                        formField({field: 'symbol', children: textInput()}),
                         formField({
                             field: 'side',
-                            children: select({options: ['Buy', 'Sell'], width: 160})
+                            children: select({options: ['Buy', 'Sell']})
                         }),
                         formField({field: 'live', label: 'Live', children: switchInput()})
                     ]

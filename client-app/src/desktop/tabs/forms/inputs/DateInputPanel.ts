@@ -3,7 +3,8 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {DateInputProps} from '@xh/hoist/desktop/cmp/input';
-import {dateInput, iconPicker, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, iconPicker, select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -29,7 +30,8 @@ export const dateInputPanel = hoistCmp.factory({
     model: creates(() => DateInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, formFieldProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, formFieldProps} =
+            model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -120,8 +122,7 @@ export const dateInputPanel = hoistCmp.factory({
                         minDate: moment().subtract(5, 'weeks').toDate(),
                         maxDate: moment().add(2, 'weeks').toDate(),
                         enableClear: true,
-                        placeholder: 'YYYY-MM-DD',
-                        width: '100%'
+                        placeholder: 'YYYY-MM-DD'
                     })
                 }),
                 demoRow({
@@ -130,8 +131,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'localDate',
                         ...ambientProps,
-                        valueType: 'localDate',
-                        width: '100%'
+                        valueType: 'localDate'
                     })
                 }),
                 demoRow({
@@ -140,8 +140,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'dateTime',
                         ...ambientProps,
-                        timePrecision: 'second',
-                        width: '100%'
+                        timePrecision: 'second'
                     })
                 }),
                 demoRow({
@@ -150,8 +149,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'customFormat',
                         ...ambientProps,
-                        formatString: 'MM/DD/YYYY',
-                        width: '100%'
+                        formatString: 'MM/DD/YYYY'
                     })
                 }),
                 demoRow({
@@ -160,8 +158,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'disabledDate',
                         ...ambientProps,
-                        disabled: true,
-                        width: '100%'
+                        disabled: true
                     })
                 }),
                 demoRow({
@@ -180,15 +177,14 @@ export const dateInputPanel = hoistCmp.factory({
                 })
             ],
             toolbarItems: () => [
-                dateInput({bind: 'tbarDate', ...ambientProps, width: 130}),
+                dateInput({bind: 'tbarDate', ...rowAmbientProps, width: 130}),
                 toolbarSep(),
                 dateInput({
                     bind: 'tbarLocalDate',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     valueType: 'localDate',
-                    leftIcon: Icon.calendar(),
-                    enableClear: true,
-                    width: 160
+                    leftIcon: Icon.history(),
+                    enableClear: true
                 })
             ],
             form: demoGrid({
@@ -201,7 +197,7 @@ export const dateInputPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'startDate',
                                 ...formFieldProps,
-                                children: dateInput({valueType: 'localDate'})
+                                children: dateInput({...formInputProps, valueType: 'localDate'})
                             })
                         })
                     }),
@@ -213,7 +209,7 @@ export const dateInputPanel = hoistCmp.factory({
                                 field: 'endDate',
                                 inline: true,
                                 ...formFieldProps,
-                                children: dateInput()
+                                children: dateInput(formInputProps)
                             })
                         })
                     })
@@ -271,7 +267,7 @@ class DateInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: true});
+        super({supportsSize: true, commitOnChangeDefault: true});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }
