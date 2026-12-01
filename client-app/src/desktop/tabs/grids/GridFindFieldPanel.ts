@@ -1,12 +1,12 @@
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
-import type {LoadSpec} from '@xh/hoist/core';
+import type {ComponentSize, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
 import type {GridFindFieldProps} from '@xh/hoist/desktop/cmp/grid';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl, select} from '@xh/hoist/desktop/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -73,6 +73,15 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             width: 130,
                             options: [0, 200, 500, 1000]
                         })
+                    }),
+                    wrapperOption({
+                        label: 'Size',
+                        propName: 'GridFindFieldProps.size',
+                        control: segmentedControl({
+                            bind: 'size',
+                            fill: false,
+                            options: ['standard', 'compact', 'large']
+                        })
                     })
                 ]
             }),
@@ -89,12 +98,14 @@ export const gridFindFieldPanel = hoistCmp.factory({
                                 matchMode:
                                     model.matchMode === 'startWord' ? undefined : model.matchMode,
                                 queryBuffer:
-                                    model.queryBuffer === 200 ? undefined : model.queryBuffer
+                                    model.queryBuffer === 200 ? undefined : model.queryBuffer,
+                                size: model.size === 'standard' ? undefined : model.size
                             }),
                             children: gridFindField({
                                 gridModel: model.gridModel,
                                 matchMode: model.matchMode,
                                 queryBuffer: model.queryBuffer,
+                                size: model.size,
                                 width: '100%'
                             })
                         })
@@ -149,6 +160,7 @@ class GridFindFieldPanelModel extends HoistModel {
 
     @bindable accessor matchMode: FilterMatchMode = 'startWord';
     @bindable accessor queryBuffer = 200;
+    @bindable accessor size: ComponentSize = 'standard';
 
     override async doLoadAsync(loadSpec: LoadSpec) {
         await loadTradesAsync(this.gridModel);

@@ -1,7 +1,7 @@
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {filler} from '@xh/hoist/cmp/layout';
-import type {Intent, LoadSpec, Side} from '@xh/hoist/core';
+import type {ComponentSize, Intent, LoadSpec, Side} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import type {GroupingChooserProps} from '@xh/hoist/desktop/cmp/grouping';
@@ -74,8 +74,7 @@ export const groupingChooserPanel = hoistCmp.factory({
                         control: segmentedControl({
                             bind: 'size',
                             fill: false,
-                            compact: true,
-                            options: ['standard', 'compact']
+                            options: ['standard', 'compact', 'large']
                         })
                     }),
                     wrapperOption({
@@ -187,7 +186,7 @@ class GroupingChooserPanelModel extends HoistModel {
     /** `Icon` name for the button icon - rendered with `Icon.get()`, shown as a call in the snippet. */
     @bindable accessor icon: string = 'stack';
     @bindable accessor favoritesSide: Side = 'right';
-    @bindable accessor size: 'standard' | 'compact' = 'standard';
+    @bindable accessor size: ComponentSize = 'standard';
     @bindable accessor intent: Intent = null;
 
     constructor() {

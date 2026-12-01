@@ -1,5 +1,12 @@
 import {box, code, filler, vbox} from '@xh/hoist/cmp/layout';
-import {creates, hoistCmp, HoistModel, type Intent, managed} from '@xh/hoist/core';
+import {
+    creates,
+    hoistCmp,
+    HoistModel,
+    type ComponentSize,
+    type Intent,
+    managed
+} from '@xh/hoist/core';
 import {
     DATE_RANGE_PICKER_TABS,
     DATE_RANGE_PRESET_TOKENS,
@@ -114,8 +121,7 @@ export const dateRangePickerPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'size',
                                 fill: false,
-                                compact: true,
-                                options: ['standard', 'compact']
+                                options: ['standard', 'compact', 'large']
                             })
                         }),
                         wrapperOption({
@@ -328,8 +334,8 @@ const modelValues = hoistCmp.factory<DateRangePickerPanelModel>(({model}) => {
 /**
  * A realistic app toolbar around the picker. Bound to the same model as the Playground, so the
  * options reach it - `styleButtonAsInput` in particular is what decides whether the trigger reads
- * as an input or as a toolbar button. The picker derives its own compact treatment from measured
- * width rather than from the toolbar, so only its neighbours change with the density.
+ * as an input or as a toolbar button. The picker takes its size from the toolbar, so in the
+ * compact toolbar it is compact along with its neighbours.
  */
 function toolbarItems(model: DateRangePickerPanelModel): ReactNode[] {
     return [
@@ -397,7 +403,7 @@ class DateRangePickerPanelModel extends HoistModel {
     @bindable accessor showStepButtons = true;
     @bindable accessor showFooterNote = true;
     @bindable accessor intent: Intent = null;
-    @bindable accessor size: 'standard' | 'compact' = 'standard';
+    @bindable accessor size: ComponentSize = 'standard';
 
     // Model options
     @bindableRef accessor tabs: DateRangePickerTab[] = [...DATE_RANGE_PICKER_TABS];
@@ -530,6 +536,6 @@ const PREV_FISCAL_YEAR: DateRangePreset = {
  * `size` as a spread, since the installed `@xh/hoist` types predate DateRangePicker's `size` prop.
  * TODO: remove once Toolbox takes the @xh/hoist snapshot with DateRangePicker `size`.
  */
-function sizeProp(size: 'standard' | 'compact'): object {
+function sizeProp(size: ComponentSize): object {
     return size ? {size} : {};
 }
