@@ -2,8 +2,9 @@ import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
 import {filler, hbox, hspacer, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {ValidationState} from '@xh/hoist/data';
-import {button, buttonGroup} from '@xh/hoist/desktop/cmp/button';
-import {segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {button, buttonGroup} from '@xh/hoist/cmp/button';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -82,7 +83,6 @@ export const inlineEditingPanel = hoistCmp.factory({
                     control: segmentedControl({
                         model,
                         bind: 'clicksToEdit',
-                        compact: true,
                         options: [
                             {value: 2, label: '2 clicks'},
                             {value: 1, label: '1 click'},
@@ -145,7 +145,11 @@ const tbar = hoistCmp.factory<InlineEditingPanelModel>(({model}) => {
 const storeDirtyIndicator = hoistCmp.factory<InlineEditingPanelModel>(({model}) => {
     const {isModified} = model.store;
     return hbox({
-        className: isModified ? 'xh-intent-warning' : 'xh-intent-success',
+        style: {
+            color: isModified
+                ? 'var(--xh-intent-warning-text-color)'
+                : 'var(--xh-intent-success-text-color)'
+        },
         alignItems: 'center',
         children: [
             isModified ? Icon.circle() : Icon.checkCircle(),
@@ -157,33 +161,33 @@ const storeDirtyIndicator = hoistCmp.factory<InlineEditingPanelModel>(({model}) 
 
 const storeValidIndicator = hoistCmp.factory<InlineEditingPanelModel>(({model}) => {
     const {isPending, validationState, errorCount} = model.store.validator;
-    let icon, label, className;
+    let icon, label, color;
     if (isPending) {
         icon = Icon.questionCircle();
         label = 'Validation pending';
-        className = 'xh-text-color-muted';
+        color = 'var(--xh-text-color-muted)';
     } else {
         switch (validationState) {
             case ValidationState.Valid:
                 icon = Icon.checkCircle();
                 label = 'Valid';
-                className = 'xh-intent-success';
+                color = 'var(--xh-intent-success-text-color)';
                 break;
             case ValidationState.NotValid:
                 icon = Icon.xCircle();
                 label = `Not Valid (${errorCount} errors)`;
-                className = 'xh-intent-danger';
+                color = 'var(--xh-intent-danger-text-color)';
                 break;
             default:
                 icon = Icon.questionCircle();
                 label = 'Validation state unknown';
-                className = 'xh-text-color-muted';
+                color = 'var(--xh-text-color-muted)';
                 break;
         }
     }
 
     return hbox({
-        className,
+        style: {color},
         alignItems: 'center',
         children: [icon, hspacer(5), label]
     });

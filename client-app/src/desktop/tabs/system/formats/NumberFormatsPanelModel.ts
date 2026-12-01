@@ -55,6 +55,7 @@ export class NumberFormatsPanelModel extends HoistModel {
     @bindable accessor useMillions = true;
     @bindable accessor useBillions = true;
     @bindable accessor lossless = false;
+    // Sample colors for the formatter demo. The options take any CSS color.
     @bindable accessor positiveColor = '#00aa00';
     @bindable accessor negativeColor = '#cc0000';
     @bindable accessor neutralColor = '#999999';

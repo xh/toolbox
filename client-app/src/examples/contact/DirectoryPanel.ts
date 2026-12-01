@@ -2,7 +2,8 @@ import {grid} from '@xh/hoist/cmp/grid';
 import {filler, hframe} from '@xh/hoist/cmp/layout';
 import {storeCountLabel, storeFilterField} from '@xh/hoist/cmp/store';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button, colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
 import {buttonGroupInput, picker, select} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
@@ -40,16 +41,14 @@ const tbar = hoistCmp.factory<DirectoryPanelModel>(({model}) => {
         className: 'tb-directory-panel__tbar',
         children: [
             storeFilterField({
-                leftIcon: Icon.search(),
-                width: 200
+                leftIcon: Icon.search()
             }),
             select({
                 bind: 'locationFilter',
                 placeholder: 'Location',
                 leftIcon: Icon.location(),
                 enableClear: true,
-                options: locationList,
-                width: 200
+                options: locationList
             }),
             picker({
                 bind: 'tagFilters',
@@ -60,6 +59,7 @@ const tbar = hoistCmp.factory<DirectoryPanelModel>(({model}) => {
                 enableSelectAll: true,
                 displayNoun: 'tag',
                 options: tagList,
+                // A fixed width, as the summary text changes with the selection.
                 width: 180
             }),
             filler(),

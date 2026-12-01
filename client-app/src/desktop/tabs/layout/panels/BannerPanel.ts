@@ -4,8 +4,9 @@ import {storeFilterField} from '@xh/hoist/cmp/store';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import type {Intent, LoadSpec} from '@xh/hoist/core';
 import {banner} from '@xh/hoist/desktop/cmp/banner';
-import {button, refreshButton} from '@xh/hoist/desktop/cmp/button';
-import {intentInput, segmentedControl, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {button, refreshButton} from '@xh/hoist/cmp/button';
+import {intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import type {PanelBannerSpec} from '@xh/hoist/desktop/cmp/panel';
@@ -144,7 +145,6 @@ export const bannerPanel = hoistCmp.factory({
                                 height: 280,
                                 banner: [model.bannerSpec, model.secondBannerSpec],
                                 tbar: toolbar({
-                                    compact: true,
                                     children: [
                                         storeFilterField({gridModel: model.gridModel}),
                                         filler(),
@@ -153,7 +153,6 @@ export const bannerPanel = hoistCmp.factory({
                                 }),
                                 children: grid({model: model.gridModel}),
                                 bbar: toolbar({
-                                    compact: true,
                                     children: [
                                         filler(),
                                         gridCountLabel({
@@ -217,7 +216,6 @@ export const bannerPanel = hoistCmp.factory({
                                             }),
                                             banner({
                                                 intent: 'primary',
-                                                compact: true,
                                                 message:
                                                     'Compact - for dense layouts and bottom bars.'
                                             }),

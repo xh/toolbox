@@ -68,6 +68,7 @@ const tbar = hoistCmp.factory<LineChartModel>(({model}) => {
             displayNoun: 'symbol',
             buttonProps: {icon: Icon.chartLine()},
             placeholder: 'Symbols...',
+            // A fixed width, as the summary text changes with the selection.
             width: 200
         })
     );

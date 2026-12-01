@@ -270,7 +270,9 @@ export class TodoPanelModel extends HoistModel {
                 distantFmt: 'MMM DD YYYY'
             });
 
-        return overdue ? span({className: 'xh-intent-warning', children: dateStr}) : dateStr;
+        return overdue
+            ? span({style: {color: 'var(--xh-intent-warning-text-color)'}, children: dateStr})
+            : dateStr;
     }
 }
 

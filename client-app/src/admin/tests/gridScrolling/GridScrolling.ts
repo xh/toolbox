@@ -3,9 +3,10 @@ import {grid} from '@xh/hoist/cmp/grid';
 import {div, hbox, hframe, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {checkbox, numberInput, select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+import {checkbox, numberInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSeparator} from '@xh/hoist/desktop/cmp/toolbar';
 import {AgGridReact} from 'ag-grid-react';
@@ -77,14 +78,17 @@ const tbar = hoistCmp.factory(() =>
                         field: 'colCount',
                         children: numberInput({min: 1, width: 80})
                     }),
+                    toolbarSeparator(),
+                    // The checkbox carries its own label, so it sits on the text line.
                     formField({
                         field: 'isColVirtualizationEnabled',
-                        children: checkbox()
+                        label: null,
+                        children: checkbox({label: 'Col Virtualization'})
                     }),
+                    toolbarSeparator(),
                     formField({
                         field: 'cellFormatting',
                         children: select({
-                            width: 110,
                             enableFilter: false,
                             hideSelectedOptionCheck: true,
                             options: [
@@ -94,6 +98,7 @@ const tbar = hoistCmp.factory(() =>
                             ]
                         })
                     }),
+                    toolbarSeparator(),
                     // Here, so Apply moves with the fields and the toolbar has three items. With
                     // four, Blueprint's overflow list can keep one in the menu after a big widening.
                     applyButton()

@@ -4,8 +4,10 @@ import {filler, hframe, span} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import type {PlainObject} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {button, colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
-import {buttonGroupInput, jsonInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
+import {buttonGroupInput, jsonInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -76,8 +78,7 @@ export const columnChooserTestPanel = hoistCmp.factory({
                             value: model.columnStateJson,
                             readonly: true,
                             language: 'json',
-                            flex: 1,
-                            width: '100%'
+                            flex: 1
                         })
                     })
                 ),

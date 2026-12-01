@@ -1,7 +1,7 @@
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {hframe, vframe} from '@xh/hoist/cmp/layout';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 import {codes} from './Codes';
 import type {FetchApiTestModel} from './FetchApiTestModel';

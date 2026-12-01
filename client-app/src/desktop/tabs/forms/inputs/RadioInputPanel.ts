@@ -3,8 +3,9 @@ import type {HSide} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {RadioInputProps} from '@xh/hoist/desktop/cmp/input';
-import {radioInput, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import type {RadioInputProps} from '@xh/hoist/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {radioInput, switchInput} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {
     demoFrame,
@@ -40,7 +41,7 @@ export const radioInputPanel = hoistCmp.factory({
     model: creates(() => RadioInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -78,7 +79,6 @@ export const radioInputPanel = hoistCmp.factory({
                     control: segmentedControl({
                         bind: 'pgLabelSide',
                         fill: false,
-                        compact: true,
                         options: ['left', 'right']
                     })
                 })
@@ -138,7 +138,7 @@ export const radioInputPanel = hoistCmp.factory({
             toolbarItems: () => [
                 radioInput({
                     bind: 'tbarClass',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     inline: true,
                     options: ASSET_CLASSES
                 })
@@ -152,7 +152,7 @@ export const radioInputPanel = hoistCmp.factory({
                             model: model.formModel,
                             children: formField({
                                 field: 'assetClass',
-                                children: radioInput({options: ASSET_CLASSES})
+                                children: radioInput({...formInputProps, options: ASSET_CLASSES})
                             })
                         })
                     }),
@@ -163,7 +163,11 @@ export const radioInputPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'side',
                                 inline: true,
-                                children: radioInput({inline: true, options: SIDES})
+                                children: radioInput({
+                                    ...formInputProps,
+                                    inline: true,
+                                    options: SIDES
+                                })
                             })
                         })
                     })
@@ -212,7 +216,7 @@ class RadioInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

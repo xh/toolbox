@@ -2,13 +2,14 @@ import {uses, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {filler, hbox, vbox} from '@xh/hoist/cmp/layout';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {form} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {dateInput, textArea} from '@xh/hoist/desktop/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
+import {textArea} from '@xh/hoist/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {TaskDialogModel} from './TaskDialogModel';
-import {dialog} from '@xh/hoist/kit/blueprint';
+import {dialog} from '@xh/hoist/desktop/cmp/dialog';
 
 export const taskDialog = hoistCmp.factory({
     model: uses(TaskDialogModel),
@@ -22,7 +23,6 @@ export const taskDialog = hoistCmp.factory({
             style: {width: 450},
             isOpen: model.isOpen,
             onClose: () => model.close(),
-            usePortal: false,
             children: formPanel()
         });
     }

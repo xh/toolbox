@@ -33,7 +33,7 @@
   --xh-property-table-row-gap: var(--xh-spacing);
 
   .xh-property-table__label {
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: var(--xh-caps-text-transform);
   }
 }

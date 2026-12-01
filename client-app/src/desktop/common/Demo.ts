@@ -1,4 +1,4 @@
-import {div, hbox, pre, span, vbox} from '@xh/hoist/cmp/layout';
+import {div, hbox, pre, separator, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -54,7 +54,7 @@ export const [DemoPanel, demoPanel] = hoistCmp.withFactory<DemoPanelProps>({
 // Section
 //------------------------------------------------------------------
 export interface DemoSectionProps extends HoistProps {
-    /** Section label - rendered uppercase, small and muted, followed by a hairline rule. */
+    /** Section label - rendered uppercase as the label of a Hoist `separator`. */
     title: ReactNode;
     /** Optional note, right-aligned on the header row - say what the section shows or drives. */
     note?: ReactNode;
@@ -73,8 +73,7 @@ export const [DemoSection, demoSection] = hoistCmp.withFactory<DemoSectionProps>
                 div({
                     className: 'tbox-demo-section__header',
                     children: [
-                        span({className: 'tbox-demo-section__title', children: title}),
-                        div({className: 'tbox-demo-section__rule'}),
+                        separator({label: title, labelPosition: 'start'}),
                         span({className: 'tbox-demo-section__note', children: note, omit: !note})
                     ]
                 }),
@@ -158,7 +157,7 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
                     className: 'tbox-demo-playground__config',
                     children: [
                         span({
-                            className: 'tbox-demo-playground__config-label',
+                            className: 'tbox-demo-playground__config-label xh-caps',
                             children: 'Current config'
                         }),
                         pre({className: 'tbox-demo-playground__code', children: config})
@@ -169,7 +168,7 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
                     omit: !showValue,
                     children: [
                         span({
-                            className: 'tbox-demo-playground__config-label',
+                            className: 'tbox-demo-playground__config-label xh-caps',
                             children: 'Current value'
                         }),
                         pre({
@@ -248,7 +247,7 @@ export const [DemoToolbar, demoToolbar] = hoistCmp.withFactory<DemoToolbarProps>
             className,
             label: compact ? 'Compact' : 'Standard',
             info: compact
-                ? 'compact: true - smaller type and controls throughout'
+                ? "compact: true - provides size: 'compact' to its items"
                 : 'Default toolbar height, 30px controls',
             chip: readCssVar(compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'),
             children: toolbar({compact, children})

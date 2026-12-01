@@ -1,12 +1,13 @@
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {GroupingChooserModel} from '@xh/hoist/cmp/grouping';
 import {filler} from '@xh/hoist/cmp/layout';
-import type {LoadSpec, Side} from '@xh/hoist/core';
+import type {ComponentSize, Intent, LoadSpec, Side} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import type {GroupingChooserProps} from '@xh/hoist/desktop/cmp/grouping';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
-import {select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {iconPicker, intentInput, select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -22,6 +23,7 @@ import {
 } from '../../common/Demo';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
 import {createTradesGridModel, loadTradesAsync, tradesGridFrame} from './helpers/TradesGrid';
+import {sizeOption} from '../../common/SizeOption';
 
 export const groupingChooserPanel = hoistCmp.factory({
     displayName: 'GroupingChooserPanel',
@@ -63,6 +65,17 @@ export const groupingChooserPanel = hoistCmp.factory({
                         control: switchInput({bind: 'styleButtonAsInput'})
                     }),
                     wrapperOption({
+                        label: 'Icon',
+                        propName: 'GroupingChooserProps.icon',
+                        control: iconPicker({bind: 'icon', valueField: 'name', width: 120})
+                    }),
+                    sizeOption({propName: 'GroupingChooserProps.size'}),
+                    wrapperOption({
+                        label: 'Intent',
+                        propName: 'GroupingChooserProps.intent',
+                        control: intentInput({bind: 'intent', enableClear: true})
+                    }),
+                    wrapperOption({
                         label: 'Favorites side',
                         propName: 'GroupingChooserProps.favoritesSide',
                         info: 'Where the favorites list sits in the popover.',
@@ -84,17 +97,23 @@ export const groupingChooserPanel = hoistCmp.factory({
                             caption: 'Open the popover to add, remove, and drag dimensions.',
                             config: fmtDemoConfig<GroupingChooserProps>('groupingChooser', {
                                 model: raw('groupingChooserModel'),
+                                icon: model.icon ? raw(`Icon.${model.icon}()`) : undefined,
                                 styleButtonAsInput: model.styleButtonAsInput ? undefined : false,
                                 favoritesSide:
                                     model.favoritesSide === 'right'
                                         ? undefined
-                                        : model.favoritesSide
+                                        : model.favoritesSide,
+                                size: model.size === 'standard' ? undefined : model.size,
+                                intent: model.intent || undefined
                             }),
                             value: model.groupingChooserModel.value,
                             children: groupingChooser({
                                 model: model.groupingChooserModel,
+                                icon: model.icon ? Icon.get(model.icon) : undefined,
                                 styleButtonAsInput: model.styleButtonAsInput,
-                                favoritesSide: model.favoritesSide
+                                favoritesSide: model.favoritesSide,
+                                size: model.size,
+                                intent: model.intent
                             })
                         })
                     }),
@@ -157,7 +176,11 @@ class GroupingChooserPanelModel extends HoistModel {
 
     // Component options
     @bindable accessor styleButtonAsInput = true;
+    /** `Icon` name for the button icon - rendered with `Icon.get()`, shown as a call in the snippet. */
+    @bindable accessor icon: string = 'stack';
     @bindable accessor favoritesSide: Side = 'right';
+    @bindable accessor size: ComponentSize = 'standard';
+    @bindable accessor intent: Intent = null;
 
     constructor() {
         super();
@@ -167,7 +190,7 @@ class GroupingChooserPanelModel extends HoistModel {
         this.groupingChooserModel = new GroupingChooserModel({
             bind: this.gridModel,
             dimensions: DIMENSIONS,
-            initialValue: ['city'],
+            initialValue: ['city', 'winLose'],
             initialFavorites: [['city', 'winLose'], ['winLose']],
             // Favorites are only offered when persisted - keep the value fresh on each visit.
             persistWith: {...PERSIST_WITH, path: 'playground'}

@@ -1,9 +1,10 @@
 import {form} from '@xh/hoist/cmp/form';
 import {div, filler, hframe, pre, vframe} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select, switchInput, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -29,12 +30,12 @@ const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
             children: div({
                 className: 'xh-pad',
                 children: [
-                    formField({field: 'to', children: textInput()}),
-                    formField({field: 'cc', children: textInput()}),
-                    formField({field: 'bcc', children: textInput()}),
+                    formField({field: 'to', children: addressInput()}),
+                    formField({field: 'cc', children: addressInput()}),
+                    formField({field: 'bcc', children: addressInput()}),
                     formField({
                         field: 'from',
-                        children: textInput({placeholder: 'xhEmailDefaultSender'})
+                        children: addressInput({placeholder: 'xhEmailDefaultSender'})
                     }),
                     formField({field: 'subject', children: textInput()}),
                     formField({
@@ -56,8 +57,7 @@ const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
                                 {label: 'InputStreamSource', value: 'inputStreamSource'},
                                 {label: 'Invalid (String)', value: 'invalid'}
                             ],
-                            enableFilter: false,
-                            width: 200
+                            enableFilter: false
                         })
                     }),
                     formField({field: 'markImportant', children: switchInput()}),
@@ -138,3 +138,7 @@ const jsonOutput = hoistCmp.factory(({value, placeholder}) =>
         children: value ? JSON.stringify(value, null, 2) : placeholder
     })
 );
+
+// Address fields: an email keyboard with no auto-capitals on touch devices.
+const addressInput = (props = {}) =>
+    textInput({inputMode: 'email', autoCapitalize: 'none', ...props});
