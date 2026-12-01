@@ -128,6 +128,8 @@ export const textInputPanel = hoistCmp.factory({
                     children: textInput({
                         bind: 'url',
                         ...ambientProps,
+                        inputMode: 'url',
+                        autoCapitalize: 'none',
                         leftElement: span({className: 'tbox-demo-affix', children: 'https://'}),
                         width: '100%'
                     })
@@ -140,6 +142,18 @@ export const textInputPanel = hoistCmp.factory({
                         ...ambientProps,
                         placeholder: 'Search...',
                         rightElement: button({icon: Icon.search(), minimal: true}),
+                        width: '100%'
+                    })
+                }),
+                demoRow({
+                    label: 'Email keyboard',
+                    info: "inputMode: 'email', autoCapitalize: 'none' - an email keyboard with no auto-capitals on touch devices",
+                    children: textInput({
+                        bind: 'email',
+                        ...ambientProps,
+                        placeholder: 'user@company.com',
+                        inputMode: 'email',
+                        autoCapitalize: 'none',
                         width: '100%'
                     })
                 }),
@@ -196,7 +210,9 @@ export const textInputPanel = hoistCmp.factory({
                                 children: textInput({
                                     ...formInputProps,
                                     leftIcon: Icon.mail(),
-                                    enableClear: true
+                                    enableClear: true,
+                                    inputMode: 'email',
+                                    autoCapitalize: 'none'
                                 })
                             })
                         })

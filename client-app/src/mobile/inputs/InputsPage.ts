@@ -75,7 +75,9 @@ const textCard = hoistCmp.factory<InputsPageModel>(({model}) =>
                 disabled: model.disabled,
                 placeholder: 'user@company.com',
                 leftIcon: Icon.mail(),
-                enableClear: true
+                enableClear: true,
+                inputMode: 'email',
+                autoCapitalize: 'none'
             })
         }),
         demoRow({
