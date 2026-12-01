@@ -11,6 +11,7 @@ import {dateRangePicker} from '@xh/hoist/desktop/cmp/daterange';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
+import {dockContainer, DockContainerModel} from '@xh/hoist/desktop/cmp/dock';
 import {dialog, dialogBody} from '@xh/hoist/desktop/cmp/dialog';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {dateInput, iconPicker, picker, select} from '@xh/hoist/desktop/cmp/input';
@@ -552,6 +553,19 @@ const HOSTS: HostSpec[] = [
             };
         })
     ),
+    // Dock view headers, compact and standard, each in its own container.
+    ...(['compact', 'std'] as const).map(kind => ({
+        id: `dock-${kind}`,
+        note: `DockContainer, ${kind === 'compact' ? 'compactHeaders' : 'standard headers'}, one docked view`,
+        render: (m: InputLabHostsModel) =>
+            div({
+                style: {position: 'relative', height: 160, width: 600},
+                children: dockContainer({
+                    model: kind === 'compact' ? m.dockCompactModel : m.dockStdModel,
+                    compactHeaders: kind === 'compact'
+                })
+            })
+    })),
     // 5. Inherited text
     ...(
         [
@@ -657,6 +671,26 @@ class InputLabHostsModel extends HoistModel {
     @bindable accessor dialogOpen = false;
     @managed @bindable accessor viewManagerModel: ViewManagerModel = null;
     @managed drpModel = new DateRangePickerModel({initialValue: 'ytd'});
+    @managed dockCompactModel = new DockContainerModel({
+        views: [
+            {
+                id: 'dock-compact',
+                title: 'Dock compact',
+                icon: Icon.gear(),
+                content: () => div('Docked')
+            }
+        ]
+    });
+    @managed dockStdModel = new DockContainerModel({
+        views: [
+            {
+                id: 'dock-std',
+                title: 'Dock standard',
+                icon: Icon.gear(),
+                content: () => div('Docked')
+            }
+        ]
+    });
     @managed gcModel = new GroupingChooserModel({
         dimensions: [{name: 'city'}, {name: 'winLose', displayName: 'Win/Lose'}, {name: 'active'}],
         initialValue: ['city', 'winLose']

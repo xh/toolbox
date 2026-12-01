@@ -45,7 +45,8 @@ const INDICATOR =
 // Row button blocks (row-buttons and hosts-header tasks): compact keys, and std keys as a guard.
 const BUTTONS = d => /\/ buttons$/.test(d.variant);
 // A standalone compact button changes only in a non-13px parent.
-const COMPACT_KEY = /^(compact:|tbar-compact:|btn:button-compact-font-|panel-header-compact)/;
+const COMPACT_KEY =
+    /^(compact:|dash-compact:|dock-compact:|tbar-compact:|btn:button-compact-font-|panel-header-compact)/;
 
 export default [
     {
@@ -95,7 +96,7 @@ export default [
     {
         name: '10. GridFindField controls, standard context: stacked buttons 10 -> 15px, count font 10.4 -> 13px',
         test: d =>
-            /^d-gridFindField-/.test(d.variant) &&
+            /^d-gridFindField(Query)?-/.test(d.variant) &&
             !COMPACT.test(where(d)) &&
             (/^edges\./.test(d.path) || INSET.test(d.path))
     },
@@ -145,5 +146,26 @@ export default [
     {
         name: 'N. Noise: the DateInput keyboard readout shows the day the run happened',
         test: d => d.path === 'readout' && /^Date \d{4}-/.test(String(d.a))
+    },
+    {
+        name: 'E. Edge buttons and icons follow the input font, so they scale in a non-13px parent',
+        test: d =>
+            /^(font-|line-height)/.test(d.rawId) &&
+            /^edges\.(left|right|mid)\[\d+\]\.(h|w|dyCenter|topInset|bottomInset|btn\.(h|w|dy|x))$/.test(
+                d.path
+            )
+    },
+    {
+        name: 'HF. Header filter popover: compact header and toolbars take the compact spec, 24px items in 28px bars',
+        test: d =>
+            /^d-headerFilter-/.test(d.variant) &&
+            !/(color|background|boxShadow|border|outline|opacity|cursor)/i.test(d.path)
+    },
+    {
+        name: 'A. Artifact: after the compact geometry shift, the hover lands on a selectMulti chip remove button',
+        test: d =>
+            /^d-lab-(light|dark)-interact/.test(d.variant) &&
+            /^selectMulti\.(compact|sizeCompact)\./.test(d.rawId) &&
+            /^edges\.mid\[\d+\]\.btn\.background$/.test(d.path)
     }
 ];

@@ -437,6 +437,29 @@ async function hostsSuite(page) {
     await goto(page, '/app/forms/inputLabHosts');
     save('d-hostsButtons-light.json', await task(page, 'row-buttons'));
     save('d-hostsFlexRow-light.json', await task(page, 'hosts-flexrow'));
+    // DashCanvas widget headers.
+    await goto(page, '/app/layout/dashCanvas');
+    save('d-dashCanvas-light.json', await task(page, 'row-buttons'));
+    // Grid column header filters on a text, a number and a date column: Values, then Custom.
+    const hf = {};
+    for (const col of ['company', 'trade_volume', 'trade_date']) {
+        await goto(page, '/app/grids/columnFiltering');
+        await page
+            .locator(`.ag-header-cell[col-id="${col}"] .xh-column-header-filter__icon > div`)
+            .first()
+            .click();
+        hf[`${col}.values`] = await task(page, 'header-filter');
+        await page
+            .locator('.xh-column-header-filter__tab-switcher__button', {hasText: 'Custom'})
+            .click();
+        hf[`${col}.custom`] = await task(page, 'header-filter');
+    }
+    save('d-headerFilter-light.json', hf);
+    // GridFindField with a query, so its match count and step buttons show.
+    await goto(page, '/app/grids/gridFindField');
+    for (const f of await page.locator('.xh-grid-find-field input').all()) await f.fill('bo');
+    await wait(800);
+    save('d-gridFindFieldQuery-light.json', await task(page, 'page'));
     save('d-hosts-dialog-light.json', await task(page, 'hosts-dialog'));
     await plan(page, 'plan-hosts', 'd-hosts-light-interact', 'interact');
     for (const t of ['light', 'dark']) {

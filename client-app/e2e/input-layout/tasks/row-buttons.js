@@ -2,7 +2,7 @@
 // Any page: every button in a panel header or toolbar, plus each button tagged 'il-btn:<id>', with
 // its box, font, padding and icon, and its clearance in its bar. Each bar records its height and
 // text font. Triggers count when drawn as buttons. Edge buttons inside an input do not.
-// Keys: '<compact|std>:<header title>', 'tbar-<compact|std>:<context>' or 'btn:<id>', then
+// Keys: '[dash-|dock-]<compact|std>:<header title>', 'tbar-<compact|std>:<context>' or 'btn:<id>', then
 // '.bar' or '.btn<n>.<icon>'. Runs in the page after core.js, which defines window.IL.
 async () => {
     await IL.ready('body');
@@ -49,8 +49,17 @@ async () => {
     for (const h of document.querySelectorAll('.xh-panel-header')) {
         if (!h.getBoundingClientRect().height) continue;
         const kind = h.classList.contains('xh-panel-header--compact') ? 'compact' : 'std',
-            title = h.querySelector('.xh-panel-header__title')?.textContent.trim() || '(untitled)';
-        addBar(h, `${kind}:${title}`);
+            title = h.querySelector('.xh-panel-header__title')?.textContent.trim() || '(untitled)',
+            // DashCanvas widget headers get their own prefix.
+            pre = h.closest('.xh-dash-canvas') ? 'dash-' : '';
+        addBar(h, `${pre}${kind}:${title}`);
+    }
+    for (const h of document.querySelectorAll('.xh-dock-view__header')) {
+        if (!h.getBoundingClientRect().height) continue;
+        const kind = h.classList.contains('xh-dock-view__header--compact') ? 'compact' : 'std',
+            title =
+                h.querySelector('.xh-dock-view__header__title')?.textContent.trim() || '(untitled)';
+        addBar(h, `dock-${kind}:${title}`);
     }
     for (const t of document.querySelectorAll('.xh-toolbar')) {
         if (!t.getBoundingClientRect().height || t.closest('.xh-panel-header')) continue;
