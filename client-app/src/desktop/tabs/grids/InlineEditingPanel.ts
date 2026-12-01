@@ -73,6 +73,12 @@ export const inlineEditingPanel = hoistCmp.factory({
                     info: 'Edit a whole row, not one cell.'
                 }),
                 wrapperOption({
+                    label: 'Cell selection',
+                    propName: 'GridConfig.cellSelection',
+                    control: switchInput({model, bind: 'cellSelection'}),
+                    info: 'Select ranges of cells, as in Excel. Delete clears the editable cells in a range.'
+                }),
+                wrapperOption({
                     label: 'Async validation',
                     control: switchInput({model, bind: 'asyncValidation'})
                 }),
