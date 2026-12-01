@@ -36,7 +36,7 @@ import {demoGallery, demoGalleryTile, demoPanel, demoSection} from '../../../com
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {InputCatalogEntry} from './InputCatalog';
 import {INPUT_CATALOG, INPUT_CATEGORIES} from './InputCatalog';
-import {InputDemoModel} from './InputDemoModel';
+import {InputDemoModel, sizePropsFor} from './InputDemoModel';
 import './InputsIndexPanel.scss';
 import {chartThumb} from './RadioCardPreviews';
 
@@ -81,9 +81,13 @@ export const inputsIndexPanel = hoistCmp.factory({
                 label: 'All inputs on the page',
                 children: [
                     wrapperOption({
-                        label: 'Compact',
-                        info: 'Where the input supports it.',
-                        control: switchInput({bind: 'compact'})
+                        label: 'Size',
+                        info: '`size` where the input takes it, else `compact` for the compact size.',
+                        control: segmentedControl({
+                            bind: 'size',
+                            fill: false,
+                            options: ['standard', 'compact', 'large']
+                        })
                     }),
                     wrapperOption({
                         label: 'Disabled',
@@ -172,6 +176,7 @@ const TILE_INPUTS: Record<string, (m: InputsIndexModel) => ReactElement> = {
         textInput({
             bind: 'text',
             disabled: m.disabled,
+            ...sizePropsFor('TextInput', m.size),
             placeholder: 'Enter text...',
             width: '100%'
         }),
@@ -179,29 +184,58 @@ const TILE_INPUTS: Record<string, (m: InputsIndexModel) => ReactElement> = {
         textArea({
             bind: 'textArea',
             disabled: m.disabled,
+            ...sizePropsFor('TextArea', m.size),
             placeholder: 'Tell us your thoughts...',
             height: 60,
             width: '100%'
         }),
-    JsonInput: m => jsonInput({bind: 'json', disabled: m.disabled, height: 60, width: '100%'}),
-    CodeInput: m => codeInput({bind: 'code', disabled: m.disabled, height: 60, width: '100%'}),
+    JsonInput: m =>
+        jsonInput({
+            bind: 'json',
+            disabled: m.disabled,
+            ...sizePropsFor('JsonInput', m.size),
+            height: 60,
+            width: '100%'
+        }),
+    CodeInput: m =>
+        codeInput({
+            bind: 'code',
+            disabled: m.disabled,
+            ...sizePropsFor('CodeInput', m.size),
+            height: 60,
+            width: '100%'
+        }),
     NumberInput: m =>
-        numberInput({bind: 'number', disabled: m.disabled, displayWithCommas: true, width: '100%'}),
+        numberInput({
+            bind: 'number',
+            disabled: m.disabled,
+            ...sizePropsFor('NumberInput', m.size),
+            displayWithCommas: true,
+            width: '100%'
+        }),
     Slider: m =>
         slider({
             bind: 'slider',
             disabled: m.disabled,
+            ...sizePropsFor('Slider', m.size),
             min: 0,
             max: 100,
             labelRenderer: false,
             width: '100%'
         }),
     DateInput: m =>
-        dateInput({bind: 'date', disabled: m.disabled, valueType: 'localDate', width: '100%'}),
+        dateInput({
+            bind: 'date',
+            disabled: m.disabled,
+            ...sizePropsFor('DateInput', m.size),
+            valueType: 'localDate',
+            width: '100%'
+        }),
     Select: m =>
         select({
             bind: 'state',
             disabled: m.disabled,
+            ...sizePropsFor('Select', m.size),
             options: usStates,
             enableClear: true,
             placeholder: 'Select a state...',
@@ -211,7 +245,7 @@ const TILE_INPUTS: Record<string, (m: InputsIndexModel) => ReactElement> = {
         picker({
             bind: 'states',
             disabled: m.disabled,
-            compact: m.compact,
+            ...sizePropsFor('Picker', m.size),
             options: usStates,
             enableMulti: true,
             displayNoun: 'state',
@@ -222,13 +256,14 @@ const TILE_INPUTS: Record<string, (m: InputsIndexModel) => ReactElement> = {
         segmentedControl({
             bind: 'segment',
             disabled: m.disabled,
-            compact: m.compact,
+            ...sizePropsFor('SegmentedControl', m.size),
             options: SC_OPTIONS
         }),
     ButtonGroupInput: m =>
         buttonGroupInput({
             bind: 'chartType',
             disabled: m.disabled,
+            ...sizePropsFor('ButtonGroupInput', m.size),
             children: [
                 button({icon: Icon.chartLine(), text: 'Linear', value: 'linear'}),
                 button({icon: Icon.chartArea(), text: 'Area', value: 'area'}),
@@ -241,6 +276,7 @@ const TILE_INPUTS: Record<string, (m: InputsIndexModel) => ReactElement> = {
         radioCardInput({
             bind: 'chartType',
             disabled: m.disabled,
+            ...sizePropsFor('RadioCardInput', m.size),
             options: [
                 {value: 'linear', label: 'Linear', preview: chartThumb('line')},
                 {value: 'area', label: 'Area', preview: chartThumb('area')}
@@ -250,15 +286,41 @@ const TILE_INPUTS: Record<string, (m: InputsIndexModel) => ReactElement> = {
         radioInput({
             bind: 'side',
             disabled: m.disabled,
+            ...sizePropsFor('RadioInput', m.size),
             inline: true,
             options: ['Buy', 'Sell']
         }),
-    IntentInput: m => intentInput({bind: 'intent', disabled: m.disabled, compact: m.compact}),
-    IconPicker: m => iconPicker({bind: 'icon', disabled: m.disabled, width: '100%'}),
-    Checkbox: m => checkbox({bind: 'checked', disabled: m.disabled, label: 'enabled'}),
-    CheckboxButton: m => checkboxButton({bind: 'checked', disabled: m.disabled, text: 'Enabled'}),
+    IntentInput: m =>
+        intentInput({bind: 'intent', disabled: m.disabled, ...sizePropsFor('IntentInput', m.size)}),
+    IconPicker: m =>
+        iconPicker({
+            bind: 'icon',
+            disabled: m.disabled,
+            ...sizePropsFor('IconPicker', m.size),
+            width: '100%'
+        }),
+    Checkbox: m =>
+        checkbox({
+            bind: 'checked',
+            disabled: m.disabled,
+            ...sizePropsFor('Checkbox', m.size),
+            label: 'enabled'
+        }),
+    CheckboxButton: m =>
+        checkboxButton({
+            bind: 'checked',
+            disabled: m.disabled,
+            ...sizePropsFor('CheckboxButton', m.size),
+            text: 'Enabled'
+        }),
     SwitchInput: m =>
-        switchInput({bind: 'checked', disabled: m.disabled, label: 'Enabled:', labelSide: 'left'})
+        switchInput({
+            bind: 'checked',
+            disabled: m.disabled,
+            ...sizePropsFor('SwitchInput', m.size),
+            label: 'Enabled:',
+            labelSide: 'left'
+        })
 };
 
 const SEEDS = {

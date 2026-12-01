@@ -30,7 +30,8 @@ export const dateInputPanel = hoistCmp.factory({
     model: creates(() => DateInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, formFieldProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, formFieldProps} =
+            model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -181,11 +182,11 @@ export const dateInputPanel = hoistCmp.factory({
                 })
             ],
             toolbarItems: () => [
-                dateInput({bind: 'tbarDate', ...ambientProps, width: 130}),
+                dateInput({bind: 'tbarDate', ...rowAmbientProps, width: 130}),
                 toolbarSep(),
                 dateInput({
                     bind: 'tbarLocalDate',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     valueType: 'localDate',
                     leftIcon: Icon.calendar(),
                     enableClear: true,
@@ -202,7 +203,7 @@ export const dateInputPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'startDate',
                                 ...formFieldProps,
-                                children: dateInput({valueType: 'localDate'})
+                                children: dateInput({...formInputProps, valueType: 'localDate'})
                             })
                         })
                     }),
@@ -214,7 +215,7 @@ export const dateInputPanel = hoistCmp.factory({
                                 field: 'endDate',
                                 inline: true,
                                 ...formFieldProps,
-                                children: dateInput()
+                                children: dateInput(formInputProps)
                             })
                         })
                     })
@@ -272,7 +273,7 @@ class DateInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: true});
+        super({supportsSize: true, commitOnChangeDefault: true});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

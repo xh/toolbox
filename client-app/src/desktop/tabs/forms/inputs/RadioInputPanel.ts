@@ -41,7 +41,7 @@ export const radioInputPanel = hoistCmp.factory({
     model: creates(() => RadioInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -139,7 +139,7 @@ export const radioInputPanel = hoistCmp.factory({
             toolbarItems: () => [
                 radioInput({
                     bind: 'tbarClass',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     inline: true,
                     options: ASSET_CLASSES
                 })
@@ -153,7 +153,7 @@ export const radioInputPanel = hoistCmp.factory({
                             model: model.formModel,
                             children: formField({
                                 field: 'assetClass',
-                                children: radioInput({options: ASSET_CLASSES})
+                                children: radioInput({...formInputProps, options: ASSET_CLASSES})
                             })
                         })
                     }),
@@ -164,7 +164,11 @@ export const radioInputPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'side',
                                 inline: true,
-                                children: radioInput({inline: true, options: SIDES})
+                                children: radioInput({
+                                    ...formInputProps,
+                                    inline: true,
+                                    options: SIDES
+                                })
                             })
                         })
                     })
@@ -213,7 +217,7 @@ class RadioInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

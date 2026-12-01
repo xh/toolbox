@@ -18,7 +18,43 @@ export interface AmbientInputProps {
     commitOnChange?: boolean;
 }
 
-export type InputDemoSize = 'standard' | 'compact';
+export type InputDemoSize = 'standard' | 'compact' | 'large';
+
+/**
+ * Inputs that take `size`. When SegmentedControl, ButtonGroupInput, CheckboxButton and IntentInput
+ * gain it, add them here and switch their pages from `supportsCompact` to `supportsSize`.
+ */
+export const SIZED_INPUTS = new Set([
+    'TextInput',
+    'NumberInput',
+    'SearchInput',
+    'TextArea',
+    'Checkbox',
+    'SwitchInput',
+    'RadioInput',
+    'Select',
+    'DateInput',
+    'Picker',
+    'IconPicker',
+    'DateRangePicker',
+    'GroupingChooser',
+    'GridFindField'
+]);
+
+/** Inputs that still take only `compact`. The Size option drives it: compact sets it. */
+export const COMPACT_INPUTS = new Set([
+    'SegmentedControl',
+    'ButtonGroupInput',
+    'CheckboxButton',
+    'IntentInput'
+]);
+
+/** The props that pass a demo size to one input, by catalog name. */
+export function sizePropsFor(name: string, size: InputDemoSize): object {
+    if (SIZED_INPUTS.has(name)) return {size};
+    if (COMPACT_INPUTS.has(name)) return {compact: size === 'compact'};
+    return {};
+}
 
 /** Per-page declaration of which ambient options apply, and how the input behaves by default. */
 export interface InputDemoConfig {
@@ -41,9 +77,9 @@ export interface InputDemoConfig {
  * Rail option state is per-tab and in-memory, matching the Wrapper rail - not persisted.
  */
 export abstract class InputDemoModel extends HoistModel {
-    /** Ambient - `compact` on inputs that support it (SegmentedControl, IntentInput, Picker). */
+    /** Ambient - `compact` on inputs that take only `compact` (SegmentedControl, IntentInput). */
     @bindable accessor compact = false;
-    /** Ambient - `size` on inputs that support it (Picker, IconPicker). */
+    /** Ambient - `size` on inputs that take it (see `SIZED_INPUTS`). */
     @bindable accessor size: InputDemoSize = 'standard';
     /** Ambient - `disabled` on every input. */
     @bindable accessor disabled = false;
@@ -100,6 +136,20 @@ export abstract class InputDemoModel extends HoistModel {
             ...(supportsSize ? {size} : {}),
             ...(commitOnChangeDefault != null ? {commitOnChange} : {})
         };
+    }
+
+    /**
+     * Ambient props for toolbar items: everything but `size`, so each demo toolbar provides its
+     * own size and its inputs follow it.
+     */
+    get rowAmbientProps(): AmbientInputProps {
+        const {size, ...rest} = this.ambientProps;
+        return rest;
+    }
+
+    /** Props for inputs inside a FormField: `size` only, as the form supplies `disabled`. */
+    get formInputProps(): Pick<AmbientInputProps, 'size'> {
+        return this.supportsSize ? {size: this.size} : {};
     }
 
     /** Ambient entries for a Playground snippet - shown only where they differ from the default. */

@@ -29,15 +29,17 @@ export const textInputPanel = hoistCmp.factory({
     model: creates(() => TextInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, formFieldProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, formFieldProps} =
+            model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
                 'Single-line text entry. Supports left icons, an inline clear button, password',
                 'masking, and select-on-focus.',
                 '',
-                "Renders 200px wide by default - set `width`, or `flex: 1` / `width: '100%'` to",
-                'fill a flex or grid parent.'
+                'Fills a parent that stacks it, such as a form or a vbox. In a row, such as a',
+                'toolbar or an hbox, it takes its natural width: 160px, or 140px when compact. Set',
+                '`width` to size it, or `flex: 1` to fill a row.'
             ],
             links: [
                 {
@@ -169,7 +171,7 @@ export const textInputPanel = hoistCmp.factory({
             toolbarItems: () => [
                 textInput({
                     bind: 'tbarSearch',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     placeholder: 'Search...',
                     leftIcon: Icon.search(),
                     width: 200
@@ -177,7 +179,7 @@ export const textInputPanel = hoistCmp.factory({
                 toolbarSep(),
                 textInput({
                     bind: 'tbarFlex',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     placeholder: 'Flexes to fill remaining space...',
                     flex: 1
                 })
@@ -192,7 +194,11 @@ export const textInputPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'email',
                                 ...formFieldProps,
-                                children: textInput({leftIcon: Icon.mail(), enableClear: true})
+                                children: textInput({
+                                    ...formInputProps,
+                                    leftIcon: Icon.mail(),
+                                    enableClear: true
+                                })
                             })
                         })
                     }),
@@ -204,7 +210,7 @@ export const textInputPanel = hoistCmp.factory({
                                 field: 'inlineEmail',
                                 inline: true,
                                 ...formFieldProps,
-                                children: textInput()
+                                children: textInput(formInputProps)
                             })
                         })
                     })
@@ -266,7 +272,7 @@ class TextInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super();
+        super({supportsSize: true});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

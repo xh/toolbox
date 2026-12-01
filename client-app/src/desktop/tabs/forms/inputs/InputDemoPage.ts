@@ -26,8 +26,10 @@ export interface InputDemoPageProps extends HoistProps<InputDemoModel> {
     /** Variant cards (`demoRow` elements), laid out three across. */
     variants?: ReactElement[];
     /**
-     * Items for the two demo toolbars, built per density. Omit entirely for inputs that are not
-     * supported in toolbars (TextArea, JsonInput, CodeInput).
+     * Items for the standard and compact demo toolbars. Inputs that take `size` follow the
+     * toolbar's size, so build them with `rowAmbientProps`. Inputs that take only `compact` read
+     * the flag. Omit entirely for inputs that are not supported in toolbars (TextArea, JsonInput,
+     * CodeInput).
      */
     toolbarItems?: (compact: boolean) => ReactNode[];
     /** In a Form section body - typically two `demoFrame` cards in a `demoGrid({columns: 2})`. */
@@ -79,13 +81,13 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                             control: segmentedControl({
                                 bind: 'size',
                                 fill: false,
-                                compact: true,
-                                options: ['standard', 'compact']
+                                options: ['standard', 'compact', 'large']
                             })
                         }),
                         wrapperOption({
                             omit: !supportsCompact,
                             label: 'Compact',
+                            info: 'This input takes `compact` until it gains `size`.',
                             propName: `${entry.name}Props.compact`,
                             control: switchInput({bind: 'compact'})
                         }),
@@ -126,7 +128,7 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                     demoSection({
                         omit: !toolbarItems,
                         title: 'In a Toolbar',
-                        note: 'Alongside the controls it usually sits with.',
+                        note: 'Each toolbar provides its size. Inputs in the compact one are compact unless they set `size`.',
                         children: toolbarItems
                             ? [
                                   demoToolbar({children: toolbarItems(false)}),

@@ -74,7 +74,7 @@ export const pickerPanel = hoistCmp.factory({
     model: creates(() => PickerPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -382,11 +382,10 @@ export const pickerPanel = hoistCmp.factory({
                     })
                 })
             ],
-            toolbarItems: compact => [
+            toolbarItems: () => [
                 picker({
                     bind: 'toolbarStates',
-                    ...ambientProps,
-                    ...toolbarSize(compact),
+                    ...rowAmbientProps,
                     options: usStates,
                     enableMulti: true,
                     enableClear: true,
@@ -398,8 +397,7 @@ export const pickerPanel = hoistCmp.factory({
                 toolbarSep(),
                 picker({
                     bind: 'toolbarPriority',
-                    ...ambientProps,
-                    ...toolbarSize(compact),
+                    ...rowAmbientProps,
                     options: ['Critical', 'High', 'Medium', 'Low'],
                     placeholder: 'Priority...',
                     buttonProps: {icon: Icon.flag()}
@@ -414,7 +412,7 @@ export const pickerPanel = hoistCmp.factory({
                             model: model.formModel,
                             children: formField({
                                 field: 'state',
-                                children: picker({options: usStates})
+                                children: picker({...formInputProps, options: usStates})
                             })
                         })
                     }),
@@ -426,6 +424,7 @@ export const pickerPanel = hoistCmp.factory({
                                 field: 'states',
                                 inline: true,
                                 children: picker({
+                                    ...formInputProps,
                                     options: usStates,
                                     enableMulti: true,
                                     displayNoun: 'state'
@@ -510,12 +509,4 @@ class PickerPanelModel extends InputDemoModel {
         super.resetInputs();
         this.playground = this.pgMulti ? [] : null;
     }
-}
-
-/**
- * `size: 'compact'` for the compact demo toolbar - `size` replaces Picker's `compact` prop.
- * TODO: pass `size` directly once Toolbox takes the @xh/hoist snapshot with Picker `size`.
- */
-function toolbarSize(compact: boolean): object {
-    return compact ? {size: 'compact'} : {};
 }

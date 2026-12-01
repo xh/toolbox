@@ -24,7 +24,7 @@ export const togglesPanel = hoistCmp.factory({
     model: creates(() => TogglesPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             title: 'Checkbox & Switch',
@@ -215,16 +215,16 @@ export const togglesPanel = hoistCmp.factory({
                 })
             ],
             toolbarItems: () => [
-                checkbox({bind: 'tbarEnabled', ...ambientProps, label: 'enabled'}),
+                checkbox({bind: 'tbarEnabled', ...rowAmbientProps, label: 'enabled'}),
                 toolbarSep(),
                 switchInput({
                     bind: 'tbarEnabled',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     label: 'Enabled:',
                     labelSide: 'left'
                 }),
                 toolbarSep(),
-                checkboxButton({bind: 'tbarEnabled', ...ambientProps, text: 'Enabled'})
+                checkboxButton({bind: 'tbarEnabled', ...rowAmbientProps, text: 'Enabled'})
             ],
             form: demoGrid({
                 columns: 2,
@@ -233,7 +233,10 @@ export const togglesPanel = hoistCmp.factory({
                         info: 'FormField, label above, rule satisfied',
                         children: form({
                             model: model.formModel,
-                            children: formField({field: 'notify', children: checkbox()})
+                            children: formField({
+                                field: 'notify',
+                                children: checkbox(formInputProps)
+                            })
                         })
                     }),
                     demoFrame({
@@ -243,7 +246,7 @@ export const togglesPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'terms',
                                 inline: true,
-                                children: switchInput()
+                                children: switchInput(formInputProps)
                             })
                         })
                     })
@@ -307,7 +310,7 @@ class TogglesPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

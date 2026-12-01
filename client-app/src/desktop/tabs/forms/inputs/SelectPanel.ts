@@ -73,7 +73,7 @@ export const selectPanel = hoistCmp.factory({
     model: creates(() => SelectPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, pgMulti} = model,
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, pgMulti} = model,
             pgPlaceholder = pgMulti ? 'Select states...' : 'Select a state...';
         return inputDemoPage({
             entry: ENTRY,
@@ -353,7 +353,7 @@ export const selectPanel = hoistCmp.factory({
             toolbarItems: () => [
                 select({
                     bind: 'toolbarState',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     options: usStates,
                     enableClear: true,
                     placeholder: 'State...',
@@ -362,7 +362,7 @@ export const selectPanel = hoistCmp.factory({
                 toolbarSep(),
                 select({
                     bind: 'toolbarMulti',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     options: usStates,
                     enableMulti: true,
                     enableClear: true,
@@ -380,7 +380,11 @@ export const selectPanel = hoistCmp.factory({
                             model: model.formModel,
                             children: formField({
                                 field: 'state',
-                                children: select({options: usStates, enableClear: true})
+                                children: select({
+                                    ...formInputProps,
+                                    options: usStates,
+                                    enableClear: true
+                                })
                             })
                         })
                     }),
@@ -391,7 +395,11 @@ export const selectPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'states',
                                 inline: true,
-                                children: select({options: usStates, enableMulti: true})
+                                children: select({
+                                    ...formInputProps,
+                                    options: usStates,
+                                    enableMulti: true
+                                })
                             })
                         })
                     })
@@ -507,7 +515,7 @@ class SelectPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Playground value type flips between string and string[] with multi-select - reset it
         // whenever that toggle changes, since a stale value would no longer match the input's
         // mode.

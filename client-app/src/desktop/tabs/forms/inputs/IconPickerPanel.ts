@@ -56,7 +56,7 @@ export const iconPickerPanel = hoistCmp.factory({
     model: creates(() => IconPickerPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -265,18 +265,16 @@ export const iconPickerPanel = hoistCmp.factory({
                     })
                 })
             ],
-            toolbarItems: compact => [
+            toolbarItems: () => [
                 iconPicker({
                     bind: 'tbarIcon',
-                    ...ambientProps,
-                    ...toolbarSize(compact),
+                    ...rowAmbientProps,
                     showName: false
                 }),
                 toolbarSep(),
                 iconPicker({
                     bind: 'tbarNamedIcon',
-                    ...ambientProps,
-                    ...toolbarSize(compact),
+                    ...rowAmbientProps,
                     width: 180
                 })
             ],
@@ -287,7 +285,10 @@ export const iconPickerPanel = hoistCmp.factory({
                         info: 'FormField, label above, required rule satisfied',
                         children: form({
                             model: model.formModel,
-                            children: formField({field: 'icon', children: iconPicker({width: 220})})
+                            children: formField({
+                                field: 'icon',
+                                children: iconPicker({...formInputProps, width: 220})
+                            })
                         })
                     }),
                     demoFrame({
@@ -297,7 +298,7 @@ export const iconPickerPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'categoryIcon',
                                 inline: true,
-                                children: iconPicker()
+                                children: iconPicker(formInputProps)
                             })
                         })
                     })
@@ -368,12 +369,4 @@ class IconPickerPanelModel extends InputDemoModel {
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }
-}
-
-/**
- * `size: 'compact'` for the compact demo toolbar - `size` replaces IconPicker's `compact` prop.
- * TODO: pass `size` directly once Toolbox takes the @xh/hoist snapshot with IconPicker `size`.
- */
-function toolbarSize(compact: boolean): object {
-    return compact ? {size: 'compact'} : {};
 }
