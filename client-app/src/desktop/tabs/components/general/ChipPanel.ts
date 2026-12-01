@@ -2,16 +2,11 @@ import {badge} from '@xh/hoist/cmp/badge';
 import type {ChipProps} from '@xh/hoist/cmp/chip';
 import {chip} from '@xh/hoist/cmp/chip';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {div, hbox, span} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {
-    iconPicker,
-    intentInput,
-    segmentedControl,
-    switchInput,
-    textInput
-} from '@xh/hoist/desktop/cmp/input';
+import {iconPicker, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observableRef} from '@xh/hoist/mobx';
