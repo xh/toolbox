@@ -266,5 +266,12 @@ export default [
             /^(box\.(background|cursor)|layers\[\d+\]\.(background|cursor)|text\.color|cursor)$/.test(
                 d.path
             )
+    },
+    {
+        name: 'B4. Compact panel and Dock headers: symmetric 5px end padding, so header items shift about 5px left',
+        test: d =>
+            BUTTONS(d) &&
+            /^(compact:|dock-compact:|dash-compact:|panel-header-compact)/.test(d.rawId) &&
+            /^(left|right)$/.test(d.path)
     }
 ];

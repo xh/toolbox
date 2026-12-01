@@ -134,11 +134,12 @@ export const codeInputsPanel = hoistCmp.factory({
                 }),
                 demoRow({
                     label: 'Read-only',
-                    info: 'readonly: true',
+                    info: "readonly: true, language: 'javascript' - highlighted at the normal fill",
                     children: codeInput({
                         bind: 'readonlyCode',
                         ...ambientProps,
                         readonly: true,
+                        language: 'javascript',
                         height: 140,
                         width: '100%'
                     })

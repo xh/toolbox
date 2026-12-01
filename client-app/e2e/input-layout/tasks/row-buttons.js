@@ -33,6 +33,8 @@ async () => {
             const hb = bar.getBoundingClientRect();
             out.top = r2(rb.top - hb.top);
             out.bottom = r2(hb.bottom - rb.bottom);
+            out.left = r2(rb.left - hb.left);
+            out.right = r2(hb.right - rb.right);
         }
         return out;
     };
