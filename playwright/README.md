@@ -121,6 +121,10 @@ shows after the routes visited before it can then pass on the repeat. It does no
 but the run summary and the records file still show it. So read the "repeated checks" list of a
 cold run, and trust a warm run more.
 
+To avoid the rebuilds, start the client with `XH_DEV_LAZY_COMPILATION=false`, for example in a
+gitignored `client-app/.env.local`. The dev server then compiles every dynamic import on start.
+This needs `@xh/hoist-dev-utils` 17 or later.
+
 A production build has no dev server, so none of this applies there.
 
 ## Read a failure
