@@ -53,6 +53,13 @@
   min-width: 0;
 }
 
+// The row's own grip, for `handle: 'custom'`.
+.tb-sortable-list-panel__grip {
+  display: flex;
+  color: var(--xh-text-color-muted);
+  cursor: grab;
+}
+
 .tb-sortable-list-panel__name {
   overflow: hidden;
   white-space: nowrap;
@@ -70,9 +77,9 @@
   font-size: var(--xh-font-size-small);
 }
 
-// Flush with the list's frame, as GroupingChooser's Add level row is.
+// Flush with the list's frame until focused, as GroupingChooser's Add level row is.
 .tb-sortable-list-panel__dim-picker {
-  .xh-select__control {
+  .xh-select__control:not(.xh-select__control--is-focused) {
     background: none;
     box-shadow: none;
   }
