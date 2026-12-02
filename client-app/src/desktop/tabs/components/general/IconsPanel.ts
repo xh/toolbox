@@ -1,8 +1,7 @@
 import {div, filler, placeholder, span} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import {select} from '@xh/hoist/desktop/cmp/input';
-import {textInput} from '@xh/hoist/cmp/input';
+import {select, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import type {IconCatalogEntry} from '@xh/hoist/icon';

@@ -13,13 +13,13 @@ import {
     picker,
     radioCardInput,
     segmentedControl,
-    select,
     slider
 } from '@xh/hoist/desktop/cmp/input';
 import {
     checkbox,
     numberInput,
     radioInput,
+    select,
     switchInput,
     textArea,
     textInput

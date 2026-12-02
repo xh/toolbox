@@ -1,7 +1,7 @@
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {appBar} from '@xh/hoist/desktop/cmp/appbar';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {dashCanvas} from '@xh/hoist/desktop/cmp/dash';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';

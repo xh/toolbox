@@ -1,6 +1,6 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {select} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {dataView} from '@xh/hoist/cmp/dataview';
 import {Icon} from '@xh/hoist/icon';
 import {exampleAction, exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
