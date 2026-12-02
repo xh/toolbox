@@ -21,8 +21,8 @@ import {
     type LocalDateRange
 } from '@xh/hoist/desktop/cmp/daterange';
 import {button} from '@xh/hoist/cmp/button';
-import {dateInput, intentInput, picker, select} from '@xh/hoist/desktop/cmp/input';
-import {switchInput} from '@xh/hoist/cmp/input';
+import {dateInput, intentInput, picker} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';

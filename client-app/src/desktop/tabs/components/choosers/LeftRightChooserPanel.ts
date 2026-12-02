@@ -8,7 +8,7 @@ import {
     leftRightChooserFilter,
     LeftRightChooserModel
 } from '@xh/hoist/desktop/cmp/leftrightchooser';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 // @ts-ignore
 import data from './impl/LeftRightChooserData';
 

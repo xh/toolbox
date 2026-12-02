@@ -1,8 +1,7 @@
 import {hspacer, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, HoistModel, managed, creates} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/desktop/cmp/input';
-import {numberInput} from '@xh/hoist/cmp/input';
+import {numberInput, select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {fmtDateTime} from '@xh/hoist/format';

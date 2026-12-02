@@ -3,9 +3,8 @@ import {box, div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, managed, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {SelectProps} from '@xh/hoist/desktop/cmp/input';
-import {select} from '@xh/hoist/desktop/cmp/input';
-import {switchInput} from '@xh/hoist/cmp/input';
+import type {SelectProps} from '@xh/hoist/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -96,7 +95,7 @@ export const selectPanel = hoistCmp.factory({
                     notes: 'This example.'
                 },
                 {
-                    url: '$HR/desktop/cmp/input/Select.ts',
+                    url: '$HR/cmp/input/Select.ts',
                     notes: 'Hoist Select component.'
                 },
                 {
