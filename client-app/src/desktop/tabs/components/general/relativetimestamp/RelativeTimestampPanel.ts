@@ -3,8 +3,8 @@ import type {RelativeTimestampOptions} from '@xh/hoist/cmp/relativetimestamp';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button, buttonGroup} from '@xh/hoist/cmp/button';
-import {dateInput, select} from '@xh/hoist/desktop/cmp/input';
-import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {DAYS, HOURS, MINUTES, SECONDS} from '@xh/hoist/utils/datetime';
 import {

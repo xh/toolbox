@@ -1,6 +1,6 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {dateInput, select} from '@xh/hoist/desktop/cmp/input';
-import {switchInput, textInput} from '@xh/hoist/cmp/input';
+import {dateInput} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {wrapper, wrapperOption} from '../../../common/Wrapper';
 import {DateFormatsPanelModel} from './DateFormatsPanelModel';

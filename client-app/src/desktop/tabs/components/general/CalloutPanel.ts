@@ -7,14 +7,8 @@ import {markdown} from '@xh/hoist/cmp/markdown';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {
-    iconPicker,
-    intentInput,
-    segmentedControl,
-    select,
-    slider
-} from '@xh/hoist/desktop/cmp/input';
-import {numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
+import {iconPicker, intentInput, segmentedControl, slider} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {numberRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
