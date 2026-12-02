@@ -105,11 +105,12 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     },
     {
         reason:
-            'hoist-react bug: PrefService.pushPendingBuffered (svc/PrefService.ts) discards ' +
-            'the promise of pushPendingAsync, so a failed `xh/setPrefs` becomes an unhandled ' +
-            'rejection. Paired with the setPrefs race above - first run on a fresh database only.',
-        type: 'page-error',
-        text: /^DuplicateKeyException: .*XH_USER_PREFERENCE/,
+            'hoist-core bug: the client side of the setPrefs race above. PrefService pushes ' +
+            'changed prefs in the background, and the exception handler logs the failed push to ' +
+            'the console. A hoist-react build before the fix in xh/hoist-react#5120 leaves it ' +
+            'as an unhandled rejection instead. First run on a fresh database only.',
+        type: ['console-error', 'page-error'],
+        text: /DuplicateKeyException: .*XH_USER_PREFERENCE/,
         intermittent: true
     },
     {
