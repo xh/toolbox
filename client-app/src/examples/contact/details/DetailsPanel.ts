@@ -3,8 +3,7 @@ import {box, div, filler, hspacer, img, p, placeholder} from '@xh/hoist/cmp/layo
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select} from '@xh/hoist/desktop/cmp/input';
-import {textArea, textInput} from '@xh/hoist/cmp/input';
+import {select, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon/Icon';

@@ -1,7 +1,6 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {dashCanvas} from '@xh/hoist/desktop/cmp/dash';
-import {select} from '@xh/hoist/desktop/cmp/input';
-import {switchInput, textInput} from '@xh/hoist/cmp/input';
+import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
 import {Icon} from '@xh/hoist/icon';
