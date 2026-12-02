@@ -62,6 +62,7 @@ import {inlineEditingPanel} from './tabs/grids/InlineEditingPanel';
 import {restGridPanel} from './tabs/grids/RestGridPanel';
 import {standardGridPanel} from './tabs/grids/StandardGridPanel';
 import {treeGridPanel} from './tabs/grids/TreeGridPanel';
+import {selectionPanel} from './tabs/grids/SelectionPanel';
 import {treeGridWithCheckboxPanel} from './tabs/grids/TreeGridWithCheckboxPanel';
 import {cubeGridPanel} from './tabs/grids/CubeGridPanel';
 import {zoneGridPanel} from './tabs/grids/ZoneGridPanel';
@@ -287,6 +288,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'standard', path: '/standard'},
                             {name: 'tree', path: '/tree?dims'},
                             {name: 'treeWithCheckBox', path: '/treeWithCheckBox'},
+                            {name: 'selection', path: '/selection'},
                             {name: 'groupedRows', path: '/groupedRows'},
                             {name: 'groupedCols', path: '/groupedCols'},
                             {name: 'rest', path: '/rest'},
@@ -457,6 +459,7 @@ export class AppModel extends BaseAppModel {
                                 title: 'Tree w/CheckBox',
                                 content: treeGridWithCheckboxPanel
                             },
+                            {id: 'selection', content: selectionPanel},
                             {
                                 id: 'groupedCols',
                                 title: 'Grouped Columns',
