@@ -5,12 +5,14 @@
  * @xh/hoist-docs.
  *
  * Source, per library:
- *   1. A sibling checkout (`../../hoist-react`, `../../hoist-core`, `../../hoist-chat-kit`), when
- *      present: docs are read straight from it, so doc edits can be previewed before they are
- *      committed. With `--watch`, the docs are rewritten on every change - reload the viewer to
- *      see them.
+ *   1. A local checkout listed in `xh-checkouts.local.json` at the repo root, the same file the dev
+ *      servers build from: docs are read straight from it, so doc edits can be previewed before
+ *      they are committed. With `--watch`, the docs are rewritten on every change - reload the
+ *      viewer to see them.
  *   2. Otherwise, the docs of the build Toolbox runs: the index inside its installed @xh/hoist and
  *      @xh/hoist-chat-kit, and hoist-core's `docs-index` Maven artifact for `hoistCoreVersion`.
+ *
+ * `pnpm build` sets `XH_CHECKOUTS=off`, so a production build always exports the installed docs.
  *
  * Any other installed package that ships a Hoist Docs index (a `hoistDocs` entry in its
  * package.json) is exported from its installed build too. @xh/package-template does, to show how a
@@ -28,18 +30,16 @@ import {fileURLToPath} from 'node:url';
 
 const clientApp = resolve(dirname(fileURLToPath(import.meta.url)), '..'),
     out = resolve(clientApp, 'public/hoist-docs'),
-    siblings = ['../../hoist-react', '../../hoist-core', '../../hoist-chat-kit']
-        .map(p => resolve(clientApp, p))
-        .filter(dir => existsSync(resolve(dir, 'docs/doc-registry.json'))),
+    checkouts = await docCheckouts(['@xh/hoist', 'io.xh:hoist-core', '@xh/hoist-chat-kit']),
     watch = process.argv.includes('--watch');
 
 // Libraries without a checkout come from the project's installed builds.
 const args = ['export-docs', '--out', out, '--project', resolve(clientApp, '..')];
-if (siblings.length) {
-    siblings.forEach(dir => args.push('--from-checkout', dir));
+if (checkouts.length) {
+    checkouts.forEach(dir => args.push('--from-checkout', dir));
     if (watch) args.push('--watch');
     console.log(
-        `Exporting docs from ${siblings.join(', ')}, and the installed builds of any other library${watch ? ', watching for changes' : ''}`
+        `Exporting docs from ${checkouts.join(', ')}, and the installed builds of any other library${watch ? ', watching for changes' : ''}`
     );
 } else {
     console.log('Exporting the docs of the Hoist builds Toolbox runs');
@@ -53,4 +53,19 @@ if (res.status !== 0) {
     console.warn(
         'WARNING: Hoist docs were not exported - the docs viewers will show them as unavailable.'
     );
+}
+
+// The checkouts of these libraries that hold docs. A checkouts file that cannot be read warns and
+// falls back to the installed builds: the dev server reports the problem itself.
+async function docCheckouts(ids) {
+    try {
+        // The `.js` extension is required: dev-utils has no `exports` map to resolve it from ESM.
+        const {checkoutPath} = await import('@xh/hoist-dev-utils/checkouts.js');
+        return ids
+            .map(id => checkoutPath(id, {start: clientApp}))
+            .filter(dir => dir && existsSync(resolve(dir, 'docs/doc-registry.json')));
+    } catch (e) {
+        console.warn(`WARNING: ${e} Exporting the docs of the installed builds.`);
+        return [];
+    }
 }
