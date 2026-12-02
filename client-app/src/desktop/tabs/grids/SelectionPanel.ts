@@ -10,6 +10,7 @@ import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observableRef} from '@xh/hoist/mobx';
+import {pluralize} from '@xh/hoist/utils/js';
 import {random, sample} from 'lodash';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 import {createPositionsTreeGridModel, loadPositionsAsync} from './helpers/PositionsTreeGrid';
@@ -142,10 +143,10 @@ class SelectionPanelModel extends HoistModel {
 
     get selectionSummary(): string {
         const {selectedRecords, cellSelectionModel} = this.gridModel,
-            ret = [`${selectedRecords.length} selected record(s)`];
+            ret = [`${pluralize('record', selectedRecords.length, true)} selected`];
         if (cellSelectionModel?.isEnabled) {
             const {ranges, activeCell} = cellSelectionModel;
-            ret.push(`${ranges.length} cell range(s)`);
+            ret.push(pluralize('cell range', ranges.length, true));
             if (activeCell) {
                 ret.push(
                     `active cell: ${activeCell.record.data.name} / ${activeCell.column.displayName}`
