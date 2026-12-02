@@ -5,8 +5,7 @@ import {filler} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {zoneMapperButton} from '@xh/hoist/mobile/cmp/button';
-import {select} from '@xh/hoist/mobile/cmp/input';
-import {switchInput} from '@xh/hoist/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {exampleOption, exampleScreen} from '../../cmp/example/ExampleScreen';
 import {ZoneGridPageModel} from './ZoneGridPageModel';
 

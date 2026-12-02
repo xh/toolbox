@@ -4,7 +4,7 @@ import {storeFilterField} from '@xh/hoist/cmp/store';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {demoPanel, demoPlayground, demoSection, fmtDemoConfig, raw} from '../../common/Demo';

@@ -7,8 +7,7 @@ import {chatMessageList, chatSources} from '@xh/hoist-chat-kit/desktop/cmp/chat'
 import {box} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import {select} from '@xh/hoist/desktop/cmp/input';
-import {numberInput, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef, observableRef} from '@xh/hoist/mobx';
 import type {DemoConfigValue} from '../../../common/Demo';
