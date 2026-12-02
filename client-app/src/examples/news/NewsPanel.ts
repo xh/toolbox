@@ -4,7 +4,7 @@ import {storeCountLabel, storeFilterField} from '@xh/hoist/cmp/store';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {dataView} from '@xh/hoist/cmp/dataview';
 import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {fmtCompactDate} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
