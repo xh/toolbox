@@ -10,10 +10,16 @@ import {
     checkboxButton,
     dateInput,
     picker,
-    segmentedControl,
-    select
+    segmentedControl
 } from '@xh/hoist/desktop/cmp/input';
-import {checkbox, numberInput, radioInput, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {
+    checkbox,
+    numberInput,
+    radioInput,
+    select,
+    switchInput,
+    textInput
+} from '@xh/hoist/cmp/input';
 import {usStates} from '../../../core/data/USStates';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 import {ToolbarFormPanelModel} from './ToolbarFormPanelModel';

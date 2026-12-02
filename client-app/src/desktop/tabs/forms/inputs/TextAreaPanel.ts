@@ -151,7 +151,7 @@ export const textAreaPanel = hoistCmp.factory({
                 }),
                 demoRow({
                     label: 'Invalid',
-                    info: 'Bound to a failing FormField rule',
+                    info: 'Bound to a failing FormField rule - type a bit more to pass it',
                     children: form({
                         model: model.formModel,
                         children: formField({
@@ -159,6 +159,8 @@ export const textAreaPanel = hoistCmp.factory({
                             label: null,
                             minimal: true,
                             ...formFieldProps,
+                            // Validate as the user types, so the error clears without a blur.
+                            commitOnChange: true,
                             children: textArea({width: '100%'})
                         })
                     })
@@ -236,7 +238,7 @@ class TextAreaPanelModel extends InputDemoModel {
                 initialValue: '',
                 rules: [required]
             },
-            {name: 'invalidNotes', initialValue: 'Too short', rules: [lengthIs({min: 10})]}
+            {name: 'invalidNotes', initialValue: 'Too short', rules: [lengthIs({min: 15})]}
         ]
     });
 

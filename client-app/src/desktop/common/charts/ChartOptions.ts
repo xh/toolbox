@@ -1,6 +1,6 @@
 import type {ChartModel} from '@xh/hoist/cmp/chart';
 import type {HoistModel} from '@xh/hoist/core';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
 import {wrapperAction, wrapperOption} from '../Wrapper';
