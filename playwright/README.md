@@ -43,9 +43,8 @@ pnpm install:browser
 The suite does not start servers. It needs the client dev server and a Hoist server that accepts
 password login, with the throwaway admin `agent@xh.io` / `localDevOnly`.
 
-- On XH machines: `xh-server start both --agent-login` from the Toolbox root.
-- Elsewhere: start the server with the env vars in "Agent-driven sessions" in
-  `docs/running-locally.md`, then `pnpm start` in `client-app/`.
+- Run `xh-server start --agent-login` from anywhere in the repo, then `xh-server wait`.
+- To start them by hand, see "Agent-driven sessions" in `docs/running-locally.md`.
 
 Pre-flight checks the target before any test runs and names what to start if it is wrong.
 
@@ -121,9 +120,10 @@ shows after the routes visited before it can then pass on the repeat. It does no
 but the run summary and the records file still show it. So read the "repeated checks" list of a
 cold run, and trust a warm run more.
 
-To avoid the rebuilds, start the client with `XH_DEV_LAZY_COMPILATION=false`, for example in a
-gitignored `client-app/.env.local`. The dev server then compiles every dynamic import on start.
-This needs `@xh/hoist-dev-utils` 17 or later.
+To avoid the rebuilds, start the client with `XH_DEV_LAZY_COMPILATION=false`:
+`xh-server start --agent-login --rsbuild-env XH_DEV_LAZY_COMPILATION=false`. A gitignored
+`client-app/.env.local` with that line also works. The dev server then compiles every dynamic
+import on start.
 
 A production build has no dev server, so none of this applies there.
 

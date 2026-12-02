@@ -76,7 +76,7 @@ jobs:
                   failed=1
               elif ! awk -F= -v want="io.xh:hoist-core:$core" '$1 == want {found=1} END {exit !found}' gradle.lockfile; then
                   locked=$(grep '^io.xh:hoist-core:' gradle.lockfile | cut -d= -f1 || true)
-                  echo "::error file=gradle.lockfile::gradle.lockfile locks '${locked:-no hoist-core}', not io.xh:hoist-core:$core. Run ./gradlew dependencies --write-locks -PrunHoistInline=false and commit the result."
+                  echo "::error file=gradle.lockfile::gradle.lockfile locks '${locked:-no hoist-core}', not io.xh:hoist-core:$core. Run XH_CHECKOUTS=off ./gradlew dependencies --write-locks and commit the result."
                   failed=1
               fi
 

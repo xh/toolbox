@@ -16,6 +16,11 @@ toolbox.yml
 .env.local
 .env.*.local
 
+# Local library checkouts the dev servers build against, and the tsconfig `xh-checkouts typecheck`
+# writes for them
+/xh-checkouts.local.json
+/client-app/tsconfig.local.json
+
 # Compiled source
 .gradle/
 build/

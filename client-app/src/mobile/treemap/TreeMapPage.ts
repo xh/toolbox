@@ -1,5 +1,6 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {segmentedControl, select} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
+import {segmentedControl} from '@xh/hoist/mobile/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {splitTreeMap, treeMap} from '@xh/hoist/cmp/treemap';
 import {Icon} from '@xh/hoist/icon';

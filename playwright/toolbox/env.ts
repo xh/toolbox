@@ -20,6 +20,6 @@ export const AUTH = new PasswordLogin({
 
 /** How to start servers the suite can use. Printed when pre-flight fails. */
 export const START_HINT =
-    'Start them with `xh-server start both --agent-login` from the Toolbox root, or see ' +
+    'Start them with `xh-server start --agent-login` from the Toolbox root, or see ' +
     '"Agent-driven sessions" in docs/running-locally.md. Set XH_E2E_BASE_URL (or XH_DEV_PORT) ' +
     'if the client runs elsewhere.';
