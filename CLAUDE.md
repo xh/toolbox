@@ -10,9 +10,9 @@ desktop, mobile, and admin apps plus several standalone example applications (co
 portfolio, news, recalls, filemanager).
 
 Toolbox is also the primary development and testing vehicle for the Hoist framework itself. XH
-developers commonly work with local sibling checkouts of the framework libraries (`../hoist-react`
-and `../hoist-core`), using `pnpm startWithHoist` and `runHoistInline=true` to develop framework
-features inline and test them in Toolbox. Two framework plugins are central to work in this repo:
+developers commonly work with local checkouts of the framework libraries, listed in a gitignored
+`xh-checkouts.local.json`, to develop framework features and test them in Toolbox. Two framework
+plugins are central to work in this repo:
 
 - **`@xh/hoist`** (hoist-react) - the client-side React/MobX framework
 - **`hoist-core`** - the server-side Grails/Spring Boot framework
@@ -204,13 +204,13 @@ set `HOIST_DOCS_INDEX_DIR` to that checkout's `indexes` folder. Tools: `hoist-se
 speaks the 2026-07-28 protocol and the 2025-era handshake older clients use.
 
 The same package backs Toolbox's desktop and mobile docs viewers, in the browser with no server:
-`pnpm run docs` (run by `start`, `startWithHoist` and `build`) writes the docs of hoist-react,
-hoist-core and hoist-chat-kit to `client-app/public/hoist-docs/`, and `DocService` searches them
-with `@xh/hoist-docs/docs` - the search agents get. Write `pnpm run docs`, not `pnpm docs`: pnpm 12
-has a built-in `docs` command that shadows the script. A library with a sibling checkout
-(`../hoist-react`, `../hoist-core`, `../hoist-chat-kit`) is read straight from it, so doc edits can
-be previewed uncommitted; `pnpm docs:watch` rewrites them on every change (reload the viewer to see
-it). The others come from the builds Toolbox installs.
+`pnpm run docs` (run by `start` and `build`) writes the docs of hoist-react, hoist-core and
+hoist-chat-kit to `client-app/public/hoist-docs/`, and `DocService` searches them with
+`@xh/hoist-docs/docs` - the search agents get. Write `pnpm run docs`, not `pnpm docs`: pnpm 12
+has a built-in `docs` command that shadows the script. A library with a checkout in
+`xh-checkouts.local.json` (hoist-react, hoist-core or hoist-chat-kit) is read straight from it, so
+doc edits can be previewed uncommitted. `pnpm docs:watch` rewrites them on every change. Reload the
+viewer to see them. The others come from the builds Toolbox installs, as do all docs in `build`.
 
 `@xh/hoist-chat-kit` is specified as the `next` dist-tag, like `@xh/hoist`. `@xh/hoist-docs` is a
 release range (`^1.0.0`), since its `develop` snapshots carry the next major version. To try
@@ -287,8 +287,8 @@ server only indexes Java source. For navigating into Groovy code, use Grep/Glob 
 Package manager: **pnpm** (version pinned via `packageManager` in `package.json`; `pnpm-lock.yaml`
 is the source of truth). Do not run `npm install` or `yarn install` here. If `pnpm` is not on the
 PATH, install any recent version (see [pnpm.io/installation](https://pnpm.io/installation)). It
-switches to the pinned version automatically. The sibling `../../hoist-react` checkout is also
-pnpm-managed, and `startWithHoist` installs it with pnpm as well.
+switches to the pinned version automatically. `pnpm start` also installs each npm checkout in
+`xh-checkouts.local.json` with its own package manager.
 
 ```bash
 pnpm install              # Install dependencies
@@ -297,11 +297,12 @@ pnpm build                # Production build
 pnpm lint                 # Run ESLint + Stylelint
 pnpm lint:code            # ESLint only
 pnpm lint:styles          # Stylelint only
-pnpm typecheck            # Type check (tsc --noEmit)
+pnpm typecheck            # Type check against the installed @xh/hoist (tsc --noEmit)
+pnpm typecheck:local      # Type check against the local checkouts
 pnpm test                 # Unit tests (Vitest)
 pnpm test:watch           # Unit tests in watch mode
-pnpm startWithHoist       # Dev server using local sibling hoist-react
-pnpm testWithHoist        # Unit tests against local sibling hoist-react
+pnpm startWithIp          # Dev server on the Wi-Fi IP, for on-device testing
+pnpm startSecure          # Dev server over HTTPS on toolbox-local.xh.io
 ```
 
 Linting and type-checking are separate concerns, and neither subsumes the other - run both. ESLint
@@ -316,10 +317,9 @@ silently freezing the snapshot ([pnpm#7002](https://github.com/pnpm/pnpm/issues/
 keeps the `hoist-react-snapshot` trigger in `buildSnapshot.yml` working. See
 [`docs/running-locally.md`](docs/running-locally.md).
 
-When using `pnpm startWithHoist`, you may also want to uncomment the `paths` block in
-`client-app/tsconfig.json` so `tsc`/your IDE type-check against the local hoist-react checkout - see
-the Pre-commit Hooks note above and [`docs/running-locally.md`](docs/running-locally.md). Re-comment
-it before committing.
+`pnpm typecheck:local` type-checks against the npm checkouts in `xh-checkouts.local.json`. It
+writes a gitignored `client-app/tsconfig.local.json` for that. A pass there does not prove the
+code works with the published library, so `pnpm typecheck` stays the gate for commits and CI.
 
 ### Backend (run from project root)
 ```bash
@@ -330,14 +330,41 @@ it before committing.
 
 Packaged builds lock every Gradle configuration in `STRICT` mode (see `build.gradle`). After any
 dependency change, including a `hoistCoreVersion` bump, run
-`./gradlew dependencies --write-locks -PrunHoistInline=false` and commit the changed lockfiles.
-Inline builds (`runHoistInline=true`) skip locking, because the local hoist-core checkout decides
-their dependency graph.
+`XH_CHECKOUTS=off ./gradlew dependencies --write-locks` and commit the changed lockfiles. A build
+with a hoist-core checkout in `xh-checkouts.local.json` skips locking, because the checkout decides
+its dependency graph.
 
 ### Local Development
-Run both simultaneously:
-- Terminal 1: `./gradlew bootRun`
-- Terminal 2: `cd client-app && pnpm start`
+Start, stop and check both servers with `xh-server`, from `@xh/hoist-cli`. Toolbox has it in
+`client-app/node_modules/.bin`. It runs `./gradlew bootRun` and `pnpm start` in the background and
+gives each worktree its own port pair:
+
+```bash
+xh-server status              # this stack; --all lists every stack on the machine
+xh-server start               # both servers; name rsbuild or grails for one
+xh-server restart
+xh-server logs grails -n 80
+xh-server stop
+```
+
+Do not stop or restart a stack you did not start. To run the servers by hand instead, run
+`./gradlew bootRun` and `cd client-app && pnpm start` in two terminals.
+
+**Local checkouts.** To build against a local hoist-react, hoist-core or other library, list it in
+`xh-checkouts.local.json` at the repo root, then restart the servers:
+
+```bash
+xh-checkouts set hoist-react      # default path: the paired worktree, or the sibling checkout
+xh-checkouts set hoist-core ../hoist-core-worktrees/my-feature
+xh-checkouts show
+xh-checkouts remove hoist-react
+```
+
+A path given to `set` is relative to the current folder, so the example above works from the main
+`toolbox` folder. Use an absolute path from a worktree or from `client-app`.
+
+The dev server, `pnpm test`, `pnpm typecheck:local`, `pnpm run docs` and `settings.gradle` all read
+the file. Production builds ignore it. `XH_CHECKOUTS=off` ignores it for one run.
 
 For the full local-run guide - local Hoist checkouts, multiple instances, on-device mobile testing
 over a network IP, HTTPS, and troubleshooting (including the server timezone check) - see
@@ -346,10 +373,10 @@ over a network IP, HTTPS, and troubleshooting (including the server timezone che
 When you drive Toolbox in a browser, the developer's normal setup is the default - they may already
 be logged in, or want their own state or the OAuth flow in play. If you need to log in yourself and
 have no session to use, you can run the server on a throwaway H2 database with a temporary admin
-login. Check with the developer first if it is not clear which they want. Never enter a
-developer's own credentials. A throwaway server always uses the fixed login `agent@xh.io` /
-`localDevOnly`, never a generated password, so anyone who finds its login prompt can sign in. See
-[Agent-driven sessions](docs/running-locally.md#agent-driven-sessions-with-a-throwaway-database).
+login: `xh-server start --agent-login`, which reads the login from `xh-server.json`. Check with the
+developer first if it is not clear which they want. Never enter a developer's own credentials. A
+throwaway server always uses the fixed login `agent@xh.io` / `localDevOnly`, never a generated
+password, so anyone who finds its login prompt can sign in. See [Agent-driven sessions](docs/running-locally.md#agent-driven-sessions-with-a-throwaway-database).
 
 ### App URLs during Local Development
 
@@ -388,7 +415,7 @@ Read the "Unit Tests in an App" section of hoist-react's `docs/unit-testing.md` 
 specs. The MCP doc id is `docs/unit-testing.md`.
 
 ### Pre-commit Hooks
-Husky runs automatically on commit: `lint-staged` (prettier + eslint on staged files) and conditionally the TypeScript compiler (`pnpm typecheck`) if TS/JS/package files are staged. Note that `tsc` type-checks against the installed `@xh/hoist` in `node_modules`, not a local sibling checkout, unless the `paths` block in `client-app/tsconfig.json` is uncommented for inline hoist-react work (see [`docs/running-locally.md`](docs/running-locally.md)).
+Husky runs automatically on commit: `lint-staged` (prettier + eslint on staged files) and conditionally the TypeScript compiler (`pnpm typecheck`) if TS/JS/package files are staged. Note that `tsc` type-checks against the installed `@xh/hoist` in `node_modules`, never a local checkout. Use `pnpm typecheck:local` to check against the checkouts.
 
 ## Code Style
 
@@ -646,7 +673,8 @@ backticked and separated by ` → `:
 
 ## Related Repositories
 
-XH / Hoist framework developers can optionally check out the framework libraries as sibling
-directories for inline development of the libraries. This is not required for app development.
-- **`../hoist-core`** - Groovy/Java backend framework. Enable per-run with `./gradlew bootRun -PrunHoistInline=true` (no tracked-file edit), or persistently via `runHoistInline=true` in `gradle.properties`.
-- **`../hoist-react`** - React frontend library. Enable with `pnpm startWithHoist` from `client-app/`. To also type-check against the local checkout, uncomment the `paths` block in `client-app/tsconfig.json` (re-comment before committing).
+XH / Hoist framework developers can optionally check out the framework libraries beside Toolbox
+and build against them. This is not required for app development. Enable each one with
+`xh-checkouts set`, as described under Local Development above.
+- **`../hoist-core`** - Groovy/Java backend framework. `xh-checkouts set hoist-core`.
+- **`../hoist-react`** - React frontend library. `xh-checkouts set hoist-react`.

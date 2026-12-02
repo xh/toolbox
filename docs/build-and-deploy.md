@@ -92,8 +92,8 @@ each new hoist-core snapshot. The lockfile also pins every transitive dependency
 `strictly` constraint. If a new snapshot bumps a transitive dependency, the build still passes, but
 it quietly keeps the older locked version. For example, the 45.0 snapshot moved json-path to 3.0.0
 while Toolbox builds kept 2.10.0. If the snapshot adds or removes a dependency, the build fails. In
-both cases, run `./gradlew dependencies --write-locks -PrunHoistInline=false` and commit the
-result.
+both cases, run `XH_CHECKOUTS=off ./gradlew dependencies --write-locks` and commit the result.
+`XH_CHECKOUTS=off` makes sure the locks come from the published hoist-core, not a local checkout.
 
 ### Image retention
 

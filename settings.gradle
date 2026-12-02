@@ -1,13 +1,12 @@
-import static java.lang.Boolean.parseBoolean
-
 rootProject.name = 'toolbox'
 
-// Composite build setup for compiling hoist-core locally. Set XH_HOIST_CORE_PATH (absolute path)
-// to use a checkout other than ../hoist-core, e.g. a git worktree.
-if (parseBoolean(runHoistInline)) {
-    def hoistCorePath = System.getenv('XH_HOIST_CORE_PATH') ?: '../hoist-core'
-    println "${xhAppName}: running with Hoist Core INLINE from ${hoistCorePath}...."
-    includeBuild hoistCorePath
-} else {
-    println "${xhAppName}: running with Hoist Core PACKAGED at v${hoistCoreVersion}...."
+// Build against the local checkouts in xh-checkouts.local.json.
+def checkouts = file('xh-checkouts.local.json')
+if (checkouts.exists() && !'off'.equalsIgnoreCase(System.getenv('XH_CHECKOUTS'))) {
+    new groovy.json.JsonSlurper().parse(checkouts).each { id, path ->
+        if (id.contains(':')) {
+            includeBuild(file(path))
+            gradle.ext.xhCheckouts = true
+        }
+    }
 }
