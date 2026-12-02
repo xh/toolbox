@@ -31,8 +31,11 @@ export function createPositionsTreeGridModel(config: Partial<GridConfig> = {}): 
         sortBy: 'pnl|desc|abs',
         emptyText: 'No positions.',
         levelLabels: ['Fund', 'Sector', 'Trader'],
+        // A text column alongside the numbers, derived from the sign of the market value.
+        store: {processRawData: it => ({...it, side: it.mktVal < 0 ? 'Short' : 'Long'})},
         columns: [
             {...nameCol, isTreeColumn: true},
+            {field: 'side', headerName: 'Side', width: 80},
             mktValCol,
             pnlCol,
             dayPnlCol,
