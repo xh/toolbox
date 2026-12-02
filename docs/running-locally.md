@@ -118,6 +118,10 @@ Without a path, `set` picks the default checkout. In a worktree at `toolbox-work
 is `hoist-react-worktrees/<name>` if it exists. Otherwise it is the sibling `hoist-react` of the
 main `toolbox` checkout. The same applies to hoist-core.
 
+A path you give to `set` is relative to the folder you run it from, so the `../hoist-chat-kit`
+example works from the main `toolbox` folder. An absolute path works from anywhere. `set` writes
+the path to the file relative to the file.
+
 Then start or restart the servers with `xh-server restart`, or with `pnpm start` and
 `./gradlew bootRun`. A running server keeps the checkouts it started with.
 

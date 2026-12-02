@@ -360,6 +360,9 @@ xh-checkouts show
 xh-checkouts remove hoist-react
 ```
 
+A path given to `set` is relative to the current folder, so the example above works from the main
+`toolbox` folder. Use an absolute path from a worktree or from `client-app`.
+
 The dev server, `pnpm test`, `pnpm typecheck:local`, `pnpm run docs` and `settings.gradle` all read
 the file. Production builds ignore it. `XH_CHECKOUTS=off` ignores it for one run.
 
