@@ -1,8 +1,7 @@
 import {div, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {select} from '@xh/hoist/mobile/cmp/input';
-import {switchInput} from '@xh/hoist/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import type {ReactElement, ReactNode} from 'react';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
@@ -33,15 +32,15 @@ export const selectPage = hoistCmp.factory({
             links: [
                 {url: '$TB/client-app/src/mobile/select/SelectPage.ts', notes: 'This example.'},
                 {
-                    url: '$HR/mobile/cmp/input/Select.ts',
+                    url: '$HR/cmp/input/Select.ts',
                     text: 'Select source',
-                    notes: 'Mobile Select component and its props.'
+                    notes: 'Hoist Select component and its props.'
                 }
             ],
             children: panel({
                 scrollable: true,
                 className: 'tb-page tb-select-page',
-                children: [basicCard(), filterCard(), asyncCard(), creatableCard()]
+                children: [basicCard(), filterCard(), multiCard(), asyncCard(), creatableCard()]
             })
         });
     }
@@ -73,6 +72,38 @@ const filterCard = hoistCmp.factory<SelectPageModel>(({model}) =>
                 enableFilter: true,
                 placeholder: 'Select a state...',
                 options: model.stateOptions
+            })
+        })
+    ])
+);
+
+const multiCard = hoistCmp.factory<SelectPageModel>(({model}) =>
+    card('Multi-select', [
+        demoRow({
+            label: 'enableMulti, enableClear',
+            info: 'Pick several states, or clear them all at once',
+            control: select({
+                model,
+                bind: 'states',
+                disabled: model.disabled,
+                enableMulti: true,
+                enableClear: true,
+                emptyValue: [],
+                placeholder: 'Select states...',
+                options: model.stateOptions
+            })
+        }),
+        demoRow({
+            label: 'leftIcon, enableClear',
+            info: 'An icon inside the control, with a button to clear the value',
+            control: select({
+                model,
+                bind: 'city',
+                disabled: model.disabled,
+                enableClear: true,
+                leftIcon: Icon.globe(),
+                placeholder: 'Select a city...',
+                options: model.regionOptions
             })
         })
     ])
