@@ -18,7 +18,7 @@ backend during development).
 
 The simplest way to run both is `xh-server`, from `@xh/hoist-cli`. Toolbox has it in
 `client-app/node_modules/.bin` through hoist-dev-utils. Install it globally with
-`npm install -g @xh/hoist-cli` to put it on your `PATH`. It needs Node 22.18 or later.
+`npm install -g @xh/hoist-cli` to put it on your `PATH`.
 
 ```
 xh-server start      # start both servers in the background
