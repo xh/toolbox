@@ -5,7 +5,7 @@ import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
 import {dialog} from '@xh/hoist/desktop/cmp/dialog';
-import {numberInput, select} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
@@ -151,8 +151,7 @@ const tbar = hoistCmp.factory<GridTestBenchmarkModel>(({model}) =>
         select({
             bind: 'scenario',
             options: model.scenarioOptions,
-            enableFilter: false,
-            width: 200
+            enableFilter: false
         }),
         tooltip({
             content: 'Iterations per run - results are reported as a min/median/max spread.',

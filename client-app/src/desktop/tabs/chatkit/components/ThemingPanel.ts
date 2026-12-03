@@ -3,7 +3,7 @@ import {chatPanel} from '@xh/hoist-chat-kit/desktop/cmp/chat';
 import {ScriptedChatTransport, scriptedDelay, textEvents} from '@xh/hoist-chat-kit/transport';
 import {code, div, table, tbody, td, th, thead, tr} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {numberInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, switchInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, computed} from '@xh/hoist/mobx';
 import classNames from 'classnames';
@@ -365,7 +365,7 @@ const VARIABLES: Array<[group: string, name: string, def: string]> = [
     ],
     ['Composer', '--xh-chat-composer-bg', '--xh-input-bg'],
     ['Composer', '--xh-chat-composer-border-color', '--xh-border-color'],
-    ['Composer', '--xh-chat-composer-focus-border-color', '--xh-form-field-focused-border-color'],
+    ['Composer', '--xh-chat-composer-focus-border-color', '--xh-input-focused-border-color'],
     ['Composer', '--xh-chat-composer-pill-height', '24px'],
     ['Motion', '--xh-chat-motion-enter, -rise, -stagger', '360ms, 8px, 60ms, for the settle'],
     ['Motion', '--xh-chat-motion-grow', '160ms, for composer growth. 0ms turns it off']

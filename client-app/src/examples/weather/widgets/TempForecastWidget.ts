@@ -79,7 +79,7 @@ class TempForecastModel extends HoistModel {
                 name: 'Temperature',
                 type: 'spline',
                 data: tempData,
-                color: '#7cb5ec',
+                color: 'var(--xh-chart-color-1)',
                 lineWidth: 2,
                 marker: {enabled: false}
             },
@@ -87,7 +87,7 @@ class TempForecastModel extends HoistModel {
                 name: 'Feels Like',
                 type: 'spline',
                 data: feelsLikeData,
-                color: '#f45b5b',
+                color: 'var(--xh-chart-color-2)',
                 lineWidth: 2,
                 dashStyle: 'ShortDash',
                 marker: {enabled: false}

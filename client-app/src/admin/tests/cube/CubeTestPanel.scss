@@ -1,10 +1,4 @@
-body {
-  --tb-editable-cell-bg: rgba(255, 253, 231, 0.5);
-
-  &.xh-dark {
-    --tb-editable-cell-bg: rgba(255, 217, 48, 0.05);
-  }
-}
+@use '../../../core/EditableCell';
 
 .tb-cube-test-panel {
   .xh-cell--editable {
@@ -32,10 +26,10 @@ body {
       background-color: var(--xh-bg);
       border-bottom: 1px solid var(--xh-border-color);
       color: var(--xh-text-color-muted);
-      font-weight: 600;
-      letter-spacing: 0.5px;
+      font-weight: var(--xh-caps-font-weight);
+      letter-spacing: var(--xh-caps-letter-spacing);
       padding: 6px 0 2px;
-      text-transform: uppercase;
+      text-transform: var(--xh-caps-text-transform);
     }
   }
 
@@ -78,7 +72,7 @@ body {
     }
 
     &__type {
-      color: var(--xh-intent-primary);
+      color: var(--xh-intent-primary-text-color);
     }
 
     &__elapsed {

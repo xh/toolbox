@@ -1,4 +1,4 @@
-import {code, div, hframe, span, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {code, div, hframe, separator, span, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
@@ -120,15 +120,9 @@ const infoRail = hoistCmp.factory<InfoRailProps>({
                         children: markdown({content: intro, lineBreaks: false}),
                         omit: !hasIntro
                     }),
-                    div({
-                        className: 'tbox-wrapper__divider',
-                        omit: !(hasIntro && hasOptions)
-                    }),
+                    separator({omit: !(hasIntro && hasOptions)}),
                     optionsSection({options}),
-                    div({
-                        className: 'tbox-wrapper__divider',
-                        omit: !((hasIntro || hasOptions) && hasLinks)
-                    }),
+                    separator({omit: !((hasIntro || hasOptions) && hasLinks)}),
                     resources({links})
                 ]
             })
@@ -149,7 +143,7 @@ const optionsSection = hoistCmp.factory<OptionsSectionProps>({
         return div({
             className: 'tbox-wrapper__options',
             children: [
-                div({className: 'tbox-wrapper__options-label', children: 'Options'}),
+                div({className: 'tbox-wrapper__options-label xh-caps', children: 'Options'}),
                 div({className: 'tbox-wrapper__options-body', children: options})
             ]
         });
@@ -366,7 +360,7 @@ const resources = hoistCmp.factory<ResourcesProps>({
         return div({
             className: 'tbox-wrapper__resources',
             children: [
-                div({className: 'tbox-wrapper__resources-label', children: 'Resources'}),
+                div({className: 'tbox-wrapper__resources-label xh-caps', children: 'Resources'}),
                 ...sortedLinks.map(link =>
                     div({
                         className: 'tbox-wrapper__resource',

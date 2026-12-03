@@ -1,4 +1,4 @@
-import type {ChatToolCallPart, ChatToolSpec} from '@xh/hoist-chat-kit/core';
+import type {ChatPartRenderContext, ChatToolCallPart, ChatToolSpec} from '@xh/hoist-chat-kit/core';
 import {chatSpinner} from '@xh/hoist-chat-kit/desktop/cmp/chat';
 import {
     ScriptedChatTransport,
@@ -12,7 +12,7 @@ import {div, li, span, ul} from '@xh/hoist/cmp/layout';
 import {hoistCmp} from '@xh/hoist/core';
 import type {HoistProps} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {isArray} from 'lodash';
+import {find, findLast, isArray} from 'lodash';
 import type {ReactNode} from 'react';
 import type {ChatDemoSpec} from '../common/ChatDemo';
 import {chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
@@ -138,7 +138,7 @@ const TOOLS: ChatToolSpec[] = [
         name: 'update_plan',
         displayName: 'Update plan',
         display: 'inline',
-        renderer: part => planChecklist({part})
+        renderer: (part, context) => planChecklist({part, context})
     },
     {name: 'run_sql', displayName: 'Load desk limits', display: 'timeline'},
     {name: 'query_exposure', displayName: 'Query exposure', display: 'timeline'},
@@ -155,19 +155,25 @@ interface PlanItem {
 
 interface PlanChecklistProps extends HoistProps {
     part: ChatToolCallPart;
+    context: ChatPartRenderContext;
 }
 
-/** The plan in a call to `update_plan`: each step with its status, and how far the agent is. */
+/**
+ * The plan in a call to `update_plan`: each step with its status, and how far the agent is. Each
+ * call holds a snapshot of the plan, so the active step spins only in the latest call of a reply
+ * that is still running. An earlier call, or a reply that has ended, shows it as a static marker.
+ */
 const planChecklist = hoistCmp.factory<PlanChecklistProps>({
     displayName: 'PlanChecklist',
     className: 'tb-plan-checklist',
 
-    render({className, part}) {
+    render({className, part, context}) {
         const items = (part.input as {items?: PlanItem[]})?.items;
         if (!isArray(items)) return null;
 
         const activeIdx = items.findIndex(it => it.status === 'active'),
-            position = activeIdx >= 0 ? activeIdx + 1 : items.filter(isDone).length;
+            position = activeIdx >= 0 ? activeIdx + 1 : items.filter(isDone).length,
+            live = isLivePlan(part, context);
         return div({
             className,
             children: [
@@ -184,7 +190,10 @@ const planChecklist = hoistCmp.factory<PlanChecklistProps>({
                             children: [
                                 span({
                                     className: 'tb-plan-checklist__icon',
-                                    children: STATUS_ICONS[it.status]?.() ?? Icon.circle()
+                                    children:
+                                        it.status === 'active' && !live
+                                            ? Icon.arrowRight()
+                                            : (STATUS_ICONS[it.status]?.() ?? Icon.circle())
                                 }),
                                 span(it.title)
                             ]
@@ -202,6 +211,18 @@ const STATUS_ICONS: Record<PlanStatus, () => ReactNode> = {
     pending: () => Icon.circle(),
     skipped: () => Icon.slashedCircle()
 };
+
+/** True if the part is the reply's latest call to `update_plan` and the reply is still running. */
+function isLivePlan(part: ChatToolCallPart, context: ChatPartRenderContext): boolean {
+    const message = find(context.host?.messages, {id: context.messageId});
+    if (!message || !['pending', 'streaming'].includes(message.status)) return false;
+
+    const latest = findLast(
+        message.parts,
+        it => it.type === 'toolCall' && it.toolName === 'update_plan'
+    );
+    return latest?.id === part.id;
+}
 
 function isDone(item: PlanItem): boolean {
     return item.status === 'done';

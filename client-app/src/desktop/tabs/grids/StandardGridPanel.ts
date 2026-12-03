@@ -4,7 +4,7 @@ import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {SampleGridModel} from '../../common/grid/SampleGridModel';
-import {gridDisplayActions, gridDisplayOptions} from '../../common/grid/options/GridDisplayOptions';
+import {gridDisplayOptions} from '../../common/grid/options/GridDisplayOptions';
 import {sampleGrid} from '../../common/grid/SampleGrid';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 
@@ -82,7 +82,6 @@ export const standardGridPanel = hoistCmp.factory({
                     control: segmentedControl({
                         model,
                         bind: 'cellFormatting',
-                        compact: true,
                         options: [
                             {value: 'textRenderer', label: 'Text Renderer'},
                             {value: 'renderer', label: 'Renderer'}
@@ -94,8 +93,7 @@ export const standardGridPanel = hoistCmp.factory({
                         code('renderer'),
                         ' mounts a React component per cell. The output should look identical.'
                     )
-                }),
-                ...gridDisplayActions(gridModel)
+                })
             ],
             children: panel({
                 className: 'tb-grid-wrapper-panel',

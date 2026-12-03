@@ -3,7 +3,8 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {DateInputProps} from '@xh/hoist/desktop/cmp/input';
-import {dateInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {dateInput, iconPicker} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -29,7 +30,8 @@ export const dateInputPanel = hoistCmp.factory({
     model: creates(() => DateInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, formFieldProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, formFieldProps} =
+            model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -71,7 +73,7 @@ export const dateInputPanel = hoistCmp.factory({
                 wrapperOption({
                     label: 'Left icon',
                     propName: 'DateInputProps.leftIcon',
-                    control: switchInput({bind: 'pgLeftIcon'})
+                    control: iconPicker({bind: 'pgLeftIcon', valueField: 'name', width: 120})
                 }),
                 wrapperOption({
                     label: 'Time precision',
@@ -94,7 +96,7 @@ export const dateInputPanel = hoistCmp.factory({
                 config: fmtDemoConfig<DateInputProps>('dateInput', {
                     bind: 'value',
                     enableClear: model.pgEnableClear || undefined,
-                    leftIcon: model.pgLeftIcon ? raw('Icon.calendar()') : undefined,
+                    leftIcon: model.pgLeftIcon ? raw(`Icon.${model.pgLeftIcon}()`) : undefined,
                     timePrecision:
                         model.pgTimePrecision === 'none' ? undefined : model.pgTimePrecision,
                     showActionsBar: model.pgActionsBar || undefined,
@@ -105,7 +107,7 @@ export const dateInputPanel = hoistCmp.factory({
                     bind: 'playground',
                     ...ambientProps,
                     enableClear: model.pgEnableClear,
-                    leftIcon: model.pgLeftIcon ? Icon.calendar() : null,
+                    leftIcon: model.pgLeftIcon ? Icon.get(model.pgLeftIcon) : null,
                     timePrecision: model.pgTimePrecision === 'none' ? null : model.pgTimePrecision,
                     showActionsBar: model.pgActionsBar
                 })
@@ -120,8 +122,7 @@ export const dateInputPanel = hoistCmp.factory({
                         minDate: moment().subtract(5, 'weeks').toDate(),
                         maxDate: moment().add(2, 'weeks').toDate(),
                         enableClear: true,
-                        placeholder: 'YYYY-MM-DD',
-                        width: '100%'
+                        placeholder: 'YYYY-MM-DD'
                     })
                 }),
                 demoRow({
@@ -130,8 +131,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'localDate',
                         ...ambientProps,
-                        valueType: 'localDate',
-                        width: '100%'
+                        valueType: 'localDate'
                     })
                 }),
                 demoRow({
@@ -140,8 +140,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'dateTime',
                         ...ambientProps,
-                        timePrecision: 'second',
-                        width: '100%'
+                        timePrecision: 'second'
                     })
                 }),
                 demoRow({
@@ -150,8 +149,22 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'customFormat',
                         ...ambientProps,
-                        formatString: 'MM/DD/YYYY',
-                        width: '100%'
+                        formatString: 'MM/DD/YYYY'
+                    })
+                }),
+                demoRow({
+                    label: '12-hour time',
+                    info: [
+                        "formatString: 'YYYY-MM-DD h:mm a' - shows and parses 12-hour time. The",
+                        "calendar's time stays 24-hour. width: '14em', as the natural width fits",
+                        'only the default format.'
+                    ].join(' '),
+                    children: dateInput({
+                        bind: 'twelveHour',
+                        ...ambientProps,
+                        timePrecision: 'minute',
+                        formatString: 'YYYY-MM-DD h:mm a',
+                        width: '14em'
                     })
                 }),
                 demoRow({
@@ -160,8 +173,7 @@ export const dateInputPanel = hoistCmp.factory({
                     children: dateInput({
                         bind: 'disabledDate',
                         ...ambientProps,
-                        disabled: true,
-                        width: '100%'
+                        disabled: true
                     })
                 }),
                 demoRow({
@@ -180,15 +192,14 @@ export const dateInputPanel = hoistCmp.factory({
                 })
             ],
             toolbarItems: () => [
-                dateInput({bind: 'tbarDate', ...ambientProps, width: 130}),
+                dateInput({bind: 'tbarDate', ...rowAmbientProps, width: 130}),
                 toolbarSep(),
                 dateInput({
                     bind: 'tbarLocalDate',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     valueType: 'localDate',
-                    leftIcon: Icon.calendar(),
-                    enableClear: true,
-                    width: 160
+                    leftIcon: Icon.history(),
+                    enableClear: true
                 })
             ],
             form: demoGrid({
@@ -201,7 +212,7 @@ export const dateInputPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'startDate',
                                 ...formFieldProps,
-                                children: dateInput({valueType: 'localDate'})
+                                children: dateInput({...formInputProps, valueType: 'localDate'})
                             })
                         })
                     }),
@@ -213,7 +224,7 @@ export const dateInputPanel = hoistCmp.factory({
                                 field: 'endDate',
                                 inline: true,
                                 ...formFieldProps,
-                                children: dateInput()
+                                children: dateInput(formInputProps)
                             })
                         })
                     })
@@ -229,6 +240,7 @@ const SEEDS = {
     localDate: LocalDate.today(),
     dateTime: moment().startOf('hour').toDate(),
     customFormat: new Date(),
+    twelveHour: moment().hour(12).minute(59).startOf('minute').toDate(),
     disabledDate: new Date(),
     tbarDate: null,
     tbarLocalDate: null
@@ -237,7 +249,8 @@ const SEEDS = {
 class DateInputPanelModel extends InputDemoModel {
     // Playground props
     @bindable accessor pgEnableClear = true;
-    @bindable accessor pgLeftIcon = false;
+    /** `Icon` name for the left icon - rendered with `Icon.get()`, shown as a call in the snippet. */
+    @bindable accessor pgLeftIcon: string = null;
     @bindable accessor pgTimePrecision: 'none' | 'minute' | 'second' = 'none';
     @bindable accessor pgActionsBar = false;
 
@@ -247,6 +260,7 @@ class DateInputPanelModel extends InputDemoModel {
     @bindableRef accessor localDate: LocalDate = SEEDS.localDate;
     @bindableRef accessor dateTime: Date = SEEDS.dateTime;
     @bindableRef accessor customFormat: Date = SEEDS.customFormat;
+    @bindableRef accessor twelveHour: Date = SEEDS.twelveHour;
     @bindableRef accessor disabledDate: Date = SEEDS.disabledDate;
     @bindableRef accessor tbarDate: Date = SEEDS.tbarDate;
     @bindableRef accessor tbarLocalDate: LocalDate = SEEDS.tbarLocalDate;
@@ -270,7 +284,7 @@ class DateInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: true});
+        super({supportsSize: true, commitOnChangeDefault: true});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

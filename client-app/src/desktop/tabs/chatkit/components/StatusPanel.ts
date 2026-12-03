@@ -23,7 +23,7 @@ import {
 import {code, div, hbox, span, vframe} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {numberInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable} from '@xh/hoist/mobx';
 import {

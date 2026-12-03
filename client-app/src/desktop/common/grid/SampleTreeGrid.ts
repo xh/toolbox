@@ -7,6 +7,7 @@ import {gridFindField} from '@xh/hoist/desktop/cmp/grid/find/GridFindField';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
+import {Icon} from '@xh/hoist/icon';
 import {SampleTreeGridModel} from './SampleTreeGridModel';
 
 export const [SampleTreeGrid, sampleTreeGrid] = hoistCmp.withFactory({
@@ -18,7 +19,7 @@ export const [SampleTreeGrid, sampleTreeGrid] = hoistCmp.withFactory({
             tbar: [
                 refreshButton({target: model}),
                 toolbarSep(),
-                groupingChooser(),
+                groupingChooser({icon: Icon.stack()}),
                 expandToLevelButton(),
                 filler(),
                 gridCountLabel({includeChildren: true}),

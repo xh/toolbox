@@ -3,7 +3,8 @@ import {wrapper, wrapperOption} from '../../../common/Wrapper';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {vframe, div} from '@xh/hoist/cmp/layout';
-import {segmentedControl, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {button} from '@xh/hoist/cmp/button';
 import {ExceptionHandlerModel} from './ExceptionHandlerModel';
 import {capitalize} from 'lodash';
@@ -97,7 +98,6 @@ export const exceptionHandlerPanel = hoistCmp.factory({
                     control: segmentedControl({
                         model,
                         bind: 'alertType',
-                        compact: true,
                         disabled: !model.showAlert,
                         options: [
                             {value: 'dialog', label: 'Dialog'},

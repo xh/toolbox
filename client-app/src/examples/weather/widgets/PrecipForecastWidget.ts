@@ -104,7 +104,7 @@ class PrecipForecastModel extends HoistModel {
                     type: 'column',
                     data: probData,
                     yAxis: 0,
-                    color: 'rgba(135, 175, 220, 0.6)',
+                    color: 'rgb(from var(--xh-chart-color-1) r g b / 0.6)',
                     borderWidth: 0,
                     tooltip: {valueSuffix: '%'}
                 },
@@ -113,7 +113,7 @@ class PrecipForecastModel extends HoistModel {
                     type: 'column',
                     data: volumeData,
                     yAxis: 1,
-                    color: '#2171b5',
+                    color: 'var(--xh-chart-color-1)',
                     borderWidth: 0,
                     tooltip: {valueSuffix: ' mm'}
                 }

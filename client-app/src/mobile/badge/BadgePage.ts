@@ -2,7 +2,7 @@ import {badge} from '@xh/hoist/cmp/badge';
 import {div, hbox, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {switchInput} from '@xh/hoist/mobile/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {bindable} from '@xh/hoist/mobx';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';

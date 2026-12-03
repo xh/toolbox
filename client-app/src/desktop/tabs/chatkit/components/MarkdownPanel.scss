@@ -19,9 +19,8 @@
     }
   }
 
-  &__source textarea {
+  &__source .xh-text-area__input {
     font-family: var(--xh-font-family-mono);
-    font-size: var(--xh-font-size-small);
   }
 
   // The page's own table override.

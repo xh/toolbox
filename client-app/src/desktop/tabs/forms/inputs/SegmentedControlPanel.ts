@@ -5,7 +5,8 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {SegmentedControlProps} from '@xh/hoist/desktop/cmp/input';
-import {intentInput, segmentedControl, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -42,7 +43,7 @@ export const segmentedControlPanel = hoistCmp.factory({
     model: creates(() => SegmentedControlPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -184,19 +185,17 @@ export const segmentedControlPanel = hoistCmp.factory({
                     })
                 })
             ],
-            toolbarItems: compact => [
+            toolbarItems: () => [
                 segmentedControl({
                     bind: 'tbarSegment',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     fill: false,
                     options: SC_OPTIONS
                 }),
                 toolbarSep(),
                 segmentedControl({
                     bind: 'tbarLevel',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     fill: false,
                     options: ['Low', 'Medium', 'High']
                 })
@@ -278,7 +277,7 @@ class SegmentedControlPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({supportsCompact: true, commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing 'level' rule on load - FormField displays messages only after
         // validation runs.
         this.formModel.validateAsync();

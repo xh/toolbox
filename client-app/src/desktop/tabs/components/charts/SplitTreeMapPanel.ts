@@ -5,7 +5,7 @@ import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {grid} from '@xh/hoist/cmp/grid';
 import {splitTreeMap} from '@xh/hoist/cmp/treemap';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {treeMapDisplayOptions} from '../../../common/charts/TreeMapOptions';
 import {wrapper, wrapperOption} from '../../../common/Wrapper';
@@ -78,4 +78,4 @@ export const splitTreeMapPanel = hoistCmp.factory({
     }
 });
 
-const tbar = hoistCmp.factory<SplitTreeMapPanelModel>(() => toolbar(groupingChooser({width: 200})));
+const tbar = hoistCmp.factory<SplitTreeMapPanelModel>(() => toolbar(groupingChooser()));

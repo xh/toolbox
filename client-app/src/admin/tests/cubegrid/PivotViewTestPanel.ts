@@ -2,7 +2,7 @@ import {grid} from '@xh/hoist/cmp/grid';
 import {filler, span, vframe} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {numberInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -54,7 +54,9 @@ const checkTbar = hoistCmp.factory<PivotViewTestModel>(({model}) =>
                 ? `${model.failureCount} of ${model.checkCount} checks FAILED`
                 : `All ${model.checkCount} checks passed`,
             style: {
-                color: model.failureCount ? 'var(--xh-intent-danger)' : 'var(--xh-intent-success)',
+                color: model.failureCount
+                    ? 'var(--xh-intent-danger-text-color)'
+                    : 'var(--xh-intent-success-text-color)',
                 fontWeight: 600
             }
         })

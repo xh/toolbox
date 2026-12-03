@@ -1,8 +1,8 @@
 # Build Snapshot - Builds snapshot Docker images on every push to develop.
 #
 # Builds both nginx (React frontend) and tomcat (Grails backend) images and pushes them
-# to ECR with snapshot tags. Also triggered when hoist-core or hoist-react publish new
-# snapshots (via repository_dispatch). For numbered releases, see Build Release.
+# to ECR with snapshot tags. Also triggered when hoist-core, hoist-react or hoist-chat-kit publish
+# new snapshots (via repository_dispatch). For numbered releases, see Build Release.
 
 name: Build Snapshot
 
@@ -10,7 +10,7 @@ on:
     push:
         branches: [ "develop" ]
     repository_dispatch:
-        types: [ hoist-core-snapshot, hoist-react-snapshot ]
+        types: [ hoist-core-snapshot, hoist-react-snapshot, hoist-chat-kit-snapshot ]
     workflow_dispatch:
 
 # Debounce builds by branch. Newer runs from a branch will cancel the current run and start over.

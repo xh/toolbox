@@ -1,7 +1,8 @@
-import {filler, hframe, placeholder, span} from '@xh/hoist/cmp/layout';
+import {filler, hbox, hframe, placeholder, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button, menuButton} from '@xh/hoist/cmp/button';
-import {segmentedControl, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon, xhLogo} from '@xh/hoist/icon';
@@ -69,10 +70,12 @@ const topBar = hoistCmp.factory<ToolbarPanelModel>(({model}) =>
                 text: 'Edit',
                 intent: 'primary'
             }),
+            toolbarSep(),
             // `{heading}` entries break a longer menu into labelled sections.
             menuButton({
-                icon: Icon.chevronDown(),
-                text: 'Menu Button',
+                icon: Icon.gridPanel(),
+                text: 'Views',
+                rightIcon: Icon.chevronDown(),
                 menuItems: [
                     {heading: 'Current View'},
                     {icon: Icon.edit(), text: 'Rename'},
@@ -83,29 +86,40 @@ const topBar = hoistCmp.factory<ToolbarPanelModel>(({model}) =>
                 ]
             }),
             filler(),
-            switchInput({
-                bind: 'enableTerminate',
-                label: 'Danger mode'
+            // On a narrow screen items move into the overflow menu from the end.
+            button({
+                icon: Icon.refresh(),
+                text: 'Refresh'
             }),
             button({
-                icon: Icon.skull(),
-                text: 'Terminate',
-                intent: 'danger',
-                disabled: !model.enableTerminate,
-                onClick: () =>
-                    XH.toast({message: 'Game over!', icon: Icon.skull(), intent: 'danger'})
+                icon: Icon.download(),
+                text: 'Export'
             }),
             button({
-                icon: Icon.add(),
-                text: 'Extra Button'
+                icon: Icon.print(),
+                text: 'Print'
             }),
-            button({
-                icon: Icon.chevronRight(),
-                text: 'Overflowing Button 1'
-            }),
-            button({
-                icon: Icon.arrowRight(),
-                text: 'Overflowing Button 2'
+            // One item, with its separator inside, so the group overflows as a unit and never
+            // leaves a separator behind.
+            hbox({
+                alignItems: 'center',
+                gap: 'var(--xh-toolbar-item-spacing)',
+                children: [
+                    toolbarSep(),
+                    switchInput({
+                        bind: 'enableTerminate',
+                        label: 'Danger mode'
+                    }),
+                    button({
+                        icon: Icon.skull(),
+                        text: 'Terminate',
+                        intent: 'danger',
+                        outlined: true,
+                        disabled: !model.enableTerminate,
+                        onClick: () =>
+                            XH.toast({message: 'Game over!', icon: Icon.skull(), intent: 'danger'})
+                    })
+                ]
             })
         ]
     })

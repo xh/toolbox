@@ -32,6 +32,7 @@ export const repoFilterPicker = hoistCmp.factory<RepoFilterModel>({
             displayNoun: 'repo',
             placeholder: 'All repos',
             buttonProps: {icon: githubIcon()},
+            // A fixed width, as the summary text changes with the selection.
             width: 180
         });
     }

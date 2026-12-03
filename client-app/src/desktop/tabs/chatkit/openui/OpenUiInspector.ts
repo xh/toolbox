@@ -20,7 +20,7 @@ import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, lookup, managed, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {fmtNumber, fmtTime} from '@xh/hoist/format';

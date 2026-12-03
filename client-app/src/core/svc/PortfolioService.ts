@@ -162,8 +162,8 @@ export class PortfolioService extends HoistService {
                 return {
                     name: symbol,
                     type: 'ohlc',
-                    color: 'rgba(219, 0, 1, 0.55)',
-                    upColor: 'rgba(23, 183, 0, 0.85)',
+                    color: 'rgb(from var(--xh-intent-danger) r g b / 0.55)',
+                    upColor: 'rgb(from var(--xh-intent-success) r g b / 0.85)',
                     animation: false,
                     dataGrouping: {enabled: false},
                     data: mktData.map(it => [

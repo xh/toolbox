@@ -3,7 +3,8 @@ import {box, div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {picker, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {picker} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {compact, isEmpty, maxBy} from 'lodash';
@@ -121,7 +122,7 @@ export const diagnosticsPanel = hoistCmp.factory({
                 }),
                 button({
                     tooltip: 'Reset all counts and run times',
-                    icon: Icon.reset({className: 'xh-red'}),
+                    icon: Icon.reset({intent: 'danger'}),
                     onClick: () => model.resetDiagnostics()
                 })
             ]

@@ -14,7 +14,7 @@
   &__scrim {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.45);
+    background: var(--xh-backdrop-bg);
     opacity: 0;
     pointer-events: none;
     transition: opacity 200ms ease;
@@ -42,17 +42,15 @@
     background: var(--xh-bg);
     border-top: var(--xh-border-solid);
     border-radius: 16px 16px 0 0;
-    // Light mode: a soft lift. (Dark mode overridden below - a black shadow is invisible there.)
-    box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.12);
+    // Light mode: a soft lift in Hoist's shadow tone. Dark mode is overridden below.
+    box-shadow: 0 -3px 14px rgb(17 20 24 / 0.12);
     pointer-events: auto;
     transition: bottom 200ms ease;
 
-    // A black drop shadow is invisible on the dark drawer surface; use a faint light top-edge
-    // highlight (with a soft ambient) so the drawer still reads as separated from the content behind.
+    // A soft lift is invisible on the dark drawer surface. Use the Hoist popover shadow, as dark
+    // dialogs and toasts do, so the drawer still reads as separated from the content behind.
     body.xh-dark & {
-      box-shadow:
-        0 -1px 0 rgba(255, 255, 255, 0.08),
-        0 -8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--xh-popover-box-shadow);
     }
   }
 

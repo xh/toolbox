@@ -3,7 +3,7 @@ import {box, div, filler, hspacer, img, p, placeholder} from '@xh/hoist/cmp/layo
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon/Icon';
@@ -52,10 +52,10 @@ const contactProfile = hoistCmp.factory({
                     },
                     children: [
                         textField({field: 'name'}),
-                        textField({field: 'email'}),
+                        textField({field: 'email', inputMode: 'email'}),
                         textField({field: 'location'}),
-                        textField({field: 'workPhone'}),
-                        textField({field: 'cellPhone'}),
+                        textField({field: 'workPhone', inputMode: 'tel'}),
+                        textField({field: 'cellPhone', inputMode: 'tel'}),
                         tagsField(),
                         bioField()
                     ]
@@ -89,11 +89,12 @@ const picture = hoistCmp.factory<DetailsPanelModel>(({model}) =>
 //--------------
 // FormFields
 //--------------
-const textField = hoistCmp.factory(({field}) =>
+// Email and phone fields pick their touch keyboard, and type with no auto-capitals.
+const textField = hoistCmp.factory(({field, inputMode}) =>
     formField({
         field,
         readonlyRenderer: val => val ?? '-',
-        children: textInput()
+        children: textInput(inputMode ? {inputMode, autoCapitalize: 'none'} : {})
     })
 );
 

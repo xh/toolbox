@@ -6,8 +6,8 @@
   --xh-stat-card-border-radius: 8px;
   --xh-stat-card-padding: var(--xh-spacing) calc(var(--xh-spacing) * 1.5);
   --xh-stat-card-strip-gap: calc(var(--xh-spacing) * 1.5);
-  --xh-stat-card-title-letter-spacing: 0.06em;
-  --xh-stat-card-title-text-transform: uppercase;
+  --xh-stat-card-title-letter-spacing: var(--xh-caps-letter-spacing);
+  --xh-stat-card-title-text-transform: var(--xh-caps-text-transform);
   --xh-stat-card-value-font-size: calc(var(--xh-font-size) * 2.4);
   --xh-stat-card-value-font-weight: 300;
 }

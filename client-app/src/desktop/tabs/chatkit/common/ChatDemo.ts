@@ -5,7 +5,7 @@ import {chatClearButton, chatPanel} from '@xh/hoist-chat-kit/desktop/cmp/chat';
 import {box, code, div, hframe, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
-import {switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import classNames from 'classnames';

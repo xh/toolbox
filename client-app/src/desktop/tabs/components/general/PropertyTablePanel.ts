@@ -4,7 +4,7 @@ import {propertyTable} from '@xh/hoist/cmp/propertytable';
 import {a, div} from '@xh/hoist/cmp/layout';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import {numberInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {fmtMillions, fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, observableRef, runInAction} from '@xh/hoist/mobx';
@@ -167,7 +167,7 @@ export const propertyTablePanel = hoistCmp.factory({
                                 enableFilter: false,
                                 enableClear: true,
                                 width: 120,
-                                options: ['standard', 'compact']
+                                options: ['compact', 'standard']
                             })
                         }),
                         wrapperOption({

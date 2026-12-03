@@ -1,5 +1,5 @@
 import type {SplitTreeMapModel, TreeMapModel} from '@xh/hoist/cmp/treemap';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import type {ReactElement} from 'react';
 import {wrapperOption} from '../Wrapper';
 

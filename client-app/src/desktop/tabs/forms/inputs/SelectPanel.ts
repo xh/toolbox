@@ -3,8 +3,8 @@ import {box, div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, managed, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {SelectProps} from '@xh/hoist/desktop/cmp/input';
-import {select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import type {SelectProps} from '@xh/hoist/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -36,14 +36,19 @@ const STATUS_OPTIONS = [
     {
         label: 'Active',
         value: 'active',
-        color: 'var(--xh-green)',
+        color: 'var(--xh-intent-success)',
         description: 'Visible to all users'
     },
-    {label: 'Pending', value: 'pending', color: 'var(--xh-orange)', description: 'Awaiting review'},
+    {
+        label: 'Pending',
+        value: 'pending',
+        color: 'var(--xh-intent-warning)',
+        description: 'Awaiting review'
+    },
     {
         label: 'Inactive',
         value: 'inactive',
-        color: 'var(--xh-red)',
+        color: 'var(--xh-intent-danger)',
         description: 'Hidden from searches'
     },
     {
@@ -67,7 +72,7 @@ export const selectPanel = hoistCmp.factory({
     model: creates(() => SelectPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, pgMulti} = model,
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, pgMulti} = model,
             pgPlaceholder = pgMulti ? 'Select states...' : 'Select a state...';
         return inputDemoPage({
             entry: ENTRY,
@@ -90,7 +95,7 @@ export const selectPanel = hoistCmp.factory({
                     notes: 'This example.'
                 },
                 {
-                    url: '$HR/desktop/cmp/input/Select.ts',
+                    url: '$HR/cmp/input/Select.ts',
                     notes: 'Hoist Select component.'
                 },
                 {
@@ -347,16 +352,15 @@ export const selectPanel = hoistCmp.factory({
             toolbarItems: () => [
                 select({
                     bind: 'toolbarState',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     options: usStates,
                     enableClear: true,
-                    placeholder: 'State...',
-                    width: 200
+                    placeholder: 'State...'
                 }),
                 toolbarSep(),
                 select({
                     bind: 'toolbarMulti',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     options: usStates,
                     enableMulti: true,
                     enableClear: true,
@@ -374,7 +378,11 @@ export const selectPanel = hoistCmp.factory({
                             model: model.formModel,
                             children: formField({
                                 field: 'state',
-                                children: select({options: usStates, enableClear: true})
+                                children: select({
+                                    ...formInputProps,
+                                    options: usStates,
+                                    enableClear: true
+                                })
                             })
                         })
                     }),
@@ -385,7 +393,11 @@ export const selectPanel = hoistCmp.factory({
                             children: formField({
                                 field: 'states',
                                 inline: true,
-                                children: select({options: usStates, enableMulti: true})
+                                children: select({
+                                    ...formInputProps,
+                                    options: usStates,
+                                    enableMulti: true
+                                })
                             })
                         })
                     })
@@ -416,10 +428,10 @@ const customerOption = hoistCmp.factory(({opt}) =>
         children: [
             box({
                 children: isUndefined(opt.isActive)
-                    ? Icon.magic({className: 'xh-grey'})
+                    ? Icon.magic({className: 'xh-text-color-muted'})
                     : opt.isActive
-                      ? Icon.checkCircle({className: 'xh-green'})
-                      : Icon.x({className: 'xh-red'}),
+                      ? Icon.checkCircle({intent: 'success'})
+                      : Icon.x({intent: 'danger'}),
                 width: 32,
                 justifyContent: 'center'
             }),
@@ -501,7 +513,7 @@ class SelectPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Playground value type flips between string and string[] with multi-select - reset it
         // whenever that toggle changes, since a stale value would no longer match the input's
         // mode.

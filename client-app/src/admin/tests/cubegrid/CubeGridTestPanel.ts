@@ -5,7 +5,7 @@ import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
-import {numberInput, select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -294,8 +294,8 @@ function tabBody(...items: ReactNode[]) {
 
 function section(title: string) {
     return div({
-        className: 'xh-bold xh-text-color-muted xh-font-size-small',
-        style: {margin: '12px 0 6px', textTransform: 'uppercase'},
+        className: 'xh-caps xh-text-color-muted',
+        style: {margin: '12px 0 6px'},
         children: title
     });
 }

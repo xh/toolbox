@@ -6,7 +6,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {div, filler, hbox, hframe, pre, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, PlainObject} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses, XH} from '@xh/hoist/core';
-import {select, switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';

@@ -51,7 +51,7 @@ export class SampleGridModel extends HoistModel {
 
     terminateAction = {
         text: 'Terminate',
-        icon: Icon.skull({className: 'xh-red'}),
+        icon: Icon.skull({intent: 'danger'}),
         intent: 'danger',
         tooltip: 'Terminate this company.',
         recordsRequired: 1,
