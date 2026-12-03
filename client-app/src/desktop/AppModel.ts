@@ -579,6 +579,7 @@ export class AppModel extends BaseAppModel {
                             id: 'formFieldLab',
                             title: 'FormField Lab',
                             group: 'forms',
+                            excludeFromSwitcher: true,
                             content: formFieldLabPanel
                         },
                         ...[
