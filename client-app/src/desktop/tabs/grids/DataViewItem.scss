@@ -1,23 +1,42 @@
 .tb-dataview-panel {
   .tb-dataview-item {
-    padding: var(--xh-spacing-half) var(--xh-spacing);
+    align-items: center;
+    gap: var(--xh-spacing-double);
+    padding: 0 var(--xh-spacing-double);
+
+    &__company {
+      flex: 1;
+      min-width: 0;
+    }
 
     &__name {
       font-size: var(--xh-font-size-large);
-      font-weight: bold;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     &__city {
-      opacity: 0.8;
+      color: var(--xh-text-color-muted);
       font-size: var(--xh-font-size-small);
-      line-height: calc(var(--xh-font-size-small) * 1.1);
-      padding-bottom: var(--xh-spacing-half);
     }
 
-    svg {
-      position: absolute;
-      right: 20px;
-      top: 15px;
+    &__quote {
+      align-items: flex-end;
+      font-variant-numeric: tabular-nums;
+      flex: none;
+      width: 120px;
+    }
+
+    &__price {
+      font-size: calc(var(--xh-font-size) * 1.5);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    &__change {
+      font-size: var(--xh-font-size-small);
     }
   }
 }
