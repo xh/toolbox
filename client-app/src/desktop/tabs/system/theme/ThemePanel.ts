@@ -9,7 +9,7 @@ import {formField} from '@xh/hoist/desktop/cmp/form';
 import {slider} from '@xh/hoist/desktop/cmp/input';
 import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {numberRenderer} from '@xh/hoist/format';
+import {numberTextRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {range, startCase} from 'lodash';
 import {paletteIcon} from '../../../../core/Icons';
@@ -359,7 +359,7 @@ class ThemePanelModel extends HoistModel {
                 headerName: 'P&L',
                 width: 110,
                 align: 'right',
-                renderer: numberRenderer({precision: 0, colorSpec: true})
+                textRenderer: numberTextRenderer({precision: 0, colorSpec: true})
             }
         ]
     });
