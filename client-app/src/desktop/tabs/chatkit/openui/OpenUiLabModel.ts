@@ -38,7 +38,7 @@ export class OpenUiLabModel extends HoistModel {
 
     /**
      * The data tools. The model calls them in a reply, and a program calls them with `Query()`,
-     * so the catalog lists them as query tools. All three only read sample data.
+     * so the catalog lists them as query tools. Each one only reads sample data.
      */
     readonly tools: ChatToolSpec[] = createOpenUiLabTools();
 
