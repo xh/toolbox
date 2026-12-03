@@ -11,10 +11,10 @@ describe('UI Formats wires', () => {
     it('renders the tag in the text once, and leaves the fenced copy as text', () => {
         const segments = parse('Send it as a tag in the text');
         expect(segments.filter(it => it.type === 'component')).toMatchObject([
-            {element: {component: 'statCards'}}
+            {element: {component: 'statCardStrip'}}
         ]);
         expect(segments.some(it => it.type === 'fallback')).toBe(false);
-        expect(markdown(segments)).toContain('```text\n<ui-statCards');
+        expect(markdown(segments)).toContain('```text\n<ui-statCardStrip');
     });
 
     it('renders the OpenUI Lang program once, with no errors, and leaves the copy as text', () => {
@@ -25,15 +25,17 @@ describe('UI Formats wires', () => {
         expect(docs[0].elementErrors ?? {}).toEqual({});
         expect(Object.values(docs[0].document.elements).map(it => it.component)).toEqual([
             'stack',
-            'statCards',
-            'progressBars'
+            'statCardStrip',
+            'stack',
+            'progressBar',
+            'progressBar'
         ]);
         expect(markdown(segments)).toContain('```text\nroot = Stack(');
     });
 
     it('sends valid props on the tool and document wires', () => {
-        const stats = toolCall('Send it as a component tool call', 'show_stat_cards');
-        expect(catalog.validate('statCards', stats)).toEqual([]);
+        const stats = toolCall('Send it as a component tool call', 'show_stat_card_strip');
+        expect(catalog.validate('statCardStrip', stats)).toEqual([]);
 
         const doc = toolCall('Send it as a show_ui document', 'show_ui');
         Object.values<any>(doc.elements).forEach(({component, props}) =>

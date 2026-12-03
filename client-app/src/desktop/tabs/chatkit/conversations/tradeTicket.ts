@@ -40,7 +40,7 @@ export const TRADE_TICKET_ADAPTER: ChatUiAdapter = {
         // Stands for the ticket where nothing renders it, such as in copied text.
         root: 'summary',
         elements: {
-            summary: {component: 'text', props: {text: `A trade ticket for ${payload.symbol}.`}}
+            summary: {component: 'markdown', props: {text: `A trade ticket for ${payload.symbol}.`}}
         },
         state: {
             create: () => new TicketState(payload),

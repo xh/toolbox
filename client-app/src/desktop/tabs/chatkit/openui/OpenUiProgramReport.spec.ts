@@ -22,24 +22,30 @@ describe('inspectOpenUiMessage', () => {
     it('reports a program whose elements all render', () => {
         const program = [
                 'root = Stack([lead, kpis])',
-                'lead = Text("Q3 at a glance.")',
-                'kpis = StatCards([{label: "Revenue", value: 1250000, format: "currency"}])'
+                'lead = Markdown("Q3 at a glance.")',
+                'kpis = StatCardStrip([{label: "Revenue", value: 1250000, format: "currency"}])'
             ].join('\n'),
             [report] = inspect(reply(`Here it is.\n\n${fenced(program)}`));
 
         expect(report).toMatchObject({index: 1, source: program, status: 'rendered'});
         expect(report.elements).toEqual([
             {id: 'root', component: 'stack', isPartial: false, readsState: false, errors: []},
-            {id: 'lead', component: 'text', isPartial: false, readsState: false, errors: []},
-            {id: 'kpis', component: 'statCards', isPartial: false, readsState: false, errors: []}
+            {id: 'lead', component: 'markdown', isPartial: false, readsState: false, errors: []},
+            {
+                id: 'kpis',
+                component: 'statCardStrip',
+                isPartial: false,
+                readsState: false,
+                errors: []
+            }
         ]);
     });
 
     it('reports one program per fence, in order', () => {
         const text = [
-                fenced('root = Stack([a])\na = Text("One")'),
+                fenced('root = Stack([a])\na = Markdown("One")'),
                 'Then:',
-                fenced('root = Stack([b])\nb = Text("Two")')
+                fenced('root = Stack([b])\nb = Markdown("Two")')
             ].join('\n\n'),
             reports = inspect(reply(text));
 
@@ -50,7 +56,7 @@ describe('inspectOpenUiMessage', () => {
     it('reports an element with invalid props as a fallback, and the rest as rendered', () => {
         const program = [
                 'root = Stack([lead, chart])',
-                'lead = Text("Sales")',
+                'lead = Markdown("Sales")',
                 'chart = Chart("Sales", "donut", null, null, [{name: "Sales", data: [1, 2]}])'
             ].join('\n'),
             [report] = inspect(reply(fenced(program))),
@@ -73,8 +79,8 @@ describe('inspectOpenUiMessage', () => {
     it('lists a statement that the root does not reach, and a name that is never defined', () => {
         const program = [
                 'root = Stack([lead, missing])',
-                'lead = Text("Shown")',
-                'extra = Text("Never shown")'
+                'lead = Markdown("Shown")',
+                'extra = Markdown("Never shown")'
             ].join('\n'),
             [report] = inspect(reply(fenced(program)));
 
@@ -87,7 +93,7 @@ describe('inspectOpenUiMessage', () => {
         const program = [
                 'root = Stack([row])',
                 'row = Stack([lead], direction: "row")',
-                'lead = Text("Row?")'
+                'lead = Markdown("Row?")'
             ].join('\n'),
             [report] = inspect(reply(fenced(program))),
             row = report.elements.find(it => it.id === 'row');
@@ -102,7 +108,7 @@ describe('inspectOpenUiMessage', () => {
                 'root = Stack([pick, note])',
                 '$region = "emea"',
                 'pick = Select("region", ["emea", "apac"], "Region", null, null, null, $region)',
-                'note = Text("Showing " + $region)'
+                'note = Markdown("Showing " + $region)'
             ].join('\n'),
             [report] = inspect(reply(fenced(program)));
 
@@ -117,7 +123,7 @@ describe('inspectOpenUiMessage', () => {
         const program = [
                 'root = Stack([note, chart])',
                 '$region = "emea"',
-                'note = Text("Showing " + $region)',
+                'note = Markdown("Showing " + $region)',
                 'chart = Chart("Sales", "donut", null, null, [{name: "Sales", data: [1, 2]}])'
             ].join('\n'),
             [report] = inspect(reply(fenced(program))),
@@ -134,9 +140,9 @@ describe('inspectOpenUiMessage', () => {
             program = [
                 'root = Stack([intro, kpis, wrong])',
                 '$limit = 50',
-                'intro = Text("Set a limit.")',
-                `kpis = StatCards([${card('Limit')}])`,
-                `wrong = StatCards([${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(card).join(', ')}])`
+                'intro = Markdown("Set a limit.")',
+                `kpis = StatCardStrip([${card('Limit')}])`,
+                `wrong = StatCardStrip([${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(card).join(', ')}])`
             ].join('\n'),
             [report] = inspect(reply(fenced(program))),
             byId = (id: string) => report.elements.find(it => it.id === id);
@@ -148,14 +154,15 @@ describe('inspectOpenUiMessage', () => {
     });
 
     it('reports a fenced program with no root as failed', () => {
-        const [report] = inspect(reply(fenced('lead = Text("No root")')));
+        const [report] = inspect(reply(fenced('lead = Markdown("No root")')));
 
         expect(report.status).toBe('failed');
         expect(report.errors.join(' ')).toContain('root');
     });
 
     it('reports a program still streaming, with its finished statements complete', () => {
-        const text = '```openui-lang\nroot = Stack([lead, kpis])\nlead = Text("Done")\nkpis = Metr',
+        const text =
+                '```openui-lang\nroot = Stack([lead, kpis])\nlead = Markdown("Done")\nkpis = Metr',
             message = new ChatMessage({
                 role: 'assistant',
                 status: 'streaming',

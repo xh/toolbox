@@ -1,12 +1,12 @@
 import type {
-    ChatUiProgressBarsSpecProps,
-    ChatUiStatCardsSpecProps
+    ChatUiProgressBarSpecProps,
+    ChatUiStatCardStripSpecProps
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import {
-    chatUiProgressBarsSpec,
+    chatUiMarkdownSpec,
+    chatUiProgressBarSpec,
     chatUiStackSpec,
-    chatUiStatCardsSpec,
-    chatUiTextSpec
+    chatUiStatCardStripSpec
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import type {ChatUiAdapter, ChatUiDeliveryMode, ChatUiDocument} from '@xh/hoist-chat-kit/genui';
 import {ChatUiCatalog, chatUiTagFormat} from '@xh/hoist-chat-kit/genui';
@@ -24,6 +24,7 @@ import {pre} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
+import {dropRightWhile} from 'lodash';
 import {wrapperOptionGroup} from '../../../common/Wrapper';
 import type {ChatDemoSpec} from '../common/ChatDemo';
 import {chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
@@ -41,8 +42,8 @@ const DEMO: ChatDemoSpec = {
         'The same answer - a desk summary - arrives over **each wire the kit reads**. Pick one,',
         'watch it render as it streams, and read its wire in the code block under it.',
         '',
-        '- **Component tools**: a `show_stat_cards` call, checked against the props schema.',
-        '- **Tags**: `<ui-statCards .../>` in the reply text, read by `chatUiTagFormat()`.',
+        '- **Component tools**: a `show_stat_card_strip` call, checked against the props schema.',
+        '- **Tags**: `<ui-statCardStrip .../>` in the reply text, read by `chatUiTagFormat()`.',
         '- **UI document**: the `show_ui` tool, or an `xh.chat.ui` data part, for a nested answer.',
         '- **OpenUI Lang**: a program in the text, read by `openUiLangFormat()`, or in an `openui`',
         '  data part, read by `openUiLangAdapter()`.',
@@ -96,7 +97,7 @@ const DEMO: ChatDemoSpec = {
             children: buttonGroup({
                 outlined: true,
                 width: '100%',
-                items: PROMPT_MODES.map(mode =>
+                children: PROMPT_MODES.map(mode =>
                     button({
                         text: mode,
                         flex: 1,
@@ -143,10 +144,10 @@ const PROMPT_MODES: ChatUiDeliveryMode[] = ['tools', 'tags', 'document', 'openui
 export function createCatalog(): ChatUiCatalog {
     return new ChatUiCatalog({
         components: [
-            chatUiStatCardsSpec(),
+            chatUiStatCardStripSpec(),
             chatUiStackSpec(),
-            chatUiProgressBarsSpec(),
-            chatUiTextSpec()
+            chatUiProgressBarSpec(),
+            chatUiMarkdownSpec()
         ],
         textFormats: [chatUiTagFormat(), openUiLangFormat({root: 'stack'})],
         modes: ['tools', 'document']
@@ -159,7 +160,7 @@ function showPrompt(mode: ChatUiDeliveryMode) {
         className: 'tb-ui-formats-prompt',
         message: pre({
             className: 'tb-ui-formats-prompt__text',
-            item: createCatalog().toPrompt({modes: [mode]})
+            children: createCatalog().toPrompt({modes: [mode]})
         })
     });
 }
@@ -169,7 +170,7 @@ function showPrompt(mode: ChatUiDeliveryMode) {
 //------------------
 const DESK = 'Rates desk';
 
-const CARDS: ChatUiStatCardsSpecProps['cards'] = [
+const CARDS: ChatUiStatCardStripSpecProps['cards'] = [
     {
         label: 'P&L',
         value: 1250000,
@@ -183,7 +184,7 @@ const CARDS: ChatUiStatCardsSpecProps['cards'] = [
     {label: 'Limit breaches', value: 2, intent: 'danger'}
 ];
 
-const BARS: ChatUiProgressBarsSpecProps['bars'] = [
+const BARS: ChatUiProgressBarSpecProps[] = [
     {
         label: 'VaR against limit',
         value: 0.62,
@@ -195,14 +196,20 @@ const BARS: ChatUiProgressBarsSpecProps['bars'] = [
     {label: 'Gross against limit', value: 41.8, max: 50, intent: 'primary'}
 ];
 
-/** The nested answer as a document: a titled stack of stat cards over progress bars. */
+/**
+ * The nested answer as a document: a titled stack of stat cards over a column of progress bars,
+ * one element per bar.
+ */
 function createDocument(isPartial = false): ChatUiDocument {
     return {
         root: 'desk',
         elements: {
             desk: {component: 'stack', props: {title: DESK}, children: ['figures', 'limits']},
-            figures: {component: 'statCards', props: {cards: CARDS}},
-            limits: {component: 'progressBars', props: {bars: BARS}}
+            figures: {component: 'statCardStrip', props: {cards: CARDS}},
+            limits: {component: 'stack', props: {}, children: BARS.map((_, idx) => `limit${idx}`)},
+            ...Object.fromEntries(
+                BARS.map((props, idx) => [`limit${idx}`, {component: 'progressBar', props}])
+            )
         },
         isPartial
     };
@@ -211,12 +218,16 @@ function createDocument(isPartial = false): ChatUiDocument {
 /** The nested answer as an OpenUI Lang program. */
 const OPEN_UI_PROGRAM = [
     `root = Stack([figures, limits], "column", "medium", "${DESK}")`,
-    `figures = StatCards(${toOpenUiValue(CARDS)})`,
-    `limits = ProgressBars(${toOpenUiValue(BARS)})`
+    `figures = StatCardStrip(${toOpenUiValue(CARDS)})`,
+    `limits = Stack([${BARS.map((_, idx) => `limit${idx}`).join(', ')}])`,
+    ...BARS.map(
+        ({label, value, max, format, intent, target}, idx) =>
+            `limit${idx} = ProgressBar(${toOpenUiArgs([label, value, max, format, intent, target])})`
+    )
 ].join('\n');
 
 /** The answer's single-component form, as a tag. Values that are JSON go in single quotes. */
-const TAG = `<ui-statCards cards='${JSON.stringify(CARDS)}'/>`;
+const TAG = `<ui-statCardStrip cards='${JSON.stringify(CARDS)}'/>`;
 
 //------------------
 // A custom protocol
@@ -250,7 +261,7 @@ const DESK_REPORT_ADAPTER: ChatUiAdapter = {
             ...(payload.figures
                 ? {
                       figures: {
-                          component: 'statCards',
+                          component: 'statCardStrip',
                           props: {cards: payload.figures},
                           isPartial: false
                       }
@@ -259,16 +270,21 @@ const DESK_REPORT_ADAPTER: ChatUiAdapter = {
             ...(payload.limits
                 ? {
                       limits: {
-                          component: 'progressBars',
+                          component: 'stack',
                           isPartial: false,
-                          props: {
-                              bars: payload.limits.map(it => ({
-                                  label: it.label,
-                                  value: it.used,
-                                  max: it.limit
-                              }))
-                          }
-                      }
+                          props: {},
+                          children: payload.limits.map((_, idx) => `limit${idx}`)
+                      },
+                      ...Object.fromEntries(
+                          payload.limits.map((it, idx) => [
+                              `limit${idx}`,
+                              {
+                                  component: 'progressBar',
+                                  isPartial: false,
+                                  props: {label: it.label, value: it.used, max: it.limit}
+                              }
+                          ])
+                      )
                   }
                 : {})
         },
@@ -304,13 +320,13 @@ const WIRES: Wire[] = [
         heading: 'A component tool call',
         reply: () => [
             textEvents(
-                `Here is the ${DESK}, as a \`show_stat_cards\` call. The browser checks its props, ` +
+                `Here is the ${DESK}, as a \`show_stat_card_strip\` call. The browser checks its props, ` +
                     'and the cards render as the arguments stream. A tool shows one ' +
                     'standalone component, so the progress bars, which are not standalone, ' +
                     'cannot come this way.'
             ),
-            toolCallEvents('show_stat_cards', {cards: CARDS}, {chunkSize: 8}),
-            wireBlock('show_stat_cards(' + JSON.stringify({cards: CARDS}, null, 2) + ')')
+            toolCallEvents('show_stat_card_strip', {cards: CARDS}, {chunkSize: 8}),
+            wireBlock('show_stat_card_strip(' + JSON.stringify({cards: CARDS}, null, 2) + ')')
         ]
     },
     {
@@ -463,6 +479,13 @@ function partialDocument(): ChatUiDocument {
         ...doc,
         elements: {desk: doc.elements.desk, figures: {...doc.elements.figures, isPartial: false}}
     };
+}
+
+/** Positional arguments as OpenUI Lang: null for a gap, and none after the last value. */
+function toOpenUiArgs(args: unknown[]): string {
+    return dropRightWhile(args, it => it == null)
+        .map(it => (it == null ? 'null' : toOpenUiValue(it)))
+        .join(', ');
 }
 
 /** A value as OpenUI Lang: JSON, with bare keys and a space after each comma between items. */

@@ -44,6 +44,20 @@ describe('Shared State agent', () => {
         expect(text).toContain('you added "Call the PM"');
         expect(text).toContain('**FX** desk');
     });
+
+    it('patches the step it works, past a malformed entry that comes before it', () => {
+        const {state} = run({
+            todos: [
+                {id: 'junk'},
+                {id: 'mine', title: 'Call the PM', status: 'pending', addedBy: 'user'}
+            ]
+        });
+
+        expect(state.todos).toEqual([
+            {id: 'junk'},
+            {id: 'mine', title: 'Call the PM', status: 'done', addedBy: 'user'}
+        ]);
+    });
 });
 
 describe('Shared State model', () => {

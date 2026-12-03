@@ -79,10 +79,10 @@ const openUiLabPage = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
                       })
                   ]
                 : null,
-            item: hasAccess
+            children: hasAccess
                 ? hframe({
                       className: 'tb-openui-lab',
-                      items: [
+                      children: [
                           chatPanel({
                               model: chatModel,
                               className: 'tb-chatkit-demo',
@@ -141,8 +141,7 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
         description: [
             'A live model writes UI in **OpenUI Lang**, the streaming UI language of Thesys',
             'OpenUI, and the kit renders each program with Hoist components. The lab has no',
-            'OpenUI components: its catalog holds only the layout, text, stat cards, grid, chart,',
-            'treemap, card and form components of the kit.',
+            'OpenUI components: every component in its catalog comes from the kit.',
             '',
             ...CATALOG_SNIPPET,
             '',
@@ -179,7 +178,7 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
                 icon: Icon.filter()
             },
             {
-                text: 'Compare the funds side by side, with a card per fund and a follow-up action on each.',
+                text: 'Compare the funds side by side, with a record card per fund and a follow-up action on each.',
                 icon: Icon.fund()
             },
             {
@@ -195,7 +194,7 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
                 icon: Icon.transaction()
             },
             {
-                text: 'Give me an order ticket form for a new trade, and book it when I submit.',
+                text: 'Give me an order ticket form for a new trade that sends its values back to the chat when I submit.',
                 icon: Icon.edit()
             }
         ]

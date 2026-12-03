@@ -10,19 +10,19 @@ describe('createOpenUiLabCatalog', () => {
         const {instructions} = catalog;
         [
             'Stack',
-            'Tabs',
-            'Section',
+            'TabContainer',
+            'Card',
             'Separator',
-            'Text',
+            'Markdown',
             'Callout',
-            'Badges',
-            'StatCards',
+            'Badge',
+            'StatCardStrip',
             'PropertyTable',
-            'ProgressBars',
+            'ProgressBar',
             'Grid',
             'Chart',
-            'Treemap',
-            'Card',
+            'TreeMap',
+            'RecordCard',
             'DataGrid',
             'DataChart'
         ].forEach(name => expect(instructions).toContain(`${name}(`));
@@ -40,7 +40,7 @@ describe('createOpenUiLabCatalog', () => {
             'Select',
             'DateInput',
             'Checkbox',
-            'Switch',
+            'SwitchInput',
             'SegmentedControl',
             'RadioInput',
             'Slider'

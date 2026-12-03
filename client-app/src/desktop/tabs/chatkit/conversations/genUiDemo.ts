@@ -1,9 +1,9 @@
 import type {
     ChatUiCalloutSpecProps,
-    ChatUiCardSpecProps,
     ChatUiChartSpecProps,
     ChatUiGridSpecProps,
-    ChatUiStatCardsSpecProps,
+    ChatUiRecordCardSpecProps,
+    ChatUiStatCardStripSpecProps,
     ChatUiTreeMapSpecProps
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import type {ChatMessage} from '@xh/hoist-chat-kit/core';
@@ -28,22 +28,23 @@ import {TRADE_TICKET_ADAPTER} from './tradeTicket';
 
 /**
  * Generative UI: the model shows Hoist components inline in its reply - a row of stat cards, a grid of
- * positions that fills in row by row, a line chart, a card with follow-up actions, progress bars
- * against a limit, a callout, a treemap, sector detail in tabs and a form - through a ChatUiCatalog
- * of the kit's built-in components.
+ * positions that fills in row by row, a line chart, a record card with follow-up actions, progress
+ * bars against a limit, a callout, a treemap, sector detail in a tab container and a form - through a
+ * ChatUiCatalog of the kit's built-in components.
  */
 const DEMO: ChatDemoSpec = {
     pageId: 'genUi',
     description: [
         'The model shows **Hoist components inline** in its reply, through a `ChatUiCatalog` of',
         "the kit's built-in specs: KPI tiles with trends, a result table in two tiers, a",
-        'Highcharts chart and a detail card. Each is a tool the model calls with checked props,',
+        'Highcharts chart and a record card. Each is a tool the model calls with checked props,',
         'and renders as it streams - the grid fills in row by row. Progress bars and a property',
         'table have no tool of their own, and arrive nested in a `show_ui` document.',
         '',
         'The **risk picture** adds a callout for a breach and a treemap of the book, then nests',
-        'sector detail in a section of tabs - badges, a property table, a separator and text -',
-        'and closes with a form whose button sends its values with the message.',
+        'sector detail in a card that holds a tab container - badges, a property table, a',
+        'separator and markdown - and closes with a form whose button sends its values with the',
+        'message.',
         '',
         'The **trade ticket** has **state**. A server sends the facts of the position in a data',
         'part, and an adapter gives its document a `ChatUiStateSpec`. The inputs write the side',
@@ -51,7 +52,7 @@ const DEMO: ChatDemoSpec = {
         '`state` actions, whose `summary` shows on hover. One has a `disabledReason` while the',
         'side is Buy, and Send has one while the quantity is out of range.',
         '',
-        "The card's buttons send follow-up prompts, one with structured context that travels",
+        "The record card's buttons send follow-up prompts, one with structured context that travels",
         'with the message. Expand a table or chart to open it in the side panel.',
         '',
         '*Generative UI is an experimental layer of 1.0. Its APIs can change in a minor release',
@@ -59,17 +60,17 @@ const DEMO: ChatDemoSpec = {
     ],
     kitApi: [
         'ChatUiCatalog',
-        'chatUiStatCardsSpec',
+        'chatUiStatCardStripSpec',
         'chatUiGridSpec',
         'chatUiChartSpec',
-        'chatUiCardSpec',
-        'chatUiProgressBarsSpec',
+        'chatUiRecordCardSpec',
+        'chatUiProgressBarSpec',
         'chatUiPropertyTableSpec',
         'chatUiCalloutSpec',
         'chatUiTreeMapSpec',
-        'chatUiSectionSpec',
-        'chatUiTabsSpec',
-        'chatUiBadgesSpec',
+        'chatUiCardSpec',
+        'chatUiTabContainerSpec',
+        'chatUiBadgeSpec',
         'chatUiInputSpecs',
         'ChatUiAdapter',
         'ChatUiStateSpec',
@@ -80,7 +81,8 @@ const DEMO: ChatDemoSpec = {
     heading: 'Ask for a portfolio review',
     intro:
         'The model answers with live Hoist components: KPI tiles, a grid of 30 positions that ' +
-        'fills in as it streams, a performance chart and a card whose buttons ask follow-ups.',
+        'fills in as it streams, a performance chart and a record card whose buttons ask ' +
+        'follow-ups.',
     suggestions: [
         {text: 'How is the Tech book doing?'},
         {text: 'Give me a portfolio review'},
@@ -107,7 +109,10 @@ export const genUiPanel = chatDemoPanel(DEMO);
 // The card's follow-up prompts ask about NVDA or sectors, and get the drill-down. A question about
 // risk gets the risk picture, and its form's message gets an answer that reads the form's values.
 // Any other message gets the review.
-function createResponse(request: ChatRunRequest, {stepIndex, userMessage}: ScriptedRequestContext) {
+export function createResponse(
+    request: ChatRunRequest,
+    {stepIndex, userMessage}: ScriptedRequestContext
+) {
     const text = userMessage?.text ?? '';
     if (/^request a rebalance/i.test(text)) return createRebalanceReply(userMessage);
     if (/^send the \w+ ticket/i.test(text)) return createTicketReply(userMessage);
@@ -136,7 +141,7 @@ function createReview() {
     return [
         scriptedDelay(500),
         textEvents("Here's where the **Tech book** stands at the close:"),
-        toolCallEvents('show_stat_cards', createStatCards()),
+        toolCallEvents('show_stat_card_strip', createStatCards()),
         textEvents(
             'The book is down on the day, almost all of it in semiconductors. Here are the ' +
                 '30 positions, largest first:'
@@ -148,7 +153,7 @@ function createReview() {
         ),
         toolCallEvents('show_chart', createPerformanceChart(), {chunkSize: 24}),
         textEvents("NVDA is today's biggest detractor:"),
-        toolCallEvents('show_card', createNvdaCard())
+        toolCallEvents('show_record_card', createNvdaCard())
     ];
 }
 
@@ -167,7 +172,7 @@ function createDrillDown() {
     ];
 }
 
-function createStatCards(): ChatUiStatCardsSpecProps {
+function createStatCards(): ChatUiStatCardStripSpecProps {
     const rows = getPositionRows(),
         nav = sumBy(rows, 'marketValue'),
         dayPnl = sumBy(rows, 'dayPnl'),
@@ -325,7 +330,7 @@ function createPerformanceChart(): ChatUiChartSpecProps {
     };
 }
 
-function createNvdaCard(): ChatUiCardSpecProps {
+function createNvdaCard(): ChatUiRecordCardSpecProps {
     const rows = getPositionRows(),
         nvda = rows.find(it => it.symbol === 'NVDA');
     return {
@@ -453,31 +458,30 @@ function createSectorChart(): ChatUiChartSpecProps {
     };
 }
 
-// The weight of each sector against the limit, as progress bars in a titled stack. Progress bars
-// have no tool of their own, so they arrive in a document.
+// The weight of each sector against the limit, as a progress bar per sector in a titled stack. A
+// progress bar has no tool of its own, so the bars arrive in a document.
 function createSectorLimits(): ChatUiDocument {
-    return {
-        root: 'limits',
-        elements: {
+    const weights = getSectorWeights(),
+        elements: Record<string, ChatUiElement> = {
             limits: {
                 component: 'stack',
                 props: {title: 'Sector weights against the 25% limit'},
-                children: ['bars']
-            },
-            bars: {
-                component: 'progressBars',
-                props: {
-                    bars: getSectorWeights().map(({sector, weight}) => ({
-                        label: sector,
-                        value: weight,
-                        format: 'percent',
-                        intent: weight > SECTOR_LIMIT ? 'danger' : 'success',
-                        target: SECTOR_LIMIT
-                    }))
-                }
+                children: weights.map((_, idx) => `bar${idx}`)
             }
-        }
-    };
+        };
+    weights.forEach(({sector, weight}, idx) => {
+        elements[`bar${idx}`] = {
+            component: 'progressBar',
+            props: {
+                label: sector,
+                value: weight,
+                format: 'percent',
+                intent: weight > SECTOR_LIMIT ? 'danger' : 'success',
+                target: SECTOR_LIMIT
+            }
+        };
+    });
+    return {root: 'limits', elements};
 }
 
 // The share of the book in each sector, largest first.
@@ -505,7 +509,7 @@ function createRiskPicture() {
         textEvents(
             'Here is where the book sits, sized by market value and colored by the move today:'
         ),
-        toolCallEvents('show_treemap', createBookTreeMap(), {chunkSize: 24}),
+        toolCallEvents('show_tree_map', createBookTreeMap(), {chunkSize: 24}),
         textEvents('And the detail of each sector:'),
         toolCallEvents('show_ui', createSectorDetail(), {chunkSize: 24}),
         toolCallEvents('show_ui', createRebalanceForm(over), {chunkSize: 24})
@@ -538,20 +542,20 @@ function createBookTreeMap(): ChatUiTreeMapSpecProps {
     };
 }
 
-// A collapsible section that holds a tab per sector. Each tab stacks badges, a property table, a
-// separator and a line of text.
+// A collapsible card that holds a tab container, with a tab per sector. Each tab stacks a row of
+// badges, a property table, a separator and a line of markdown.
 function createSectorDetail(): ChatUiDocument {
     const rows = getPositionRows(),
         bySector = groupBy(rows, 'sector'),
         weights = getSectorWeights(),
         elements: Record<string, ChatUiElement> = {
             detail: {
-                component: 'section',
+                component: 'card',
                 props: {title: 'Sector detail', collapsible: true},
                 children: ['tabs']
             },
             tabs: {
-                component: 'tabs',
+                component: 'tabContainer',
                 props: {titles: weights.map(it => it.sector)},
                 children: weights.map((_, idx) => `sector${idx}`)
             }
@@ -568,20 +572,23 @@ function createSectorDetail(): ChatUiDocument {
             props: {gap: 'small'},
             children: [`${id}Badges`, `${id}Facts`, `${id}Rule`, `${id}Note`]
         };
+        const badges = [
+            weight > SECTOR_LIMIT
+                ? {label: 'Over limit', intent: 'danger'}
+                : {label: 'Within limit', intent: 'success'},
+            {label: `${holdings.length} positions`},
+            dayPnl < 0
+                ? {label: 'Down today', intent: 'warning'}
+                : {label: 'Up today', intent: 'success'}
+        ];
         elements[`${id}Badges`] = {
-            component: 'badges',
-            props: {
-                badges: [
-                    weight > SECTOR_LIMIT
-                        ? {label: 'Over limit', intent: 'danger'}
-                        : {label: 'Within limit', intent: 'success'},
-                    {label: `${holdings.length} positions`},
-                    dayPnl < 0
-                        ? {label: 'Down today', intent: 'warning'}
-                        : {label: 'Up today', intent: 'success'}
-                ]
-            }
+            component: 'stack',
+            props: {direction: 'row', gap: 'small'},
+            children: badges.map((_, badgeIdx) => `${id}Badge${badgeIdx}`)
         };
+        badges.forEach((props, badgeIdx) => {
+            elements[`${id}Badge${badgeIdx}`] = {component: 'badge', props};
+        });
         elements[`${id}Facts`] = {
             component: 'propertyTable',
             props: {
@@ -606,7 +613,7 @@ function createSectorDetail(): ChatUiDocument {
         };
         elements[`${id}Rule`] = {component: 'separator', props: {label: 'Mover'}};
         elements[`${id}Note`] = {
-            component: 'text',
+            component: 'markdown',
             props: {
                 text: `**${worst.symbol}** moved most, ${fmtPct(worst.change)} on the day.`
             }

@@ -9,9 +9,9 @@
   * An inspector beside each chat shows the prompt, each program of the latest reply with what
     rendered, fell back or was dropped, and a log of the tool calls that programs made.
 * Gave the Chat Kit tab's Generative UI and Live Model pages every built-in component, from the
-  callout and treemap to tabs, sections and forms. A scripted risk picture shows a breach callout,
-  a treemap of the book, sector detail in a section of tabs and a form whose button sends its
-  values.
+  callout and tree map to tab containers, cards and forms. A scripted risk picture shows a breach
+  callout, a tree map of the book, sector detail in a tab container inside a card and a form whose
+  button sends its values.
 * Added a trade ticket with state to the Generative UI page. An adapter gives its document a
   `ChatUiStateSpec`, the inputs write the side and quantity through bindings, and its buttons run
   `state` actions, one with a `disabledReason`.
@@ -25,6 +25,6 @@
 
 ### Libraries
 
-* @openuidev/lang-core `1.1.0` - new, at the exact version that `@xh/hoist-chat-kit` takes as a
+* @openuidev/lang-core `1.1` - new, at the exact version that `@xh/hoist-chat-kit` takes as a
   peer
 * zod `4.6` - new, as the peer that `@openuidev/lang-core` requires

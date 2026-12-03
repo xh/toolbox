@@ -91,7 +91,7 @@ describe('OPEN_UI_REPLAY_SCENARIOS', () => {
 
         expect(report.status).toBe('renderedWithIssues');
         // The named argument and the unknown component fall back. The parser drops the bad
-        // value, and says so. The card with one action in place of a list renders.
+        // value, and says so. The record card with one action in place of a list renders.
         expect(failed).toEqual(['row', 'gauge']);
         expect(report.errors.join(' ')).toContain('elements.margin');
         expect(report.unresolved).toEqual(['direction']);

@@ -1,18 +1,18 @@
 import {
-    chatUiBadgesSpec,
+    chatUiBadgeSpec,
     chatUiCalloutSpec,
     chatUiCardSpec,
     chatUiChartSpec,
     chatUiSeparatorSpec,
     chatUiGridSpec,
     chatUiInputSpecs,
-    chatUiProgressBarsSpec,
+    chatUiMarkdownSpec,
+    chatUiProgressBarSpec,
     chatUiPropertyTableSpec,
-    chatUiStatCardsSpec,
-    chatUiSectionSpec,
+    chatUiRecordCardSpec,
+    chatUiStatCardStripSpec,
     chatUiStackSpec,
-    chatUiTabsSpec,
-    chatUiTextSpec,
+    chatUiTabContainerSpec,
     chatUiTreeMapSpec
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import {ChatUiCatalog} from '@xh/hoist-chat-kit/genui';
@@ -50,21 +50,21 @@ export function createOpenUiLabCatalog({
         components: [
             // Layout. The stack is the root of every program.
             chatUiStackSpec(),
-            chatUiTabsSpec(),
-            chatUiSectionSpec(),
+            chatUiTabContainerSpec(),
+            chatUiCardSpec(),
             chatUiSeparatorSpec(),
             // Words and labels.
-            chatUiTextSpec(),
+            chatUiMarkdownSpec(),
             chatUiCalloutSpec(),
-            chatUiBadgesSpec(),
+            chatUiBadgeSpec(),
             // Values that the model writes into the program.
-            chatUiStatCardsSpec({maxItems: 6}),
+            chatUiStatCardStripSpec({maxItems: 6}),
             chatUiPropertyTableSpec(),
-            chatUiProgressBarsSpec(),
+            chatUiProgressBarSpec(),
             chatUiGridSpec({maxRows: 50}),
             chatUiChartSpec(),
             chatUiTreeMapSpec(),
-            chatUiCardSpec(),
+            chatUiRecordCardSpec(),
             // Rows that a tool produced, named by artifact id.
             chatUiGridSpec({name: 'dataGrid', byReference: true}),
             chatUiChartSpec({name: 'dataChart', byReference: true}),
@@ -87,11 +87,11 @@ const INSTRUCTIONS = [
     'The user explores a sample trading portfolio. There are two ways to show its data:',
     '- For a fixed view, call a data tool yourself first. Its result names its rows as an ' +
         'artifact. Show them with DataGrid or DataChart by that id, and write its summary ' +
-        'figures into StatCards.',
+        'figures into StatCardStrip.',
     '- For a view that the user should change, such as its sector or its sort, bind an input ' +
         'to a $variable and read the data in the program with Query. A Query result has no ' +
-        'artifact, so DataGrid and DataChart cannot show it. Read its summary for StatCards and ' +
-        'its firstRows for a Grid or a Chart, and set preview to the number of rows you show.',
+        'artifact, so DataGrid and DataChart cannot show it. Read its summary for StatCardStrip ' +
+        'and its firstRows for a Grid or a Chart, and set preview to the number of rows you show.',
     'Never make up a figure, a status, a history or a trend, and never show one series as ' +
         'another. If no tool has the data, leave it out and say in words what is missing.'
 ].join('\n');

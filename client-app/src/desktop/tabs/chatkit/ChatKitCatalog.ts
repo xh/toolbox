@@ -175,7 +175,7 @@ export const CHAT_KIT_PAGES: ChatKitPage[] = [
         id: 'genUi',
         title: 'Generative UI',
         group: 'conversations',
-        description: 'KPI tiles, a grid that fills as it streams, a chart and a card.',
+        description: 'KPI tiles, a grid that fills as it streams, a chart and a record card.',
         icon: () => Icon.mixedChart()
     },
     {

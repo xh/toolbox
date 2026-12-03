@@ -44,8 +44,18 @@ export function createOpenUiReplayTransport(): ScriptedChatTransport {
                 scenario = OPEN_UI_REPLAY_SCENARIOS.find(it => it.prompt === text);
             if (!scenario) return textEvents(text);
 
+            // A scenario reads the output of every call before it. A call that failed has none.
             const {toolRounds = [], reply} = scenario,
-                outputs = last(request.messages).toolCalls.map(it => it.output);
+                calls = last(request.messages).toolCalls,
+                failed = calls.find(it => it.state !== 'output-available');
+            if (failed) {
+                return textEvents(
+                    `The replay stopped: its \`${failed.toolName}\` call did not return a result` +
+                        (failed.errorText ? ` (${failed.errorText}).` : '.')
+                );
+            }
+
+            const outputs = calls.map(it => it.output);
             return stepIndex < toolRounds.length
                 ? toolRounds[stepIndex](outputs).map(({name, input}) => toolCallEvents(name, input))
                 : textEvents(reply(outputs));
@@ -64,8 +74,8 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 '',
                 fence(
                     'root = Stack([lead, totals, charts, table], "column", "medium", "Portfolio by sector")',
-                    `lead = Text("P&L and market value, totaled over **${summary.positions} positions**.")`,
-                    `totals = StatCards([{label: "P&L", value: ${summary.pnl}, format: "currency", decimals: 0}, {label: "Market value", value: ${summary.mktVal}, format: "currency", decimals: 0}, {label: "Sectors", value: ${summary.groups}}])`,
+                    `lead = Markdown("P&L and market value, totaled over **${summary.positions} positions**.")`,
+                    `totals = StatCardStrip([{label: "P&L", value: ${summary.pnl}, format: "currency", decimals: 0}, {label: "Market value", value: ${summary.mktVal}, format: "currency", decimals: 0}, {label: "Sectors", value: ${summary.groups}}])`,
                     'charts = Stack([pnlChart, valueChart], "row")',
                     `pnlChart = DataChart("P&L by sector", "${artifact}", null, "pnl|desc", null, null, "millions", "column", "sector", ["pnl"], null, null, true)`,
                     `valueChart = DataChart("Market value by sector", "${artifact}", null, "mktVal|desc", null, null, "millions", "bar", "sector", ["mktVal"])`,
@@ -83,11 +93,11 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
             const names = firstRows.map((_, idx) => `fund${idx + 1}`);
             return fence(
                 'root = Stack([lead, cards])',
-                'lead = Text("One card per fund. Each button sends a follow-up message.")',
+                'lead = Markdown("One card per fund. Each button sends a follow-up message.")',
                 `cards = Stack([${names.join(', ')}], "row", "small")`,
                 ...firstRows.map(
                     ({fund, pnl, mktVal, positions}, idx) =>
-                        `${names[idx]} = Card("${fund}", "Fund", [{label: "P&L", value: ${pnl}, format: "currency", decimals: 0}, {label: "Market value", value: ${mktVal}, format: "currency", decimals: 0}, {label: "Positions", value: ${positions}}], [@ToAssistant("Show the worst symbols of ${fund}.", {fund: "${fund}"})])`
+                        `${names[idx]} = RecordCard("${fund}", "Fund", [{label: "P&L", value: ${pnl}, format: "currency", decimals: 0}, {label: "Market value", value: ${mktVal}, format: "currency", decimals: 0}, {label: "Positions", value: ${positions}}], [@ToAssistant("Show the worst symbols of ${fund}.", {fund: "${fund}"})])`
                 )
             );
         }
@@ -107,7 +117,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 '',
                 fence(
                     `root = Stack([stats, close, volume], "column", "medium", "${summary.symbol}: ${summary.from} to ${summary.to}")`,
-                    `stats = StatCards([{label: "Last close", value: ${summary.lastClose}, format: "currency", delta: ${summary.change}, deltaFormat: "percent", deltaLabel: "over the period"}, {label: "High", value: ${summary.high}, format: "currency"}, {label: "Low", value: ${summary.low}, format: "currency"}, {label: "Avg volume", value: ${summary.avgVolume}}])`,
+                    `stats = StatCardStrip([{label: "Last close", value: ${summary.lastClose}, format: "currency", delta: ${summary.change}, deltaFormat: "percent", deltaLabel: "over the period"}, {label: "High", value: ${summary.high}, format: "currency"}, {label: "Low", value: ${summary.low}, format: "currency"}, {label: "Avg volume", value: ${summary.avgVolume}}])`,
                     `close = DataChart("Close", "${artifact}", null, null, null, null, null, "line", "day", ["close"])`,
                     `volume = DataChart("Volume", "${artifact}", null, null, null, null, "thousands", "column", "day", ["volume"])`
                 )
@@ -121,7 +131,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
             fence(
                 'root = Stack([lead, map])',
                 'lead = Callout("primary", "Read the colors", "A box is **green** where the fund made money and **red** where it lost.")',
-                `map = Treemap("Funds by market value", [${firstRows
+                `map = TreeMap("Funds by market value", [${firstRows
                     .map(
                         ({fund, mktVal, pnl}) =>
                             `{label: "${fund}", value: ${Math.abs(mktVal)}, heat: ${pnl}}`
@@ -151,7 +161,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                     `root = Stack([facts, split, range], "column", "medium", "${symbol}: position detail")`,
                     `facts = PropertyTable([{label: "Symbol", value: "${symbol}"}, {label: "Positions", value: ${positions}}, {label: "Market value", value: ${mktVal}, format: "currency", decimals: 0}, {label: "P&L", value: ${pnl}, format: "currency", decimals: 0, intent: "${intentOf(pnl)}"}, {label: "Last close", value: ${lastClose}, format: "currency"}, {label: "Change, 90 days", value: ${change}, format: "percent", decimals: 1, intent: "${intentOf(change)}"}, {label: "High", value: ${high}, format: "currency"}, {label: "Low", value: ${low}, format: "currency"}, {label: "Hedged", value: true}, {label: "Approver"}], 2)`,
                     'split = Separator("Last close in its 90-day range")',
-                    `range = ProgressBars([{label: "From the low to the high of 90 days", value: ${toCents(lastClose - low)}, max: ${toCents(high - low)}}])`
+                    `range = ProgressBar("From the low to the high of 90 days", ${toCents(lastClose - low)}, ${toCents(high - low)})`
                 )
             ].join('\n');
         }
@@ -175,7 +185,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
             ]
         ],
         reply: ([sectors, top, prices]) => {
-            // The largest exposures first, as many as a progress bars component shows.
+            // The largest exposures first, at most MAX_BARS of them.
             const rows = sectors.firstRows
                     .map(({sector, mktVal}) => ({sector, exposure: Math.round(Math.abs(mktVal))}))
                     .sort((a, b) => b.exposure - a.exposure)
@@ -190,14 +200,13 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 '',
                 fence(
                     'root = Stack([kpis, split, bars], "column", "medium", "Risk view")',
-                    `kpis = StatCards([{label: "Gross exposure", value: ${Math.round(Math.abs(sectors.summary.mktVal))}, format: "currency", decimals: 0}, {label: "P&L", value: ${sectors.summary.pnl}, format: "currency", decimals: 0, intent: "${intentOf(sectors.summary.pnl)}"}, {label: "${symbol} close", value: ${prices.summary.lastClose}, format: "currency", delta: ${prices.summary.change}, deltaFormat: "percent", deltaLabel: "30 days", trend: [${closes.join(', ')}]}])`,
+                    `kpis = StatCardStrip([{label: "Gross exposure", value: ${Math.round(Math.abs(sectors.summary.mktVal))}, format: "currency", decimals: 0}, {label: "P&L", value: ${sectors.summary.pnl}, format: "currency", decimals: 0, intent: "${intentOf(sectors.summary.pnl)}"}, {label: "${symbol} close", value: ${prices.summary.lastClose}, format: "currency", delta: ${prices.summary.change}, deltaFormat: "percent", deltaLabel: "30 days", trend: [${closes.join(', ')}]}])`,
                     `split = Separator("Exposure against a limit of ${(limit / 1e6).toFixed(1)}M")`,
-                    `bars = ProgressBars([${rows
-                        .map(
-                            ({sector, exposure}) =>
-                                `{label: "${sector}", value: ${exposure}, max: ${limit}, format: "currency", intent: "${exposure > limit ? 'danger' : exposure > warnAt ? 'warning' : 'success'}", target: ${warnAt}}`
-                        )
-                        .join(', ')}])`
+                    `bars = Stack([${rows.map((_, idx) => `bar${idx + 1}`).join(', ')}])`,
+                    ...rows.map(
+                        ({sector, exposure}, idx) =>
+                            `bar${idx + 1} = ProgressBar("${sector}", ${exposure}, ${limit}, "currency", "${exposure > limit ? 'danger' : exposure > warnAt ? 'warning' : 'success'}", ${warnAt})`
+                    )
                 )
             ].join('\n');
         }
@@ -211,25 +220,30 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 '',
                 fence(
                     'root = Stack([kpis, plain, order, labeled, tables, limits, bars, inRow])',
-                    'kpis = StatCards([{label: "Revenue", value: 2483960, format: "currency", decimals: 0, delta: 0.042, deltaFormat: "percent", deltaLabel: "vs. last month", trend: [101, 103, 102, 106, 109, 107, 113, 111, 116, 118]}, {label: "Orders", value: 18375, trend: [310, 342, 298, 365, 401, 388, 420, 395, 441, 467]}, {label: "Returns", value: 87412, delta: 0.093, deltaFormat: "percent", deltaLabel: "vs. last month", invert: true, trend: [118, 116, 117, 112, 113, 108, 109, 104, 105, 101]}, {label: "On time", value: 0.964, format: "percent", decimals: 1}])',
+                    'kpis = StatCardStrip([{label: "Revenue", value: 2483960, format: "currency", decimals: 0, delta: 0.042, deltaFormat: "percent", deltaLabel: "vs. last month", trend: [101, 103, 102, 106, 109, 107, 113, 111, 116, 118]}, {label: "Orders", value: 18375, trend: [310, 342, 298, 365, 401, 388, 420, 395, 441, 467]}, {label: "Returns", value: 87412, delta: 0.093, deltaFormat: "percent", deltaLabel: "vs. last month", invert: true, trend: [118, 116, 117, 112, 113, 108, 109, 104, 105, 101]}, {label: "On time", value: 0.964, format: "percent", decimals: 1}])',
                     'plain = Separator()',
-                    'order = Section([facts], "Order 48211, filled at 09:30")',
+                    'order = Card([facts], "Order 48211, filled at 09:30")',
                     'facts = PropertyTable([{label: "Client", value: "Winter Star"}, {label: "Side", value: "Buy", intent: "primary"}, {label: "Quantity", value: 12500}, {label: "Price", value: 141.8, format: "currency"}, {label: "Notional", value: 1772500, format: "currency", decimals: 0}, {label: "Slippage", value: -0.0012, format: "percent", decimals: 2, intent: "danger"}, {label: "Confirmed", value: true}, {label: "Approver"}, {label: "Settlement instructions", value: "Deliver against payment to the account of record, on the second business day after the trade date."}], 2)',
                     'labeled = Separator("Two tables in a row")',
                     'tables = Stack([client, settlement], "row")',
                     'client = PropertyTable([{label: "Client", value: "Winter Star"}, {label: "Tier", value: 1}, {label: "Region", value: "EMEA"}, {label: "On watchlist", value: false}], 1)',
                     'settlement = PropertyTable([{label: "Trade date", value: "2026-11-20"}, {label: "Settles", value: "2026-11-24"}, {label: "Custodian", value: "Red River Trust"}, {label: "Status", value: "Pending", intent: "warning"}], 1)',
                     'limits = Separator("Limits and progress")',
-                    'bars = ProgressBars([{label: "Technology", value: 412, max: 500, format: "currency", intent: "warning", target: 450}, {label: "Energy", value: 180, max: 500, format: "currency", intent: "success", target: 450}, {label: "Financials", value: 530, max: 500, format: "currency", intent: "danger", target: 450}, {label: "Import", value: 0.62, max: 1, format: "percent"}, {label: "A long label for the share of orders that shipped on time", value: 7, max: 12}])',
+                    'bars = Stack([bar1, bar2, bar3, bar4, bar5])',
+                    'bar1 = ProgressBar("Technology", 412, 500, "currency", "warning", 450)',
+                    'bar2 = ProgressBar("Energy", 180, 500, "currency", "success", 450)',
+                    'bar3 = ProgressBar("Financials", 530, 500, "currency", "danger", 450)',
+                    'bar4 = ProgressBar("Import", 0.62, 1, "percent")',
+                    'bar5 = ProgressBar("A long label for the share of orders that shipped on time", 7, 12)',
                     'inRow = Stack([left, between, right], "row")',
-                    'left = Text("Left of a separator in a row.")',
+                    'left = Markdown("Left of a separator in a row.")',
                     'between = Separator()',
-                    'right = Text("Right of it.")'
+                    'right = Markdown("Right of it.")'
                 )
             ].join('\n')
     },
     {
-        prompt: 'Replay each display component on its own: callouts, badges, a separator, a section, tabs, a treemap and stat cards.',
+        prompt: 'Replay each display component on its own: callouts, badges, a separator, a card, a tab container, a treemap and stat cards.',
         icon: Icon.layout(),
         reply: () =>
             fence(
@@ -240,38 +254,50 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 'bad = Callout("danger", null, "The price feed is down. This callout has no title.")',
                 'plain = Callout("none", "Neutral", "The none intent has no icon and no tint.")',
                 'rule1 = Separator()',
-                'tags = Badges([{label: "Tier 1", intent: "success"}, {label: "USD"}, {label: "Watchlist", intent: "warning"}, {label: "Breach", intent: "danger"}, {label: "Rates", intent: "primary"}, {label: "A neutral badge with a longer label"}, {label: "Emerging Markets"}, {label: "Hedged", intent: "success"}, {label: "Illiquid", intent: "warning"}, {label: "Restricted", intent: "danger"}, {label: "Model: Beckett", intent: "primary"}, {label: "Reviewed"}])',
+                'tags = Stack([tag1, tag2, tag3, tag4, tag5, tag6, tag7, tag8, tag9, tag10, tag11, tag12], "row", "small")',
+                'tag1 = Badge("Tier 1", "success")',
+                'tag2 = Badge("USD")',
+                'tag3 = Badge("Watchlist", "warning")',
+                'tag4 = Badge("Breach", "danger")',
+                'tag5 = Badge("Rates", "primary")',
+                'tag6 = Badge("A neutral badge with a longer label")',
+                'tag7 = Badge("Emerging Markets")',
+                'tag8 = Badge("Hedged", "success")',
+                'tag9 = Badge("Illiquid", "warning")',
+                'tag10 = Badge("Restricted", "danger")',
+                'tag11 = Badge("Model: Beckett", "primary")',
+                'tag12 = Badge("Reviewed")',
                 'rule2 = Separator()',
-                'group = Section([groupText], "A section", "primary", true)',
-                'groupText = Text("A bordered group under a title. Click the title to collapse it.")',
-                'views = Tabs([first, second], ["First tab", "Second tab"])',
-                'first = Text("The content of the first tab.")',
-                'second = Text("The second tab is taller.\\n\\nIt has a second paragraph, so the tabs grow when it shows.\\n\\nAnd a third.")',
-                'map = Treemap("Exposure by desk", [{label: "Rates", value: 4200000, heat: 0.012}, {label: "Credit", value: 2600000, heat: -0.008}, {label: "FX", value: 1100000}, {label: "Equities", value: 1900000, heat: 0.031}, {label: "Commodities", value: 700000, heat: -0.022}], "currency", 0, "Day change", "percent")',
-                'kpis = StatCards([{label: "Revenue", value: 1250000, format: "currency", decimals: 0, delta: 0.042, deltaFormat: "percent", deltaLabel: "vs Q2"}, {label: "Costs", value: 830000, format: "currency", decimals: 0, delta: 0.08, deltaFormat: "percent", deltaLabel: "vs Q2", invert: true}, {label: "Margin", value: 0.184, format: "percent", delta: -0.012, deltaLabel: "vs Q2"}, {label: "Open issues", value: 7, intent: "warning"}, {label: "Breaches", value: 2, intent: "danger"}])'
+                'group = Card([groupText], "A card", "primary", true)',
+                'groupText = Markdown("A bordered group under a title. Click the title to collapse it.")',
+                'views = TabContainer([first, second], ["First tab", "Second tab"])',
+                'first = Markdown("The content of the first tab.")',
+                'second = Markdown("The second tab is taller.\\n\\nIt has a second paragraph, so the tabs grow when it shows.\\n\\nAnd a third.")',
+                'map = TreeMap("Exposure by desk", [{label: "Rates", value: 4200000, heat: 0.012}, {label: "Credit", value: 2600000, heat: -0.008}, {label: "FX", value: 1100000}, {label: "Equities", value: 1900000, heat: 0.031}, {label: "Commodities", value: 700000, heat: -0.022}], "currency", 0, "Day change", "percent")',
+                'kpis = StatCardStrip([{label: "Revenue", value: 1250000, format: "currency", decimals: 0, delta: 0.042, deltaFormat: "percent", deltaLabel: "vs Q2"}, {label: "Costs", value: 830000, format: "currency", decimals: 0, delta: 0.08, deltaFormat: "percent", deltaLabel: "vs Q2", invert: true}, {label: "Margin", value: 0.184, format: "percent", delta: -0.012, deltaLabel: "vs Q2"}, {label: "Open issues", value: 7, intent: "warning"}, {label: "Breaches", value: 2, intent: "danger"}])'
             )
     },
     {
-        prompt: 'Replay nested layouts: tabs in a section, a chart and a treemap in tabs, tabs in a row, and a collapsed section.',
+        prompt: 'Replay nested layouts: a tab container in a card, a chart and a treemap in tabs, a tab container in a row, and a collapsed card.',
         icon: Icon.treeList(),
         reply: () =>
             fence(
                 'root = Stack([inSection, row, hidden, more])',
-                'inSection = Section([views], "Tabs in a section", null, true)',
-                'views = Tabs([trend, mix, rows], ["Chart", "Treemap", "Data"])',
+                'inSection = Card([views], "A tab container in a card", null, true)',
+                'views = TabContainer([trend, mix, rows], ["Chart", "Treemap", "Data"])',
                 `trend = ${REVENUE_CHART}`,
-                'mix = Treemap("Revenue by region", [{label: "Americas", value: 310000, heat: 0.06}, {label: "EMEA", value: 205000, heat: -0.02}, {label: "APAC", value: 103000, heat: 0.11}], "currency", 0, "Growth", "percent")',
+                'mix = TreeMap("Revenue by region", [{label: "Americas", value: 310000, heat: 0.06}, {label: "EMEA", value: 205000, heat: -0.02}, {label: "APAC", value: 103000, heat: 0.11}], "currency", 0, "Growth", "percent")',
                 'rows = Grid("Revenue by month", [{field: "month"}, {field: "revenue", type: "number", format: "currency", decimals: 0}], null, [{month: "Jan", revenue: 182000}, {month: "Feb", revenue: 205000}, {month: "Mar", revenue: 231000}])',
                 'row = Stack([side, rule, facts], "row")',
-                'side = Tabs([summary, detail], ["Summary", "Detail"])',
-                'summary = Text("Tabs in a row stack share the width with their siblings.")',
+                'side = TabContainer([summary, detail], ["Summary", "Detail"])',
+                'summary = Markdown("A tab container in a row stack shares the width with its siblings.")',
                 'detail = Chart("A chart in a later tab", "line", {categories: ["Jan", "Feb", "Mar"]}, null, [{name: "Margin", data: [0.16, 0.17, 0.184]}])',
                 'rule = Separator()',
-                'facts = StatCards([{label: "Revenue", value: 618000, format: "currency", decimals: 0}, {label: "Margin", value: 0.184, format: "percent"}])',
-                'hidden = Section([late], "Starts collapsed, with a chart inside", "warning", true, true)',
+                'facts = StatCardStrip([{label: "Revenue", value: 618000, format: "currency", decimals: 0}, {label: "Margin", value: 0.184, format: "percent"}])',
+                'hidden = Card([late], "Starts collapsed, with a chart inside", "warning", true, true)',
                 `late = ${REVENUE_CHART}`,
-                'more = Section([moreText], "A second collapsed section", null, true, true)',
-                'moreText = Text("Several collapsible sections in a column read as an accordion.")'
+                'more = Card([moreText], "A second collapsed card", null, true, true)',
+                'moreText = Markdown("Several collapsible cards in a column read as an accordion.")'
             )
     },
     {
@@ -281,16 +307,16 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
             fence(
                 'root = Stack([maps, zero, marked, wide])',
                 'maps = Stack([noHeat, flatHeat], "row")',
-                'noHeat = Treemap("No heat", [{label: "Rates", value: 40}, {label: "Credit", value: 25}, {label: "FX", value: 20}])',
-                'flatHeat = Treemap("All heats zero", [{label: "Rates", value: 3, heat: 0}, {label: "Credit", value: 2, heat: 0}])',
-                'zero = Treemap("All values zero", [{label: "Rates", value: 0}, {label: "Credit", value: 0}])',
-                'marked = Treemap("Labels with < and &", [{label: "R&D <core>", value: 4200000, heat: 0.012}, {label: "P&L \\"desk\\"", value: 2600000, heat: -0.008}, {label: "<b>bold?</b>", value: 1100000, heat: 0.03}], "currency", 0, "Day change", "percent")',
-                'wide = Tabs([t1, t2, t3, t4, t5, t6], ["North America and the Caribbean", "Europe, the Middle East and Africa", "Asia Pacific excluding Japan", "Latin America", "Japan", "Rest of the world"])',
-                't1 = Text("Six tabs with long titles. The switcher must reach every one.")',
-                't2 = Text("Europe, the Middle East and Africa.")',
-                't3 = Text("Asia Pacific excluding Japan.")',
-                't4 = Text("Latin America.")',
-                't5 = Text("Japan.")',
+                'noHeat = TreeMap("No heat", [{label: "Rates", value: 40}, {label: "Credit", value: 25}, {label: "FX", value: 20}])',
+                'flatHeat = TreeMap("All heats zero", [{label: "Rates", value: 3, heat: 0}, {label: "Credit", value: 2, heat: 0}])',
+                'zero = TreeMap("All values zero", [{label: "Rates", value: 0}, {label: "Credit", value: 0}])',
+                'marked = TreeMap("Labels with < and &", [{label: "R&D <core>", value: 4200000, heat: 0.012}, {label: "P&L \\"desk\\"", value: 2600000, heat: -0.008}, {label: "<b>bold?</b>", value: 1100000, heat: 0.03}], "currency", 0, "Day change", "percent")',
+                'wide = TabContainer([t1, t2, t3, t4, t5, t6], ["North America and the Caribbean", "Europe, the Middle East and Africa", "Asia Pacific excluding Japan", "Latin America", "Japan", "Rest of the world"])',
+                't1 = Markdown("Six tabs with long titles. The switcher must reach every one.")',
+                't2 = Markdown("Europe, the Middle East and Africa.")',
+                't3 = Markdown("Asia Pacific excluding Japan.")',
+                't4 = Markdown("Latin America.")',
+                't5 = Markdown("Japan.")',
                 `t6 = ${REVENUE_CHART}`
             )
     },
@@ -320,10 +346,10 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                     'pick = Select("region", [{value: "emea", label: "EMEA"}, {value: "apac", label: "APAC"}, {value: "amer", label: "Americas"}], "Region, as a select", null, null, null, $region)',
                     'segments = SegmentedControl("regionSegments", [{value: "emea", label: "EMEA"}, {value: "apac", label: "APAC"}, {value: "amer", label: "Americas"}], "Region, as segments", null, $region)',
                     'flags = Stack([net, netBox], "row")',
-                    'net = Switch("net", "Net of costs, as a switch", $net)',
+                    'net = SwitchInput("net", "Net of costs, as a switch", $net)',
                     'netBox = Checkbox("netBox", "Net of costs, as a checkbox", $net)',
-                    'note = Text("Showing **" + ($region == "apac" ? "Asia Pacific" : ($region == "amer" ? "the Americas" : "Europe, the Middle East and Africa")) + "**, " + ($net ? "net of costs." : "gross."))',
-                    'kpis = StatCards([{label: "Revenue", value: ($region == "apac" ? 103000 : ($region == "amer" ? 310000 : 205000)) - ($net ? 40000 : 0), format: "currency", decimals: 0}, {label: "Basis", value: $net ? "Net" : "Gross"}])',
+                    'note = Markdown("Showing **" + ($region == "apac" ? "Asia Pacific" : ($region == "amer" ? "the Americas" : "Europe, the Middle East and Africa")) + "**, " + ($net ? "net of costs." : "gross."))',
+                    'kpis = StatCardStrip([{label: "Revenue", value: ($region == "apac" ? 103000 : ($region == "amer" ? 310000 : 205000)) - ($net ? 40000 : 0), format: "currency", decimals: 0}, {label: "Basis", value: $net ? "Net" : "Gross"}])',
                     'trend = Chart("Monthly revenue: " + $region, "column", {categories: ["Jan", "Feb", "Mar"]}, {title: "USD", format: "currency", decimals: 0}, [{name: $net ? "Net revenue" : "Revenue", data: $region == "apac" ? [30000, 35000, 38000] : ($region == "amer" ? [95000, 104000, 111000] : [61000, 70000, 74000])}])'
                 )
             ].join('\n')
@@ -343,7 +369,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                     'controls = Stack([pickSector, pickSort], "row")',
                     'pickSector = Select("sector", ["All", "Technology", "Energy", "Financials", "Healthcare", "Utilities"], "Sector", null, null, null, $sector)',
                     'pickSort = SegmentedControl("sort", [{value: "pnl", label: "P&L"}, {value: "mktVal", label: "Market value"}, {value: "positions", label: "Positions"}], "Sort by", null, $sort)',
-                    'totals = StatCards([{label: "P&L", value: positions.summary.pnl, format: "currency", decimals: 0}, {label: "Market value", value: positions.summary.mktVal, format: "currency", decimals: 0}, {label: "Positions", value: positions.summary.positions}])',
+                    'totals = StatCardStrip([{label: "P&L", value: positions.summary.pnl, format: "currency", decimals: 0}, {label: "Market value", value: positions.summary.mktVal, format: "currency", decimals: 0}, {label: "Positions", value: positions.summary.positions}])',
                     'table = Grid($sector + " by region", [{field: "region"}, {field: "pnl", headerName: "P&L", type: "number", format: "currency", decimals: 0}, {field: "mktVal", headerName: "Mkt Value", type: "number", format: "currency", decimals: 0}, {field: "positions", type: "number"}], null, positions.firstRows)',
                     'bars = Chart("P&L by region", "bar", {categories: positions.firstRows.region}, {format: "currency", decimals: 0}, [{name: "P&L", data: positions.firstRows.pnl}])',
                     'refresh = Button("Run the query again", @Run(positions))'
@@ -368,7 +394,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                     'q7 = Query("query_trades", {limit: 7}, {summary: {trades: 0}})',
                     'q8 = Query("query_trades", {limit: 8}, {summary: {trades: 0}})',
                     'q9 = Query("query_trades", {limit: 9}, {summary: {trades: 0}})',
-                    'lead = StatCards([{label: "Program 2: nine queries", value: q1.summary.positions + q2.summary.positions + q3.summary.positions + q4.summary.positions + q5.summary.positions + q6.summary.positions + q7.summary.trades + q8.summary.trades + q9.summary.trades}])'
+                    'lead = StatCardStrip([{label: "Program 2: nine queries", value: q1.summary.positions + q2.summary.positions + q3.summary.positions + q4.summary.positions + q5.summary.positions + q6.summary.positions + q7.summary.trades + q8.summary.trades + q9.summary.trades}])'
                 ),
                 '',
                 queryProgram('region'),
@@ -396,8 +422,8 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                     'settle = DateInput("settle", "Settle date", {required: true, min: "2026-11-01", max: "2026-12-31"})',
                     'flags = Stack([confirmed, live], "row")',
                     'confirmed = Checkbox("confirmed", "Client confirmed")',
-                    'live = Switch("live", "Use live prices", true)',
-                    'send = Button("Send ticket", @ToAssistant("Book this order ticket."), "primary")'
+                    'live = SwitchInput("live", "Use live prices", true)',
+                    'send = Button("Send ticket", @ToAssistant("Check this order ticket and read it back to me."), "primary")'
                 )
             ].join('\n')
     },
@@ -419,12 +445,12 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                     'priority = RadioInput("priority", [{value: "low", label: "Low"}, {value: "normal", label: "Normal"}, {value: "high", label: "High"}, {value: "urgent", label: "Urgent, with a long label that wraps in a narrow chat"}], "Priority", {required: true}, $priority)',
                     'risk = Slider("risk", 0, 10, "Risk level", 1, null, null, $risk)',
                     'band = Slider("band", 0, 100, "Price band, as a range", 5, "currency", true, $band)',
-                    'send = Button("Send limits", @ToAssistant("Apply these order limits."), "primary")',
-                    'echo = Text("Priority **" + $priority + "**, risk **" + $risk + "** of 10, band **" + $band[0] + "** to **" + $band[1] + "**.")',
+                    'send = Button("Send limits", @ToAssistant("Read these order limits back to me."), "primary")',
+                    'echo = Markdown("Priority **" + $priority + "**, risk **" + $risk + "** of 10, band **" + $band[0] + "** to **" + $band[1] + "**.")',
                     'inRow = Stack([share, lots], "row")',
                     'share = Slider("share", 0, 1, "Share, as a percent", 0.05, "percent", null, $share)',
                     'lots = RadioInput("lots", [1, 5, 10, 25], "Lot size, from numbers", null, $lots)',
-                    'rowEcho = Text("Share **" + $share + "**, lot size **" + $lots + "**.")'
+                    'rowEcho = Markdown("Share **" + $share + "**, lot size **" + $lots + "**.")'
                 )
             ].join('\n')
     },
@@ -452,7 +478,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
             )
     },
     {
-        prompt: 'Replay form controls in a row, in a section and in tabs.',
+        prompt: 'Replay form controls in a row, in a card and in a tab container.',
         icon: Icon.layout(),
         reply: () =>
             fence(
@@ -462,18 +488,18 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 'rowNumber = NumberInput("rowNumber", "Number", null, {min: 0, max: 10})',
                 'rowSelect = Select("rowSelect", ["One", "Two", "Three"], "Select")',
                 'rowButton = Button("Go", @ToAssistant("Go"))',
-                'inSection = Section([sectionForm], "Inputs in a section", null, true)',
-                'sectionForm = Form([sectionDate, sectionMulti, sectionPeriod, sectionSubmit], "A form in a section")',
+                'inSection = Card([sectionForm], "Inputs in a card", null, true)',
+                'sectionForm = Form([sectionDate, sectionMulti, sectionPeriod, sectionSubmit], "A form in a card")',
                 'sectionDate = DateInput("sectionDate", "Date", {required: true})',
                 'sectionMulti = Select("sectionMulti", ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta"], "Multi select", "Pick any", true)',
                 'sectionPeriod = SegmentedControl("sectionPeriod", ["Day", "Week", "Month"], "Period", null, "Week")',
-                'sectionSubmit = Button("Submit", @ToAssistant("Submit the section form."), "primary")',
-                'inTabs = Tabs([tabOne, tabTwo], ["Inputs", "More inputs"])',
+                'sectionSubmit = Button("Submit", @ToAssistant("Submit the form in the card."), "primary")',
+                'inTabs = TabContainer([tabOne, tabTwo], ["Inputs", "More inputs"])',
                 'tabOne = Stack([tabNote, tabAgree])',
                 'tabNote = TextArea("tabNote", "Note", "A short note")',
                 'tabAgree = Checkbox("tabAgree", "Agree")',
                 'tabTwo = Stack([tabLive, tabDate, tabSelect])',
-                'tabLive = Switch("tabLive", "Live")',
+                'tabLive = SwitchInput("tabLive", "Live")',
                 'tabDate = DateInput("tabDate", "Another date")',
                 'tabSelect = Select("tabSelect", ["Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "Black", "White"], "A select at the bottom of the reply")'
             )
@@ -498,7 +524,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 fence(
                     'root = Stack([list])',
                     'desks = [{name: "Rates", pnl: 4200000}, {name: "Credit", pnl: -2600000}]',
-                    'list = Stack(@Each(desks, desk, Text(desk.name)))'
+                    'list = Stack(@Each(desks, desk, Markdown(desk.name)))'
                 ),
                 '',
                 '**A chain that doubles with each line, past the size budget:**',
@@ -509,7 +535,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                         {length: 17},
                         (_, idx) => `level${idx + 1} = Stack([level${idx + 2}, level${idx + 2}])`
                     ),
-                    'level18 = Text("One of 262,144 copies.")'
+                    'level18 = Markdown("One of 262,144 copies.")'
                 ),
                 '',
                 '**The same `@Each`, with its variable in quotes:**',
@@ -517,7 +543,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 fence(
                     'root = Stack([cards])',
                     'desks = [{name: "Rates", pnl: 4200000}, {name: "Credit", pnl: -2600000}, {name: "FX", pnl: 1100000}]',
-                    'cards = Stack(@Each(desks, "desk", Card(desk.name, "Desk", [{label: "P&L", value: desk.pnl, format: "currency", decimals: 0}])), "row")'
+                    'cards = Stack(@Each(desks, "desk", RecordCard(desk.name, "Desk", [{label: "P&L", value: desk.pnl, format: "currency", decimals: 0}])), "row")'
                 )
             ].join('\n')
     },
@@ -530,19 +556,19 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 '',
                 fence(
                     'root = Stack([lead, row, gauge, margin, card])',
-                    'lead = Text("Five slips: a named argument, an unknown component, a bad value, one action where a list goes, and an unused statement.")',
+                    'lead = Markdown("Five slips: a named argument, an unknown component, a bad value, one action where a list goes, and an unused statement.")',
                     // Named arguments: the format reports the element, as its arguments would shift.
                     'row = Stack([one, two], direction: "row")',
-                    'one = Text("One")',
-                    'two = Text("Two")',
+                    'one = Markdown("One")',
+                    'two = Markdown("Two")',
                     // A component that the catalog lacks.
                     'gauge = Gauge("Load", 0.7)',
                     // A value outside the schema of a prop: the parser drops it.
-                    'margin = StatCards([{label: "Margin", value: 0.184, format: "ratio"}])',
+                    'margin = StatCardStrip([{label: "Margin", value: 0.184, format: "ratio"}])',
                     // One action where the prop takes a list: read as a list of one.
-                    'card = Card("Acme Corp", null, [{label: "Exposure", value: 4200000, format: "currency", decimals: 0}], @ToAssistant("Tell me more about Acme Corp."))',
+                    'card = RecordCard("Acme Corp", null, [{label: "Exposure", value: 4200000, format: "currency", decimals: 0}], @ToAssistant("Tell me more about Acme Corp."))',
                     // A statement that the root never reaches.
-                    'note = Text("No statement uses this one.")'
+                    'note = Markdown("No statement uses this one.")'
                 )
             ].join('\n')
     }
@@ -564,11 +590,11 @@ function queryProgram(dim: string): string {
     return fence(
         'root = Stack([total])',
         `q = Query("query_positions", {groupBy: ["${dim}"]}, {summary: {groups: 0, positions: 0}})`,
-        `total = StatCards([{label: "Groups by ${dim}", value: q.summary.groups}, {label: "Positions", value: q.summary.positions}])`
+        `total = StatCardStrip([{label: "Groups by ${dim}", value: q.summary.groups}, {label: "Positions", value: q.summary.positions}])`
     );
 }
 
-// Most bars that the kit's progress bars spec shows. It counts any more in a note.
+// Most bars that the risk view shows, one progress bar per sector.
 const MAX_BARS = 12;
 
 /** The intent that colors a signed figure. */

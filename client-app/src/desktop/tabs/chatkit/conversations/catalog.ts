@@ -1,48 +1,48 @@
 import {ChatUiCatalog} from '@xh/hoist-chat-kit/genui';
 import {
-    chatUiBadgesSpec,
+    chatUiBadgeSpec,
     chatUiCalloutSpec,
     chatUiCardSpec,
     chatUiChartSpec,
     chatUiGridSpec,
     chatUiInputSpecs,
-    chatUiProgressBarsSpec,
+    chatUiMarkdownSpec,
+    chatUiProgressBarSpec,
     chatUiPropertyTableSpec,
-    chatUiSectionSpec,
+    chatUiRecordCardSpec,
     chatUiSeparatorSpec,
     chatUiStackSpec,
-    chatUiStatCardsSpec,
-    chatUiTabsSpec,
-    chatUiTextSpec,
+    chatUiStatCardStripSpec,
+    chatUiTabContainerSpec,
     chatUiTreeMapSpec
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 
 /**
  * The generative UI catalog for the Chat Kit demos, with every built-in component.
  *
- * Standalone components each have a tool: `show_stat_cards`, `show_grid`, `show_chart`,
- * `show_card`, `show_callout` and `show_treemap`. The rest - the stack, tabs, section, separator,
- * text, badges, property table, progress bars, and the form with its inputs and buttons - show
- * only nested in a `show_ui` document.
+ * Standalone components each have a tool: `show_stat_card_strip`, `show_grid`, `show_chart`,
+ * `show_record_card`, `show_callout` and `show_tree_map`. The rest - the stack, tab container,
+ * card, separator, markdown, badge, property table, progress bar, and the form with its inputs and
+ * buttons - show only nested in a `show_ui` document.
  */
 export function createCatalog(): ChatUiCatalog {
     return new ChatUiCatalog({
         components: [
             // Standalone, each with a tool.
-            chatUiStatCardsSpec(),
+            chatUiStatCardStripSpec(),
             chatUiGridSpec({maxRows: 50}),
             chatUiChartSpec(),
-            chatUiCardSpec(),
+            chatUiRecordCardSpec(),
             chatUiCalloutSpec(),
             chatUiTreeMapSpec(),
             // Containers and parts, for nested answers.
             chatUiStackSpec(),
-            chatUiTabsSpec(),
-            chatUiSectionSpec(),
+            chatUiTabContainerSpec(),
+            chatUiCardSpec(),
             chatUiSeparatorSpec(),
-            chatUiTextSpec(),
-            chatUiBadgesSpec(),
-            chatUiProgressBarsSpec(),
+            chatUiMarkdownSpec(),
+            chatUiBadgeSpec(),
+            chatUiProgressBarSpec(),
             chatUiPropertyTableSpec(),
             // A form, a button and an input of each kind.
             ...chatUiInputSpecs()
@@ -50,13 +50,13 @@ export function createCatalog(): ChatUiCatalog {
         modes: ['tools', 'document'],
         instructions: [
             'The user is a portfolio manager.',
-            '- Lead with a row of stat cards for headline numbers. Use a grid for positions or ' +
-                'trades, a chart for performance over time, a treemap for where the money sits, ' +
-                'and a card for the details of a single security.',
+            '- Lead with a stat card strip for headline numbers. Use a grid for positions or ' +
+                'trades, a chart for performance over time, a tree map for where the money sits, ' +
+                'and a record card for the details of a single security.',
             '- Flag a breach or a risk with a callout, before the detail.',
             '- In a show_ui document, show weights or usage against a limit as progress bars, ' +
-                'facts that need no card as a property table, and labels as badges. Group detail ' +
-                'by item in tabs or sections.',
+                'facts that need no record card as a property table, and labels as badges. Group ' +
+                'detail by item in a tab container or in cards.',
             '- To ask the user for values, put inputs and a button in a form in a show_ui ' +
                 'document. The button sends the values with its message.'
         ].join('\n')

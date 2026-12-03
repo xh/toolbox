@@ -60,9 +60,9 @@ export const sharedStatePanel = hoistCmp.factory({
                     onClick: () => chatModel.clear()
                 })
             ],
-            item: hframe({
+            children: hframe({
                 className: 'tb-shared-state',
-                items: [
+                children: [
                     chatPanel({
                         model: chatModel,
                         className: 'tb-chatkit-demo',
@@ -204,27 +204,27 @@ const planPanel = hoistCmp.factory<HoistProps<SharedStateModel>>({
             icon: Icon.treeList(),
             compactHeader: true,
             width: 360,
-            items: div({
+            children: div({
                 className: 'tb-shared-state__scroll',
-                items: [
+                children: [
                     locked
                         ? div({
                               className: 'tb-shared-state__note',
-                              item: 'The agent is working. The plan unlocks when the turn ends.'
+                              children: 'The agent is working. The plan unlocks when the turn ends.'
                           })
                         : null,
                     todos.length
                         ? div({
                               className: 'tb-shared-state__todos',
-                              items: todos.map(todo => todoRow({todo, locked, key: todo.id}))
+                              children: todos.map(todo => todoRow({todo, locked, key: todo.id}))
                           })
                         : div({
                               className: 'tb-shared-state__note',
-                              item: 'No plan yet. Ask the agent to plan a rebalance.'
+                              children: 'No plan yet. Ask the agent to plan a rebalance.'
                           }),
                     hbox({
                         className: 'tb-shared-state__add',
-                        items: [
+                        children: [
                             textInput({
                                 bind: 'newTodo',
                                 commitOnChange: true,
@@ -243,7 +243,7 @@ const planPanel = hoistCmp.factory<HoistProps<SharedStateModel>>({
                             })
                         ]
                     }),
-                    div({className: 'tb-shared-state__label', item: 'Desk'}),
+                    div({className: 'tb-shared-state__label', children: 'Desk'}),
                     select({
                         bind: 'desk',
                         options: DESKS,
@@ -252,7 +252,8 @@ const planPanel = hoistCmp.factory<HoistProps<SharedStateModel>>({
                     }),
                     div({
                         className: 'tb-shared-state__note',
-                        item: "The app's own value. prepareAgentState adds it to the state before every run."
+                        children:
+                            "The app's own value. prepareAgentState adds it to the state before every run."
                     }),
                     showJson ? stateJson({state: chatModel.agentState}) : null
                 ]
@@ -275,11 +276,11 @@ const todoRow = hoistCmp.factory<TodoRowProps>({
 
         return hbox({
             className: classNames('tb-shared-state__todo', `tb-shared-state__todo--${status}`),
-            items: [
+            children: [
                 STATUS_ICONS[status](),
-                span({className: 'tb-shared-state__todo-title', item: title}),
+                span({className: 'tb-shared-state__todo-title', children: title}),
                 addedBy === 'user'
-                    ? span({className: 'tb-shared-state__tag', item: 'yours'})
+                    ? span({className: 'tb-shared-state__tag', children: 'yours'})
                     : null,
                 filler(),
                 button({
@@ -328,9 +329,9 @@ const stateJson = hoistCmp.factory<HoistProps & {state: PlainObject}>({
                 : ['{}'];
 
         return div({
-            items: [
-                div({className: 'tb-shared-state__label', item: 'ChatModel.agentState'}),
-                pre({className: 'tb-shared-state__json', item: lines.join('\n')})
+            children: [
+                div({className: 'tb-shared-state__label', children: 'ChatModel.agentState'}),
+                pre({className: 'tb-shared-state__json', children: lines.join('\n')})
             ]
         });
     }
@@ -373,7 +374,9 @@ const STEP_NOTES: Record<string, (desk: string) => string> = {
 export function sharedStateReply(request: ChatRunRequest): ScriptedItem[] {
     const state = request.agentState ?? {},
         desk = isString(state.desk) ? state.desk : 'Rates',
-        todos: Todo[] = Array.isArray(state.todos) ? state.todos.filter(isTodo) : [];
+        // Patches index the array as the state holds it, malformed entries included.
+        entries: any[] = Array.isArray(state.todos) ? state.todos : [],
+        todos: Todo[] = entries.filter(isTodo);
 
     if (!todos.length) {
         const plan: Todo[] = PLAN.map(it => ({...it, status: 'pending', addedBy: 'agent'}));
@@ -390,14 +393,14 @@ export function sharedStateReply(request: ChatRunRequest): ScriptedItem[] {
         ];
     }
 
-    const open = todos.flatMap((it, idx) => (it.status === 'done' ? [] : [idx])),
+    const open = entries.flatMap((it, idx) => (isTodo(it) && it.status !== 'done' ? [idx] : [])),
         removed = PLAN.filter(step => !todos.some(it => it.id === step.id)).map(it => it.title),
         added = todos.filter(it => it.addedBy === 'user').map(it => it.title);
 
     return [
         scriptedDelay(400),
         textEvents(describeEdits(removed, added, desk)),
-        ...workSteps(todos, open, desk),
+        ...workSteps(entries, open, desk),
         textEvents(
             open.length
                 ? `The plan is done for the **${desk}** desk.`
@@ -406,7 +409,10 @@ export function sharedStateReply(request: ChatRunRequest): ScriptedItem[] {
     ];
 }
 
-/** Move each step at the given indexes to in progress, say what it found, and mark it done. */
+/**
+ * Move each step at the given indexes to in progress, say what it found, and mark it done. The
+ * indexes are into `todos` as the state holds it.
+ */
 function workSteps(todos: Todo[], indexes: number[], desk: string): ScriptedItem[] {
     return indexes.flatMap(idx => {
         const todo = todos[idx],

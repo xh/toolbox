@@ -83,7 +83,7 @@ export const openUiInspector = hoistCmp.factory({
             icon: Icon.magnifyingGlass(),
             compactHeader: true,
             modelConfig: {side: 'right', defaultSize: '45%', minSize: 320},
-            item: tabContainer({model: model.tabModel})
+            children: tabContainer({model: model.tabModel})
         });
     }
 });
@@ -113,7 +113,7 @@ const programsTab = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
         }
         return div({
             className: 'tb-openui-inspector__scroll',
-            items: reports.map(report => programReport({key: report.index, report}))
+            children: reports.map(report => programReport({key: report.index, report}))
         });
     }
 });
@@ -132,15 +132,15 @@ const programReport = hoistCmp.factory<ProgramReportProps>({
 
         return div({
             className: 'tb-openui-program',
-            items: [
+            children: [
                 div({
                     className: 'tb-openui-program__header',
-                    items: [
-                        span({className: 'tb-openui-program__title', item: `Program ${index}`}),
+                    children: [
+                        span({className: 'tb-openui-program__title', children: `Program ${index}`}),
                         statusPill(status),
                         span({
                             className: 'tb-openui-program__counts',
-                            item: [
+                            children: [
                                 pluralize('element', elements.length, true),
                                 fallbacks ? pluralize('fallback', fallbacks, true) : null,
                                 `${fmtNumber(source.length, {precision: 0})} chars`
@@ -159,11 +159,11 @@ const programReport = hoistCmp.factory<ProgramReportProps>({
                 }),
                 div({
                     className: 'tb-openui-program__body',
-                    items: [
-                        pre({className: 'tb-openui-code', item: source}),
+                    children: [
+                        pre({className: 'tb-openui-code', children: source}),
                         div({
                             className: 'tb-openui-program__outcome',
-                            items: [
+                            children: [
                                 elementTable(elements),
                                 findings(
                                     // A program with no element was refused whole, before or
@@ -196,7 +196,7 @@ const programReport = hoistCmp.factory<ProgramReportProps>({
 function statusPill(status: OpenUiProgramStatus) {
     return span({
         className: `tb-openui-pill tb-openui-pill--${status}`,
-        item: STATUS_LABELS[status]
+        children: STATUS_LABELS[status]
     });
 }
 
@@ -204,7 +204,7 @@ function elementTable(elements: OpenUiElementReport[]) {
     if (isEmpty(elements)) return null;
     return table({
         className: 'tb-openui-elements',
-        items: [
+        children: [
             thead(tr(th('Element'), th('Component'), th('Outcome'))),
             tbody(
                 elements.map(({id, component, isPartial, readsState, errors}) =>
@@ -213,7 +213,7 @@ function elementTable(elements: OpenUiElementReport[]) {
                         className: classNames(
                             !isEmpty(errors) && 'tb-openui-elements__row--failed'
                         ),
-                        items: [
+                        children: [
                             td(code(id)),
                             td(component),
                             td(
@@ -223,7 +223,7 @@ function elementTable(elements: OpenUiElementReport[]) {
                                         : readsState
                                           ? 'Reads state'
                                           : 'Rendered'
-                                    : ul(errors.map((it, idx) => li({key: idx, item: it})))
+                                    : ul(errors.map((it, idx) => li({key: idx, children: it})))
                             )
                         ]
                     })
@@ -237,9 +237,9 @@ function findings(title: string, messages: string[], intent: 'danger' | 'warning
     if (isEmpty(messages)) return null;
     return div({
         className: `tb-openui-findings tb-openui-findings--${intent}`,
-        items: [
-            div({className: 'tb-openui-findings__title', item: title}),
-            ul(messages.map((it, idx) => li({key: idx, item: it})))
+        children: [
+            div({className: 'tb-openui-findings__title', children: title}),
+            ul(messages.map((it, idx) => li({key: idx, children: it})))
         ]
     });
 }
@@ -266,10 +266,10 @@ const callsTab = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
         return panel({
             tbar: toolbar({
                 compact: true,
-                items: [
+                children: [
                     span({
                         className: 'tb-openui-inspector__meta',
-                        item: `${byModel.length} by the model · ${byProgram.length} by Query()`
+                        children: `${byModel.length} by the model · ${byProgram.length} by Query()`
                     }),
                     filler(),
                     button({
@@ -280,7 +280,7 @@ const callsTab = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
                     })
                 ]
             }),
-            item: isEmpty(toolCalls)
+            children: isEmpty(toolCalls)
                 ? placeholder(
                       Icon.transaction(),
                       'Each call to a data tool shows here: those the model makes in a reply, ' +
@@ -288,10 +288,10 @@ const callsTab = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
                   )
                 : div({
                       className: 'tb-openui-inspector__scroll',
-                      items: [
+                      children: [
                           table({
                               className: 'tb-openui-elements',
-                              items: [
+                              children: [
                                   thead(
                                       tr(
                                           th('#'),
@@ -306,7 +306,7 @@ const callsTab = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
                                       toolCalls.map(({index, at, by, toolName, args, messageId}) =>
                                           tr({
                                               key: index,
-                                              items: [
+                                              children: [
                                                   td(index),
                                                   td(fmtTime(at, {fmt: 'HH:mm:ss'})),
                                                   td(replyLabel(replyIds, messageId)),
@@ -319,7 +319,7 @@ const callsTab = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
                                   )
                               ]
                           }),
-                          div({className: 'tb-openui-inspector__note', item: CALL_LIMITS_NOTE})
+                          div({className: 'tb-openui-inspector__note', children: CALL_LIMITS_NOTE})
                       ]
                   })
         });
@@ -352,7 +352,7 @@ const promptTab = hoistCmp.factory<HoistProps<OpenUiInspectorModel>>({
         return panel({
             tbar: toolbar({
                 compact: true,
-                items: [
+                children: [
                     switchInput({
                         bind: 'showWholePrompt',
                         label: 'Whole system prompt',
@@ -361,7 +361,7 @@ const promptTab = hoistCmp.factory<HoistProps<OpenUiInspectorModel>>({
                     filler(),
                     span({
                         className: 'tb-openui-inspector__meta',
-                        item: `${fmtNumber(promptText.length, {precision: 0})} chars`
+                        children: `${fmtNumber(promptText.length, {precision: 0})} chars`
                     }),
                     clipboardButton({
                         getCopyText: () => promptText,
@@ -370,7 +370,7 @@ const promptTab = hoistCmp.factory<HoistProps<OpenUiInspectorModel>>({
                     })
                 ]
             }),
-            item: pre({className: 'tb-openui-code tb-openui-code--fill', item: promptText})
+            children: pre({className: 'tb-openui-code tb-openui-code--fill', children: promptText})
         });
     }
 });
@@ -385,7 +385,7 @@ const replyTab = hoistCmp.factory<HoistProps<OpenUiInspectorModel>>({
     render({model}) {
         const {replyText} = model;
         return replyText
-            ? pre({className: 'tb-openui-code tb-openui-code--fill', item: replyText})
+            ? pre({className: 'tb-openui-code tb-openui-code--fill', children: replyText})
             : placeholder(Icon.fileText(), 'The text of the latest reply shows here, as written.');
     }
 });
