@@ -46,18 +46,6 @@ const SUMMARY: PropertyTableEntry[] = [
     }
 ];
 
-/** Labels and values with long unbroken words, among normal ones. */
-const LONG_WORDS: PropertyTableEntry[] = [
-    {label: 'Symbol', value: 'XZ'},
-    {label: 'SETTLEMENT_INSTRUCTION_OVERRIDE_CODE', value: 'DELIVER_VERSUS_PAYMENT'},
-    {label: 'Account', value: 'ACCT00000044719028553100499128730021'},
-    {
-        label: 'Docs',
-        value: 'https://github.com/xh/hoist-react/blob/develop/cmp/propertytable/README.md'
-    },
-    {label: 'Side', value: 'Buy'}
-];
-
 export const propertyTablePanel = hoistCmp.factory({
     displayName: 'PropertyTablePanel',
     model: creates(() => PropertyTablePanelModel),
@@ -382,73 +370,6 @@ export const propertyTablePanel = hoistCmp.factory({
                                     }
                                 ]
                             })
-                        })
-                    }),
-                    demoSection({
-                        title: 'Long Text and Empty Values',
-                        note: 'Labels and values wrap. A null value shows nullDisplay.',
-                        children: demoGrid({
-                            columns: 2,
-                            children: [
-                                demoFrame({
-                                    label: 'Wrapping',
-                                    info: 'at 340px',
-                                    className: 'tb-property-table-panel__slim',
-                                    children: propertyTable({
-                                        columns: 1,
-                                        entries: [
-                                            {
-                                                label: 'Settlement instructions for the custodian',
-                                                value: 'Deliver against payment to the account of record, on the second business day after the trade date.'
-                                            },
-                                            {
-                                                label: 'Reference',
-                                                value: 'ORD-2026-11-14-000000000000000000000000000000487213'
-                                            },
-                                            {label: 'Side', value: 'Buy'}
-                                        ]
-                                    })
-                                }),
-                                demoFrame({
-                                    label: 'Empty values',
-                                    info: "nullDisplay: 'Not set'",
-                                    className: 'tb-property-table-panel__slim',
-                                    children: propertyTable({
-                                        columns: 1,
-                                        nullDisplay: 'Not set',
-                                        entries: [
-                                            {label: 'Trader', value: 'Freda Klecko'},
-                                            {label: 'Approver', value: null},
-                                            {label: 'Zero', value: 0},
-                                            {label: 'Left out', value: 'Hidden', omit: true},
-                                            null
-                                        ]
-                                    })
-                                })
-                            ]
-                        })
-                    }),
-                    demoSection({
-                        title: 'Long Words',
-                        note: 'An unbroken label or value breaks inside the word. Drag the corner of a frame to resize it.',
-                        children: demoGrid({
-                            columns: 2,
-                            children: [
-                                demoFrame({
-                                    label: "labelSide: 'left'",
-                                    className: 'tb-property-table-panel__resizable',
-                                    children: propertyTable({columns: 1, entries: LONG_WORDS})
-                                }),
-                                demoFrame({
-                                    label: "labelSide: 'top'",
-                                    className: 'tb-property-table-panel__resizable',
-                                    children: propertyTable({
-                                        columns: 1,
-                                        labelSide: 'top',
-                                        entries: LONG_WORDS
-                                    })
-                                })
-                            ]
                         })
                     }),
                     demoSection({
