@@ -6,4 +6,4 @@
 ### Technical
 
 * Removed the custom build config for `@xh/package-template`. Run Toolbox against a local checkout
-  of the package with `XH_INLINE_PACKAGES=@xh/package-template`.
+  of the package with `xh-checkouts set @xh/package-template <path>`.

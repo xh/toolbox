@@ -4,7 +4,7 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "build": "node scripts/export-docs.mjs && rsbuild build --env-mode prod",
+    "build": "cross-env XH_CHECKOUTS=off node scripts/export-docs.mjs && rsbuild build --env-mode prod",
     "changelog": "xh-changelog",
     "hoistVer": "cat node_modules/@xh/hoist/package.json | grep version",
     "docs": "node scripts/export-docs.mjs",
@@ -14,15 +14,13 @@
     "lint:code": "eslint .",
     "lint:styles": "stylelint \"**/*.s?(a|c)ss\"",
     "typecheck": "tsc --noEmit",
+    "typecheck:local": "xh-checkouts typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "testWithHoist": "(cd ${XH_HOIST_REACT_PATH:-../../hoist-react} && pnpm install) && pnpm install && XH_INLINE_HOIST=true vitest",
     "prepare": "cd .. && husky client-app/.husky",
-    "start": "pnpm install && node scripts/export-docs.mjs && rsbuild dev",
+    "start": "pnpm install && xh-checkouts install && node scripts/export-docs.mjs && rsbuild dev",
     "startWithIp": "XH_DEV_HOST=$(ipconfig getifaddr en0) pnpm start",
-    "startWithHoist": "(cd ${XH_HOIST_REACT_PATH:-../../hoist-react} && pnpm install) && pnpm install && node scripts/export-docs.mjs && rsbuild dev --env-mode inlineHoist",
-    "startWithHoistAndIp": "XH_DEV_HOST=$(ipconfig getifaddr en0) pnpm startWithHoist",
-    "startWithHoistSecure": "cross-env XH_DEV_HTTPS=true XH_DEV_HOST=toolbox-local.xh.io pnpm startWithHoist"
+    "startSecure": "cross-env XH_DEV_HTTPS=true XH_DEV_HOST=toolbox-local.xh.io pnpm start"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -44,6 +42,7 @@
     "@fortawesome/pro-thin-svg-icons": "^7.3.1",
     "@ibm/plex-mono": "^2.5.0",
     "@ibm/plex-sans": "^1.1.0",
+    "@openuidev/lang-core": "1.1.0",
     "@xh/hoist": "next",
     "@xh/hoist-chat-kit": "next",
     "@xh/package-template": "~6.0.0",
@@ -59,7 +58,8 @@
     "moment": "~2.31.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

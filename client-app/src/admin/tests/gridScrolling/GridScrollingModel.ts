@@ -14,7 +14,7 @@ import {
     numberTextRenderer,
     numberRenderer
 } from '@xh/hoist/format';
-import {action, bindable, computed, observable, observableRef, runInAction} from '@xh/hoist/mobx';
+import {action, computed, observable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import type {ColDef} from 'ag-grid-community';
 import {max, random, range, sample} from 'lodash';
@@ -60,8 +60,6 @@ export class GridScrollingModel extends HoistModel {
     @observable accessor rowCount = 100_000;
     @observable accessor isColVirtualizationEnabled = true;
     @observable accessor cellFormatting: CellFormatting = 'textRenderer';
-    // Viewport-heights to scroll per button click - one step per viewport.
-    @bindable accessor scrollFactor = 8;
 
     @observableRef accessor scrollResults: Record<ScrollTarget, ScrollResult> = {
         hoist: null,
@@ -74,6 +72,12 @@ export class GridScrollingModel extends HoistModel {
     @observable accessor gridGeneration = 0;
 
     @managed readonly formModel = this.createFormModel();
+
+    // Viewport-heights to scroll per button click - one step per viewport. Its own form, as it
+    // applies on the next scroll and must not affect the Apply button's state.
+    @managed readonly scrollFormModel = new FormModel({
+        fields: [{name: 'scrollFactor', initialValue: 8, rules: [required, numberIs({min: 1})]}]
+    });
     @managed gridModel: GridModel;
 
     @computed
@@ -154,7 +158,7 @@ export class GridScrollingModel extends HoistModel {
     }
 
     /**
-     * Scroll the given grid by `scrollFactor` viewports, one viewport per step, waiting for the
+     * Scroll the given grid by the Scroll Factor in viewports, one viewport per step, waiting for the
      * browser to render each step before taking the next, and record the timings.
      */
     async scrollGridAsync(grid: ScrollTarget): Promise<void> {
@@ -163,7 +167,7 @@ export class GridScrollingModel extends HoistModel {
         if (!div) return;
 
         const {height} = div.getBoundingClientRect(),
-            steps = Math.max(1, Math.round(this.scrollFactor)),
+            steps = Math.max(1, Math.round(this.scrollFormModel.values.scrollFactor ?? 1)),
             stepTimes: number[] = [],
             start = performance.now();
 
@@ -215,7 +219,7 @@ export class GridScrollingModel extends HoistModel {
                 },
                 {
                     name: 'isColVirtualizationEnabled',
-                    displayName: 'Col Virtualization',
+                    displayName: 'Virtual Cols',
                     initialValue: this.isColVirtualizationEnabled
                 },
                 {
