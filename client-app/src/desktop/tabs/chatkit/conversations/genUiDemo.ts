@@ -1,10 +1,15 @@
 import type {
-    ChatUiCardSpecProps,
+    ChatUiCalloutSpecProps,
     ChatUiChartSpecProps,
     ChatUiGridSpecProps,
-    ChatUiMetricsSpecProps
+    ChatUiRecordCardSpecProps,
+    ChatUiStatCardStripSpecProps,
+    ChatUiTreeMapSpecProps
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
+import type {ChatMessage} from '@xh/hoist-chat-kit/core';
+import type {ChatUiDocument, ChatUiElement} from '@xh/hoist-chat-kit/genui';
 import {
+    dataEvents,
     ScriptedChatTransport,
     scriptedDelay,
     textEvents,
@@ -12,25 +17,42 @@ import {
 } from '@xh/hoist-chat-kit/transport';
 import type {ChatRunRequest, ScriptedRequestContext} from '@xh/hoist-chat-kit/transport';
 import {LocalDate} from '@xh/hoist/utils/datetime';
-import {groupBy, round, sortBy, sumBy} from 'lodash';
+import type {Precision} from '@xh/hoist/format';
+import {fmtNumber, fmtPercent} from '@xh/hoist/format';
+import {groupBy, last, maxBy, minBy, round, sortBy, sumBy, take, takeRight} from 'lodash';
 import type {ChatDemoSpec} from '../common/ChatDemo';
 import {chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
 import {createCatalog} from './catalog';
+import type {TradeTicketPayload} from './tradeTicket';
+import {TRADE_TICKET_ADAPTER} from './tradeTicket';
 
 /**
- * Generative UI: the model shows Hoist components inline in its reply - a metrics row, a grid of
- * positions that fills in row by row, a line chart and a card with follow-up actions - through
- * a ChatUiCatalog of the kit's built-in components.
+ * Generative UI: the model shows Hoist components inline in its reply - a row of stat cards, a grid of
+ * positions that fills in row by row, a line chart, a record card with follow-up actions, progress
+ * bars against a limit, a callout, a treemap, sector detail in a tab container and a form - through a
+ * ChatUiCatalog of the kit's built-in components.
  */
 const DEMO: ChatDemoSpec = {
     pageId: 'genUi',
     description: [
         'The model shows **Hoist components inline** in its reply, through a `ChatUiCatalog` of',
-        "the kit's four built-in specs: KPI tiles, a result table in two tiers, a Highcharts",
-        'chart and a detail card. Each is a tool the model calls with checked props, and renders',
-        'as it streams - the grid fills in row by row.',
+        "the kit's built-in specs: KPI tiles with trends, a result table in two tiers, a",
+        'Highcharts chart and a record card. Each is a tool the model calls with checked props,',
+        'and renders as it streams - the grid fills in row by row. Progress bars and a property',
+        'table have no tool of their own, and arrive nested in a `show_ui` document.',
         '',
-        "The card's buttons send follow-up prompts, one with structured context that travels",
+        'The **risk picture** adds a callout for a breach and a treemap of the book, then nests',
+        'sector detail in a card that holds a tab container - badges, a property table, a',
+        'separator and markdown - and closes with a form whose button sends its values with the',
+        'message.',
+        '',
+        'The **trade ticket** has **state**. A server sends the facts of the position in a data',
+        'part, and an adapter gives its document a `ChatUiStateSpec`. The inputs write the side',
+        'and the quantity to the state through `bindings`, and the figures follow. Its buttons run',
+        '`state` actions, whose `summary` shows on hover. One has a `disabledReason` while the',
+        'side is Buy, and Send has one while the quantity is out of range.',
+        '',
+        "The record card's buttons send follow-up prompts, one with structured context that travels",
         'with the message. Expand a table or chart to open it in the side panel.',
         '',
         '*Generative UI is an experimental layer of 1.0. Its APIs can change in a minor release',
@@ -38,21 +60,45 @@ const DEMO: ChatDemoSpec = {
     ],
     kitApi: [
         'ChatUiCatalog',
-        'chatUiMetricsSpec',
+        'chatUiStatCardStripSpec',
         'chatUiGridSpec',
         'chatUiChartSpec',
-        'chatUiCardSpec'
+        'chatUiRecordCardSpec',
+        'chatUiProgressBarSpec',
+        'chatUiPropertyTableSpec',
+        'chatUiCalloutSpec',
+        'chatUiTreeMapSpec',
+        'chatUiCardSpec',
+        'chatUiTabContainerSpec',
+        'chatUiBadgeSpec',
+        'chatUiInputSpecs',
+        'ChatUiAdapter',
+        'ChatUiStateSpec',
+        'ChatUiElement.bindings',
+        'ChatUiStateAction'
     ],
     links: [KIT_LINKS.genui, KIT_LINKS.genuiCmps, KIT_LINKS.protocols],
     heading: 'Ask for a portfolio review',
     intro:
         'The model answers with live Hoist components: KPI tiles, a grid of 30 positions that ' +
-        'fills in as it streams, a performance chart and a card whose buttons ask follow-ups.',
-    suggestions: [{text: 'How is the Tech book doing?'}, {text: 'Give me a portfolio review'}],
-    createChatConfig: () => ({
-        transport: new ScriptedChatTransport({delayMs: 14, respond: createResponse}),
-        catalog: createCatalog()
-    })
+        'fills in as it streams, a performance chart and a record card whose buttons ask ' +
+        'follow-ups.',
+    suggestions: [
+        {text: 'How is the Tech book doing?'},
+        {text: 'Give me a portfolio review'},
+        {text: 'Show me the risk picture'},
+        {text: 'Draft a ticket to trim NVDA'}
+    ],
+    createChatConfig: () => {
+        const catalog = createCatalog();
+        return {
+            transport: new ScriptedChatTransport({delayMs: 14, respond: createResponse}),
+            catalog,
+            // The trade ticket arrives as a data part, which this adapter turns into a document
+            // with state.
+            dataRenderers: catalog.createDataRenderers([TRADE_TICKET_ADAPTER])
+        };
+    }
 };
 
 export const genUiPanel = chatDemoPanel(DEMO);
@@ -60,10 +106,24 @@ export const genUiPanel = chatDemoPanel(DEMO);
 //------------------
 // Implementation
 //------------------
-// The card's follow-up prompts ask about NVDA or sectors, and get the drill-down. Any other
-// message gets the review.
-function createResponse(request: ChatRunRequest, {stepIndex, userMessage}: ScriptedRequestContext) {
-    const isReview = !/nvda|sector/i.test(userMessage?.text);
+// The card's follow-up prompts ask about NVDA or sectors, and get the drill-down. A question about
+// risk gets the risk picture, and its form's message gets an answer that reads the form's values.
+// Any other message gets the review.
+export function createResponse(
+    request: ChatRunRequest,
+    {stepIndex, userMessage}: ScriptedRequestContext
+) {
+    const text = userMessage?.text ?? '';
+    if (/^request a rebalance/i.test(text)) return createRebalanceReply(userMessage);
+    if (/^send the \w+ ticket/i.test(text)) return createTicketReply(userMessage);
+    if (/ticket/i.test(text)) return createTicket();
+    if (/risk/i.test(text)) {
+        return stepIndex > 0
+            ? [scriptedDelay(300), textEvents('Fill in the form to ask the desk for a rebalance.')]
+            : createRiskPicture();
+    }
+
+    const isReview = !/nvda|sector/i.test(text);
     if (stepIndex > 0) {
         return [
             scriptedDelay(300),
@@ -81,7 +141,7 @@ function createReview() {
     return [
         scriptedDelay(500),
         textEvents("Here's where the **Tech book** stands at the close:"),
-        toolCallEvents('show_metrics', createMetrics()),
+        toolCallEvents('show_stat_card_strip', createStatCards()),
         textEvents(
             'The book is down on the day, almost all of it in semiconductors. Here are the ' +
                 '30 positions, largest first:'
@@ -93,7 +153,7 @@ function createReview() {
         ),
         toolCallEvents('show_chart', createPerformanceChart(), {chunkSize: 24}),
         textEvents("NVDA is today's biggest detractor:"),
-        toolCallEvents('show_card', createNvdaCard())
+        toolCallEvents('show_record_card', createNvdaCard())
     ];
 }
 
@@ -103,19 +163,23 @@ function createDrillDown() {
         textEvents('Here are the last eight NVDA trades, and how the book is spread by sector:'),
         toolCallEvents('show_grid', TRADES_GRID),
         toolCallEvents('show_chart', createSectorChart()),
+        textEvents('Against the 25% limit on any one sector:'),
+        toolCallEvents('show_ui', createSectorLimits()),
         textEvents(
             'The position was built mostly in September, at an average of $104. Semiconductors ' +
-                'are now a third of the book, above the 25% limit.'
+                'are now a third of the book, above the limit.'
         )
     ];
 }
 
-function createMetrics(): ChatUiMetricsSpecProps {
+function createStatCards(): ChatUiStatCardStripSpecProps {
     const rows = getPositionRows(),
         nav = sumBy(rows, 'marketValue'),
-        dayPnl = sumBy(rows, 'dayPnl');
+        dayPnl = sumBy(rows, 'dayPnl'),
+        bookLevels = getLevels().book,
+        [, lastLevel] = last(bookLevels);
     return {
-        metrics: [
+        cards: [
             {
                 label: 'Net asset value',
                 value: nav,
@@ -123,7 +187,11 @@ function createMetrics(): ChatUiMetricsSpecProps {
                 decimals: 0,
                 delta: dayPnl / (nav - dayPnl),
                 deltaFormat: 'percent',
-                deltaLabel: 'today'
+                deltaLabel: 'today',
+                // The book's last 20 closes, scaled to today's value.
+                trend: takeRight(bookLevels, 20).map(([, level]) =>
+                    round((nav * level) / lastLevel)
+                )
             },
             {label: 'Day P&L', value: dayPnl, format: 'currency', decimals: 0, intent: 'danger'},
             {
@@ -143,6 +211,7 @@ function createMetrics(): ChatUiMetricsSpecProps {
                 delta: 0.06,
                 deltaFormat: 'percent',
                 deltaLabel: 'vs last week',
+                trend: [612000, 598000, 640000, 655000, 683000, 724000],
                 intent: 'warning'
             }
         ]
@@ -229,12 +298,11 @@ function createPositionsGrid(): ChatUiGridSpecProps {
     };
 }
 
-function createPerformanceChart(): ChatUiChartSpecProps {
-    // Sixty trading days of the book and its benchmark, indexed to 100.
-    const start = LocalDate.get('2026-07-20'),
-        book: Array<[string, number]> = [],
+// Sixty trading days of the book and its benchmark, indexed to 100.
+function getLevels() {
+    const book: Array<[string, number]> = [],
         benchmark: Array<[string, number]> = [];
-    let date = start,
+    let date = LocalDate.get('2026-07-20'),
         bookLevel = 100,
         benchLevel = 100;
     for (let idx = 0; idx < 60; idx++) {
@@ -245,6 +313,11 @@ function createPerformanceChart(): ChatUiChartSpecProps {
         if (idx > 54) bookLevel *= 0.985;
         date = date.nextWeekday();
     }
+    return {book, benchmark};
+}
+
+function createPerformanceChart(): ChatUiChartSpecProps {
+    const {book, benchmark} = getLevels();
     return {
         title: 'Tech book vs benchmark (indexed to 100)',
         type: 'line',
@@ -257,7 +330,7 @@ function createPerformanceChart(): ChatUiChartSpecProps {
     };
 }
 
-function createNvdaCard(): ChatUiCardSpecProps {
+function createNvdaCard(): ChatUiRecordCardSpecProps {
     const rows = getPositionRows(),
         nvda = rows.find(it => it.symbol === 'NVDA');
     return {
@@ -375,20 +448,294 @@ const TRADES_GRID: ChatUiGridSpecProps = {
 };
 
 function createSectorChart(): ChatUiChartSpecProps {
+    const weights = getSectorWeights();
+    return {
+        title: 'Tech book by sector',
+        type: 'pie',
+        xAxis: {categories: weights.map(it => it.sector)},
+        yAxis: {format: 'percent'},
+        series: [{name: 'Weight', data: weights.map(it => it.weight)}]
+    };
+}
+
+// The weight of each sector against the limit, as a progress bar per sector in a titled stack. A
+// progress bar has no tool of its own, so the bars arrive in a document.
+function createSectorLimits(): ChatUiDocument {
+    const weights = getSectorWeights(),
+        elements: Record<string, ChatUiElement> = {
+            limits: {
+                component: 'stack',
+                props: {title: 'Sector weights against the 25% limit'},
+                children: weights.map((_, idx) => `bar${idx}`)
+            }
+        };
+    weights.forEach(({sector, weight}, idx) => {
+        elements[`bar${idx}`] = {
+            component: 'progressBar',
+            props: {
+                label: sector,
+                value: weight,
+                format: 'percent',
+                intent: weight > SECTOR_LIMIT ? 'danger' : 'success',
+                target: SECTOR_LIMIT
+            }
+        };
+    });
+    return {root: 'limits', elements};
+}
+
+// The share of the book in each sector, largest first.
+function getSectorWeights(): Array<{sector: string; weight: number}> {
     const rows = getPositionRows(),
         nav = sumBy(rows, 'marketValue'),
         bySector = groupBy(rows, 'sector'),
         sectors = sortBy(Object.keys(bySector), it => -sumBy(bySector[it], 'marketValue'));
+    return sectors.map(sector => ({
+        sector,
+        weight: round(sumBy(bySector[sector], 'marketValue') / nav, 4)
+    }));
+}
+
+const SECTOR_LIMIT = 0.25;
+
+//------------------
+// The risk picture
+//------------------
+function createRiskPicture() {
+    const over = getSectorWeights().filter(it => it.weight > SECTOR_LIMIT);
+    return [
+        scriptedDelay(500),
+        toolCallEvents('show_callout', createBreachCallout(over)),
+        textEvents(
+            'Here is where the book sits, sized by market value and colored by the move today:'
+        ),
+        toolCallEvents('show_tree_map', createBookTreeMap(), {chunkSize: 24}),
+        textEvents('And the detail of each sector:'),
+        toolCallEvents('show_ui', createSectorDetail(), {chunkSize: 24}),
+        toolCallEvents('show_ui', createRebalanceForm(over), {chunkSize: 24})
+    ];
+}
+
+function createBreachCallout(
+    over: Array<{sector: string; weight: number}>
+): ChatUiCalloutSpecProps {
+    const list = over.map(it => `**${it.sector}** (${fmtPct(it.weight)})`).join(' and ');
     return {
-        title: 'Tech book by sector',
-        type: 'pie',
-        xAxis: {categories: sectors},
-        yAxis: {format: 'percent'},
-        series: [
-            {
-                name: 'Weight',
-                data: sectors.map(it => round(sumBy(bySector[it], 'marketValue') / nav, 4))
-            }
-        ]
+        intent: 'warning',
+        title: 'Over the sector limit',
+        text: `${list} sit above the ${fmtPct(SECTOR_LIMIT, 0)} limit on any one sector.`
     };
+}
+
+function createBookTreeMap(): ChatUiTreeMapSpecProps {
+    const rows = take(
+        sortBy(getPositionRows(), it => -it.marketValue),
+        16
+    );
+    return {
+        title: 'Tech book - the 16 largest positions',
+        nodes: rows.map(it => ({label: it.symbol, value: it.marketValue, heat: it.change})),
+        format: 'currency',
+        decimals: 0,
+        heatLabel: 'Day move',
+        heatFormat: 'percent'
+    };
+}
+
+// A collapsible card that holds a tab container, with a tab per sector. Each tab stacks a row of
+// badges, a property table, a separator and a line of markdown.
+function createSectorDetail(): ChatUiDocument {
+    const rows = getPositionRows(),
+        bySector = groupBy(rows, 'sector'),
+        weights = getSectorWeights(),
+        elements: Record<string, ChatUiElement> = {
+            detail: {
+                component: 'card',
+                props: {title: 'Sector detail', collapsible: true},
+                children: ['tabs']
+            },
+            tabs: {
+                component: 'tabContainer',
+                props: {titles: weights.map(it => it.sector)},
+                children: weights.map((_, idx) => `sector${idx}`)
+            }
+        };
+
+    weights.forEach(({sector, weight}, idx) => {
+        const holdings = bySector[sector],
+            dayPnl = sumBy(holdings, 'dayPnl'),
+            top = maxBy(holdings, 'marketValue'),
+            worst = minBy(holdings, 'change'),
+            id = `sector${idx}`;
+        elements[id] = {
+            component: 'stack',
+            props: {gap: 'small'},
+            children: [`${id}Badges`, `${id}Facts`, `${id}Rule`, `${id}Note`]
+        };
+        const badges = [
+            weight > SECTOR_LIMIT
+                ? {label: 'Over limit', intent: 'danger'}
+                : {label: 'Within limit', intent: 'success'},
+            {label: `${holdings.length} positions`},
+            dayPnl < 0
+                ? {label: 'Down today', intent: 'warning'}
+                : {label: 'Up today', intent: 'success'}
+        ];
+        elements[`${id}Badges`] = {
+            component: 'stack',
+            props: {direction: 'row', gap: 'small'},
+            children: badges.map((_, badgeIdx) => `${id}Badge${badgeIdx}`)
+        };
+        badges.forEach((props, badgeIdx) => {
+            elements[`${id}Badge${badgeIdx}`] = {component: 'badge', props};
+        });
+        elements[`${id}Facts`] = {
+            component: 'propertyTable',
+            props: {
+                entries: [
+                    {label: 'Weight', value: weight, format: 'percent', decimals: 1},
+                    {
+                        label: 'Market value',
+                        value: sumBy(holdings, 'marketValue'),
+                        format: 'currency',
+                        decimals: 0
+                    },
+                    {
+                        label: 'Day P&L',
+                        value: dayPnl,
+                        format: 'currency',
+                        decimals: 0,
+                        intent: dayPnl < 0 ? 'danger' : 'success'
+                    },
+                    {label: 'Largest holding', value: `${top.symbol} - ${top.name}`}
+                ]
+            }
+        };
+        elements[`${id}Rule`] = {component: 'separator', props: {label: 'Mover'}};
+        elements[`${id}Note`] = {
+            component: 'markdown',
+            props: {
+                text: `**${worst.symbol}** moved most, ${fmtPct(worst.change)} on the day.`
+            }
+        };
+    });
+
+    return {root: 'detail', elements};
+}
+
+// A form that asks for a rebalance. Its button sends the field values in its message's context.
+function createRebalanceForm(over: Array<{sector: string; weight: number}>): ChatUiDocument {
+    return {
+        root: 'form',
+        elements: {
+            form: {
+                component: 'form',
+                props: {title: 'Ask the desk for a rebalance'},
+                children: ['sector', 'target', 'urgency', 'submit']
+            },
+            sector: {
+                component: 'select',
+                props: {
+                    name: 'sector',
+                    label: 'Sector',
+                    options: over.map(it => it.sector),
+                    rules: {required: true}
+                }
+            },
+            target: {
+                component: 'numberInput',
+                props: {
+                    name: 'target',
+                    label: 'Target weight, %',
+                    value: 24,
+                    rules: {required: true, min: 5, max: SECTOR_LIMIT * 100}
+                }
+            },
+            urgency: {
+                component: 'segmentedControl',
+                props: {
+                    name: 'urgency',
+                    label: 'Urgency',
+                    options: ['Today', 'This week'],
+                    value: 'This week'
+                }
+            },
+            submit: {
+                component: 'button',
+                props: {
+                    label: 'Request rebalance',
+                    intent: 'primary',
+                    action: {type: 'send', text: 'Request a rebalance.'}
+                }
+            }
+        }
+    };
+}
+
+// The form's button sends its values in the message's context, which the reply reads back.
+function createRebalanceReply(userMessage: ChatMessage) {
+    const {sector, target, urgency} = (userMessage?.metadata?.context ?? {}) as Record<
+        string,
+        unknown
+    >;
+    return [
+        scriptedDelay(400),
+        textEvents(
+            sector
+                ? `Sent to the desk: trim **${sector}** to ${target}% of the book, ` +
+                      `${String(urgency).toLowerCase()}. In this demo nothing trades.`
+                : 'The form sent no values.'
+        )
+    ];
+}
+
+function fmtPct(value: number, precision: Precision = 1): string {
+    return fmtPercent(value, {precision, asHtml: false}) as string;
+}
+
+//------------------
+// The trade ticket
+//------------------
+// The server sends the facts of the position. The adapter in tradeTicket.ts gives the ticket its
+// state.
+function createTicket() {
+    const rows = getPositionRows(),
+        nvda = rows.find(it => it.symbol === 'NVDA'),
+        payload: TradeTicketPayload = {
+            symbol: nvda.symbol,
+            sector: nvda.sector,
+            price: nvda.price,
+            position: nvda.quantity,
+            nav: sumBy(rows, 'marketValue'),
+            sectorValue: sumBy(
+                rows.filter(it => it.sector === nvda.sector),
+                'marketValue'
+            ),
+            limit: SECTOR_LIMIT,
+            suggested: 2000
+        };
+    return [
+        scriptedDelay(400),
+        textEvents(
+            'Here is a ticket to trim NVDA. Change the side or the shares, and the figures ' +
+                'follow. **Trim to the limit** sizes the trade for you.'
+        ),
+        dataEvents('trade-ticket', payload)
+    ];
+}
+
+// The ticket sends its values in the message's context, which the reply reads back.
+function createTicketReply(userMessage: ChatMessage) {
+    const {symbol, side, quantity} = (userMessage?.metadata?.context ?? {}) as Record<
+        string,
+        unknown
+    >;
+    return [
+        scriptedDelay(400),
+        textEvents(
+            symbol
+                ? `Ticket received: **${String(side).toLowerCase()} ${fmtNumber(quantity as number, {precision: 0, asHtml: false})} ${symbol}**. In this demo nothing trades.`
+                : 'The ticket sent no values.'
+        )
+    ];
 }
