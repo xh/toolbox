@@ -1,0 +1,53 @@
+.tb-drawer-panel {
+  &__body {
+    padding: var(--xh-spacing-double);
+    gap: var(--xh-spacing-double);
+  }
+
+  &__buttons {
+    gap: var(--xh-spacing);
+  }
+}
+
+// Menu blade - no title, so it draws its own app header.
+.tb-drawer-menu {
+  &__header {
+    flex: none;
+    align-items: center;
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing-double) var(--xh-spacing);
+    background: var(--xh-bg-alt);
+    border-bottom: var(--xh-border-solid);
+  }
+
+  &__logo {
+    color: var(--xh-orange);
+  }
+
+  &__title {
+    font-size: var(--xh-font-size-large);
+    font-weight: 600;
+  }
+
+  &__subtitle {
+    font-size: var(--xh-font-size-small);
+    color: var(--xh-text-color-muted);
+  }
+
+  &__nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: var(--xh-spacing-half);
+  }
+
+  &__row.xh-button {
+    justify-content: flex-start;
+    height: 36px;
+  }
+}
+
+.tb-drawer-form {
+  padding: var(--xh-spacing);
+}

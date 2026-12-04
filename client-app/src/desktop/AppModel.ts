@@ -72,6 +72,7 @@ import {cardPanel} from './tabs/layout/CardPanel';
 import {dashCanvasPanel} from './tabs/layout/dashCanvas/DashCanvasPanel';
 import {dashContainerPanel} from './tabs/layout/dashContainer/DashContainerPanel';
 import {dockContainerPanel} from './tabs/layout/DockContainerPanel';
+import {drawerPanel} from './tabs/layout/DrawerPanel';
 import {hboxContainerPanel} from './tabs/layout/HBoxContainerPanel';
 import {tabPanelContainerPanel} from './tabs/layout/tabContainer/TabPanelContainerPanel';
 import {tileFrameContainerPanel} from './tabs/layout/TileFrameContainerPanel';
@@ -277,6 +278,7 @@ export class AppModel extends BaseAppModel {
                                 ]
                             },
                             {name: 'dock', path: '/dock'},
+                            {name: 'drawer', path: '/drawer'},
                             {name: 'tileFrame', path: '/tileFrame'},
                             {name: 'dashContainer', path: '/dashContainer'},
                             {name: 'dashCanvas', path: '/dashCanvas'}
@@ -541,6 +543,7 @@ export class AppModel extends BaseAppModel {
                                 content: tabPanelContainerPanel
                             },
                             {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
+                            {id: 'drawer', title: 'Drawer', content: drawerPanel},
                             {id: 'tileFrame', title: 'TileFrame', content: tileFrameContainerPanel}
                         ].map(it => ({...it, group: 'containers'})),
                         ...[

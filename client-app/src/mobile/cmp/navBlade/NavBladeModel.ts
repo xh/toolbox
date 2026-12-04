@@ -127,17 +127,6 @@ export class NavBladeModel extends HoistModel {
         ];
     }
 
-    constructor() {
-        super();
-
-        // Dismiss the blade on any route change - covers browser back/forward and any navigation
-        // that originates outside the blade (mirrors how Hoist's built-in dialogs self-dismiss).
-        this.addReaction({
-            track: () => XH.routerState,
-            run: () => (this.isOpen = false)
-        });
-    }
-
     @action
     open() {
         this.isOpen = true;
