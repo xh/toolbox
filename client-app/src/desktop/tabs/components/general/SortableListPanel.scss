@@ -1,0 +1,90 @@
+.tb-sortable-list-panel__playground {
+  // A fixed height, so adding items shows how the list behaves once it overflows.
+  height: 300px;
+
+  .tbox-demo-playground__instance {
+    min-height: 0;
+  }
+
+  // Not stretched to the band's height, so the list's own height props decide.
+  .tbox-demo-playground__instance-body {
+    flex: 1;
+    align-items: flex-start;
+    min-height: 0;
+  }
+
+  // The bound value fills the band's height, rather than the readout's usual 200px cap.
+  .tbox-demo-playground__value .tbox-demo-playground__code {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  // The config snippet is short; the bound value, one item per line, needs the room.
+  .tbox-demo-playground__config {
+    flex: none;
+    width: 340px;
+  }
+
+  .tbox-demo-playground__value {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.tb-sortable-list-panel__pad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--xh-spacing-half);
+  padding: var(--xh-spacing);
+}
+
+// Chips draw their own frame - no row padding, and room between them.
+.tb-sortable-list-panel__chips {
+  --xh-sortable-list-gap: 6px;
+  --xh-sortable-list-item-padding: 0;
+}
+
+.tb-sortable-list-panel__row {
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+// The row's own grip, for `handle: 'custom'`.
+.tb-sortable-list-panel__grip {
+  display: flex;
+  color: var(--xh-text-color-muted);
+  cursor: grab;
+}
+
+.tb-sortable-list-panel__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tb-sortable-list-panel__meta {
+  font-size: var(--xh-font-size-small);
+  color: var(--xh-text-color-muted);
+}
+
+.tb-sortable-list-panel__detail {
+  padding: var(--xh-spacing);
+  background-color: var(--xh-bg-alt);
+  font-size: var(--xh-font-size-small);
+}
+
+// Flush with the list's frame until focused, as GroupingChooser's Add level row is.
+.tb-sortable-list-panel__dim-picker {
+  .xh-select__control:not(.xh-select__control--is-focused) {
+    background: none;
+    box-shadow: none;
+  }
+
+  .xh-select__control__left-icon {
+    color: var(--xh-input-placeholder-text-color);
+  }
+}

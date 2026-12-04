@@ -103,6 +103,7 @@ import {placeholderPanel} from './tabs/components/general/PlaceholderPanel';
 import {progressBarPanel} from './tabs/components/general/ProgressBarPanel';
 import {propertyTablePanel} from './tabs/components/general/PropertyTablePanel';
 import {separatorPanel} from './tabs/components/general/SeparatorPanel';
+import {sortableListPanel} from './tabs/components/general/SortableListPanel';
 import {sparklinePanel} from './tabs/components/general/SparklinePanel';
 import {statCardPanel} from './tabs/components/general/StatCardPanel';
 import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
@@ -365,6 +366,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'sparkline', path: '/sparkline'},
                             {name: 'callout', path: '/callout'},
                             {name: 'chip', path: '/chip'},
+                            {name: 'sortableList', path: '/sortableList'},
                             {name: 'viewManager', path: '/viewManager'}
                         ]
                     },
@@ -656,6 +658,7 @@ export class AppModel extends BaseAppModel {
                                 content: propertyTablePanel
                             },
                             {id: 'separator', content: separatorPanel},
+                            {id: 'sortableList', title: 'SortableList', content: sortableListPanel},
                             {id: 'sparkline', content: sparklinePanel},
                             {id: 'statCard', title: 'StatCard', content: statCardPanel},
                             {id: 'timestamp', content: relativeTimestampPanel},
