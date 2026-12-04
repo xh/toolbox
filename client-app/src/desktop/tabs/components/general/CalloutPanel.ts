@@ -9,7 +9,7 @@ import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {iconPicker, intentInput, segmentedControl, slider} from '@xh/hoist/desktop/cmp/input';
 import {numberInput, select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
-import {numberRenderer} from '@xh/hoist/format';
+import {numberTextRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {
@@ -544,7 +544,7 @@ class CalloutPanelModel extends HoistModel {
                 headerName: 'P&L',
                 width: 120,
                 align: 'right',
-                renderer: numberRenderer({precision: 0, colorSpec: true, nullDisplay: '-'})
+                textRenderer: numberTextRenderer({precision: 0, colorSpec: true, nullDisplay: '-'})
             },
             {field: 'asOf', headerName: 'As of', width: 100}
         ]
