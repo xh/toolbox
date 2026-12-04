@@ -155,13 +155,22 @@ function inspectElement(
 
     // A stand-in for a statement that the parser refused has no props of its own to check.
     if (!isEmpty(parserErrors)) return {...base, errors: parserErrors};
-    if (!readsState)
-        return {...base, errors: catalog.validate(component, props ?? {}, {isPartial})};
+    // A program's rows may come from a Query(), so each prop's own row cap applies in full, as
+    // when the kit renders it.
+    if (!readsState) {
+        return {
+            ...base,
+            errors: catalog.validate(component, props ?? {}, {isPartial, queryRows: true})
+        };
+    }
 
     // An element that reads state has no final value for a computed prop until the kit evaluates
     // it. Check the rest: a list over its limit or a wrong plain value fails at render too. A
     // computed prop is missing from the props, so skip the check that a required prop is there.
-    const errors = catalog.validate(component, withoutExpressions(props ?? {}), {isPartial});
+    const errors = catalog.validate(component, withoutExpressions(props ?? {}), {
+        isPartial,
+        queryRows: true
+    });
     return {...base, errors: errors.filter(it => !it.endsWith(': required'))};
 }
 

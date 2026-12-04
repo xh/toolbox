@@ -124,6 +124,229 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
             ].join('\n')
     },
     {
+        prompt: 'Replay a time series chart of the most profitable symbol: price, daily change and volume in three panes.',
+        icon: Icon.chartArea(),
+        toolRounds: [
+            () => [{name: 'query_positions', input: {groupBy: ['symbol'], limit: 1}}],
+            ([top]) => [{name: 'get_price_history', input: {symbol: top.firstRows[0].symbol}}]
+        ],
+        reply: ([top, {artifact, summary}]) => {
+            const {symbol, from, to, lastClose, change, high, low} = summary,
+                year = to.slice(0, 4);
+            return [
+                `**${symbol}** is the most profitable symbol. Its close, daily change and volume share one time axis, with the change colored by sign. Expand the chart for the navigator and the range buttons.`,
+                '',
+                fence(
+                    `root = Stack([stats, chart], "column", "medium", "${symbol}: ${from} to ${to}")`,
+                    `stats = StatCardStrip([{label: "Last close", value: ${lastClose}, format: "currency", delta: ${change}, deltaFormat: "percent", deltaLabel: "over the period"}, {label: "High", value: ${high}, format: "currency"}, {label: "Low", value: ${low}, format: "currency"}])`,
+                    `chart = TimeSeriesChart("${artifact}", "day", [{field: "close", name: "Close", pane: "price"}, {field: "change", name: "Daily change", type: "column", pane: "change", colorBy: "sign", excludeFromRebase: true}, {field: "volume", name: "Volume", type: "column", pane: "volume", color: "neutral", excludeFromRebase: true}], "${symbol} close, daily change and volume", "1y", null, [{id: "price", size: 3}, {id: "change", size: 1}, {id: "volume", size: 1}], [{id: "price", pane: "price", format: "currency"}, {id: "change", pane: "change", format: "currency"}, {id: "volume", pane: "volume", units: "thousands"}], [{value: ${high}, axis: "price", label: "Period high", color: "positive", dashStyle: "dash"}, {value: ${low}, axis: "price", label: "Period low", color: "negative", dashStyle: "dash"}], null, [{date: "${year}-01-01", label: "Start of ${year}"}])`
+                )
+            ].join('\n');
+        }
+    },
+    {
+        prompt: 'Replay a comparison of the four most profitable symbols, rebased to percent and split by symbol.',
+        icon: Icon.chartLine(),
+        toolRounds: [
+            () => [{name: 'query_positions', input: {groupBy: ['symbol'], limit: 4}}],
+            ([top]) => [
+                {
+                    name: 'compare_prices',
+                    input: {symbols: top.firstRows.map(it => it.symbol), days: 250}
+                }
+            ]
+        ],
+        reply: ([, {artifact, summary}]) => {
+            const {best, bestChange, worst, worstChange} = summary;
+            return [
+                `One series of closes, split by symbol. **${best}** gained the most over the period, and **${worst}** the least.`,
+                '',
+                fence(
+                    'root = Stack([kpis, chart, more])',
+                    `kpis = StatCardStrip([{label: "Best: ${best}", value: ${bestChange}, format: "percent", decimals: 1, intent: "${intentOf(bestChange)}"}, {label: "Worst: ${worst}", value: ${worstChange}, format: "percent", decimals: 1, intent: "${intentOf(worstChange)}"}])`,
+                    `chart = TimeSeriesChart("${artifact}", "day", [{field: "close", splitBy: "symbol"}], "Top four symbols: change since the start", "6m", "percent")`,
+                    'more = Card([views], "The same rows, two more ways", null, true)',
+                    'views = TabContainer([indexed, levels], ["Index from 100", "Closes"])',
+                    `indexed = TimeSeriesChart("${artifact}", "day", [{field: "close", splitBy: "symbol"}], "Top four symbols: indexed", null, "index100")`,
+                    `levels = TimeSeriesChart("${artifact}", "day", [{field: "close", splitBy: "symbol"}], "Closes, on a log scale", null, null, null, [{id: "main", type: "logarithmic", format: "currency"}])`
+                )
+            ].join('\n');
+        }
+    },
+    {
+        prompt: 'Replay a live time series: a select of symbols feeds a Query, whose rows feed the chart.',
+        icon: Icon.database(),
+        toolRounds: [() => [{name: 'query_positions', input: {groupBy: ['symbol'], limit: 5}}]],
+        reply: ([top]) => {
+            const symbols = top.firstRows.map(it => it.symbol);
+            return [
+                'The program reads the prices itself. Pick a symbol, and the query runs again. Pick a range, or zoom the chart, and the range follows.',
+                '',
+                fence(
+                    'root = Stack([controls, kpis, chart])',
+                    `$symbol = "${symbols[0]}"`,
+                    '$range = "6m"',
+                    'prices = Query("get_price_history", {symbol: $symbol, days: 250, preview: 250}, {summary: {lastClose: 0, change: 0, high: 0, low: 0}, firstRows: []})',
+                    'controls = Stack([pick, span], "row")',
+                    `pick = Select("symbol", [${symbols.map(it => `"${it}"`).join(', ')}], "Symbol", null, null, null, $symbol)`,
+                    'span = SegmentedControl("range", [{value: "1m", label: "1M"}, {value: "3m", label: "3M"}, {value: "6m", label: "6M"}, {value: "all", label: "All"}], "Range", null, $range)',
+                    'kpis = StatCardStrip([{label: "Last close", value: prices.summary.lastClose, format: "currency", delta: prices.summary.change, deltaFormat: "percent", deltaLabel: "250 days"}, {label: "High", value: prices.summary.high, format: "currency"}, {label: "Low", value: prices.summary.low, format: "currency"}])',
+                    'chart = TimeSeriesChart(prices.firstRows, "day", [{field: "close", name: "Close"}], $symbol + ": daily close", $range)'
+                )
+            ].join('\n');
+        }
+    },
+    {
+        prompt: 'Replay time series charts that cannot draw: no rows, a bad column, the wrong types, a bad date, repeated days, too many rows, and a split past its limit.',
+        icon: Icon.experiment(),
+        toolRounds: [
+            () => [
+                {name: 'query_positions', input: {groupBy: ['symbol'], limit: 6}},
+                {name: 'query_positions', input: {groupBy: ['symbol'], limit: 21, preview: 21}}
+            ],
+            ([top]) => {
+                const symbols = top.firstRows.map(it => it.symbol);
+                return [
+                    {name: 'get_price_history', input: {symbol: symbols[0], days: 60}},
+                    {name: 'compare_prices', input: {symbols: symbols.slice(0, 2), days: 60}},
+                    {name: 'compare_prices', input: {symbols}}
+                ];
+            }
+        ],
+        reply: ([top, many, prices, pair, all]) =>
+            [
+                'Each card says why it has nothing to draw. None of them is blank, and none throws. The last one draws the first 20 symbols of its split, and says so.',
+                '',
+                fence(
+                    'root = Stack([none, filtered, unknown, notDate, notNumber, badDate, repeated, tooMany, tooManyInline, manySplits])',
+                    'none = TimeSeriesChart([], "day", ["close"], "No rows")',
+                    `filtered = TimeSeriesChart("${prices.artifact}", "day", ["close"], "A filter that keeps no rows", null, null, null, null, null, null, null, [{field: "close", op: "lt", value: 0}])`,
+                    `unknown = TimeSeriesChart("${prices.artifact}", "day", ["price"], "A column the rows lack")`,
+                    `notDate = TimeSeriesChart("${pair.artifact}", "symbol", ["close"], "A time field of text")`,
+                    `notNumber = TimeSeriesChart("${pair.artifact}", "day", ["symbol"], "A series of text")`,
+                    'badDate = TimeSeriesChart([{day: "2024-02-28", close: 10}, {day: "2024-02-30", close: 11}], "day", ["close"], "A date that does not exist")',
+                    `repeated = TimeSeriesChart("${pair.artifact}", "day", ["close"], "Two symbols a day, with no split")`,
+                    `tooMany = TimeSeriesChart("${all.artifact}", "day", [{field: "close", splitBy: "symbol"}], "${all.totalRows} rows by reference, past the cap")`,
+                    `big = Query("compare_prices", {symbols: [${top.firstRows.map(it => `"${it.symbol}"`).join(', ')}], preview: 500}, {firstRows: []})`,
+                    'tooManyInline = TimeSeriesChart(big.firstRows, "day", [{field: "close", splitBy: "symbol"}], "Query rows past the cap")',
+                    `manySplits = TimeSeriesChart([${splitRows(many.firstRows)}], "day", [{field: "index", splitBy: "symbol"}], "${many.firstRows.length} symbols in one split")`
+                )
+            ].join('\n')
+    },
+    {
+        prompt: 'Replay P&L by sector as columns, with the return as a line on a second axis.',
+        icon: Icon.chartBar(),
+        toolRounds: [() => [{name: 'query_positions', input: {groupBy: ['sector']}}]],
+        reply: ([{artifact, summary}]) =>
+            [
+                `P&L by sector in columns, colored by sign, with each sector's return on its gross market value as a line on the right axis.`,
+                '',
+                fence(
+                    'root = Stack([kpis, chart])',
+                    `kpis = StatCardStrip([{label: "P&L", value: ${summary.pnl}, format: "currency", decimals: 0, intent: "${intentOf(summary.pnl)}"}, {label: "Sectors", value: ${summary.groups}}])`,
+                    `chart = CategoryChart("${artifact}", "sector", [{field: "pnl", name: "P&L", colorBy: "sign"}, {field: "pnlReturn", name: "Return", type: "line", axis: "ret", color: "neutral"}], "P&L and return by sector", "column", null, [{id: "main", title: "P&L", format: "currency", decimals: 0, units: "millions"}, {id: "ret", side: "right", title: "Return", format: "percent", decimals: 1}])`
+                )
+            ].join('\n')
+    },
+    {
+        prompt: "Replay P&L by sector split by fund and stacked, then each fund's share of each sector.",
+        icon: Icon.chartBar(),
+        toolRounds: [() => [{name: 'query_positions', input: {groupBy: ['sector', 'fund']}}]],
+        reply: ([{artifact}]) =>
+            [
+                "One series of P&L, split by fund and stacked by sector. Below it, the same rows as each fund's share of the gross market value of each sector. Expand either chart to switch its type or its stacking.",
+                '',
+                fence(
+                    'root = Stack([stacked, shares])',
+                    `stacked = CategoryChart("${artifact}", "sector", [{field: "pnl", splitBy: "fund"}], "P&L by sector and fund", "column", "normal", [{id: "main", format: "currency", decimals: 0, units: "millions"}])`,
+                    `shares = CategoryChart("${artifact}", "sector", [{field: "grossMktVal", splitBy: "fund"}], "Gross market value: each fund's share of a sector", "bar", "percent")`
+                )
+            ].join('\n')
+    },
+    {
+        prompt: 'Replay a waterfall of P&L by sector, with subtotals and a total, beside a pie of exposure.',
+        icon: Icon.chartPie(),
+        toolRounds: [() => [{name: 'query_positions', input: {groupBy: ['sector'], preview: 20}}]],
+        reply: ([{artifact, firstRows}]) => {
+            const rows = waterfallRows(firstRows);
+            return [
+                'The waterfall adds up the P&L of each sector: the gains, then the losses, then the net. The pie shows where the gross exposure sits.',
+                '',
+                fence(
+                    'root = Stack([bridge, mix], "row")',
+                    `bridge = CategoryChart([${rows.join(', ')}], "step", [{field: "pnl", name: "P&L", colorBy: "sign", intermediateSumField: "isSubtotal", sumField: "isTotal"}], "P&L attribution by sector", "waterfall", null, [{id: "main", format: "currency", decimals: 0, units: "millions"}])`,
+                    `mix = CategoryChart("${artifact}", "sector", [{field: "grossMktVal", name: "Gross value"}], "Gross exposure by sector", "pie", null, [{id: "main", format: "currency", decimals: 0, units: "millions"}])`
+                )
+            ].join('\n');
+        }
+    },
+    {
+        prompt: 'Replay a waterfall whose type a control switches to columns and back.',
+        icon: Icon.chartBar(),
+        toolRounds: [() => [{name: 'query_positions', input: {groupBy: ['sector'], preview: 20}}]],
+        reply: ([{firstRows}]) =>
+            [
+                'The chart type is a $variable. Pick Columns, or switch the type in the expanded chart, and the sum rows drop out. Pick Waterfall, and they come back.',
+                '',
+                fence(
+                    'root = Stack([kind, bridge])',
+                    '$bridgeKind = "waterfall"',
+                    'kind = SegmentedControl("bridgeKind", [{value: "waterfall", label: "Waterfall"}, {value: "column", label: "Columns"}], "Chart type", null, $bridgeKind)',
+                    `bridge = CategoryChart([${waterfallRows(firstRows).join(', ')}], "step", [{field: "pnl", name: "P&L", colorBy: "sign", intermediateSumField: "isSubtotal", sumField: "isTotal"}], "P&L by sector", $bridgeKind, null, [{id: "main", format: "currency", decimals: 0, units: "millions"}])`
+                )
+            ].join('\n')
+    },
+    {
+        prompt: 'Replay a live category chart: a select of funds feeds a Query, whose rows feed the chart.',
+        icon: Icon.database(),
+        toolRounds: [() => [{name: 'query_positions', input: {groupBy: ['fund']}}]],
+        reply: ([funds]) => {
+            const names = funds.firstRows.map(it => `"${it.fund}"`).join(', ');
+            return [
+                'The program reads the positions itself. Pick a fund, and the query runs again. Pick a chart type, and the chart follows.',
+                '',
+                fence(
+                    'root = Stack([controls, kpis, chart])',
+                    '$fund = "All"',
+                    '$kind = "column"',
+                    'pnl = Query("query_positions", {groupBy: ["sector"], filter: {fund: $fund}, preview: 20}, {summary: {pnl: 0, positions: 0}, firstRows: []})',
+                    'controls = Stack([pick, kind], "row")',
+                    `pick = Select("fund", ["All", ${names}], "Fund", null, null, null, $fund)`,
+                    'kind = SegmentedControl("kind", [{value: "column", label: "Columns"}, {value: "bar", label: "Bars"}, {value: "line", label: "Line"}], "Chart type", null, $kind)',
+                    'kpis = StatCardStrip([{label: "P&L", value: pnl.summary.pnl, format: "currency", decimals: 0}, {label: "Positions", value: pnl.summary.positions}])',
+                    'chart = CategoryChart(pnl.firstRows, "sector", [{field: "pnl", name: "P&L", colorBy: "sign"}, {field: "pnlReturn", name: "Return", type: "line", axis: "ret", color: "neutral"}], $fund + ": P&L by sector", $kind, null, [{id: "main", format: "currency", decimals: 0, units: "millions"}, {id: "ret", side: "right", format: "percent", decimals: 1}])'
+                )
+            ].join('\n');
+        }
+    },
+    {
+        prompt: 'Replay category charts that cannot draw: no rows, a bad column, a series of text, repeated categories, too many rows, a pie with two series, and a split past its limit.',
+        icon: Icon.experiment(),
+        toolRounds: [
+            () => [
+                {name: 'query_positions', input: {groupBy: ['sector']}},
+                {name: 'query_positions', input: {groupBy: ['symbol']}},
+                {name: 'query_positions', input: {groupBy: ['sector', 'fund']}},
+                {name: 'query_positions', input: {groupBy: ['sector', 'symbol'], limit: 30}}
+            ]
+        ],
+        reply: ([sectors, symbols, funds, sectorSymbols]) =>
+            [
+                "Each card says why it has nothing to draw. The pie with two series is a mistake the catalog finds in the props, so it shows the kit's fallback, and the inspector lists the reason. The last one draws the first 20 symbols of its split, and says so.",
+                '',
+                fence(
+                    'root = Stack([none, unknown, notNumber, repeated, tooMany, twoSlices, manySplits])',
+                    'none = CategoryChart([], "sector", ["pnl"], "No rows")',
+                    `unknown = CategoryChart("${sectors.artifact}", "sector", ["profit"], "A column the rows lack")`,
+                    `notNumber = CategoryChart("${sectors.artifact}", "pnl", ["sector"], "A series of text")`,
+                    `repeated = CategoryChart("${funds.artifact}", "sector", ["pnl"], "A row per sector and fund, with no split")`,
+                    `tooMany = CategoryChart("${symbols.artifact}", "symbol", ["pnl"], "${symbols.totalRows} rows by reference, past the cap")`,
+                    `twoSlices = CategoryChart("${sectors.artifact}", "sector", ["pnl", "mktVal"], "A pie with two series", "pie")`,
+                    `manySplits = CategoryChart("${sectorSymbols.artifact}", "sector", [{field: "pnl", splitBy: "symbol"}], "The top 30 positions, split by symbol")`
+                )
+            ].join('\n')
+    },
+    {
         prompt: 'Replay a treemap of the funds, sized by market value and colored by P&L.',
         icon: Icon.treeMap(),
         toolRounds: [() => [{name: 'query_positions', input: {groupBy: ['fund']}}]],
@@ -596,6 +819,30 @@ function queryProgram(dim: string): string {
 
 // Most bars that the risk view shows, one progress bar per sector.
 const MAX_BARS = 12;
+
+// The rows of a waterfall of P&L by sector: the gains, then the losses, each with a subtotal,
+// then the total. The chart sums them.
+function waterfallRows(sectors: PlainObject[]): string[] {
+    const step = (it: PlainObject) => `{step: "${it.sector}", pnl: ${Math.round(it.pnl)}}`;
+    return [
+        ...sectors.filter(it => it.pnl >= 0).map(step),
+        '{step: "Gains", isSubtotal: true}',
+        ...sectors.filter(it => it.pnl < 0).map(step),
+        '{step: "Losses", isSubtotal: true}',
+        '{step: "Net P&L", isTotal: true}'
+    ];
+}
+
+// Two days of rows for each symbol, as an index from 100, for a split with more values than a
+// chart draws.
+function splitRows(symbols: PlainObject[]): string {
+    return symbols
+        .flatMap((it, idx) => [
+            `{day: "2026-01-05", symbol: "${it.symbol}", index: 100}`,
+            `{day: "2026-01-06", symbol: "${it.symbol}", index: ${100 + idx}}`
+        ])
+        .join(', ');
+}
 
 /** The intent that colors a signed figure. */
 function intentOf(value: number): string {

@@ -147,8 +147,8 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
             '',
             'The model gets no UI tools. It writes a program in its reply text, and each statement',
             'renders as soon as it completes. Its data tools read the sample portfolio of Toolbox,',
-            'and keep their rows in the browser as artifacts, which a `DataGrid` or `DataChart`',
-            'shows by id.',
+            'and keep their rows in the browser as artifacts, which a `DataGrid`, `DataChart`,',
+            '`TimeSeriesChart` or `CategoryChart` shows by id.',
             '',
             'A program runs with state. An input can bind a `$variable`, an expression can read',
             'it, and a `Query()` can read the data tools again when it changes, with no new reply.',
@@ -182,8 +182,16 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
                 icon: Icon.fund()
             },
             {
-                text: 'Chart the last 90 days of closing prices for our most profitable symbol, with its key stats.',
+                text: 'Chart the last 90 days of closing prices and daily changes for our most profitable symbol, with its key stats.',
                 icon: Icon.chartLine()
+            },
+            {
+                text: 'Compare the prices of our four most profitable symbols over the last year, rebased to percent.',
+                icon: Icon.chartArea()
+            },
+            {
+                text: 'Chart P&L by sector, stacked by fund, with the return of each sector as a line on a second axis.',
+                icon: Icon.chartBar()
             },
             {
                 text: 'Which traders lose money in which regions? Show it so I can spot the pattern.',

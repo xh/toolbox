@@ -2,6 +2,7 @@ import {
     chatUiBadgeSpec,
     chatUiCalloutSpec,
     chatUiCardSpec,
+    chatUiCategoryChartSpec,
     chatUiChartSpec,
     chatUiSeparatorSpec,
     chatUiGridSpec,
@@ -13,6 +14,7 @@ import {
     chatUiStatCardStripSpec,
     chatUiStackSpec,
     chatUiTabContainerSpec,
+    chatUiTimeSeriesChartSpec,
     chatUiTreeMapSpec
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import {ChatUiCatalog} from '@xh/hoist-chat-kit/genui';
@@ -68,6 +70,12 @@ export function createOpenUiLabCatalog({
             // Rows that a tool produced, named by artifact id.
             chatUiGridSpec({name: 'dataGrid', byReference: true}),
             chatUiChartSpec({name: 'dataChart', byReference: true}),
+            // Series over time: rows a tool produced, by artifact id, or the rows of a Query. The
+            // cap is low enough that a comparison of many symbols over two years shows its notice.
+            chatUiTimeSeriesChartSpec({maxRows: TIME_SERIES_MAX_ROWS}),
+            // Values across categories, such as P&L by sector: by artifact id, or the rows of a
+            // Query. The cap is low enough that positions by symbol and fund show its notice.
+            chatUiCategoryChartSpec({maxRows: CATEGORY_MAX_ROWS}),
             // A form, a button, and an input of each kind. Each input can bind a `$variable`.
             ...chatUiInputSpecs()
         ],
@@ -81,6 +89,9 @@ export function createOpenUiLabCatalog({
 //------------------
 // Implementation
 //------------------
+const TIME_SERIES_MAX_ROWS = 2_000,
+    CATEGORY_MAX_ROWS = 200;
+
 // The generated prompt names two ways to show a tool's data, and does not say when to use which.
 // It also tells the model to make up data where no tool fits. These lines settle both.
 const INSTRUCTIONS = [
@@ -92,6 +103,12 @@ const INSTRUCTIONS = [
         'to a $variable and read the data in the program with Query. A Query result has no ' +
         'artifact, so DataGrid and DataChart cannot show it. Read its summary for StatCardStrip ' +
         'and its firstRows for a Grid or a Chart, and set preview to the number of rows you show.',
+    '- For prices or any other values over time, use TimeSeriesChart. Pass it the artifact id ' +
+        'of a tool you called, or the firstRows of a Query. Use compare_prices and split the ' +
+        'close by symbol to compare symbols.',
+    '- For values across categories, such as P&L by sector or market value by fund, use ' +
+        'CategoryChart, with the artifact id or the firstRows of a Query. Split a series by ' +
+        'fund to compare funds, and put pnlReturn on a right axis as a line.',
     'Never make up a figure, a status, a history or a trend, and never show one series as ' +
         'another. If no tool has the data, leave it out and say in words what is missing.'
 ].join('\n');

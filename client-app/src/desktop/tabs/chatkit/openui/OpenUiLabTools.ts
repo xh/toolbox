@@ -17,13 +17,15 @@ import {
     maxBy,
     meanBy,
     minBy,
+    omit,
     orderBy,
     pick,
     pickBy,
     round,
     sumBy,
     take,
-    takeRight
+    takeRight,
+    uniq
 } from 'lodash';
 import type {PricedRawPosition} from '../../../../core/svc/PortfolioService';
 
@@ -35,7 +37,8 @@ export type PortfolioDim = (typeof PORTFOLIO_DIMS)[number];
  * Client tools that give the lab's model real figures: the positions, trades and prices of
  * Toolbox's sample portfolio. Each tool keeps its rows in the browser as an artifact, and sends
  * the model the artifact's id, its columns, a summary and its first rows. The model then shows
- * the rows by reference, in a `DataGrid` or a `DataChart`, and never writes them out.
+ * the rows by reference, in a `DataGrid`, a `DataChart` or a `TimeSeriesChart`, and never writes
+ * them out.
  *
  * Create one set per chat: artifact ids count up within the set.
  */
@@ -51,8 +54,8 @@ export function createOpenUiLabTools(): ChatToolSpec[] {
             description:
                 'Total the positions of the sample portfolio by one or two dimensions, with ' +
                 'optional filters. Returns the id of an artifact that holds a row per group, ' +
-                'with its P&L, market value and number of positions. Group by symbol for ' +
-                'single names.',
+                'with its P&L, net and gross market value, return and number of positions. Group ' +
+                'by symbol for single names.',
             icon: Icon.portfolio(),
             parameters: {
                 type: 'object',
@@ -101,6 +104,13 @@ export function createOpenUiLabTools(): ChatToolSpec[] {
                                 label: 'Mkt Value',
                                 format: 'currency'
                             },
+                            {
+                                name: 'grossMktVal',
+                                type: 'number',
+                                label: 'Gross Value',
+                                format: 'currency'
+                            },
+                            {name: 'pnlReturn', type: 'number', label: 'Return', format: 'percent'},
                             {name: 'positions', type: 'integer'}
                         ],
                         rows,
@@ -185,27 +195,30 @@ export function createOpenUiLabTools(): ChatToolSpec[] {
             displayName: 'Get price history',
             description:
                 'Get the daily prices of one symbol of the sample portfolio: open, high, low, ' +
-                'close and volume. Returns the id of an artifact that holds a row per day, ' +
-                'oldest first. Find symbols with query_positions, grouped by symbol.',
+                'close, the change in close from the day before, and volume. Returns the id of ' +
+                'an artifact that holds a row per day, oldest first. Find symbols with ' +
+                'query_positions, grouped by symbol.',
             icon: Icon.chartLine(),
             parameters: {
                 type: 'object',
                 required: ['symbol'],
                 additionalProperties: false,
                 properties: {
-                    symbol: {type: 'string', maxLength: 12, description: 'Ticker symbol.'},
-                    days: {
-                        type: 'integer',
-                        minimum: 2,
-                        maximum: MAX_ROWS,
-                        description: 'Keep the most recent N trading days. Default all.'
+                    symbol: {
+                        type: 'string',
+                        maxLength: 12,
+                        pattern: SYMBOL_PATTERN,
+                        description: 'Ticker symbol.'
                     },
-                    preview: PREVIEW_SCHEMA
+                    days: DAYS_SCHEMA,
+                    preview: PRICE_PREVIEW_SCHEMA
                 }
             },
             summary: ({input}) => input?.symbol ?? null,
             execute: async ({symbol, days, preview}) => {
-                const prices = takeRight(await data.getPricesAsync(symbol), days ?? MAX_ROWS),
+                const prices = withChange(
+                        takeRight(await data.getPricesAsync(symbol), days ?? MAX_ROWS)
+                    ),
                     firstClose = first(prices).close,
                     lastClose = last(prices).close,
                     artifact: ChatArtifact = {
@@ -233,6 +246,90 @@ export function createOpenUiLabTools(): ChatToolSpec[] {
                     takeRight(prices, preview ?? PREVIEW_ROWS)
                 );
             }
+        },
+        {
+            name: 'compare_prices',
+            displayName: 'Compare prices',
+            description:
+                'Get the daily closes and volumes of several symbols of the sample portfolio, ' +
+                'over the same days. Returns the id of an artifact that holds a row per symbol ' +
+                'per day, oldest first, for a chart that splits the close by symbol.',
+            icon: Icon.chartLine(),
+            parameters: {
+                type: 'object',
+                required: ['symbols'],
+                additionalProperties: false,
+                properties: {
+                    symbols: {
+                        type: 'array',
+                        minItems: 2,
+                        maxItems: MAX_COMPARE_SYMBOLS,
+                        items: {type: 'string', maxLength: 12, pattern: SYMBOL_PATTERN},
+                        description: 'Ticker symbols.'
+                    },
+                    days: DAYS_SCHEMA,
+                    preview: {
+                        ...PRICE_PREVIEW_SCHEMA,
+                        description:
+                            `How many of the most recent days to return inline, as firstRows: a ` +
+                            `row per symbol for each. Default ${PREVIEW_ROWS}. A Query that feeds ` +
+                            'a TimeSeriesChart reads its rows from firstRows, so ask for as many ' +
+                            'days as it shows.'
+                    }
+                }
+            },
+            summary: ({input}) => input?.symbols?.join(', ') ?? null,
+            execute: async ({symbols, days, preview}) => {
+                const histories = await Promise.all(
+                        uniq<string>(symbols).map(async symbol => ({
+                            symbol,
+                            prices: takeRight(await data.getPricesAsync(symbol), days ?? MAX_ROWS)
+                        }))
+                    ),
+                    changes = histories.map(({symbol, prices}) => ({
+                        symbol,
+                        change: round(last(prices).close / first(prices).close - 1, 4)
+                    })),
+                    best = maxBy(changes, 'change'),
+                    worst = minBy(changes, 'change'),
+                    // Row by day, then by symbol in the order asked for - the order of the series.
+                    toRows = (count: number) =>
+                        orderBy(
+                            histories.flatMap(({symbol, prices}, order) =>
+                                takeRight(prices, count).map(({day, close, volume}) => ({
+                                    day,
+                                    symbol,
+                                    close,
+                                    volume,
+                                    order
+                                }))
+                            ),
+                            ['day', 'order']
+                        ).map(it => omit(it, 'order')),
+                    rows = toRows(MAX_ROWS),
+                    artifact: ChatArtifact = {
+                        id: nextId('compare'),
+                        columns: COMPARE_COLUMNS,
+                        // A date column holds epoch millis.
+                        rows: rows.map(it => ({...it, day: LocalDate.get(it.day).timestamp})),
+                        totalRows: rows.length
+                    };
+
+                return toResult(
+                    artifact,
+                    {
+                        symbols: histories.length,
+                        from: first(rows).day,
+                        to: last(rows).day,
+                        best: best.symbol,
+                        bestChange: best.change,
+                        worst: worst.symbol,
+                        worstChange: worst.change
+                    },
+                    // Dates as the model reads them, not as the artifact holds them.
+                    toRows(preview ?? PREVIEW_ROWS)
+                );
+            }
         }
     ];
 }
@@ -249,18 +346,27 @@ export function toOpenUiQueryTools(tools: ChatToolSpec[]): OpenUiToolSpec[] {
     return tools.map(({name, parameters}) => ({name, parameters, ...QUERY_SPECS[name]}));
 }
 
-/** Total raw positions by the given dimensions: a row per group, with its P&L and market value. */
+/**
+ * Total raw positions by the given dimensions: a row per group, with its P&L, its net and gross
+ * market value, and its return - its P&L as a fraction of its gross market value, null for none.
+ */
 export function totalPositions(
     positions: PricedRawPosition[],
     dims: PortfolioDim[]
 ): PlainObject[] {
     const groups = groupBy(positions, it => dims.map(dim => it[dim]).join('|'));
-    return Object.values(groups).map(members => ({
-        ...pick(members[0], dims),
-        pnl: sumBy(members, 'pnl'),
-        mktVal: sumBy(members, 'mktVal'),
-        positions: members.length
-    }));
+    return Object.values(groups).map(members => {
+        const pnl = sumBy(members, 'pnl'),
+            gross = sumBy(members, it => Math.abs(it.mktVal));
+        return {
+            ...pick(members[0], dims),
+            pnl,
+            mktVal: sumBy(members, 'mktVal'),
+            grossMktVal: gross,
+            pnlReturn: gross ? round(pnl / gross, 4) : null,
+            positions: members.length
+        };
+    });
 }
 
 //------------------
@@ -281,6 +387,27 @@ const PREVIEW_SCHEMA = {
         `How many rows to return inline, as firstRows. Default ${PREVIEW_ROWS}. A Query that ` +
         'feeds a Grid or a Chart reads its rows from firstRows, so ask for as many as it shows.'
 };
+
+// A price history can return every row inline, for a Query that feeds a TimeSeriesChart.
+const PRICE_PREVIEW_SCHEMA = {
+    type: 'integer',
+    minimum: 1,
+    maximum: MAX_ROWS,
+    description:
+        `How many of the most recent days to return inline, as firstRows. Default ` +
+        `${PREVIEW_ROWS}. A Query that feeds a TimeSeriesChart reads its rows from firstRows, ` +
+        'so ask for as many days as it shows. When you call the tool yourself, keep the default ' +
+        'and show the artifact by its id.'
+};
+
+const DAYS_SCHEMA = {
+    type: 'integer',
+    minimum: 2,
+    maximum: MAX_ROWS,
+    description: 'Keep the most recent N trading days. Default all.'
+};
+
+const MAX_COMPARE_SYMBOLS = 6;
 
 const TRADE_COLUMNS: ChatDataColumn[] = [
         {name: 'time', type: 'datetime'},
@@ -304,6 +431,14 @@ const PRICE_COLUMNS: ChatDataColumn[] = [
     {name: 'high', type: 'number', format: 'currency', decimals: 2},
     {name: 'low', type: 'number', format: 'currency', decimals: 2},
     {name: 'close', type: 'number', format: 'currency', decimals: 2},
+    {name: 'change', type: 'number', format: 'currency', decimals: 2},
+    {name: 'volume', type: 'integer'}
+];
+
+const COMPARE_COLUMNS: ChatDataColumn[] = [
+    {name: 'day', type: 'date'},
+    {name: 'symbol', type: 'string'},
+    {name: 'close', type: 'number', format: 'currency', decimals: 2},
     {name: 'volume', type: 'integer'}
 ];
 
@@ -317,10 +452,16 @@ const QUERY_SPECS: Record<string, Pick<OpenUiToolSpec, 'description' | 'returns'
         description:
             'Total the positions of the sample portfolio by one or two dimensions, with ' +
             'optional filters. Each row of firstRows holds a group: a field per dimension, ' +
-            'with pnl, mktVal and positions.',
+            'with pnl, mktVal, grossMktVal, pnlReturn (a fraction) and positions.',
         returns: queryResultSchema(
             {groups: 'integer', positions: 'integer', pnl: 'number', mktVal: 'number'},
-            {pnl: 'number', mktVal: 'number', positions: 'integer'}
+            {
+                pnl: 'number',
+                mktVal: 'number',
+                grossMktVal: 'number',
+                pnlReturn: 'number',
+                positions: 'integer'
+            }
         )
     },
     query_trades: {
@@ -349,6 +490,23 @@ const QUERY_SPECS: Record<string, Pick<OpenUiToolSpec, 'description' | 'returns'
                 avgVolume: 'number'
             },
             rowFieldTypes(PRICE_COLUMNS)
+        )
+    },
+    compare_prices: {
+        description:
+            'Get the daily closes and volumes of several symbols of the sample portfolio. Each ' +
+            'row of firstRows holds one symbol on one day, oldest first.',
+        returns: queryResultSchema(
+            {
+                symbols: 'integer',
+                from: 'string',
+                to: 'string',
+                best: 'string',
+                bestChange: 'number',
+                worst: 'string',
+                worstChange: 'number'
+            },
+            rowFieldTypes(COMPARE_COLUMNS)
         )
     }
 };
@@ -387,34 +545,68 @@ function rowFieldTypes(columns: ChatDataColumn[]): Record<string, string> {
     );
 }
 
+/** Each day of a price history with `change`, its close less the close of the day before. */
+function withChange(prices: PlainObject[]): PlainObject[] {
+    return prices.map((it, idx) => ({
+        ...it,
+        change: idx === 0 ? null : round(it.close - prices[idx - 1].close, 2)
+    }));
+}
+
 /** Loads each data set of the sample portfolio once, on first use. */
 class PortfolioData {
-    private positions: Promise<PricedRawPosition[]>;
-    private trades: Promise<PlainObject[]>;
-    private prices: Record<string, Promise<PlainObject[]>> = {};
+    private loads = new Map<string, Promise<any>>();
 
     getPositionsAsync(): Promise<PricedRawPosition[]> {
-        return (this.positions ??= XH.portfolioService.getPricedRawPositionsAsync({}));
+        return this.loadOnce('positions', () => XH.portfolioService.getPricedRawPositionsAsync({}));
     }
 
     getTradesAsync(): Promise<PlainObject[]> {
-        return (this.trades ??= XH.portfolioService.getAllOrdersAsync({}));
+        return this.loadOnce('trades', () => XH.portfolioService.getAllOrdersAsync({}));
     }
 
     async getPricesAsync(symbol: string): Promise<PlainObject[]> {
-        const ret = await (this.prices[symbol] ??= XH.fetchJson({
-            url: `portfolio/prices/${encodeURIComponent(symbol)}`
-        }));
-        // Thrown to the model, which can then look the symbol up.
-        if (isEmpty(ret)) {
-            throw new Error(
-                `No prices for symbol '${symbol}'. Call query_positions, grouped by symbol, to ` +
-                    'find the symbols of the portfolio.'
-            );
+        // Checked here as well as in the schema, so that no symbol can make a path like `prices/..`.
+        if (!SYMBOL_RE.test(symbol)) {
+            throw new Error(`'${symbol}' is not a valid symbol. ${FIND_SYMBOLS_HINT}`);
         }
+
+        let ret: PlainObject[];
+        try {
+            ret = await this.loadOnce(`prices/${symbol}`, () =>
+                XH.fetchJson({url: `portfolio/prices/${encodeURIComponent(symbol)}`})
+            );
+        } catch (e) {
+            // The server throws this for a symbol it has no prices for.
+            if (e.name !== 'DataNotAvailableException') throw e;
+        }
+
+        // Thrown to the model, which can then look the symbol up.
+        if (isEmpty(ret)) throw new Error(`No prices for symbol '${symbol}'. ${FIND_SYMBOLS_HINT}`);
         return ret;
     }
+
+    /** Start a load on first use, and share it. Drop a load that fails, so that a call can retry. */
+    private loadOnce<T>(key: string, load: () => Promise<T>): Promise<T> {
+        const {loads} = this;
+        if (!loads.has(key)) {
+            loads.set(
+                key,
+                load().catch(e => {
+                    loads.delete(key);
+                    throw e;
+                })
+            );
+        }
+        return loads.get(key);
+    }
 }
+
+/** Letters and digits, then dots or hyphens - never a path segment such as `..`. */
+const SYMBOL_PATTERN = '^[A-Za-z0-9][A-Za-z0-9.-]*$',
+    SYMBOL_RE = new RegExp(SYMBOL_PATTERN),
+    FIND_SYMBOLS_HINT =
+        'Call query_positions, grouped by symbol, to find the symbols of the portfolio.';
 
 /** A filter on the dimensions of positions and trades: an exact value for each one given. */
 function dimFilterSchema(extraProperties: PlainObject = {}): PlainObject {
