@@ -50,6 +50,7 @@ import {textAreaPanel} from './tabs/forms/inputs/TextAreaPanel';
 import {textInputPanel} from './tabs/forms/inputs/TextInputPanel';
 import {togglesPanel} from './tabs/forms/inputs/TogglesPanel';
 import {toolbarFormPanel} from './tabs/forms/ToolbarFormPanel';
+import {formFieldLabPanel} from './tabs/forms/FormFieldLabPanel';
 import {agGridView} from './tabs/grids/AgGridView';
 import {columnChooserPanel} from './tabs/grids/ColumnChooserPanel';
 import {columnFilteringPanel} from './tabs/grids/ColumnFilteringPanel';
@@ -314,6 +315,7 @@ export class AppModel extends BaseAppModel {
                         children: [
                             {name: 'form', path: '/form'},
                             {name: 'toolbarForms', path: '/toolbarForms'},
+                            {name: 'formFieldLab', path: '/formFieldLab'},
                             {name: 'inputs', path: '/inputs'},
                             {name: 'textInput', path: '/textInput'},
                             {name: 'textArea', path: '/textArea'},
@@ -576,6 +578,13 @@ export class AppModel extends BaseAppModel {
                             title: 'Forms in Toolbars',
                             group: 'forms',
                             content: toolbarFormPanel
+                        },
+                        {
+                            id: 'formFieldLab',
+                            title: 'FormField Lab',
+                            group: 'forms',
+                            excludeFromSwitcher: true,
+                            content: formFieldLabPanel
                         },
                         ...[
                             {
