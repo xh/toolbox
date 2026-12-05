@@ -1,11 +1,121 @@
 .tb-drawer-panel {
   &__body {
-    padding: var(--xh-spacing-double);
+    flex: 1;
+    align-items: center;
+    justify-content: center;
     gap: var(--xh-spacing-double);
+    padding: var(--xh-spacing-double);
+    overflow: auto;
+  }
+}
+
+// Mode cards - a schematic of each mode, its traits, and buttons to try it.
+.tb-drawer-mode {
+  flex: 0 1 340px;
+  min-width: 240px;
+  gap: var(--xh-spacing);
+  padding: var(--xh-spacing-double);
+  border: var(--xh-border-solid);
+  border-radius: var(--xh-border-radius-px);
+  background: var(--xh-bg-alt);
+
+  &__window {
+    position: relative;
+    flex: none;
+    height: 130px;
+    margin-bottom: var(--xh-spacing);
+    overflow: hidden;
+    border: 2px solid var(--xh-border-color);
+    border-radius: var(--xh-border-radius-px);
+    background: var(--xh-bg);
+  }
+
+  // The panel inside the window.
+  &__host {
+    position: absolute;
+    inset: 22px 28px;
+    overflow: hidden;
+    border: 1px dashed var(--xh-border-color);
+    border-radius: 2px;
+    background: var(--xh-bg-alt);
+  }
+
+  &__scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--xh-black);
+    opacity: 0.35;
+  }
+
+  &__drawer {
+    position: absolute;
+    background: var(--xh-blue);
+    opacity: 0.85;
+
+    &--left,
+    &--right {
+      top: 0;
+      bottom: 0;
+      width: 38%;
+    }
+
+    &--left {
+      left: 0;
+    }
+
+    &--right {
+      right: 0;
+    }
+
+    &--top,
+    &--bottom {
+      left: 0;
+      right: 0;
+      height: 42%;
+    }
+
+    &--top {
+      top: 0;
+    }
+
+    &--bottom {
+      bottom: 0;
+    }
+  }
+
+  &__title {
+    font-size: var(--xh-font-size-large);
+    font-weight: 600;
+  }
+
+  &__tagline {
+    color: var(--xh-text-color-muted);
+  }
+
+  &__facts {
+    gap: var(--xh-spacing-half);
+    margin-top: var(--xh-spacing-half);
+  }
+
+  &__fact {
+    position: relative;
+    padding-left: var(--xh-spacing-double);
+    &::before {
+      content: '\2022';
+      position: absolute;
+      left: var(--xh-spacing-half);
+    }
   }
 
   &__buttons {
+    flex: none;
     gap: var(--xh-spacing);
+    margin-top: var(--xh-spacing-double);
+  }
+
+  &__button.xh-button {
+    height: 44px;
+    font-size: var(--xh-font-size);
   }
 }
 

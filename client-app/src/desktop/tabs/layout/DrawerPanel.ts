@@ -3,7 +3,7 @@ import type {DrawerProps} from '@xh/hoist/cmp/drawer';
 import {drawer} from '@xh/hoist/cmp/drawer';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
-import {div, filler, hbox, p, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Side} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
@@ -12,7 +12,8 @@ import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observable} from '@xh/hoist/mobx';
 import type {ReactElement} from 'react';
-import {wrapper, wrapperAction, wrapperOption} from '../../common/Wrapper';
+import {sidebarIcon} from '../../../core/Icons';
+import {wrapper, wrapperOption} from '../../common/Wrapper';
 import './DrawerPanel.scss';
 
 class DrawerPanelModel extends HoistModel {
@@ -85,7 +86,7 @@ export const drawerPanel = hoistCmp.factory({
     render({model}) {
         return wrapper({
             title: 'Drawer',
-            icon: Icon.arrowToRight(),
+            icon: sidebarIcon(),
             description: [
                 'A `Drawer` is a panel docked to an edge of the window. Use it for a menu blade, a',
                 'filter or detail panel, or a short form that should not cover the page.',
@@ -95,8 +96,7 @@ export const drawerPanel = hoistCmp.factory({
                 'title bar, or a change of route. Set `animate` to slide it in from its side.',
                 '',
                 'Set `inline` to cover only its parent, such as a panel. An inline drawer is not',
-                'modal - the rest of the app stays usable. Use the buttons in the panel to open one',
-                'inline, and the actions below to open one over the whole app.',
+                'modal - the rest of the app stays usable. Open either mode from the cards below.',
                 '',
                 'The same component works on desktop and mobile - the mobile app uses one for its',
                 'navigation blade.'
@@ -142,47 +142,44 @@ export const drawerPanel = hoistCmp.factory({
                     label: 'Animate',
                     propName: 'DrawerProps.animate',
                     control: switchInput({model, bind: 'animate'})
-                }),
-                wrapperAction({
-                    text: 'Menu Blade',
-                    icon: Icon.bars(),
-                    onClick: () => model.openMenu(false)
-                }),
-                wrapperAction({
-                    text: 'Form Drawer',
-                    icon: Icon.edit(),
-                    onClick: () => model.openForm(false)
                 })
             ],
             children: panel({
-                title: 'Inline Drawers',
-                icon: Icon.arrowToRight(),
+                title: 'Drawer Modes',
+                icon: sidebarIcon(),
                 className: 'tb-drawer-panel',
-                height: '60vh',
-                width: '90%',
+                height: 450,
+                width: 760,
+                maxWidth: '100%',
                 children: [
-                    vbox({
+                    hbox({
                         className: 'tb-drawer-panel__body',
-                        children: [
-                            p(
-                                'These buttons open an inline drawer that covers only this panel. The rest of the app stays usable while it is open.'
-                            ),
-                            hbox({
-                                className: 'tb-drawer-panel__buttons',
-                                children: [
-                                    button({
-                                        text: 'Open Menu Blade',
-                                        icon: Icon.bars(),
-                                        outlined: true,
-                                        onClick: () => model.openMenu(true)
-                                    }),
-                                    button({
-                                        text: 'Open Form Drawer',
-                                        icon: Icon.edit(),
-                                        outlined: true,
-                                        onClick: () => model.openForm(true)
-                                    })
-                                ]
+                        items: [
+                            modeCard({
+                                mode: 'inline',
+                                title: 'Inline',
+                                tagline: 'Covers only this panel.',
+                                facts: [
+                                    'Docks inside its parent, no backdrop',
+                                    'Not modal - the rest of the app stays usable',
+                                    'Good for a detail or filter pane'
+                                ],
+                                side: model.side ?? 'left',
+                                onMenu: () => model.openMenu(true),
+                                onForm: () => model.openForm(true)
+                            }),
+                            modeCard({
+                                mode: 'viewport',
+                                title: 'Viewport',
+                                tagline: 'Covers the whole app.',
+                                facts: [
+                                    'Docks to the window, over a dimmed backdrop',
+                                    'Modal - holds focus until closed',
+                                    'Good for navigation or a short form'
+                                ],
+                                side: model.side ?? 'left',
+                                onMenu: () => model.openMenu(false),
+                                onForm: () => model.openForm(false)
                             })
                         ]
                     }),
@@ -190,6 +187,72 @@ export const drawerPanel = hoistCmp.factory({
                     formDrawer()
                 ]
             })
+        });
+    }
+});
+
+//------------------------
+// Mode cards
+//------------------------
+interface ModeCardProps extends HoistProps {
+    mode: 'inline' | 'viewport';
+    title: string;
+    tagline: string;
+    facts: string[];
+    side: Side;
+    onMenu: () => void;
+    onForm: () => void;
+}
+
+const modeCard = hoistCmp.factory<ModeCardProps>({
+    model: false,
+    render({mode, title, tagline, facts, side, onMenu, onForm}) {
+        const drawerEl = div({className: `tb-drawer-mode__drawer tb-drawer-mode__drawer--${side}`});
+        return vbox({
+            className: `tb-drawer-mode tb-drawer-mode--${mode}`,
+            items: [
+                // Schematic: an app window holding a panel, with the drawer docked to one or the other.
+                div({
+                    className: 'tb-drawer-mode__window',
+                    items:
+                        mode === 'inline'
+                            ? [div({className: 'tb-drawer-mode__host', item: drawerEl})]
+                            : [
+                                  div({className: 'tb-drawer-mode__host'}),
+                                  div({className: 'tb-drawer-mode__scrim'}),
+                                  drawerEl
+                              ]
+                }),
+                div({className: 'tb-drawer-mode__title', item: title}),
+                div({className: 'tb-drawer-mode__tagline', item: tagline}),
+                vbox({
+                    className: 'tb-drawer-mode__facts',
+                    items: facts.map(f => div({className: 'tb-drawer-mode__fact', item: f}))
+                }),
+                hbox({
+                    className: 'tb-drawer-mode__buttons',
+                    items: [
+                        button({
+                            text: 'Menu Blade',
+                            className: 'tb-drawer-mode__button',
+                            size: 'large',
+                            flex: 1,
+                            icon: Icon.bars(),
+                            outlined: true,
+                            onClick: onMenu
+                        }),
+                        button({
+                            text: 'Form Drawer',
+                            className: 'tb-drawer-mode__button',
+                            size: 'large',
+                            flex: 1,
+                            icon: Icon.edit(),
+                            outlined: true,
+                            onClick: onForm
+                        })
+                    ]
+                })
+            ]
         });
     }
 });

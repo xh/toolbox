@@ -105,6 +105,7 @@ export class NavBladeModel extends HoistModel {
                 icon: Icon.layout(),
                 items: [
                     {text: 'Containers', route: 'default.containers'},
+                    {text: 'Drawer', route: 'default.drawer'},
                     {text: 'Panel', route: 'default.panel'},
                     {text: 'Tabs', route: 'default.tabs'}
                 ]
