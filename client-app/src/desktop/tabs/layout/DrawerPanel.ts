@@ -3,17 +3,16 @@ import type {DrawerProps} from '@xh/hoist/cmp/drawer';
 import {drawer} from '@xh/hoist/cmp/drawer';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
-import {div, filler, hbox, p, span, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, p, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps, Side} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {action, bindable} from '@xh/hoist/mobx';
+import {action, bindable, observable} from '@xh/hoist/mobx';
 import type {ReactElement} from 'react';
-import {wrapper} from '../../common/Wrapper';
+import {wrapper, wrapperAction, wrapperOption} from '../../common/Wrapper';
 import './DrawerPanel.scss';
 
 class DrawerPanelModel extends HoistModel {
@@ -23,6 +22,9 @@ class DrawerPanelModel extends HoistModel {
 
     @bindable accessor menuOpen = false;
     @bindable accessor formOpen = false;
+
+    /** True when the open drawer covers only the demo panel, false when it covers the viewport. */
+    @observable accessor inline = false;
 
     @managed formModel = new FormModel({
         fields: [
@@ -34,8 +36,8 @@ class DrawerPanelModel extends HoistModel {
 
     /** Shared props for both drawers, from the toolbar, with each drawer's own default side. */
     drawerProps(naturalSide: Side): DrawerProps {
-        const {side, size, animate} = this,
-            ret: DrawerProps = {side: side ?? naturalSide, animate};
+        const {side, size, animate, inline} = this,
+            ret: DrawerProps = {side: side ?? naturalSide, animate, inline};
 
         // Leave size out when blank, so the drawer applies its default.
         const trimmed = size.trim();
@@ -44,7 +46,16 @@ class DrawerPanelModel extends HoistModel {
     }
 
     @action
-    openForm() {
+    openMenu(inline: boolean) {
+        this.formOpen = false;
+        this.inline = inline;
+        this.menuOpen = true;
+    }
+
+    @action
+    openForm(inline: boolean) {
+        this.menuOpen = false;
+        this.inline = inline;
         this.formModel.init();
         this.formOpen = true;
     }
@@ -76,12 +87,16 @@ export const drawerPanel = hoistCmp.factory({
             title: 'Drawer',
             icon: Icon.arrowToRight(),
             description: [
-                'A `Drawer` is a modal panel docked to an edge of the window. Use it for a menu',
-                'blade, a filter or detail panel, or a short form that should not cover the page.',
+                'A `Drawer` is a panel docked to an edge of the window. Use it for a menu blade, a',
+                'filter or detail panel, or a short form that should not cover the page.',
                 '',
-                'It shows over the app with a backdrop and holds keyboard focus while open. It asks',
-                'to close on Escape, a click outside, the close button in its title bar, or a change',
-                'of route. Set `animate` to slide it in from its side.',
+                'By default it shows over the whole app with a backdrop, and holds keyboard focus',
+                'while open. It asks to close on Escape, a click outside, the close button in its',
+                'title bar, or a change of route. Set `animate` to slide it in from its side.',
+                '',
+                'Set `inline` to cover only its parent, such as a panel. An inline drawer is not',
+                'modal - the rest of the app stays usable. Use the buttons in the panel to open one',
+                'inline, and the actions below to open one over the whole app.',
                 '',
                 'The same component works on desktop and mobile - the mobile app uses one for its',
                 'navigation blade.'
@@ -97,19 +112,60 @@ export const drawerPanel = hoistCmp.factory({
                     notes: 'Mobile navigation blade, built on Drawer.'
                 }
             ],
+            options: [
+                wrapperOption({
+                    label: 'Side',
+                    propName: 'DrawerProps.side',
+                    control: select({
+                        model,
+                        bind: 'side',
+                        width: 130,
+                        placeholder: 'Natural',
+                        enableClear: true,
+                        options: ['left', 'right', 'top', 'bottom']
+                    }),
+                    info: 'With no side set, the menu docks left and the form docks right.'
+                }),
+                wrapperOption({
+                    label: 'Size',
+                    propName: 'DrawerProps.size',
+                    control: textInput({
+                        model,
+                        bind: 'size',
+                        width: 130,
+                        placeholder: 'min(320px, 85%)',
+                        commitOnChange: true
+                    }),
+                    info: 'Pixels, or any CSS length.'
+                }),
+                wrapperOption({
+                    label: 'Animate',
+                    propName: 'DrawerProps.animate',
+                    control: switchInput({model, bind: 'animate'})
+                }),
+                wrapperAction({
+                    text: 'Menu Blade',
+                    icon: Icon.bars(),
+                    onClick: () => model.openMenu(false)
+                }),
+                wrapperAction({
+                    text: 'Form Drawer',
+                    icon: Icon.edit(),
+                    onClick: () => model.openForm(false)
+                })
+            ],
             children: panel({
-                title: 'Drawers',
+                title: 'Inline Drawers',
                 icon: Icon.arrowToRight(),
                 className: 'tb-drawer-panel',
-                width: 700,
-                height: 400,
-                tbar: playgroundToolbar(),
+                height: '60vh',
+                width: '90%',
                 children: [
                     vbox({
                         className: 'tb-drawer-panel__body',
                         children: [
                             p(
-                                'Open a drawer with the buttons below. The toolbar sets its side, size and slide. With no side set, the menu docks left and the form docks right.'
+                                'These buttons open an inline drawer that covers only this panel. The rest of the app stays usable while it is open.'
                             ),
                             hbox({
                                 className: 'tb-drawer-panel__buttons',
@@ -118,13 +174,13 @@ export const drawerPanel = hoistCmp.factory({
                                         text: 'Open Menu Blade',
                                         icon: Icon.bars(),
                                         outlined: true,
-                                        onClick: () => (model.menuOpen = true)
+                                        onClick: () => model.openMenu(true)
                                     }),
                                     button({
                                         text: 'Open Form Drawer',
                                         icon: Icon.edit(),
                                         outlined: true,
-                                        onClick: () => model.openForm()
+                                        onClick: () => model.openForm(true)
                                     })
                                 ]
                             })
@@ -135,32 +191,6 @@ export const drawerPanel = hoistCmp.factory({
                 ]
             })
         });
-    }
-});
-
-const playgroundToolbar = hoistCmp.factory<DrawerPanelModel>({
-    model: uses(DrawerPanelModel),
-    render({model}) {
-        return toolbar(
-            span('Side'),
-            select({
-                bind: 'side',
-                width: 130,
-                placeholder: 'Natural',
-                enableClear: true,
-                options: ['left', 'right', 'top', 'bottom']
-            }),
-            '-',
-            span('Size'),
-            textInput({
-                bind: 'size',
-                width: 150,
-                placeholder: 'min(320px, 85%)',
-                commitOnChange: true
-            }),
-            '-',
-            switchInput({bind: 'animate', label: 'Animate'})
-        );
     }
 });
 
