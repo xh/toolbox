@@ -160,21 +160,21 @@ export class CubeModel extends HoistModel {
                     displayName: 'Fund NAV',
                     aggregator: new KeyedUniqueAggregator({
                         keyFields: ['fund'],
-                        crossKeyAggregator: 'SUM'
+                        acrossKeys: 'SUM'
                     })
                 },
                 {
                     name: 'fundLeverage',
                     aggregator: new KeyedUniqueAggregator({
                         keyFields: ['fund'],
-                        crossKeyAggregator: 'MAX'
+                        acrossKeys: 'MAX'
                     })
                 },
                 {
                     name: 'fundManager',
                     aggregator: new KeyedUniqueAggregator({
                         keyFields: ['fund'],
-                        recognizeUniqueKey: true
+                        useNonStructuralKey: true
                     })
                 }
             ]
