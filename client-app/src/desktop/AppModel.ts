@@ -417,7 +417,10 @@ export class AppModel extends BaseAppModel {
         return [
             ...super.getAboutDialogItems(),
             {
-                label: span(githubIcon(), 'Last Commit'),
+                label: span({
+                    style: {display: 'inline-flex', alignItems: 'center', gap: 6},
+                    children: [githubIcon(), 'Last Commit']
+                }),
                 value: lastGitHubCommit,
                 omit: !lastGitHubCommit
             }
