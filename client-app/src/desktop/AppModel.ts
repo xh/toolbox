@@ -72,13 +72,13 @@ import {zoneGridPanel} from './tabs/grids/ZoneGridPanel';
 import {homeTab} from './tabs/home/HomeTab';
 import {cardPanel} from './tabs/layout/CardPanel';
 import {dashCanvasPanel} from './tabs/layout/dashCanvas/DashCanvasPanel';
+import {boxContainerPanel} from './tabs/layout/BoxContainerPanel';
 import {dashContainerPanel} from './tabs/layout/dashContainer/DashContainerPanel';
 import {dockContainerPanel} from './tabs/layout/DockContainerPanel';
+import {dialogPanel} from './tabs/layout/DialogPanel';
 import {drawerPanel} from './tabs/layout/DrawerPanel';
-import {hboxContainerPanel} from './tabs/layout/HBoxContainerPanel';
 import {tabPanelContainerPanel} from './tabs/layout/tabContainer/TabPanelContainerPanel';
 import {tileFrameContainerPanel} from './tabs/layout/TileFrameContainerPanel';
-import {vboxContainerPanel} from './tabs/layout/VBoxContainerPanel';
 import {mobileTab} from './tabs/mobile/MobileTab';
 import {appNotificationsPanel} from './tabs/system/UpdatesIdlePanel';
 import {appOptionsPanel} from './tabs/system/AppOptionsPanel';
@@ -253,8 +253,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'mask', path: '/mask'},
                             {name: 'loadingIndicator', path: '/loadingIndicator'},
                             {name: 'banner', path: '/banner'},
-                            {name: 'hbox', path: '/hbox'},
-                            {name: 'vbox', path: '/vbox'},
+                            {name: 'box', path: '/box'},
                             {name: 'card', path: '/card'},
                             {
                                 name: 'tabPanel',
@@ -280,6 +279,7 @@ export class AppModel extends BaseAppModel {
                                 ]
                             },
                             {name: 'dock', path: '/dock'},
+                            {name: 'dialog', path: '/dialog'},
                             {name: 'drawer', path: '/drawer'},
                             {name: 'tileFrame', path: '/tileFrame'},
                             {name: 'dashContainer', path: '/dashContainer'},
@@ -538,16 +538,16 @@ export class AppModel extends BaseAppModel {
                             {id: 'banner', content: bannerPanel}
                         ].map(it => ({...it, group: 'panels'})),
                         ...[
-                            {id: 'hbox', title: 'HBox', content: hboxContainerPanel},
-                            {id: 'vbox', title: 'VBox', content: vboxContainerPanel},
+                            {id: 'box', title: 'Box', content: boxContainerPanel},
                             {id: 'card', title: 'Card', content: cardPanel},
+                            {id: 'dialog', title: 'Dialog', content: dialogPanel},
+                            {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
+                            {id: 'drawer', title: 'Drawer', content: drawerPanel},
                             {
                                 id: 'tabPanel',
                                 title: 'TabContainer',
                                 content: tabPanelContainerPanel
                             },
-                            {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
-                            {id: 'drawer', title: 'Drawer', content: drawerPanel},
                             {id: 'tileFrame', title: 'TileFrame', content: tileFrameContainerPanel}
                         ].map(it => ({...it, group: 'containers'})),
                         ...[
