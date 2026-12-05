@@ -1,5 +1,5 @@
-### New Features
+### Technical
 
-* Added Best and Worst columns to the Cube Grid example, using the new `MaxByAggregator` and
-  `MinByAggregator` to show the symbol of the position with the highest and lowest P&L in each
-  group.
+* Added Max Comm and Min Comm columns to the admin Cube test, using hoist-react's new
+  `MaxByAggregator` and `MinByAggregator` to show the symbol of the order with the highest and
+  lowest commission in each group.
