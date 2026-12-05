@@ -5,7 +5,7 @@ import {cubeGrid, CubeGridModel} from '@xh/hoist/cmp/cubegrid';
 import type {HSide, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import type {QueryConfig} from '@xh/hoist/data';
-import {Cube} from '@xh/hoist/data';
+import {Cube, MaxByAggregator, MinByAggregator} from '@xh/hoist/data';
 import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {gridFindField} from '@xh/hoist/desktop/cmp/grid';
 import {select, switchInput} from '@xh/hoist/cmp/input';
@@ -27,7 +27,10 @@ export const cubeGridPanel = hoistCmp.factory({
                 'dimension. Give its model a cube and a query; it owns the view, store and grid.',
                 '',
                 'Set `pivot` on the query to spread measures across a second set of dimensions,',
-                'each value becoming a column group. Reconfigure with `view.updateQuery()`.'
+                'each value becoming a column group. Reconfigure with `view.updateQuery()`.',
+                '',
+                'The Best and Worst columns use `MaxByAggregator` and `MinByAggregator` to show',
+                'the symbol of the position with the highest and lowest P&L in each group.'
             ],
             links: [
                 {
@@ -272,6 +275,22 @@ class CubeGridPanelModel extends HoistModel {
                     shortDisplayName: '# Pos',
                     type: 'int' as const,
                     aggregator: 'LEAF_COUNT' as const
+                },
+                // Each holds its position's symbol - a group shows the symbol of the one position
+                // chosen by P&L, read from that position's source record.
+                {
+                    name: 'best',
+                    displayName: 'Best Performer',
+                    shortDisplayName: 'Best',
+                    type: 'string' as const,
+                    aggregator: new MaxByAggregator('pnl')
+                },
+                {
+                    name: 'worst',
+                    displayName: 'Worst Performer',
+                    shortDisplayName: 'Worst',
+                    type: 'string' as const,
+                    aggregator: new MinByAggregator('pnl')
                 }
             ]
         });
@@ -287,7 +306,7 @@ class CubeGridPanelModel extends HoistModel {
         // One set of specs serves both regions: as fixed columns, shown whether or not the
         // query pivots, where a measure's bare field is its row summary - and as the pivot
         // columns built for each path to their right.
-        const columns = [
+        const measureColumns = [
             {field: 'positions', ...positions},
             {field: 'mktVal', ...mktVal},
             {field: 'pnl', ...pnl}
@@ -295,7 +314,8 @@ class CubeGridPanelModel extends HoistModel {
         this.cubeGridModel = new CubeGridModel({
             cube: this.cube,
             query: this.queryConfig(),
-            columns,
+            // Best and worst are fixed columns only, and not offered as pivot measures.
+            columns: [...measureColumns, {field: 'best', width: 80}, {field: 'worst', width: 80}],
             // Managed autosize fits the tree column to its fund names, and re-fits whenever a
             // structural change mints new columns.
             gridConfig: {
@@ -306,7 +326,7 @@ class CubeGridPanelModel extends HoistModel {
             pivotConfig: {
                 dimensions: this.pivotDimensions,
                 dimensionDefaults: this.pivotDimensionDefaults,
-                measures: columns.map(column => ({field: column.field, column}))
+                measures: measureColumns.map(column => ({field: column.field, column}))
             }
         });
 
@@ -360,7 +380,9 @@ class CubeGridPanelModel extends HoistModel {
     override async doLoadAsync(loadSpec: LoadSpec) {
         const raw = await XH.portfolioService.getPricedRawPositionsAsync({loadSpec});
         if (loadSpec.isStale) return;
-        await this.cube.loadDataAsync(raw.map((it, id) => ({...it, id})));
+        await this.cube.loadDataAsync(
+            raw.map((it, id) => ({...it, id, best: it.symbol, worst: it.symbol}))
+        );
     }
 
     private queryConfig(): QueryConfig {
