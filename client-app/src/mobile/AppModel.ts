@@ -36,6 +36,7 @@ import {maskPage} from './mask/MaskPage';
 import {panelsPage} from './panels/PanelsPage';
 import {pinPadPage} from './pinPad/PinPadPage';
 import {popoverPage} from './popover/PopoverPage';
+import {dialogPage} from './dialog/DialogPage';
 import {drawerPage} from './drawer/DrawerPage';
 import {popupsPage} from './popups/PopupsPage';
 import {selectPage} from './select/SelectPage';
@@ -69,6 +70,7 @@ export class AppModel extends BaseAppModel {
             {id: 'treeMap', content: treeMapPage},
             {id: 'containers', content: containersPage},
             {id: 'panel', content: panelsPage},
+            {id: 'dialog', content: dialogPage},
             {id: 'drawer', content: drawerPage},
             {id: 'tabs', content: tabsPage},
             {id: 'popover', content: popoverPage},
@@ -120,6 +122,7 @@ export class AppModel extends BaseAppModel {
             {name: 'treeMap', path: '/treeMap', children: []},
             {name: 'containers', path: '/containers', children: []},
             {name: 'panel', path: '/panel', children: []},
+            {name: 'dialog', path: '/dialog', children: []},
             {name: 'drawer', path: '/drawer', children: []},
             {name: 'tabs', path: '/tabs', children: []},
             {name: 'popover', path: '/popover', children: []},

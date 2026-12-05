@@ -9,7 +9,7 @@ import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {textArea} from '@xh/hoist/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {TaskDialogModel} from './TaskDialogModel';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 
 export const taskDialog = hoistCmp.factory({
     model: uses(TaskDialogModel),
