@@ -7,7 +7,7 @@
 }
 
 .tb-chip-panel__head,
-.tb-chip-panel__kv-label {
+.tb-chip-panel__label {
   font-size: var(--xh-font-size-small);
   color: var(--xh-text-color-muted);
 }
@@ -17,28 +17,10 @@
   align-items: center;
   gap: 6px;
   padding: var(--xh-spacing);
-
-  &--tight {
-    gap: 3px;
-    padding: 0;
-  }
-}
-
-.tb-chip-panel__kv {
-  display: grid;
-  grid-template-columns: 70px 1fr;
-  gap: 6px 8px;
-  align-items: center;
-  padding: var(--xh-spacing);
 }
 
 .tb-chip-panel__grid {
   display: flex;
   flex-direction: column;
   height: 220px;
-}
-
-.tb-chip-panel__reset {
-  cursor: pointer;
-  color: var(--xh-intent-primary-text-color);
 }

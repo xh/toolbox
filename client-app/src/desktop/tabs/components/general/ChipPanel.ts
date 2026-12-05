@@ -1,4 +1,5 @@
 import {badge} from '@xh/hoist/cmp/badge';
+import {button} from '@xh/hoist/cmp/button';
 import type {ChipProps} from '@xh/hoist/cmp/chip';
 import {chip} from '@xh/hoist/cmp/chip';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
@@ -26,7 +27,7 @@ type ChipStyle = 'filled' | 'minimal' | 'outlined';
 
 const INTENTS: Intent[] = [null, 'primary', 'success', 'warning', 'danger'],
     STYLES: ChipStyle[] = ['filled', 'minimal', 'outlined'],
-    COLORS = {purple: 'var(--xh-purple)', teal: 'var(--xh-green)'},
+    COLORS = {purple: 'var(--xh-purple)', green: 'var(--xh-green)'},
     FILES = ['q3-positions-final-reconciled.csv', 'risk-limits.xlsx', 'jane.smith', 'EOD snapshot'],
     FILTERS = ['Open', 'Filled', 'Cancelled', 'Mine', 'Today'],
     STATUS_INTENTS: Record<string, Intent> = {
@@ -86,7 +87,7 @@ export const chipPanel = hoistCmp.factory({
                                 options: [
                                     {value: null, label: 'None'},
                                     {value: 'purple', label: 'Purple'},
-                                    {value: 'teal', label: 'Green'}
+                                    {value: 'green', label: 'Green'}
                                 ]
                             })
                         }),
@@ -260,10 +261,11 @@ export const chipPanel = hoistCmp.factory({
                                 demoFrame({
                                     label: 'Removable',
                                     info: 'onRemove - click x, or focus and press Backspace',
-                                    chip: span({
-                                        className: 'tb-chip-panel__reset',
-                                        onClick: () => model.resetFiles(),
-                                        children: 'Reset'
+                                    chip: button({
+                                        text: 'Reset',
+                                        minimal: true,
+                                        size: 'compact',
+                                        onClick: () => model.resetFiles()
                                     }),
                                     children: hbox({
                                         className: 'tb-chip-panel__row',
@@ -329,63 +331,13 @@ export const chipPanel = hoistCmp.factory({
                     }),
                     demoSection({
                         title: 'In Context',
-                        note: 'An inspector, a toolbar filter, and a status column in a grid.',
+                        note: 'Toggle chips in a toolbar, and a status column in a grid.',
                         children: demoGrid({
                             columns: 2,
-                            children: [inspector(), statusGrid()]
+                            children: statusGrid()
                         })
                     })
                 ]
-            })
-        });
-    }
-});
-
-const inspector = hoistCmp.factory<ChipPanelModel>({
-    displayName: 'ChipInspector',
-    render({model}) {
-        const rows: [string, [string, Partial<ChipProps>][]][] = [
-            [
-                'Reads',
-                [
-                    ['positions', {intent: 'primary'}],
-                    ['asOfDate', {intent: 'primary'}],
-                    ['fundStore', {intent: 'success'}]
-                ]
-            ],
-            [
-                'Read by',
-                [
-                    ['pnlChart', {intent: 'warning'}],
-                    ['summaryCard', {intent: 'warning'}]
-                ]
-            ],
-            ['Preset', [['compactDense', {color: COLORS.purple}]]],
-            ['Element', [['grid', {}]]]
-        ];
-        return demoFrame({
-            label: 'Inspector',
-            info: 'compact, minimal, mono, clickable',
-            children: div({
-                className: 'tb-chip-panel__kv',
-                children: rows.flatMap(([label, chips]) => [
-                    span({key: label, className: 'tb-chip-panel__kv-label', children: label}),
-                    hbox({
-                        key: `${label}-chips`,
-                        className: 'tb-chip-panel__row tb-chip-panel__row--tight',
-                        children: chips.map(([name, props]) =>
-                            chip({
-                                key: name,
-                                className: 'xh-font-family-mono',
-                                size: 'compact',
-                                minimal: true,
-                                onClick: () => (model.lastEvent = `Selected ${name}`),
-                                ...props,
-                                children: name
-                            })
-                        )
-                    })
-                ])
             })
         });
     }
@@ -401,17 +353,16 @@ const statusGrid = hoistCmp.factory<ChipPanelModel>({
                 className: 'tb-chip-panel__grid',
                 children: [
                     toolbar({
-                        compact: true,
                         children: [
-                            span({className: 'tb-chip-panel__kv-label', children: 'Show'}),
+                            span({className: 'tb-chip-panel__label', children: 'Show'}),
                             ...['Equities', 'Rates', 'FX', 'Credit'].map(desk =>
                                 chip({
                                     key: desk,
                                     size: 'compact',
                                     round: true,
                                     minimal: true,
-                                    active: model.activeFilters.includes(desk),
-                                    onClick: () => model.toggleFilter(desk),
+                                    active: model.activeDesks.includes(desk),
+                                    onClick: () => model.toggleDesk(desk),
                                     children: desk
                                 })
                             )
@@ -428,6 +379,11 @@ function styleProps(style: ChipStyle): Partial<ChipProps> {
     return {minimal: style === 'minimal', outlined: style === 'outlined'};
 }
 
+/** Adds the value to the list, or removes it if present. */
+function toggle(values: string[], value: string): string[] {
+    return values.includes(value) ? values.filter(it => it !== value) : [...values, value];
+}
+
 class ChipPanelModel extends HoistModel {
     @bindable accessor intent: Intent = 'primary';
     @bindable accessor colorName: keyof typeof COLORS = null;
@@ -442,7 +398,8 @@ class ChipPanelModel extends HoistModel {
     @bindable accessor disabled = false;
     @bindable accessor lastEvent: string = null;
 
-    @observableRef accessor activeFilters: string[] = ['Open', 'Mine', 'Equities', 'FX'];
+    @observableRef accessor activeFilters: string[] = ['Open', 'Mine'];
+    @observableRef accessor activeDesks: string[] = ['Equities', 'FX'];
     @observableRef accessor files: string[] = [...FILES];
 
     @managed gridModel = new GridModel({
@@ -472,10 +429,12 @@ class ChipPanelModel extends HoistModel {
 
     @action
     toggleFilter(f: string) {
-        const {activeFilters} = this;
-        this.activeFilters = activeFilters.includes(f)
-            ? activeFilters.filter(it => it !== f)
-            : [...activeFilters, f];
+        this.activeFilters = toggle(this.activeFilters, f);
+    }
+
+    @action
+    toggleDesk(desk: string) {
+        this.activeDesks = toggle(this.activeDesks, desk);
     }
 
     @action

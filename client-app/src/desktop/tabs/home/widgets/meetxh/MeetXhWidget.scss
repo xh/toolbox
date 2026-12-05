@@ -37,13 +37,6 @@
     flex-wrap: wrap;
   }
 
-  &__tag {
-    background-color: var(--xh-bg-alt);
-    border-radius: 10px;
-    padding: 0 var(--xh-spacing);
-    font-size: var(--xh-font-size-small);
-  }
-
   &__bio {
     line-height: 1.5;
     overflow: hidden;
