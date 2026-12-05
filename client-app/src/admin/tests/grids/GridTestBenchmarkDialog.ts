@@ -29,7 +29,8 @@ export const gridTestBenchmarkDialog = hoistCmp.factory({
         return dialog({
             title: 'Store Benchmark',
             icon: Icon.stopwatch(),
-            style: {width: '90vw', height: '75vh'},
+            width: '90vw',
+            height: '75vh',
             isOpen: true,
             canOutsideClickClose: false,
             onClose: () => model.close(),

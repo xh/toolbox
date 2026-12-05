@@ -20,7 +20,7 @@ export const taskDialog = hoistCmp.factory({
         return dialog({
             title: isAdd ? 'New Task' : 'Edit Task',
             icon: isAdd ? Icon.add() : Icon.edit(),
-            style: {width: 450},
+            width: 450,
             isOpen: model.isOpen,
             onClose: () => model.close(),
             children: formPanel()

@@ -89,9 +89,12 @@ export const dialogPanel = hoistCmp.factory({
                 'calling `onClose`. With no `onClose` it has no close button and cannot be dismissed,',
                 'so its own buttons must close it.',
                 '',
-                "A dialog's content is one `panel`. Put buttons in its `bbar` and tools in its `tbar`.",
-                'Pass `contentBoxProps: {padding: true}` for padding, and `scrollable: true` for tall',
-                'content. A tall dialog keeps its title and buttons on screen.',
+                'A dialog is 500px wide by default. Set layout props such as `width` to size it, and',
+                '`maxWidth` or `maxHeight` to change its window limits.',
+                '',
+                'The recommended content is one `panel`. Put buttons in its `bbar` and tools in its',
+                '`tbar`. Pass `contentBoxProps: {padding: true}` for padding, and `scrollable: true`',
+                'for tall content. A tall dialog keeps its title and buttons on screen.',
                 '',
                 'For alerts and confirmations, use `XH.message()`, `XH.alert()`, `XH.confirm()` and',
                 '`XH.prompt()` instead.'
@@ -276,6 +279,7 @@ const formDialog = hoistCmp.factory<DialogPanelModel>({
             ...model.dialogPropsFor('form'),
             title: 'New Contact',
             icon: Icon.user(),
+            width: 420,
             children: panel({
                 contentBoxProps: {padding: true},
                 children: form({

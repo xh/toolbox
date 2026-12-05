@@ -82,8 +82,8 @@ export const drawerPage = hoistCmp.factory({
             title: 'Drawer',
             icon: sidebarIcon(),
             description: [
-                'A `Drawer` is a panel docked to an edge of the screen. Use it for a menu blade, a',
-                'filter or detail panel, or a short form that should not cover the page.',
+                'A `Drawer` is a modal container docked to an edge of the screen. Use it for a menu',
+                'blade, a filter or detail panel, or a short form that should not cover the page.',
                 '',
                 'It shows over the whole app with a backdrop and holds focus while open. It asks to',
                 'close on a tap outside, the close button in its title bar, or a change of route.',

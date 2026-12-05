@@ -101,7 +101,7 @@ export const addColumnDialog = hoistCmp.factory<AddColumnDialogModel>({
         return dialog({
             title: 'Add Column',
             icon: Icon.add(),
-            style: {width: 460},
+            width: 460,
             isOpen: model.isOpen,
             onClose: () => model.close(),
             children: formContents()
