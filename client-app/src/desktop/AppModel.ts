@@ -19,11 +19,13 @@ import {BaseAppModel} from '../BaseAppModel';
 import {DocService} from '../core/svc/DocService';
 import {GitHubService} from '../core/svc/GitHubService';
 import {PortfolioService} from '../core/svc/PortfolioService';
+import {categoryChartPanel} from './tabs/components/charts/CategoryChartPanel';
 import {gridTreeMapPanel} from './tabs/components/charts/GridTreeMapPanel';
 import {lineChartPanel} from './tabs/components/charts/LineChartPanel';
 import {ohlcChartPanel} from './tabs/components/charts/OHLCChartPanel';
 import {simpleTreeMapPanel} from './tabs/components/charts/SimpleTreeMapPanel';
 import {splitTreeMapPanel} from './tabs/components/charts/SplitTreeMapPanel';
+import {timeSeriesChartPanel} from './tabs/components/charts/TimeSeriesChartPanel';
 import {chatKitRoutes, chatKitTab} from './tabs/chatkit/ChatKitTab';
 import {docsTab} from './tabs/docs/DocsTab';
 import {examplesTab} from './tabs/examples/ExamplesTab';
@@ -48,6 +50,7 @@ import {textAreaPanel} from './tabs/forms/inputs/TextAreaPanel';
 import {textInputPanel} from './tabs/forms/inputs/TextInputPanel';
 import {togglesPanel} from './tabs/forms/inputs/TogglesPanel';
 import {toolbarFormPanel} from './tabs/forms/ToolbarFormPanel';
+import {formFieldLabPanel} from './tabs/forms/FormFieldLabPanel';
 import {agGridView} from './tabs/grids/AgGridView';
 import {columnChooserPanel} from './tabs/grids/ColumnChooserPanel';
 import {columnFilteringPanel} from './tabs/grids/ColumnFilteringPanel';
@@ -62,6 +65,7 @@ import {inlineEditingPanel} from './tabs/grids/InlineEditingPanel';
 import {restGridPanel} from './tabs/grids/RestGridPanel';
 import {standardGridPanel} from './tabs/grids/StandardGridPanel';
 import {treeGridPanel} from './tabs/grids/TreeGridPanel';
+import {selectionPanel} from './tabs/grids/SelectionPanel';
 import {treeGridWithCheckboxPanel} from './tabs/grids/TreeGridWithCheckboxPanel';
 import {cubeGridPanel} from './tabs/grids/CubeGridPanel';
 import {zoneGridPanel} from './tabs/grids/ZoneGridPanel';
@@ -288,6 +292,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'standard', path: '/standard'},
                             {name: 'tree', path: '/tree?dims'},
                             {name: 'treeWithCheckBox', path: '/treeWithCheckBox'},
+                            {name: 'selection', path: '/selection'},
                             {name: 'groupedRows', path: '/groupedRows'},
                             {name: 'groupedCols', path: '/groupedCols'},
                             {name: 'rest', path: '/rest'},
@@ -311,6 +316,7 @@ export class AppModel extends BaseAppModel {
                         children: [
                             {name: 'form', path: '/form'},
                             {name: 'toolbarForms', path: '/toolbarForms'},
+                            {name: 'formFieldLab', path: '/formFieldLab'},
                             {name: 'inputs', path: '/inputs'},
                             {name: 'textInput', path: '/textInput'},
                             {name: 'textArea', path: '/textArea'},
@@ -335,6 +341,8 @@ export class AppModel extends BaseAppModel {
                         children: [
                             {name: 'ohlc', path: '/ohlc'},
                             {name: 'line', path: '/line'},
+                            {name: 'timeSeries', path: '/timeSeries'},
+                            {name: 'categoryChart', path: '/categoryChart'},
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
                             {name: 'splitTreeMap', path: '/splitTreeMap'},
@@ -459,6 +467,7 @@ export class AppModel extends BaseAppModel {
                                 title: 'Tree w/CheckBox',
                                 content: treeGridWithCheckboxPanel
                             },
+                            {id: 'selection', content: selectionPanel},
                             {
                                 id: 'groupedCols',
                                 title: 'Grouped Columns',
@@ -572,6 +581,13 @@ export class AppModel extends BaseAppModel {
                             group: 'forms',
                             content: toolbarFormPanel
                         },
+                        {
+                            id: 'formFieldLab',
+                            title: 'FormField Lab',
+                            group: 'forms',
+                            excludeFromSwitcher: true,
+                            content: formFieldLabPanel
+                        },
                         ...[
                             {
                                 id: 'inputs',
@@ -648,6 +664,8 @@ export class AppModel extends BaseAppModel {
                         ...[
                             {id: 'line', content: lineChartPanel},
                             {id: 'ohlc', title: 'OHLC', content: ohlcChartPanel},
+                            {id: 'timeSeries', title: 'Time Series', content: timeSeriesChartPanel},
+                            {id: 'categoryChart', title: 'Category', content: categoryChartPanel},
                             {id: 'simpleTreeMap', title: 'TreeMap', content: simpleTreeMapPanel},
                             {id: 'gridTreeMap', title: 'Grid TreeMap', content: gridTreeMapPanel},
                             {id: 'splitTreeMap', title: 'Split TreeMap', content: splitTreeMapPanel}

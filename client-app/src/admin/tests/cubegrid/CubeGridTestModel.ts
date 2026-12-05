@@ -6,7 +6,7 @@ import type {HSide, PlainObject, VSide} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import type {CubeFieldSpec, View} from '@xh/hoist/data';
 import {Cube} from '@xh/hoist/data';
-import {numberRenderer} from '@xh/hoist/format';
+import {numberTextRenderer} from '@xh/hoist/format';
 import {bindable, bindableRef, observable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {map, startCase, uniq} from 'lodash';
 import {generateLeaves, getProfile, tickLeaves} from './CubeGridBenchData';
@@ -336,9 +336,13 @@ export class CubeGridTestModel extends HoistModel {
 }
 
 const MEASURE_SPECS: Record<string, ColumnSpec> = {
-    pnl: {width: 110, absSort: true, renderer: numberRenderer({precision: 0, colorSpec: true})},
-    mktVal: {width: 120, renderer: numberRenderer({precision: 0})},
-    quantity: {width: 100, renderer: numberRenderer({precision: 0})}
+    pnl: {
+        width: 110,
+        absSort: true,
+        textRenderer: numberTextRenderer({precision: 0, colorSpec: true})
+    },
+    mktVal: {width: 120, textRenderer: numberTextRenderer({precision: 0})},
+    quantity: {width: 100, textRenderer: numberTextRenderer({precision: 0})}
 };
 
 /**

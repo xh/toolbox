@@ -14,7 +14,24 @@ configuration (`.env`), and authentication prerequisites, see the [Database](../
 
 Toolbox runs as two processes: the Grails server (the backend API + static asset host in production)
 and the Rsbuild dev server (which compiles and serves the client app and proxies API calls to the
-backend during development). Run each in its own terminal.
+backend during development).
+
+The simplest way to run both is `xh-server`, from `@xh/hoist-cli`. Toolbox has it in
+`client-app/node_modules/.bin` through hoist-dev-utils. Install it globally with
+`npm install -g @xh/hoist-cli` to put it on your `PATH`.
+
+```
+xh-server start      # start both servers in the background
+xh-server status     # show their state, ports and checkouts
+xh-server logs grails -f
+xh-server stop
+```
+
+`xh-server` runs the same commands as below, logs to a file, and gives each checkout or worktree
+its own port pair. See "Dev servers with xh-server" in the
+[hoist-dev-utils README](https://github.com/xh/hoist-dev-utils#dev-servers-with-xh-server).
+
+To run each server by hand instead, use its own terminal:
 
 * **Server** - from the project root:
   ```
@@ -82,70 +99,77 @@ Two things to know:
 
 ### Running against a local Hoist framework checkout
 
-Toolbox is XH's primary development and testing vehicle for the Hoist framework itself, so it is
-often run against local sibling checkouts of the framework libraries rather than the published
-versions. Check out `hoist-react` and/or `hoist-core` as siblings of the `toolbox` directory, then:
+Toolbox is XH's primary development and testing vehicle for the Hoist framework itself, so it often
+runs against local checkouts of the framework libraries in place of the published versions.
 
-* **Client against local `hoist-react`** - start the dev server with `pnpm startWithHoist` instead
-  of `pnpm start`. This builds the client using the sibling `../../hoist-react` source inline.
-  Only needed when you are changing or testing hoist-react code. The script installs the sibling
-  checkout's own dependencies first; hoist-react is pnpm-managed on the same pinned version, so
-  corepack handles it with no extra setup.
+The file `xh-checkouts.local.json` at the repo root lists these checkouts. It maps a package id to
+a checkout path, relative to the file. It is gitignored. Edit it with `xh-checkouts`, which ships
+with `xh-server`:
 
-  This builds and *runs* against local hoist-react, but it does **not** change what `tsc`
-  type-checks against. By default `client-app/tsconfig.json` resolves `@xh/hoist` from the installed
-  `node_modules` version, so type-checking matches what CI and the release build see (and what the
-  app ships). If your inline hoist-react work introduces new or changed **type signatures** that
-  Toolbox code needs to reference (e.g. a new component prop), uncomment the `paths` block in
-  `tsconfig.json` so `tsc` and your IDE resolve `@xh/hoist` against the local checkout too.
-  **Re-comment it before committing** - leaving it on makes type-checking false-pass against the
-  published library (code that uses unreleased APIs looks fine locally but breaks the release
-  build), which is exactly the gap the commented-out default closes.
+```
+xh-checkouts set hoist-react     # build the client against a local hoist-react
+xh-checkouts set hoist-core      # build the server against a local hoist-core
+xh-checkouts set @xh/hoist-chat-kit ../hoist-chat-kit
+xh-checkouts show                # each checkout, its path and its branch
+xh-checkouts remove hoist-react  # back to the published version
+```
 
-  **Build-time options** - the client builds with Rsbuild (Rspack + SWC) through hoist-dev-utils'
-  `configureRsbuild()`, configured by `rsbuild.config.mjs`. Rsbuild has no `--env key=value`
-  flag: build options arrive as `XH_*` environment variables (see `readCliEnv()` in
-  hoist-dev-utils), which you can also put in a gitignored `client-app/.env.local` that Rsbuild
-  loads on every run - e.g. `XH_DEV_HOST=<your-ip>` or `XH_DEV_LIVE_RELOAD=false` - instead of the
-  `startWithIp`-style script variants.
+Without a path, `set` picks the default checkout. In a worktree at `toolbox-worktrees/<name>`, that
+is `hoist-react-worktrees/<name>` if it exists. Otherwise it is the sibling `hoist-react` of the
+main `toolbox` checkout. The same applies to hoist-core.
 
-* **Server against local `hoist-core`** - there are two ways to enable inline mode, and which you
-  want depends on whether you need IDE integration:
-  * **Per run** - pass the property on the command line:
-    ```
-    ./gradlew bootRun -PrunHoistInline=true
-    ```
-    This affects only that invocation and edits no tracked files - ideal for a quick run or an
-    agent-driven workflow.
-  * **Persistently** - set `runHoistInline=true` in `gradle.properties` (or your global
-    `~/.gradle/gradle.properties`). Do this when you want your **IDE** to resolve app code against
-    the local hoist-core - cross-project navigation, inline compilation, and refactoring across the
-    boundary - since the IDE's Gradle sync reads that file and includes `../hoist-core` as a
-    composite build. The command-line `-P` flag is invisible to the IDE's sync.
+A path you give to `set` is relative to the folder you run it from, so the `../hoist-chat-kit`
+example works from the main `toolbox` folder. An absolute path works from anywhere. `set` writes
+the path to the file relative to the file.
 
-  Either way the sibling `../hoist-core` is used and the pinned `hoistCoreVersion` is ignored. Only
-  needed when you are changing or testing hoist-core code.
+Then start or restart the servers with `xh-server restart`, or with `pnpm start` and
+`./gradlew bootRun`. A running server keeps the checkouts it started with.
 
-* **Inline checkouts outside the sibling default** - to run inline against a different checkout,
-  such as a git worktree, set its absolute path in the shell environment:
-  * `XH_HOIST_REACT_PATH` - the hoist-react checkout used by `startWithHoist` and `testWithHoist`.
-  * `XH_HOIST_CORE_PATH` - the hoist-core checkout used when `runHoistInline` is on.
+Every tool that builds Toolbox reads the same file:
 
-  Unset, each falls back to the sibling default. Both are ignored unless inline mode is on. Use
-  absolute paths - the client build rejects a relative one. Set them in the shell (or let `xh-server` set them), not in
-  `client-app/.env.local` - Rsbuild loads that file too late for the `cd` in the pnpm scripts.
+* **`pnpm start`** - installs the dependencies of each npm checkout, then builds the client with
+  that checkout's source.
+* **`pnpm test`** - runs the unit tests against each npm checkout.
+* **`./gradlew bootRun`** - `settings.gradle` includes each Gradle checkout, such as
+  `io.xh:hoist-core`, as a composite build. The IDE's Gradle sync reads the same file, so the IDE
+  also resolves app code against the local hoist-core.
+* **`pnpm run docs`** - the docs viewers read the docs of each checkout of hoist-react, hoist-core
+  and hoist-chat-kit.
 
-  Inline builds also skip Gradle dependency locking, because the local checkout decides the
-  dependency graph. If you change a dependency while you work inline, regenerate the lockfiles in
-  packaged mode before you commit:
-  ```
-  ./gradlew dependencies --write-locks -PrunHoistInline=false
-  ```
+Production builds ignore the file. To ignore it for one run, set `XH_CHECKOUTS=off`, as in
+`XH_CHECKOUTS=off pnpm start`.
+
+**Type-checking.** `pnpm typecheck` always checks against the installed `@xh/hoist`, as CI and the
+release build do. To check against your checkouts, run `pnpm typecheck:local`. It writes a
+gitignored `client-app/tsconfig.local.json` that maps each npm checkout, and runs `tsc` with it.
+Point your IDE at that file to resolve `@xh/hoist` against the checkout too. A pass here does not
+mean the code works with the published library, so let `pnpm typecheck` decide before you commit.
+
+**Build-time options.** The client builds with Rsbuild (Rspack + SWC) through hoist-dev-utils'
+`configureRsbuild()`, configured by `rsbuild.config.mjs`. Rsbuild has no `--env key=value` flag.
+Build options arrive as `XH_*` environment variables (see `readCliEnv()` in hoist-dev-utils). You
+can also put them in a gitignored `client-app/.env.local`, which Rsbuild loads on every run, for
+example `XH_DEV_HOST=<your-ip>` or `XH_DEV_LIVE_RELOAD=false`.
+
+**Dependency locks.** A build with a hoist-core checkout skips Gradle dependency locking, because
+the checkout decides the dependency graph. If you change a dependency, regenerate the lockfiles
+without the checkouts before you commit:
+
+```
+XH_CHECKOUTS=off ./gradlew dependencies --write-locks
+```
+
+See "Local checkouts" in the
+[hoist-dev-utils README](https://github.com/xh/hoist-dev-utils#local-checkouts) for how the build
+shares packages with a checkout.
 
 ### Running multiple instances
 
-To run a second, independent instance alongside the first (e.g. to exercise multi-instance
-clustering behavior):
+`xh-server` gives each checkout or worktree its own port pair, so two worktrees can run at once
+with no setup. It also turns clustering off, so two local servers never join one cluster.
+
+To run a second instance of one checkout, for example to exercise multi-instance clustering, start
+it by hand:
 
 * Set `APP_TOOLBOX_MULTI_INSTANCE_ENABLED=true` in your `.env`.
 * Start the first server and client as normal.
@@ -167,25 +191,21 @@ to work with their own saved state or to exercise the OAuth flow.
 When the agent needs to log in itself and has no session to use, it can instead run the server
 against an in-memory H2 database with a throwaway admin login. This is a fallback, not a
 replacement for the standard setup. It avoids sharing a developer's credentials and leaves the
-local MySQL database untouched. All settings are passed on the command line for that run only -
-`.env` is not edited.
+local MySQL database untouched. The settings apply to that run only. `.env` is not edited.
 
-* **Server** - from the project root:
+* **Servers** - from anywhere in the repo:
   ```
-  APP_TOOLBOX_USE_H2=true \
-  APP_TOOLBOX_OAUTH_PROVIDER=NONE \
-  APP_TOOLBOX_BOOTSTRAP_ADMIN_USER=agent@xh.io \
-  APP_TOOLBOX_BOOTSTRAP_ADMIN_PASSWORD=localDevOnly \
-  ./gradlew bootRun
+  xh-server start --agent-login
   ```
-  Startup logs `Local admin user available as per instanceConfig` once the user is seeded.
+  `--agent-login` reads the login from `xh-server.json` at the repo root. It runs Grails with
+  `APP_TOOLBOX_USE_H2=true`, `APP_TOOLBOX_OAUTH_PROVIDER=NONE`, and a bootstrap admin of
+  `agent@xh.io` / `localDevOnly`. Startup logs `Local admin user available as per instanceConfig`
+  once the user is seeded. Both servers build against any checkouts in `xh-checkouts.local.json`.
 
-  Always use these exact credentials - `agent@xh.io` / `localDevOnly` - and never a generated
-  password. Then the developer, or any other agent that finds the login prompt, can sign in to a
-  throwaway server without tracking down the session that started it. The password guards nothing:
-  the user exists only in an in-memory database on a local machine.
-
-* **Client** - start as usual, with `pnpm startWithHoist` to test local hoist-react changes.
+  Always use these exact credentials, never a generated password. Then the developer, or any other
+  agent that finds the login prompt, can sign in to a throwaway server without tracking down the
+  session that started it. The password guards nothing: the user exists only in an in-memory
+  database on a local machine.
 
 * **Login** - POST to the login endpoint from a page on `http://localhost:3000` instead of filling
   in the login form. Password manager extensions can put an overlay on the form that blocks browser
@@ -236,17 +256,16 @@ the app or fail to log in.
    `en0` is the typical Wi-Fi interface on a Mac; a wired connection or a different OS will use a
    different interface. The result (e.g. `10.0.1.42`) is referred to as `<devHost>` below.
 
-3. **Start the client bound to that IP.** Use the convenience script that resolves your Wi-Fi IP
-   automatically - `startWithIp` for the published hoist-react, or `startWithHoistAndIp` when
-   developing against a local sibling checkout:
+3. **Start the client bound to that IP.** `pnpm startWithIp` resolves your Wi-Fi IP and runs
+   `pnpm start` with it, including any checkouts in `xh-checkouts.local.json`:
    ```
-   pnpm startWithIp          # published @xh/hoist
-   pnpm startWithHoistAndIp  # local sibling hoist-react
+   pnpm startWithIp
    ```
-   To target a specific address (or a non-Wi-Fi interface), pass it explicitly to the base script
-   instead: `XH_DEV_HOST=<devHost> pnpm start` (or `XH_DEV_HOST=<devHost> pnpm startWithHoist`).
-   Either way the dev server binds **only to the LAN IP, not to `localhost`** - so on the
-   workstation itself you must also browse to `http://<devHost>:3000`, not `http://localhost:3000`.
+   To target a specific address or a non-Wi-Fi interface, set it yourself:
+   `XH_DEV_HOST=<devHost> pnpm start`. With `xh-server`, run
+   `xh-server restart rsbuild --rsbuild-env XH_DEV_HOST=<devHost>`. Either way the dev server binds
+   **only to the LAN IP, not to `localhost`**. On the workstation itself, browse to
+   `http://<devHost>:3000`, not `http://localhost:3000`.
 
 4. **Make sure the backend is reachable at that IP.** The dev server proxies `/api/` to
    `<devHost>:8080`, so the Grails server must be answering there. `bootRun` binds all interfaces
@@ -291,7 +310,7 @@ especially when testing OAuth, CORS, or cookie-dependent features. To run with H
    ```
 3. Visit `https://toolbox-local.xh.io:8080/ping` in your browser to proceed past the SSL warning
    for API calls.
-4. Start the GUI with the `startWithHoistSecure` pnpm script. Go to
+4. Start the GUI with the `startSecure` pnpm script. Go to
    `https://toolbox-local.xh.io:3000/app/` in your browser and proceed past the SSL warning.
 
 ## Troubleshooting

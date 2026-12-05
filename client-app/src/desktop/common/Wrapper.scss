@@ -24,8 +24,10 @@
     z-index: 1;
   }
 
-  // Fixed-width info rail: constant silhouette across tabs.
+  // Fixed-width info rail: constant silhouette across tabs. The alt background sets it apart from
+  // the demo card beside it.
   &__rail {
+    --xh-panel-bg: var(--xh-bg-alt);
     flex: none;
     border: var(--xh-border-solid);
     border-radius: 8px;
@@ -287,6 +289,7 @@
   // Slim bordered card shown when the rail is collapsed (matches the rail/demo card style).
   &__rail-collapsed {
     flex: none;
+    background-color: var(--xh-bg-alt);
     width: 36px;
     align-items: center;
     padding-top: var(--xh-spacing-half);
@@ -300,4 +303,10 @@
     margin-top: var(--xh-spacing-half);
     color: var(--xh-text-color-muted);
   }
+}
+
+// The shared Size option (see SizeOption.ts). Its options are literal prop values, so show them in
+// mono, like the prop names in the rail.
+.tbox-size-option {
+  font-family: var(--xh-font-family-mono);
 }
