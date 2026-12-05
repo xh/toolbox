@@ -1,9 +1,15 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
-import {Cube, MaxByAggregator, MinByAggregator, WeightedAverageAggregator} from '@xh/hoist/data';
+import {
+    Cube,
+    KeyedUniqueAggregator,
+    MaxByAggregator,
+    MinByAggregator,
+    WeightedAverageAggregator
+} from '@xh/hoist/data';
 import {fmtThousands} from '@xh/hoist/format';
 import {observableRef} from '@xh/hoist/mobx';
-import {times} from 'lodash';
+import {map, sortBy, times, uniq} from 'lodash';
 import {SECONDS} from '@xh/hoist/utils/datetime';
 import {PctTotalAggregator} from './PctTotalAggregator';
 import type {CubeTestModel} from './CubeTestModel';
@@ -51,7 +57,9 @@ export class CubeModel extends HoistModel {
             async () => {
                 await LTM.withFetchTime('Fetch orders', async () => {
                     orders = await XH.portfolioService.getAllOrdersAsync({loadSpec});
+                    const fundValues = this.createFundValues(orders);
                     orders.forEach(it => {
+                        Object.assign(it, fundValues.get(it.fund));
                         it.pctCommission = it.commission;
                         it.maxConfidence = it.minConfidence = it.confidence;
                         it.maxCommSymbol = it.minCommSymbol = it.symbol;
@@ -74,6 +82,22 @@ export class CubeModel extends HoistModel {
         );
 
         this.orders = orders;
+    }
+
+    // Fund-level values by fund, as a separate fund feed would send them - copied onto each order
+    // before loading, so each order carries its fund's values.
+    private createFundValues(orders: PlainObject[]): Map<string, PlainObject> {
+        const funds = sortBy(uniq(map(orders, 'fund')));
+        return new Map(
+            funds.map((fund, idx) => [
+                fund,
+                {
+                    fundNav: (idx + 1) * 250_000_000,
+                    fundLeverage: 1 + (idx % 4) * 0.5,
+                    fundManager: FUND_MANAGERS[idx % FUND_MANAGERS.length]
+                }
+            ])
+        );
     }
 
     private createCube() {
@@ -126,6 +150,32 @@ export class CubeModel extends HoistModel {
                     name: 'minCommSymbol',
                     displayName: 'Min Comm Symbol',
                     aggregator: new MinByAggregator('commission')
+                },
+
+                // Fund-level values copied onto each order - each fund counts once, however many
+                // orders it holds. NAV sums across funds, leverage takes the highest, and the
+                // manager shows only where a row's orders are all in one fund.
+                {
+                    name: 'fundNav',
+                    displayName: 'Fund NAV',
+                    aggregator: new KeyedUniqueAggregator({
+                        keyFields: ['fund'],
+                        crossKeyAggregator: 'SUM'
+                    })
+                },
+                {
+                    name: 'fundLeverage',
+                    aggregator: new KeyedUniqueAggregator({
+                        keyFields: ['fund'],
+                        crossKeyAggregator: 'MAX'
+                    })
+                },
+                {
+                    name: 'fundManager',
+                    aggregator: new KeyedUniqueAggregator({
+                        keyFields: ['fund'],
+                        recognizeUniqueKey: true
+                    })
                 }
             ]
         });
@@ -159,3 +209,5 @@ export class CubeModel extends HoistModel {
         }
     }
 }
+
+const FUND_MANAGERS = ['Adams', 'Baker', 'Chen', 'Diaz'];
