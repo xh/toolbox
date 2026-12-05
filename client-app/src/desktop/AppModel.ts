@@ -19,11 +19,13 @@ import {BaseAppModel} from '../BaseAppModel';
 import {DocService} from '../core/svc/DocService';
 import {GitHubService} from '../core/svc/GitHubService';
 import {PortfolioService} from '../core/svc/PortfolioService';
+import {categoryChartPanel} from './tabs/components/charts/CategoryChartPanel';
 import {gridTreeMapPanel} from './tabs/components/charts/GridTreeMapPanel';
 import {lineChartPanel} from './tabs/components/charts/LineChartPanel';
 import {ohlcChartPanel} from './tabs/components/charts/OHLCChartPanel';
 import {simpleTreeMapPanel} from './tabs/components/charts/SimpleTreeMapPanel';
 import {splitTreeMapPanel} from './tabs/components/charts/SplitTreeMapPanel';
+import {timeSeriesChartPanel} from './tabs/components/charts/TimeSeriesChartPanel';
 import {chatKitRoutes, chatKitTab} from './tabs/chatkit/ChatKitTab';
 import {docsTab} from './tabs/docs/DocsTab';
 import {examplesTab} from './tabs/examples/ExamplesTab';
@@ -340,6 +342,8 @@ export class AppModel extends BaseAppModel {
                         children: [
                             {name: 'ohlc', path: '/ohlc'},
                             {name: 'line', path: '/line'},
+                            {name: 'timeSeries', path: '/timeSeries'},
+                            {name: 'categoryChart', path: '/categoryChart'},
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
                             {name: 'splitTreeMap', path: '/splitTreeMap'},
@@ -660,6 +664,8 @@ export class AppModel extends BaseAppModel {
                         ...[
                             {id: 'line', content: lineChartPanel},
                             {id: 'ohlc', title: 'OHLC', content: ohlcChartPanel},
+                            {id: 'timeSeries', title: 'Time Series', content: timeSeriesChartPanel},
+                            {id: 'categoryChart', title: 'Category', content: categoryChartPanel},
                             {id: 'simpleTreeMap', title: 'TreeMap', content: simpleTreeMapPanel},
                             {id: 'gridTreeMap', title: 'Grid TreeMap', content: gridTreeMapPanel},
                             {id: 'splitTreeMap', title: 'Split TreeMap', content: splitTreeMapPanel}

@@ -1,6 +1,6 @@
 import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
-import {WeightedAverageAggregator, Cube} from '@xh/hoist/data';
+import {Cube, MaxByAggregator, MinByAggregator, WeightedAverageAggregator} from '@xh/hoist/data';
 import {fmtThousands} from '@xh/hoist/format';
 import {observableRef} from '@xh/hoist/mobx';
 import {times} from 'lodash';
@@ -54,6 +54,7 @@ export class CubeModel extends HoistModel {
                     orders.forEach(it => {
                         it.pctCommission = it.commission;
                         it.maxConfidence = it.minConfidence = it.confidence;
+                        it.maxCommSymbol = it.minCommSymbol = it.symbol;
                         // Reuse digest - order times are stable within a server-side portfolio
                         it.rev = it.time;
                     });
@@ -112,7 +113,20 @@ export class CubeModel extends HoistModel {
 
                 {name: 'maxConfidence', aggregator: 'MAX'},
                 {name: 'minConfidence', aggregator: 'MIN'},
-                {name: 'time', aggregator: 'MAX'}
+                {name: 'time', aggregator: 'MAX'},
+
+                // Symbol of the order with the highest and lowest commission - updated in place
+                // as streamed commission changes move the choice.
+                {
+                    name: 'maxCommSymbol',
+                    displayName: 'Max Comm Symbol',
+                    aggregator: new MaxByAggregator('commission')
+                },
+                {
+                    name: 'minCommSymbol',
+                    displayName: 'Min Comm Symbol',
+                    aggregator: new MinByAggregator('commission')
+                }
             ]
         });
     }

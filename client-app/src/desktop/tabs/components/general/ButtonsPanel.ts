@@ -21,6 +21,7 @@ import {
     fmtDemoConfig,
     raw
 } from '../../../common/Demo';
+import {sizeOption} from '../../../common/SizeOption';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 
 /** The three Button looks. `minimal` is the Hoist default; the others are opt-in. */
@@ -111,19 +112,7 @@ export const buttonsPanel = hoistCmp.factory({
                             propName: 'ButtonProps.intent',
                             control: intentInput({bind: 'pgIntent', enableClear: true})
                         }),
-                        wrapperOption({
-                            label: 'Size',
-                            propName: 'ButtonProps.size',
-                            control: segmentedControl({
-                                bind: 'pgSize',
-                                fill: false,
-                                options: [
-                                    {value: 'compact', label: 'Compact'},
-                                    {value: 'standard', label: 'Standard'},
-                                    {value: 'large', label: 'Large'}
-                                ]
-                            })
-                        }),
+                        sizeOption({bind: 'pgSize', propName: 'ButtonProps.size'}),
                         wrapperOption({
                             label: 'Loading',
                             propName: 'ButtonProps.loading',

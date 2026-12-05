@@ -298,6 +298,8 @@ export class CubeTestModel extends HoistModel {
                             v >= 0 ? ' ▲' : ' ▼'
                         )
                 },
+                {field: 'maxCommSymbol', headerName: 'Max Comm', width: 100},
+                {field: 'minCommSymbol', headerName: 'Min Comm', width: 100},
                 {field: 'time', ...time}
             ],
             gridConfig: {

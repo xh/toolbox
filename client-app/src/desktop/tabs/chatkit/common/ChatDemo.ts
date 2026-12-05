@@ -10,6 +10,7 @@ import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import classNames from 'classnames';
 import {isEmpty} from 'lodash';
+import type {ReactNode} from 'react';
 import type {ToolboxLinkProps} from '../../../../core/cmp/ToolboxLink';
 import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {ChatKitPage} from '../ChatKitCatalog';
@@ -53,7 +54,7 @@ export const KIT_LINKS = {
     genuiCmps: {
         url: '$CK/desktop/cmp/genui/README.md',
         text: 'Built-in generative UI components',
-        notes: 'The grid, chart, metrics and card specs.'
+        notes: 'Every built-in spec: displays, containers, the form and its inputs.'
     },
     markdown: {
         url: '$CK/cmp/markdown/README.md',
@@ -123,6 +124,9 @@ export interface ChatDemoSpec {
 
     /** Name on the assistant's replies. Default 'Chat Kit'. */
     assistantName?: string;
+
+    /** Rail option rows of the demo's own, shown after the display options. */
+    options?: () => ReactNode[];
 
     /** Creates the config for the demo's ChatModel - its transport, tools and composer. */
     createChatConfig: () => ChatModelConfig;
@@ -208,6 +212,7 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
                         })
                     ]
                 }),
+                ...(spec.options?.() ?? []),
                 wrapperAction({
                     icon: Icon.reset(),
                     text: 'Clear conversation',
