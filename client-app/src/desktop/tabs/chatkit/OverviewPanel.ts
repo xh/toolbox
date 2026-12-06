@@ -77,15 +77,14 @@ export const overviewPanel = hoistCmp.factory({
                                 children: [
                                     'Run ',
                                     code('pnpm add @xh/hoist-chat-kit'),
-                                    ', then add it to ',
-                                    code('extraIncludePaths'),
-                                    ' in your Rsbuild config.'
+                                    '. The build compiles the kit with the app, with no further config. For the OpenUI Lang format, also add its optional peers: ',
+                                    code('pnpm add @openuidev/lang-core zod'),
+                                    '.'
                                 ]
                             }),
                             p({
                                 className: 'tb-chatkit-overview__prose',
-                                children:
-                                    'The build then transpiles the kit along with the app. A minimal chat looks like this:'
+                                children: 'A minimal chat looks like this:'
                             }),
                             pre({className: 'tb-chatkit-overview__code', children: QUICK_START})
                         ]
@@ -145,7 +144,7 @@ const FEATURES: Array<{icon: ReactElement; title: string; text: string}> = [
     {
         icon: Icon.mixedChart(),
         title: 'Generative UI',
-        text: "The model shows the app's own Hoist components inline: grids, charts, KPI tiles and cards, from a catalog the app controls."
+        text: 'The model shows Hoist components inline: grids, charts, KPI tiles, forms, and components the app writes for its own domain, from a catalog the app controls.'
     },
     {
         icon: Icon.fileText(),

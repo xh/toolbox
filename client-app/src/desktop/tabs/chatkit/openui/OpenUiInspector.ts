@@ -1,4 +1,3 @@
-import type {ChatTextPart} from '@xh/hoist-chat-kit/core';
 import {
     code,
     div,
@@ -18,17 +17,16 @@ import {
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, lookup, managed, uses} from '@xh/hoist/core';
-import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
-import {fmtNumber, fmtTime} from '@xh/hoist/format';
+import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {pluralize} from '@xh/hoist/utils/js';
 import classNames from 'classnames';
-import {isEmpty, partition} from 'lodash';
+import {isEmpty} from 'lodash';
 import {OpenUiLabModel} from './OpenUiLabModel';
 import type {
     OpenUiElementReport,
@@ -43,9 +41,7 @@ class OpenUiInspectorModel extends HoistModel {
     @managed readonly tabModel = new TabContainerModel({
         tabs: [
             {id: 'programs', title: 'Programs', icon: Icon.code(), content: programsTab},
-            {id: 'calls', title: 'Calls', icon: Icon.transaction(), content: callsTab},
-            {id: 'prompt', title: 'Prompt', icon: Icon.terminal(), content: promptTab},
-            {id: 'reply', title: 'Reply Text', icon: Icon.fileText(), content: replyTab}
+            {id: 'prompt', title: 'Prompt', icon: Icon.terminal(), content: promptTab}
         ]
     });
 
@@ -57,20 +53,12 @@ class OpenUiInspectorModel extends HoistModel {
         const {labModel, showWholePrompt} = this;
         return showWholePrompt ? labModel.systemPrompt : labModel.catalog.instructions;
     }
-
-    /** The text parts of the inspected reply, as the model wrote them. */
-    get replyText(): string {
-        return (this.labModel.inspectedMessage?.parts ?? [])
-            .filter(it => it.type === 'text')
-            .map(it => (it as ChatTextPart).text)
-            .join('\n\n');
-    }
 }
 
 /**
- * The inspector beside the lab's chat. It shows the mechanism behind a reply: each OpenUI Lang
- * program with what became of it, the tool calls of the model and of its programs, the prompt
- * that taught the model the language, and the reply's text as written.
+ * The inspector beside the lab's chat: each OpenUI Lang program of the latest reply with what
+ * became of it, and on the live page the prompt that taught the model the language. A replay
+ * sends no prompt, so its inspector shows the programs alone.
  */
 export const openUiInspector = hoistCmp.factory({
     displayName: 'OpenUiInspector',
@@ -83,7 +71,10 @@ export const openUiInspector = hoistCmp.factory({
             icon: Icon.magnifyingGlass(),
             compactHeader: true,
             modelConfig: {side: 'right', defaultSize: '45%', minSize: 320},
-            children: tabContainer({model: model.tabModel})
+            children:
+                model.labModel.source === 'live'
+                    ? tabContainer({model: model.tabModel})
+                    : programsTab()
         });
     }
 });
@@ -252,95 +243,6 @@ const STATUS_LABELS: Record<OpenUiProgramStatus, string> = {
 };
 
 //------------------
-// Calls tab
-//------------------
-const callsTab = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
-    displayName: 'OpenUiCallsTab',
-    model: uses(OpenUiLabModel),
-
-    render({model}) {
-        const {toolCalls, chatModel} = model,
-            replyIds = chatModel.messages.filter(it => it.isAssistant).map(it => it.id),
-            [byProgram, byModel] = partition(toolCalls, it => it.by === 'program');
-
-        return panel({
-            tbar: toolbar({
-                compact: true,
-                children: [
-                    span({
-                        className: 'tb-openui-inspector__meta',
-                        children: `${byModel.length} by the model · ${byProgram.length} by Query()`
-                    }),
-                    filler(),
-                    button({
-                        text: 'Clear',
-                        icon: Icon.reset(),
-                        disabled: isEmpty(toolCalls),
-                        onClick: () => model.clearToolCalls()
-                    })
-                ]
-            }),
-            children: isEmpty(toolCalls)
-                ? placeholder(
-                      Icon.transaction(),
-                      'Each call to a data tool shows here: those the model makes in a reply, ' +
-                          'and those a program makes with Query().'
-                  )
-                : div({
-                      className: 'tb-openui-inspector__scroll',
-                      children: [
-                          table({
-                              className: 'tb-openui-elements',
-                              children: [
-                                  thead(
-                                      tr(
-                                          th('#'),
-                                          th('Time'),
-                                          th('Reply'),
-                                          th('By'),
-                                          th('Tool'),
-                                          th('Arguments')
-                                      )
-                                  ),
-                                  tbody(
-                                      toolCalls.map(({index, at, by, toolName, args, messageId}) =>
-                                          tr({
-                                              key: index,
-                                              children: [
-                                                  td(index),
-                                                  td(fmtTime(at, {fmt: 'HH:mm:ss'})),
-                                                  td(replyLabel(replyIds, messageId)),
-                                                  td(by === 'model' ? 'Model' : 'Query()'),
-                                                  td(code(toolName)),
-                                                  td(code(JSON.stringify(args)))
-                                              ]
-                                          })
-                                      )
-                                  )
-                              ]
-                          }),
-                          div({className: 'tb-openui-inspector__note', children: CALL_LIMITS_NOTE})
-                      ]
-                  })
-        });
-    }
-});
-
-/** Which reply of the chat made a call: its position among the replies, from 1. */
-function replyLabel(replyIds: string[], messageId: string): string {
-    const idx = replyIds.indexOf(messageId);
-    return idx < 0 ? 'Gone' : `${idx + 1} of ${replyIds.length}`;
-}
-
-const CALL_LIMITS_NOTE =
-    'The model calls a tool before it writes its reply, and the chat shows that call in the ' +
-    'reply. A Query() call shows only here, as the chat keeps no record of one. ' +
-    'The kit runs a query when its program completes, and again when a $variable in its ' +
-    'arguments changes. A program with more than 8 queries runs none. Only the first 3 ' +
-    'programs of a reply run queries. A program in an older reply waits until the user acts ' +
-    'in it. All programs of a chat together start at most 60 calls a minute.';
-
-//------------------
 // Prompt tab
 //------------------
 const promptTab = hoistCmp.factory<HoistProps<OpenUiInspectorModel>>({
@@ -372,20 +274,5 @@ const promptTab = hoistCmp.factory<HoistProps<OpenUiInspectorModel>>({
             }),
             children: pre({className: 'tb-openui-code tb-openui-code--fill', children: promptText})
         });
-    }
-});
-
-//------------------
-// Reply text tab
-//------------------
-const replyTab = hoistCmp.factory<HoistProps<OpenUiInspectorModel>>({
-    displayName: 'OpenUiReplyTab',
-    model: uses(OpenUiInspectorModel),
-
-    render({model}) {
-        const {replyText} = model;
-        return replyText
-            ? pre({className: 'tb-openui-code tb-openui-code--fill', children: replyText})
-            : placeholder(Icon.fileText(), 'The text of the latest reply shows here, as written.');
     }
 });

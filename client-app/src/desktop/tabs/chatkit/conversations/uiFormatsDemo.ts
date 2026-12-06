@@ -10,7 +10,11 @@ import {
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import type {ChatUiAdapter, ChatUiDeliveryMode, ChatUiDocument} from '@xh/hoist-chat-kit/genui';
 import {ChatUiCatalog, chatUiTagFormat} from '@xh/hoist-chat-kit/genui';
-import {openUiLangAdapter, openUiLangFormat} from '@xh/hoist-chat-kit/genui/openui';
+import {
+    formatOpenUiProgram,
+    openUiLangFormat,
+    toOpenUiLibrary
+} from '@xh/hoist-chat-kit/genui/openui';
 import type {ScriptedItem} from '@xh/hoist-chat-kit/transport';
 import {
     dataEvents,
@@ -24,7 +28,6 @@ import {pre} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {dropRightWhile} from 'lodash';
 import {wrapperOptionGroup} from '../../../common/Wrapper';
 import type {ChatDemoSpec} from '../common/ChatDemo';
 import {chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
@@ -33,7 +36,7 @@ import './UiFormats.scss';
 /**
  * UI Formats: one answer, delivered over each wire the kit reads - a component tool call, a tag in
  * the text, a `show_ui` document, an `xh.chat.ui` data part, an OpenUI Lang program in the text,
- * an `openui` data part, and a custom protocol through an adapter. Each reply shows its wire
+ * and a custom protocol through an adapter. Each reply shows its wire
  * under the rendered answer.
  */
 const DEMO: ChatDemoSpec = {
@@ -45,8 +48,7 @@ const DEMO: ChatDemoSpec = {
         '- **Component tools**: a `show_stat_card_strip` call, checked against the props schema.',
         '- **Tags**: `<ui-statCardStrip .../>` in the reply text, read by `chatUiTagFormat()`.',
         '- **UI document**: the `show_ui` tool, or an `xh.chat.ui` data part, for a nested answer.',
-        '- **OpenUI Lang**: a program in the text, read by `openUiLangFormat()`, or in an `openui`',
-        '  data part, read by `openUiLangAdapter()`.',
+        '- **OpenUI Lang**: a program in the text, read by `openUiLangFormat()`.',
         "- **A custom protocol**: a payload of the app's own shape, which a `ChatUiAdapter`",
         '  translates into a document.',
         '',
@@ -61,7 +63,7 @@ const DEMO: ChatDemoSpec = {
         'ChatUiCatalogConfig.textFormats',
         'chatUiTagFormat',
         'openUiLangFormat',
-        'openUiLangAdapter',
+        'formatOpenUiProgram',
         'ChatUiAdapter.translate',
         'createDataRenderers',
         'ChatUiDocument.isPartial',
@@ -86,7 +88,6 @@ const DEMO: ChatDemoSpec = {
         {text: 'Send it as a show_ui document', icon: Icon.treeList()},
         {text: 'Send it as an xh.chat.ui data part', icon: Icon.database()},
         {text: 'Send it as an OpenUI Lang program in the text', icon: Icon.experiment()},
-        {text: 'Send it as an openui data part', icon: Icon.experiment()},
         {text: 'Send it through a custom protocol adapter', icon: Icon.link()},
         {text: 'Send it over every wire', icon: Icon.layout()}
     ],
@@ -121,10 +122,7 @@ const DEMO: ChatDemoSpec = {
                         : createReply(userMessage?.text ?? '')
             }),
             catalog,
-            dataRenderers: catalog.createDataRenderers([
-                openUiLangAdapter({root: 'stack'}),
-                DESK_REPORT_ADAPTER
-            ])
+            dataRenderers: catalog.createDataRenderers([DESK_REPORT_ADAPTER])
         };
     }
 };
@@ -134,7 +132,8 @@ export const uiFormatsPanel = chatDemoPanel(DEMO);
 //------------------
 // Implementation
 //------------------
-const PROMPT_MODES: ChatUiDeliveryMode[] = ['tools', 'tags', 'document', 'openui'];
+const PROMPT_MODES: ChatUiDeliveryMode[] = ['tools', 'tags', 'document', 'openui'],
+    OPEN_UI_OPTIONS = {root: 'stack'};
 
 /**
  * The page's catalog. `textFormats` replaces the default tag format, so it lists that format too:
@@ -149,7 +148,7 @@ export function createCatalog(): ChatUiCatalog {
             chatUiProgressBarSpec(),
             chatUiMarkdownSpec()
         ],
-        textFormats: [chatUiTagFormat(), openUiLangFormat({root: 'stack'})],
+        textFormats: [chatUiTagFormat(), openUiLangFormat(OPEN_UI_OPTIONS)],
         modes: ['tools', 'document']
     });
 }
@@ -215,16 +214,15 @@ function createDocument(isPartial = false): ChatUiDocument {
     };
 }
 
-/** The nested answer as an OpenUI Lang program. */
-const OPEN_UI_PROGRAM = [
-    `root = Stack([figures, limits], "column", "medium", "${DESK}")`,
-    `figures = StatCardStrip(${toOpenUiValue(CARDS)})`,
-    `limits = Stack([${BARS.map((_, idx) => `limit${idx}`).join(', ')}])`,
-    ...BARS.map(
-        ({label, value, max, format, intent, target}, idx) =>
-            `limit${idx} = ProgressBar(${toOpenUiArgs([label, value, max, format, intent, target])})`
-    )
-].join('\n');
+/** The nested answer as an OpenUI Lang program, written from the document by the kit. */
+function openUiProgram(): string {
+    const catalog = createCatalog();
+    return formatOpenUiProgram(
+        catalog,
+        toOpenUiLibrary(catalog, OPEN_UI_OPTIONS),
+        createDocument()
+    );
+}
 
 /** The answer's single-component form, as a tag. Values that are JSON go in single quotes. */
 const TAG = `<ui-statCardStrip cards='${JSON.stringify(CARDS)}'/>`;
@@ -377,39 +375,22 @@ const WIRES: Wire[] = [
     {
         prompt: 'Send it as an OpenUI Lang program in the text',
         heading: 'An OpenUI Lang program in the text',
-        reply: () => [
-            textEvents(
-                `Here is the ${DESK}, as an OpenUI Lang program in this text. The format renders ` +
-                    'each statement as it streams.\n\n' +
-                    '```openui-lang\n' +
-                    OPEN_UI_PROGRAM +
-                    '\n```',
-                {chunkSize: 4}
-            ),
-            textEvents(
-                'The fence that holds the program is tagged `openui-lang`. The copy below is ' +
-                    'tagged `text`, so it stays code:'
-            ),
-            wireBlock(OPEN_UI_PROGRAM)
-        ]
-    },
-    {
-        prompt: 'Send it as an openui data part',
-        heading: 'An openui data part',
         reply: () => {
-            const id = XH.genId(),
-                lines = OPEN_UI_PROGRAM.split('\n');
+            const program = openUiProgram();
             return [
                 textEvents(
-                    `Here is the ${DESK}, as an OpenUI Lang program in an \`openui\` data part. ` +
-                        '`openUiLangAdapter()` translates it into a document. The program grows ' +
-                        'one statement per snapshot.'
+                    `Here is the ${DESK}, as an OpenUI Lang program in this text. The format ` +
+                        'renders each statement as it streams.\n\n' +
+                        '```openui-lang\n' +
+                        program +
+                        '\n```',
+                    {chunkSize: 4}
                 ),
-                ...lines.flatMap((_, idx) => [
-                    dataEvents('openui', {program: lines.slice(0, idx + 1).join('\n')}, {id}),
-                    scriptedDelay(900)
-                ]),
-                wireBlock(OPEN_UI_PROGRAM, 'an `openui` data part, with this program as its data')
+                textEvents(
+                    'The fence that holds the program is tagged `openui-lang`. The copy below is ' +
+                        'tagged `text`, so it stays code:'
+                ),
+                wireBlock(program)
             ];
         }
     },
@@ -479,18 +460,4 @@ function partialDocument(): ChatUiDocument {
         ...doc,
         elements: {desk: doc.elements.desk, figures: {...doc.elements.figures, isPartial: false}}
     };
-}
-
-/** Positional arguments as OpenUI Lang: null for a gap, and none after the last value. */
-function toOpenUiArgs(args: unknown[]): string {
-    return dropRightWhile(args, it => it == null)
-        .map(it => (it == null ? 'null' : toOpenUiValue(it)))
-        .join(', ');
-}
-
-/** A value as OpenUI Lang: JSON, with bare keys and a space after each comma between items. */
-function toOpenUiValue(value: unknown): string {
-    return JSON.stringify(value)
-        .replace(/"([a-zA-Z_][a-zA-Z0-9_]*)":/g, '$1: ')
-        .replace(/,(?=[a-zA-Z_{])/g, ', ');
 }

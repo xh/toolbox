@@ -9,7 +9,7 @@ import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observableRef} from '@xh/hoist/mobx';
-import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
+import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import {CHAT_KIT_PAGES, chatKitPage, chatKitRoute} from '../ChatKitCatalog';
 import {KIT_LINKS, tabSourceLink} from '../common/ChatDemo';
 import {createCatalog} from '../conversations/catalog';
@@ -161,13 +161,6 @@ export const liveModelPanel = hoistCmp.factory({
                                   control: switchInput({bind: 'track'})
                               })
                           ]
-                      }),
-                      wrapperAction({
-                          icon: Icon.reset(),
-                          text: 'Clear conversation',
-                          intent: 'danger',
-                          disabled: chatModel.isEmpty,
-                          onClick: () => chatModel.clear()
                       })
                   ]
                 : null,

@@ -7,7 +7,6 @@ import {XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {
-    countBy,
     first,
     groupBy,
     isEmpty,
@@ -29,16 +28,15 @@ import {
 } from 'lodash';
 import type {PricedRawPosition} from '../../../../core/svc/PortfolioService';
 
-/** The dimensions that Toolbox's sample positions and trades carry. */
+/** The dimensions that Toolbox's sample positions carry. */
 export const PORTFOLIO_DIMS = ['symbol', 'sector', 'region', 'fund', 'model', 'trader'] as const;
 export type PortfolioDim = (typeof PORTFOLIO_DIMS)[number];
 
 /**
- * Client tools that give the lab's model real figures: the positions, trades and prices of
+ * Client tools that give the lab's model real figures: the positions and prices of
  * Toolbox's sample portfolio. Each tool keeps its rows in the browser as an artifact, and sends
  * the model the artifact's id, its columns, a summary and its first rows. The model then shows
- * the rows by reference, in a `DataGrid`, a `DataChart` or a `TimeSeriesChart`, and never writes
- * them out.
+ * the rows by reference, in a `DataGrid` or a chart, and never writes them out.
  *
  * Create one set per chat: artifact ids count up within the set.
  */
@@ -126,67 +124,6 @@ export function createOpenUiLabTools(): ChatToolSpec[] {
                         mktVal: sumBy(positions, 'mktVal')
                     },
                     take(rows, preview ?? PREVIEW_ROWS)
-                );
-            }
-        },
-        {
-            name: 'query_trades',
-            displayName: 'Query trades',
-            description:
-                'List trades of the sample portfolio, newest first by default, with optional ' +
-                'filters. Returns the id of an artifact that holds a row per trade.',
-            icon: Icon.transaction(),
-            parameters: {
-                type: 'object',
-                additionalProperties: false,
-                properties: {
-                    filter: dimFilterSchema({
-                        dir: {type: 'string', enum: ['Buy', 'Sell']}
-                    }),
-                    sortBy: {
-                        type: 'string',
-                        enum: ['time', 'quantity', 'price', 'commission', 'confidence']
-                    },
-                    sortDir: {type: 'string', enum: ['desc', 'asc']},
-                    limit: {
-                        type: 'integer',
-                        minimum: 1,
-                        maximum: MAX_ROWS,
-                        description: `Most trades to return, after sorting. Default ${MAX_ROWS}.`
-                    },
-                    preview: PREVIEW_SCHEMA
-                }
-            },
-            summary: ({input}) => describeFilter(input?.filter),
-            execute: async ({filter, sortBy = 'time', sortDir = 'desc', limit, preview}) => {
-                const trades = applyDimFilter(await data.getTradesAsync(), filter),
-                    rows = take(orderBy(trades, sortBy, sortDir), limit ?? MAX_ROWS).map(it =>
-                        pick(it, TRADE_FIELDS)
-                    ),
-                    artifact: ChatArtifact = {
-                        id: nextId('trades'),
-                        columns: TRADE_COLUMNS,
-                        rows,
-                        totalRows: rows.length
-                    },
-                    {Buy: buys = 0, Sell: sells = 0} = countBy(trades, 'dir');
-
-                return toResult(
-                    artifact,
-                    {
-                        trades: trades.length,
-                        buys,
-                        sells,
-                        grossNotional: round(
-                            sumBy(trades, it => Math.abs(it.quantity * it.price)),
-                            0
-                        )
-                    },
-                    // Times as the model reads them, not as the artifact holds them.
-                    take(rows, preview ?? PREVIEW_ROWS).map(it => ({
-                        ...it,
-                        time: new Date(it.time).toISOString()
-                    }))
                 );
             }
         },
@@ -335,15 +272,20 @@ export function createOpenUiLabTools(): ChatToolSpec[] {
 }
 
 /**
- * The lab's data tools as the tools a program may call with `Query()`: each tool's name and
- * parameters, with what a query reads of its result, so that a model can write the defaults of a
- * query and name the fields of its rows.
+ * The lab's data tools as the tools a program may call with `Query()`: each tool's name,
+ * description and parameters, with what a query reads of its result, so that a model can write
+ * the defaults of a query and name the fields of its rows.
  *
  * Every tool here only reads Toolbox's own sample data, changes nothing, and needs no approval.
  * A tool that writes, or that sends its arguments to another party, must not be listed.
  */
 export function toOpenUiQueryTools(tools: ChatToolSpec[]): OpenUiToolSpec[] {
-    return tools.map(({name, parameters}) => ({name, parameters, ...QUERY_SPECS[name]}));
+    return tools.map(({name, description, parameters}) => ({
+        name,
+        description,
+        parameters,
+        returns: QUERY_RETURNS[name]
+    }));
 }
 
 /**
@@ -409,22 +351,6 @@ const DAYS_SCHEMA = {
 
 const MAX_COMPARE_SYMBOLS = 6;
 
-const TRADE_COLUMNS: ChatDataColumn[] = [
-        {name: 'time', type: 'datetime'},
-        {name: 'symbol', type: 'string'},
-        {name: 'dir', type: 'string', label: 'Side'},
-        {name: 'quantity', type: 'integer'},
-        {name: 'price', type: 'number', format: 'currency', decimals: 2},
-        {name: 'commission', type: 'number', format: 'currency', decimals: 0},
-        {name: 'confidence', type: 'integer'},
-        {name: 'sector', type: 'string'},
-        {name: 'region', type: 'string'},
-        {name: 'fund', type: 'string'},
-        {name: 'model', type: 'string'},
-        {name: 'trader', type: 'string'}
-    ],
-    TRADE_FIELDS = TRADE_COLUMNS.map(it => it.name);
-
 const PRICE_COLUMNS: ChatDataColumn[] = [
     {name: 'day', type: 'date'},
     {name: 'open', type: 'number', format: 'currency', decimals: 2},
@@ -443,72 +369,47 @@ const COMPARE_COLUMNS: ChatDataColumn[] = [
 ];
 
 /**
- * Each tool as a `Query()` sees it: what it reads, and the summary and the row fields of its
- * result. A result also names an artifact, but the kit keeps no artifact for a call that a
- * program makes, so these leave it out.
+ * What a `Query()` reads of each tool's result: its summary and the fields of its rows. A result
+ * also names an artifact, but the kit keeps no artifact for a call that a program makes, so these
+ * leave it out.
  */
-const QUERY_SPECS: Record<string, Pick<OpenUiToolSpec, 'description' | 'returns'>> = {
-    query_positions: {
-        description:
-            'Total the positions of the sample portfolio by one or two dimensions, with ' +
-            'optional filters. Each row of firstRows holds a group: a field per dimension, ' +
-            'with pnl, mktVal, grossMktVal, pnlReturn (a fraction) and positions.',
-        returns: queryResultSchema(
-            {groups: 'integer', positions: 'integer', pnl: 'number', mktVal: 'number'},
-            {
-                pnl: 'number',
-                mktVal: 'number',
-                grossMktVal: 'number',
-                pnlReturn: 'number',
-                positions: 'integer'
-            }
-        )
-    },
-    query_trades: {
-        description:
-            'List trades of the sample portfolio, newest first by default, with optional ' +
-            'filters. Each row of firstRows holds a trade.',
-        returns: queryResultSchema(
-            {trades: 'integer', buys: 'integer', sells: 'integer', grossNotional: 'number'},
-            rowFieldTypes(TRADE_COLUMNS)
-        )
-    },
-    get_price_history: {
-        description:
-            'Get the daily prices of one symbol of the sample portfolio. Each row of firstRows ' +
-            'holds a day, oldest first.',
-        returns: queryResultSchema(
-            {
-                symbol: 'string',
-                from: 'string',
-                to: 'string',
-                firstClose: 'number',
-                lastClose: 'number',
-                change: 'number',
-                high: 'number',
-                low: 'number',
-                avgVolume: 'number'
-            },
-            rowFieldTypes(PRICE_COLUMNS)
-        )
-    },
-    compare_prices: {
-        description:
-            'Get the daily closes and volumes of several symbols of the sample portfolio. Each ' +
-            'row of firstRows holds one symbol on one day, oldest first.',
-        returns: queryResultSchema(
-            {
-                symbols: 'integer',
-                from: 'string',
-                to: 'string',
-                best: 'string',
-                bestChange: 'number',
-                worst: 'string',
-                worstChange: 'number'
-            },
-            rowFieldTypes(COMPARE_COLUMNS)
-        )
-    }
+const QUERY_RETURNS: Record<string, PlainObject> = {
+    query_positions: queryResultSchema(
+        {groups: 'integer', positions: 'integer', pnl: 'number', mktVal: 'number'},
+        {
+            pnl: 'number',
+            mktVal: 'number',
+            grossMktVal: 'number',
+            pnlReturn: 'number',
+            positions: 'integer'
+        }
+    ),
+    get_price_history: queryResultSchema(
+        {
+            symbol: 'string',
+            from: 'string',
+            to: 'string',
+            firstClose: 'number',
+            lastClose: 'number',
+            change: 'number',
+            high: 'number',
+            low: 'number',
+            avgVolume: 'number'
+        },
+        rowFieldTypes(PRICE_COLUMNS)
+    ),
+    compare_prices: queryResultSchema(
+        {
+            symbols: 'integer',
+            from: 'string',
+            to: 'string',
+            best: 'string',
+            bestChange: 'number',
+            worst: 'string',
+            worstChange: 'number'
+        },
+        rowFieldTypes(COMPARE_COLUMNS)
+    )
 };
 
 /** What a `Query()` reads of a result: the fields of its summary and of each of its rows. */
@@ -561,10 +462,6 @@ class PortfolioData {
         return this.loadOnce('positions', () => XH.portfolioService.getPricedRawPositionsAsync({}));
     }
 
-    getTradesAsync(): Promise<PlainObject[]> {
-        return this.loadOnce('trades', () => XH.portfolioService.getAllOrdersAsync({}));
-    }
-
     async getPricesAsync(symbol: string): Promise<PlainObject[]> {
         // Checked here as well as in the schema, so that no symbol can make a path like `prices/..`.
         if (!SYMBOL_RE.test(symbol)) {
@@ -608,8 +505,8 @@ const SYMBOL_PATTERN = '^[A-Za-z0-9][A-Za-z0-9.-]*$',
     FIND_SYMBOLS_HINT =
         'Call query_positions, grouped by symbol, to find the symbols of the portfolio.';
 
-/** A filter on the dimensions of positions and trades: an exact value for each one given. */
-function dimFilterSchema(extraProperties: PlainObject = {}): PlainObject {
+/** A filter on the dimensions of positions: an exact value for each one given. */
+function dimFilterSchema(): PlainObject {
     // 'All' is no filter on that dimension, so that a Query can bind a select with an All option.
     const {lookups} = XH.portfolioService,
         dim = (values: string[]) => ({
@@ -626,8 +523,7 @@ function dimFilterSchema(extraProperties: PlainObject = {}): PlainObject {
             region: dim(lookups?.regions),
             fund: dim(lookups?.funds),
             model: dim(lookups?.models),
-            trader: dim(lookups?.traders),
-            ...extraProperties
+            trader: dim(lookups?.traders)
         }
     };
 }
@@ -637,11 +533,6 @@ function applyDimFilter<T extends PlainObject>(rows: T[], filter: PlainObject): 
     return isEmpty(conditions)
         ? rows
         : rows.filter(row => conditions.every(([field, value]) => row[field] === value));
-}
-
-function describeFilter(filter: PlainObject): string {
-    const values = Object.values(pickBy(filter, it => !isNil(it) && it !== NO_FILTER));
-    return isEmpty(values) ? 'all trades' : values.join(', ');
 }
 
 /**

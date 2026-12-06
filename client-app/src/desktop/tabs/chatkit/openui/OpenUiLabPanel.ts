@@ -5,7 +5,7 @@ import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import type {ToolboxLinkProps} from '../../../../core/cmp/ToolboxLink';
-import {wrapper, wrapperAction} from '../../../common/Wrapper';
+import {wrapper} from '../../../common/Wrapper';
 import {chatKitPage} from '../ChatKitCatalog';
 import {KIT_LINKS, tabSourceLink} from '../common/ChatDemo';
 import {openUiInspector} from './OpenUiInspector';
@@ -68,17 +68,6 @@ const openUiLabPage = hoistCmp.factory<HoistProps<OpenUiLabModel>>({
             icon,
             description: spec.description,
             links: LINKS,
-            options: hasAccess
-                ? [
-                      wrapperAction({
-                          icon: Icon.reset(),
-                          text: 'Clear conversation',
-                          intent: 'danger',
-                          disabled: chatModel.isEmpty,
-                          onClick: () => chatModel.clear()
-                      })
-                  ]
-                : null,
             children: hasAccess
                 ? hframe({
                       className: 'tb-openui-lab',
@@ -147,15 +136,15 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
             '',
             'The model gets no UI tools. It writes a program in its reply text, and each statement',
             'renders as soon as it completes. Its data tools read the sample portfolio of Toolbox,',
-            'and keep their rows in the browser as artifacts, which a `DataGrid`, `DataChart`,',
-            '`TimeSeriesChart` or `CategoryChart` shows by id.',
+            'and keep their rows in the browser as artifacts, which a `DataGrid`, `TimeSeriesChart`',
+            'or `CategoryChart` shows by id.',
             '',
             'A program runs with state. An input can bind a `$variable`, an expression can read',
             'it, and a `Query()` can read the data tools again when it changes, with no new reply.',
             'A program cannot change data.',
             '',
-            'The inspector shows each program of the latest reply beside what became of it, the',
-            'tool calls of the model and of its programs, and the prompt the model received.',
+            'The inspector shows each program of the latest reply beside what became of it, and',
+            'the prompt the model received.',
             '',
             'Access needs the `ACCESS_LLM_FEATURES` role. Each model call counts toward the hourly',
             'limit of the server relay, and a reply that calls tools makes several.'
@@ -165,7 +154,7 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
             title: 'Ask for a UI',
             text:
                 'Claude answers in OpenUI Lang, drawn with Hoist components. It can read the ' +
-                'sample portfolio: positions, trades and daily prices. Watch each program in ' +
+                'sample portfolio: positions and daily prices. Watch each program in ' +
                 'the inspector.'
         },
         suggestions: [
@@ -198,10 +187,6 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
                 icon: Icon.users()
             },
             {
-                text: 'Show the 200 most recent Technology trades, and tell me what stands out.',
-                icon: Icon.transaction()
-            },
-            {
                 text: 'Give me an order ticket form for a new trade that sends its values back to the chat when I submit.',
                 icon: Icon.edit()
             }
@@ -217,12 +202,9 @@ const PAGE_SPECS: Record<OpenUiLabSource, OpenUiLabPageSpec> = {
             'format, data tools and inspector as the live page. Use it to check a program again',
             'and again, at no cost and with no role.',
             '',
-            'Each suggestion runs a scripted reply. Some call the data tools first, as a model',
-            'would, so their programs show real rows. Others cover each display component, nested',
-            'layouts, edge cases and text that needs escaping. The interactive ones bind inputs to',
-            '`$variables`, read data with `Query()`, send a form, and run button actions. The',
-            'last two hold programs that the safety gate refuses and slips a model can make, and',
-            'the inspector reports each one.',
+            'Each suggestion runs a scripted reply. Most call the data tools first, as a model',
+            'would, so their programs show real rows by reference. The interactive ones bind',
+            'inputs to `$variables`, read data with `Query()`, send a form, and run button actions.',
             '',
             'Any other message is streamed back as the reply itself. Paste what a live model',
             'wrote, in a fenced `openui-lang` block or as a bare program, to watch it render.'

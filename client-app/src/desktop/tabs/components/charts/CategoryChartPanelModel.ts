@@ -2,7 +2,8 @@ import {CategoryChartModel} from '@xh/hoist/cmp/chart';
 import type {CategoryChartConfig, ChartLegendSpec, ChartPointEvent} from '@xh/hoist/cmp/chart';
 import {HoistModel, type LoadSpec, managed, XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
-import {fmtMillions, fmtNumber, fmtPercent} from '@xh/hoist/format';
+import type {FormatRef} from '@xh/hoist/format';
+import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, observableRef} from '@xh/hoist/mobx';
 import {loadSectorRowsAsync, SECTOR_FIELDS} from './CategoryChartData';
@@ -99,8 +100,7 @@ export class CategoryChartPanelModel extends HoistModel {
     private buildConfig(): CategoryChartConfig {
         const {store, view, splitByFund, colorBySign, legendPosition} = this,
             legend = {position: legendPosition},
-            pnlFormat = (v: number) =>
-                String(fmtMillions(v, {precision: 1, label: true, labelCls: null, asHtml: true}));
+            pnlFormat: FormatRef = {name: 'millions', precision: 1, label: true};
 
         if (view === 'pie') {
             return {
@@ -148,7 +148,7 @@ export class CategoryChartPanelModel extends HoistModel {
                     id: 'ret',
                     title: 'Return on gross',
                     side: 'right',
-                    format: v => String(fmtPercent(v, {precision: 1, labelCls: null, asHtml: true}))
+                    format: {name: 'percent', precision: 1}
                 }
             ],
             series: [
