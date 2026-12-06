@@ -2,7 +2,7 @@ import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
 
 /** The groups of the Chat Kit tab's switcher, in order. */
-export type ChatKitGroup = 'overview' | 'components' | 'conversations' | 'integrations';
+export type ChatKitGroup = 'overview' | 'components' | 'conversations' | 'genui' | 'integrations';
 
 export const CHAT_KIT_GROUPS: Array<{key: ChatKitGroup; title: string; info: string}> = [
     {key: 'overview', title: 'Overview', info: 'What the kit is, and where to start.'},
@@ -15,6 +15,11 @@ export const CHAT_KIT_GROUPS: Array<{key: ChatKitGroup; title: string; info: str
         key: 'conversations',
         title: 'Conversations',
         info: 'Scripted conversations that show one feature of a reply each. No model or server needed.'
+    },
+    {
+        key: 'genui',
+        title: 'Generative UI',
+        info: 'The model shows Hoist components in its reply: built-in, written by the app, or with state.'
     },
     {
         key: 'integrations',
@@ -167,11 +172,58 @@ export const CHAT_KIT_PAGES: ChatKitPage[] = [
         icon: () => Icon.warning()
     },
     {
-        id: 'genUi',
-        title: 'Generative UI',
+        id: 'sharedState',
+        title: 'Shared State',
         group: 'conversations',
-        description: 'KPI tiles, a grid that fills as it streams, a chart and a card.',
+        description:
+            'An agent shares its plan as AG-UI state, and the user edits it between turns.',
+        icon: () => Icon.sync()
+    },
+
+    // Generative UI
+    {
+        id: 'genUi',
+        title: 'Built-in Components',
+        group: 'genui',
+        description: 'KPI tiles, a grid that fills as it streams, charts and a record card.',
         icon: () => Icon.mixedChart()
+    },
+    {
+        id: 'appComponents',
+        title: 'App Components',
+        group: 'genui',
+        description: 'A component the app writes: a liquidity ladder the user can adjust.',
+        icon: () => Icon.clock()
+    },
+    {
+        id: 'documentState',
+        title: 'Document State',
+        group: 'genui',
+        description: 'A trade ticket whose inputs write state, with figures that follow.',
+        icon: () => Icon.edit()
+    },
+    {
+        id: 'uiFormats',
+        title: 'UI Formats',
+        group: 'genui',
+        description: 'One answer over each wire: tools, tags, documents, OpenUI Lang and adapters.',
+        icon: () => Icon.code()
+    },
+    {
+        id: 'openUiLive',
+        title: 'OpenUI Live',
+        group: 'genui',
+        description:
+            'Claude answers in OpenUI Lang over real sample data, with each program inspected.',
+        icon: () => Icon.experiment()
+    },
+    {
+        id: 'openUiReplay',
+        title: 'OpenUI Replay',
+        group: 'genui',
+        description:
+            'Scripted and pasted OpenUI Lang, streamed through the same catalog with no model.',
+        icon: () => Icon.playCircle()
     },
 
     // Integrations

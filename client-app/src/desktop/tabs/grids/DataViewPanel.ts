@@ -1,13 +1,14 @@
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
+import {bindable} from '@xh/hoist/mobx';
+import {select} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {filler} from '@xh/hoist/cmp/layout';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {refreshButton} from '@xh/hoist/cmp/button';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {dataView, DataViewModel} from '@xh/hoist/cmp/dataview';
 import {wrapper} from '../../common/Wrapper';
 import {dataViewItem} from './DataViewItem';
-import {shuffle, take} from 'lodash';
+import {last, random, shuffle, take} from 'lodash';
 
 export const dataViewPanel = hoistCmp.factory({
     model: creates(() => DataViewPanelModel),
@@ -44,9 +45,16 @@ export const dataViewPanel = hoistCmp.factory({
                 width: 600,
                 height: '50vh',
                 tbar: [
-                    refreshButton({
-                        text: 'Load new (random) records',
-                        target: model
+                    select({
+                        bind: 'groupBy',
+                        width: 140,
+                        enableFilter: false,
+                        enableClear: true,
+                        placeholder: 'Ungrouped',
+                        options: [
+                            {value: 'city', label: 'By City'},
+                            {value: 'performance', label: 'By Win/Lose'}
+                        ]
                     }),
                     filler(),
                     storeFilterField()
@@ -58,13 +66,19 @@ export const dataViewPanel = hoistCmp.factory({
 });
 
 class DataViewPanelModel extends HoistModel {
+    @bindable accessor groupBy: string = null;
+
     @managed
     dataViewModel = new DataViewModel({
         store: {
             fields: [
                 {name: 'name', type: 'string'},
                 {name: 'city', type: 'string'},
-                {name: 'value', type: 'number'}
+                {name: 'price', type: 'number'},
+                {name: 'change', type: 'number'},
+                {name: 'changePct', type: 'number'},
+                {name: 'history', type: 'auto'},
+                {name: 'performance', type: 'string'}
             ]
         },
         sortBy: 'name',
@@ -75,26 +89,48 @@ class DataViewPanelModel extends HoistModel {
         stripeRows: true
     });
 
+    constructor() {
+        super();
+        this.addReaction({
+            track: () => this.groupBy,
+            run: groupBy => this.dataViewModel.setGroupBy(groupBy)
+        });
+    }
+
     override async doLoadAsync(loadSpec) {
         const {dataViewModel} = this,
             allCustomers = await XH.fetchJson({url: 'customer'}),
             customers = take(shuffle(allCustomers), 100);
 
-        const min = -1000,
-            max = 1000;
-
         await dataViewModel.loadData(
             customers.map(it => {
-                const randVal = Math.random() * (max - min) + min;
+                const history = randomPriceHistory(),
+                    first = history[0],
+                    price = last(history),
+                    change = price - first;
                 return {
                     id: it.id,
                     name: it.company,
                     city: it.city,
-                    value: randVal
+                    price,
+                    change,
+                    changePct: change / first,
+                    history,
+                    performance: change < 0 ? 'Losers' : 'Winners'
                 };
             })
         );
 
         await dataViewModel.selectFirstAsync();
     }
+}
+
+/** A random walk of 30 closing prices, drifting up or down from a random start. */
+function randomPriceHistory(): number[] {
+    const drift = random(-0.01, 0.01),
+        ret = [random(20, 400)];
+    for (let i = 1; i < 30; i++) {
+        ret.push(last(ret) * (1 + drift + random(-0.03, 0.03)));
+    }
+    return ret;
 }

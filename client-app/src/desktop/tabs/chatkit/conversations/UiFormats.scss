@@ -1,0 +1,16 @@
+// The dialog that shows the prompt the catalog writes for one mode.
+.tb-ui-formats-prompt {
+  width: min(900px, 90vw);
+
+  &__text {
+    background-color: var(--xh-bg-alt);
+    font-family: var(--xh-font-family-mono);
+    font-size: var(--xh-font-size-small);
+    line-height: 1.5;
+    margin: 0;
+    max-height: 60vh;
+    overflow: auto;
+    padding: var(--xh-spacing);
+    white-space: pre-wrap;
+  }
+}

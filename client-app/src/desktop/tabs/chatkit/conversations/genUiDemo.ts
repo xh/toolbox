@@ -1,9 +1,13 @@
 import type {
-    ChatUiCardSpecProps,
+    ChatUiCalloutSpecProps,
     ChatUiChartSpecProps,
     ChatUiGridSpecProps,
-    ChatUiMetricsSpecProps
+    ChatUiRecordCardSpecProps,
+    ChatUiStatCardStripSpecProps,
+    ChatUiTimeSeriesChartSpecProps
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
+import type {ChatMessage} from '@xh/hoist-chat-kit/core';
+import type {ChatUiDocument} from '@xh/hoist-chat-kit/genui';
 import {
     ScriptedChatTransport,
     scriptedDelay,
@@ -11,46 +15,54 @@ import {
     toolCallEvents
 } from '@xh/hoist-chat-kit/transport';
 import type {ChatRunRequest, ScriptedRequestContext} from '@xh/hoist-chat-kit/transport';
+import {fmtPercent} from '@xh/hoist/format';
 import {LocalDate} from '@xh/hoist/utils/datetime';
-import {groupBy, round, sortBy, sumBy} from 'lodash';
+import {last, round, takeRight} from 'lodash';
 import type {ChatDemoSpec} from '../common/ChatDemo';
 import {chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
 import {createCatalog} from './catalog';
+import {getNav, getPosition, getPositions, getSectorWeights, SECTOR_LIMIT} from './techBook';
 
 /**
- * Generative UI: the model shows Hoist components inline in its reply - a metrics row, a grid of
- * positions that fills in row by row, a line chart and a card with follow-up actions - through
- * a ChatUiCatalog of the kit's built-in components.
+ * Generative UI: the model shows Hoist components inline in its reply, through a ChatUiCatalog of
+ * the kit's built-in components. A record card's buttons ask the follow-ups.
  */
 const DEMO: ChatDemoSpec = {
     pageId: 'genUi',
     description: [
         'The model shows **Hoist components inline** in its reply, through a `ChatUiCatalog` of',
-        "the kit's four built-in specs: KPI tiles, a result table in two tiers, a Highcharts",
-        'chart and a detail card. Each is a tool the model calls with checked props, and renders',
+        "the kit's built-in specs. Each is a tool the model calls with checked props, and renders",
         'as it streams - the grid fills in row by row.',
         '',
-        "The card's buttons send follow-up prompts, one with structured context that travels",
-        'with the message. Expand a table or chart to open it in the side panel.',
+        'The review shows KPI tiles with trends, a grid of positions, a time series chart that',
+        'rebases the book against its benchmark, and a record card. The card buttons send',
+        'follow-up prompts. "Explain the move" adds structured context, which shows under the',
+        'message and goes to the model with it.',
         '',
-        '*Generative UI is an experimental layer of 1.0. Its APIs can change in a minor release',
-        'while the first integrations settle.*'
+        'The follow-up flags a breach with a callout. Progress bars have no tool of their own, so',
+        'they arrive nested in a `show_ui` document. Expand a table or chart to open it in the',
+        'side panel.'
     ],
     kitApi: [
         'ChatUiCatalog',
-        'chatUiMetricsSpec',
+        'chatUiStatCardStripSpec',
         'chatUiGridSpec',
+        'chatUiTimeSeriesChartSpec',
         'chatUiChartSpec',
-        'chatUiCardSpec'
+        'chatUiRecordCardSpec',
+        'chatUiCalloutSpec',
+        'chatUiProgressBarSpec',
+        'chatUiStackSpec'
     ],
     links: [KIT_LINKS.genui, KIT_LINKS.genuiCmps, KIT_LINKS.protocols],
     heading: 'Ask for a portfolio review',
     intro:
         'The model answers with live Hoist components: KPI tiles, a grid of 30 positions that ' +
-        'fills in as it streams, a performance chart and a card whose buttons ask follow-ups.',
-    suggestions: [{text: 'How is the Tech book doing?'}, {text: 'Give me a portfolio review'}],
+        'fills in as it streams, a performance chart and a record card whose buttons ask ' +
+        'follow-ups.',
+    suggestions: [{text: 'How is the Tech book doing?'}, {text: 'Show my recent NVDA trades'}],
     createChatConfig: () => ({
-        transport: new ScriptedChatTransport({delayMs: 14, respond: createResponse}),
+        transport: new ScriptedChatTransport({delayMs: 10, respond: createResponse}),
         catalog: createCatalog()
     })
 };
@@ -60,28 +72,35 @@ export const genUiPanel = chatDemoPanel(DEMO);
 //------------------
 // Implementation
 //------------------
-// The card's follow-up prompts ask about NVDA or sectors, and get the drill-down. Any other
-// message gets the review.
-function createResponse(request: ChatRunRequest, {stepIndex, userMessage}: ScriptedRequestContext) {
-    const isReview = !/nvda|sector/i.test(userMessage?.text);
+// The card's "Explain the move" sends context, which its reply reads back. The other follow-ups
+// ask about trades or sectors, and get the drill-down. Any other message gets the review. The
+// components are client tools, so a second step follows each reply that shows them.
+export function createResponse(
+    request: ChatRunRequest,
+    {stepIndex, userMessage}: ScriptedRequestContext
+) {
+    const text = userMessage?.text ?? '';
+    if (/^why did/i.test(text)) return createExplainReply(userMessage);
+
+    const isDrillDown = /trades|sector/i.test(text);
     if (stepIndex > 0) {
         return [
             scriptedDelay(300),
             textEvents(
-                isReview
-                    ? 'Use the buttons on the card to dig into NVDA, or ask about any position.'
-                    : 'Want me to break any of these down further?'
+                isDrillDown
+                    ? 'Want me to break any of these down further?'
+                    : 'Use the buttons on the card to dig into NVDA.'
             )
         ];
     }
-    return isReview ? createReview() : createDrillDown();
+    return isDrillDown ? createDrillDown() : createReview();
 }
 
 function createReview() {
     return [
         scriptedDelay(500),
         textEvents("Here's where the **Tech book** stands at the close:"),
-        toolCallEvents('show_metrics', createMetrics()),
+        toolCallEvents('show_stat_card_strip', createStatCards()),
         textEvents(
             'The book is down on the day, almost all of it in semiconductors. Here are the ' +
                 '30 positions, largest first:'
@@ -91,31 +110,46 @@ function createReview() {
             'Over the last three months the book has stayed ahead of its benchmark, though the ' +
                 'lead narrowed sharply this week:'
         ),
-        toolCallEvents('show_chart', createPerformanceChart(), {chunkSize: 24}),
+        toolCallEvents('show_time_series_chart', createPerformanceChart(), {chunkSize: 48}),
         textEvents("NVDA is today's biggest detractor:"),
-        toolCallEvents('show_card', createNvdaCard())
+        toolCallEvents('show_record_card', createNvdaCard())
     ];
 }
 
 function createDrillDown() {
+    const over = getSectorWeights().filter(it => it.weight > SECTOR_LIMIT);
     return [
         scriptedDelay(500),
         textEvents('Here are the last eight NVDA trades, and how the book is spread by sector:'),
-        toolCallEvents('show_grid', TRADES_GRID),
+        toolCallEvents('show_grid', createTradesGrid()),
         toolCallEvents('show_chart', createSectorChart()),
+        toolCallEvents('show_callout', createBreachCallout(over)),
+        toolCallEvents('show_ui', createSectorLimits()),
+        textEvents('The position was built mostly in September, at an average of $104.')
+    ];
+}
+
+// The card's button sent `{ticker}` in the message's context, which the reply reads back.
+function createExplainReply(userMessage: ChatMessage) {
+    const {ticker} = (userMessage?.metadata?.context ?? {}) as {ticker?: string};
+    return [
+        scriptedDelay(400),
         textEvents(
-            'The position was built mostly in September, at an average of $104. Semiconductors ' +
-                'are now a third of the book, above the 25% limit.'
+            `The button sent \`ticker: ${ticker}\` as context with the message, so a real ` +
+                'model would know which security you mean. Chip names fell across the board ' +
+                'today, and NVDA, the largest position, moved the book most.'
         )
     ];
 }
 
-function createMetrics(): ChatUiMetricsSpecProps {
-    const rows = getPositionRows(),
-        nav = sumBy(rows, 'marketValue'),
-        dayPnl = sumBy(rows, 'dayPnl');
+function createStatCards(): ChatUiStatCardStripSpecProps {
+    const rows = getPositions(),
+        nav = getNav(),
+        dayPnl = rows.reduce((sum, it) => sum + it.dayPnl, 0),
+        {book} = getLevels(),
+        lastLevel = last(book);
     return {
-        metrics: [
+        cards: [
             {
                 label: 'Net asset value',
                 value: nav,
@@ -123,7 +157,9 @@ function createMetrics(): ChatUiMetricsSpecProps {
                 decimals: 0,
                 delta: dayPnl / (nav - dayPnl),
                 deltaFormat: 'percent',
-                deltaLabel: 'today'
+                deltaLabel: 'today',
+                // The book's last 20 closes, scaled to today's value.
+                trend: takeRight(book, 20).map(level => round((nav * level) / lastLevel))
             },
             {label: 'Day P&L', value: dayPnl, format: 'currency', decimals: 0, intent: 'danger'},
             {
@@ -143,60 +179,11 @@ function createMetrics(): ChatUiMetricsSpecProps {
                 delta: 0.06,
                 deltaFormat: 'percent',
                 deltaLabel: 'vs last week',
+                trend: [612000, 598000, 640000, 655000, 683000, 724000],
                 intent: 'warning'
             }
         ]
     };
-}
-
-// Symbol, name, sector, quantity, price and move on the day, for the 30 positions.
-const POSITIONS: Array<[string, string, string, number, number, number]> = [
-    ['NVDA', 'NVIDIA Corp', 'Semiconductors', 24000, 118.42, -0.061],
-    ['MSFT', 'Microsoft Corp', 'Software', 8500, 412.1, -0.012],
-    ['AAPL', 'Apple Inc', 'Hardware', 15000, 231.6, 0.007],
-    ['AVGO', 'Broadcom Inc', 'Semiconductors', 9000, 172.3, -0.044],
-    ['AMZN', 'Amazon.com Inc', 'Internet', 9800, 186.4, 0.004],
-    ['META', 'Meta Platforms', 'Internet', 2600, 576.2, -0.006],
-    ['GOOGL', 'Alphabet Inc', 'Internet', 7600, 163.8, 0.011],
-    ['AMD', 'Advanced Micro Devices', 'Semiconductors', 8200, 152.9, -0.052],
-    ['ORCL', 'Oracle Corp', 'Software', 6400, 171.2, 0.009],
-    ['CRM', 'Salesforce Inc', 'Software', 3800, 284.5, -0.003],
-    ['ADBE', 'Adobe Inc', 'Software', 1700, 512.4, 0.013],
-    ['TSM', 'Taiwan Semiconductor', 'Semiconductors', 5200, 188.1, -0.039],
-    ['QCOM', 'Qualcomm Inc', 'Semiconductors', 4600, 168.7, -0.027],
-    ['INTU', 'Intuit Inc', 'Software', 1200, 641.3, 0.005],
-    ['NOW', 'ServiceNow Inc', 'Software', 900, 893.2, -0.008],
-    ['TXN', 'Texas Instruments', 'Semiconductors', 3600, 201.4, -0.021],
-    ['MU', 'Micron Technology', 'Semiconductors', 6100, 104.6, -0.058],
-    ['IBM', 'IBM Corp', 'Hardware', 3100, 221.9, 0.002],
-    ['CSCO', 'Cisco Systems', 'Hardware', 11500, 53.1, 0.006],
-    ['PANW', 'Palo Alto Networks', 'Software', 1500, 362.7, -0.011],
-    ['SNPS', 'Synopsys Inc', 'Software', 900, 524.8, -0.019],
-    ['ANET', 'Arista Networks', 'Hardware', 1500, 381.5, -0.024],
-    ['LRCX', 'Lam Research', 'Semiconductors', 600, 812.3, -0.047],
-    ['AMAT', 'Applied Materials', 'Semiconductors', 2400, 198.6, -0.041],
-    ['KLAC', 'KLA Corp', 'Semiconductors', 650, 752.9, -0.036],
-    ['SHOP', 'Shopify Inc', 'Internet', 4200, 79.4, 0.018],
-    ['UBER', 'Uber Technologies', 'Internet', 4800, 74.2, 0.009],
-    ['NFLX', 'Netflix Inc', 'Internet', 450, 702.6, 0.014],
-    ['DELL', 'Dell Technologies', 'Hardware', 2700, 118.9, -0.016],
-    ['HPQ', 'HP Inc', 'Hardware', 7400, 35.8, 0.003]
-];
-
-function getPositionRows() {
-    return POSITIONS.map(([symbol, name, sector, quantity, price, change]) => {
-        const marketValue = quantity * price;
-        return {
-            symbol,
-            name,
-            sector,
-            quantity,
-            price,
-            marketValue: round(marketValue),
-            dayPnl: round((marketValue * change) / (1 + change)),
-            change
-        };
-    });
 }
 
 function createPositionsGrid(): ChatUiGridSpecProps {
@@ -225,41 +212,54 @@ function createPositionsGrid(): ChatUiGridSpecProps {
             {field: 'change', headerName: 'Chg', type: 'number', format: 'percent'}
         ],
         sortBy: 'marketValue|desc',
-        rows: getPositionRows()
+        rows: getPositions()
     };
 }
 
-function createPerformanceChart(): ChatUiChartSpecProps {
-    // Sixty trading days of the book and its benchmark, indexed to 100.
-    const start = LocalDate.get('2026-07-20'),
-        book: Array<[string, number]> = [],
-        benchmark: Array<[string, number]> = [];
-    let date = start,
+// Sixty trading days of the book and its benchmark, as levels from 100.
+function getLevels() {
+    const dates: string[] = [],
+        book: number[] = [],
+        benchmark: number[] = [];
+    let date = LocalDate.get('2026-07-20'),
         bookLevel = 100,
         benchLevel = 100;
     for (let idx = 0; idx < 60; idx++) {
-        book.push([date.isoString, round(bookLevel, 2)]);
-        benchmark.push([date.isoString, round(benchLevel, 2)]);
+        dates.push(date.isoString);
+        book.push(bookLevel);
+        benchmark.push(benchLevel);
         bookLevel *= 1 + 0.0012 + 0.011 * Math.sin(idx / 4.3) * Math.cos(idx / 9);
         benchLevel *= 1 + 0.0006 + 0.008 * Math.sin(idx / 5.1 + 1);
         if (idx > 54) bookLevel *= 0.985;
         date = date.nextWeekday();
     }
+    return {dates, book, benchmark};
+}
+
+// The book's value in dollars and the benchmark in index points sit on different scales, so the
+// chart rebases both to the change in percent from the first day.
+function createPerformanceChart(): ChatUiTimeSeriesChartSpecProps {
+    const {dates, book, benchmark} = getLevels(),
+        nav = getNav(),
+        lastBook = last(book);
     return {
-        title: 'Tech book vs benchmark (indexed to 100)',
-        type: 'line',
-        xAxis: {type: 'datetime'},
-        yAxis: {format: 'number', decimals: 1},
+        data: dates.map((date, idx) => ({
+            date,
+            book: round((nav * book[idx]) / lastBook),
+            benchmark: round(48.2 * benchmark[idx], 2)
+        })),
+        timeField: 'date',
         series: [
-            {name: 'Tech book', data: book},
-            {name: 'Benchmark', data: benchmark}
-        ]
+            {field: 'book', name: 'Tech book'},
+            {field: 'benchmark', name: 'Benchmark'}
+        ],
+        title: 'Tech book vs benchmark',
+        rebase: 'percent'
     };
 }
 
-function createNvdaCard(): ChatUiCardSpecProps {
-    const rows = getPositionRows(),
-        nvda = rows.find(it => it.symbol === 'NVDA');
+function createNvdaCard(): ChatUiRecordCardSpecProps {
+    const nvda = getPosition('NVDA');
     return {
         title: 'NVIDIA Corp (NVDA)',
         subtitle: 'Semiconductors - largest detractor today',
@@ -268,11 +268,7 @@ function createNvdaCard(): ChatUiCardSpecProps {
             {label: 'Last price', value: nvda.price, format: 'currency'},
             {label: 'Day move', value: nvda.change, format: 'percent'},
             {label: 'Day P&L', value: nvda.dayPnl, format: 'currency', decimals: 0},
-            {
-                label: 'Weight in book',
-                value: nvda.marketValue / sumBy(rows, 'marketValue'),
-                format: 'percent'
-            },
+            {label: 'Weight in book', value: nvda.marketValue / getNav(), format: 'percent'},
             {label: 'Average cost', value: 104.18, format: 'currency'},
             {label: 'Analyst rating', value: 'Buy (38 of 45)'},
             {label: 'Next earnings', value: 'Nov 19, 2026'}
@@ -295,100 +291,90 @@ function createNvdaCard(): ChatUiCardSpecProps {
     };
 }
 
-const TRADES_GRID: ChatUiGridSpecProps = {
-    title: 'NVDA - recent trades',
-    columns: [
-        {field: 'tradeDate', headerName: 'Date', type: 'date'},
-        {field: 'side', headerName: 'Side'},
-        {field: 'quantity', headerName: 'Qty', type: 'number', decimals: 0},
-        {field: 'price', headerName: 'Price', type: 'number', format: 'currency'},
-        {field: 'trader', headerName: 'Trader'},
-        {field: 'settled', headerName: 'Settled', type: 'boolean'}
-    ],
-    sortBy: 'tradeDate|desc',
-    rows: [
-        {
-            tradeDate: '2026-10-12',
-            side: 'SELL',
-            quantity: 1000,
-            price: 126.1,
-            trader: 'JL',
-            settled: false
-        },
-        {
-            tradeDate: '2026-10-07',
-            side: 'BUY',
-            quantity: 1500,
-            price: 121.85,
-            trader: 'AM',
-            settled: true
-        },
-        {
-            tradeDate: '2026-09-30',
-            side: 'BUY',
-            quantity: 2000,
-            price: 112.4,
-            trader: 'AM',
-            settled: true
-        },
-        {
-            tradeDate: '2026-09-24',
-            side: 'BUY',
-            quantity: 2500,
-            price: 104.9,
-            trader: 'JL',
-            settled: true
-        },
-        {
-            tradeDate: '2026-09-18',
-            side: 'BUY',
-            quantity: 3000,
-            price: 98.75,
-            trader: 'AM',
-            settled: true
-        },
-        {
-            tradeDate: '2026-09-11',
-            side: 'SELL',
-            quantity: 500,
-            price: 101.2,
-            trader: 'KS',
-            settled: true
-        },
-        {
-            tradeDate: '2026-09-04',
-            side: 'BUY',
-            quantity: 1500,
-            price: 96.3,
-            trader: 'KS',
-            settled: true
-        },
-        {
-            tradeDate: '2026-08-28',
-            side: 'BUY',
-            quantity: 1000,
-            price: 99.6,
-            trader: 'JL',
-            settled: true
-        }
-    ]
-};
+// Date, side, quantity, price, trader and whether the trade has settled.
+const TRADES: Array<[string, string, number, number, string, boolean]> = [
+    ['2026-10-12', 'SELL', 1000, 126.1, 'JL', false],
+    ['2026-10-07', 'BUY', 1500, 121.85, 'AM', true],
+    ['2026-09-30', 'BUY', 2000, 112.4, 'AM', true],
+    ['2026-09-24', 'BUY', 2500, 104.9, 'JL', true],
+    ['2026-09-18', 'BUY', 3000, 98.75, 'AM', true],
+    ['2026-09-11', 'SELL', 500, 101.2, 'KS', true],
+    ['2026-09-04', 'BUY', 1500, 96.3, 'KS', true],
+    ['2026-08-28', 'BUY', 1000, 99.6, 'JL', true]
+];
+
+function createTradesGrid(): ChatUiGridSpecProps {
+    return {
+        title: 'NVDA - recent trades',
+        columns: [
+            {field: 'tradeDate', headerName: 'Date', type: 'date'},
+            {field: 'side', headerName: 'Side'},
+            {field: 'quantity', headerName: 'Qty', type: 'number', decimals: 0},
+            {field: 'price', headerName: 'Price', type: 'number', format: 'currency'},
+            {field: 'trader', headerName: 'Trader'},
+            {field: 'settled', headerName: 'Settled', type: 'boolean'}
+        ],
+        sortBy: 'tradeDate|desc',
+        rows: TRADES.map(([tradeDate, side, quantity, price, trader, settled]) => ({
+            tradeDate,
+            side,
+            quantity,
+            price,
+            trader,
+            settled
+        }))
+    };
+}
 
 function createSectorChart(): ChatUiChartSpecProps {
-    const rows = getPositionRows(),
-        nav = sumBy(rows, 'marketValue'),
-        bySector = groupBy(rows, 'sector'),
-        sectors = sortBy(Object.keys(bySector), it => -sumBy(bySector[it], 'marketValue'));
+    const weights = getSectorWeights();
     return {
         title: 'Tech book by sector',
         type: 'pie',
-        xAxis: {categories: sectors},
+        xAxis: {categories: weights.map(it => it.sector)},
         yAxis: {format: 'percent'},
-        series: [
-            {
-                name: 'Weight',
-                data: sectors.map(it => round(sumBy(bySector[it], 'marketValue') / nav, 4))
-            }
-        ]
+        series: [{name: 'Weight', data: weights.map(it => it.weight)}]
     };
+}
+
+function createBreachCallout(
+    over: Array<{sector: string; weight: number}>
+): ChatUiCalloutSpecProps {
+    const list = over.map(it => `**${it.sector}** (${fmtPct(it.weight, 1)})`).join(' and ');
+    return {
+        intent: 'warning',
+        title: 'Over the sector limit',
+        text: `${list} sit above the ${fmtPct(SECTOR_LIMIT, 0)} limit on any one sector.`
+    };
+}
+
+// The weight of each sector against the limit, as a progress bar per sector in a titled stack. A
+// progress bar has no tool of its own, so the bars arrive in a document.
+function createSectorLimits(): ChatUiDocument {
+    const weights = getSectorWeights(),
+        bars = weights.map(({sector, weight}) => ({
+            component: 'progressBar',
+            props: {
+                label: sector,
+                value: weight,
+                format: 'percent',
+                intent: weight > SECTOR_LIMIT ? 'danger' : 'success',
+                target: SECTOR_LIMIT
+            }
+        }));
+    return {
+        root: 'limits',
+        elements: {
+            limits: {
+                component: 'stack',
+                props: {title: `Sector weights against the ${fmtPct(SECTOR_LIMIT, 0)} limit`},
+                children: bars.map((_, idx) => `bar${idx}`)
+            },
+            ...Object.fromEntries(bars.map((bar, idx) => [`bar${idx}`, bar]))
+        }
+    };
+}
+
+function fmtPct(value: number, precision: 0 | 1): string {
+    return fmtPercent(value, {precision, asHtml: false}) as string;
 }

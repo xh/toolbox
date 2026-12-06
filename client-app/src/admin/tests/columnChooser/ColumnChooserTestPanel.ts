@@ -6,7 +6,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
-import {buttonGroupInput, jsonInput} from '@xh/hoist/desktop/cmp/input';
+import {jsonInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
@@ -30,21 +30,21 @@ export const columnChooserTestPanel = hoistCmp.factory({
             icon: Icon.gridPanel(),
             tbar: [
                 span('Columns'),
-                buttonGroupInput({
+                segmentedControl({
                     bind: 'size',
-                    children: [
-                        button({text: 'Small', value: 'small'}),
-                        button({text: 'Medium', value: 'medium'}),
-                        button({text: 'Large', value: 'large'})
+                    options: [
+                        {value: 'small', label: 'Small'},
+                        {value: 'medium', label: 'Medium'},
+                        {value: 'large', label: 'Large'}
                     ]
                 }),
                 toolbarSep(),
                 span('Chooser'),
-                buttonGroupInput({
+                segmentedControl({
                     bind: 'chooserMode',
-                    children: [
-                        button({text: 'Modal', value: 'modal'}),
-                        button({text: 'Docked', value: 'docked'})
+                    options: [
+                        {value: 'modal', label: 'Modal'},
+                        {value: 'docked', label: 'Docked'}
                     ]
                 }),
                 toolbarSep(),

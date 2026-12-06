@@ -298,6 +298,23 @@ export class CubeTestModel extends HoistModel {
                             v >= 0 ? ' ▲' : ' ▼'
                         )
                 },
+                {field: 'maxCommSymbol', headerName: 'Max Comm', width: 100},
+                {field: 'minCommSymbol', headerName: 'Min Comm', width: 100},
+                {
+                    field: 'fundNav',
+                    headerName: 'Fund NAV',
+                    align: 'right',
+                    width: 140,
+                    textRenderer: numberTextRenderer({precision: 0})
+                },
+                {
+                    field: 'fundLeverage',
+                    headerName: 'Max Fund Lev',
+                    align: 'right',
+                    width: 110,
+                    textRenderer: numberTextRenderer({precision: 1})
+                },
+                {field: 'fundManager', headerName: 'Fund Mgr', width: 100},
                 {field: 'time', ...time}
             ],
             gridConfig: {
