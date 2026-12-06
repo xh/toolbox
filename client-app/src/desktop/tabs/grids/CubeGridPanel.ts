@@ -142,8 +142,7 @@ function mainOptions(model: CubeGridPanelModel) {
         wrapperOption({
             label: 'Sizing mode',
             propName: 'GridModel.sizingMode',
-            control: sizingModeSlider(gridModel),
-            stacked: true
+            control: sizingModeSlider(gridModel)
         }),
         wrapperOption({
             label: 'Expand rows to',
