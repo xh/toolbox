@@ -2,7 +2,8 @@
 
 Playwright tests that drive a running Toolbox in Chromium. The first layer is a smoke crawl. It
 loads every Toolbox client app, visits every route in light and dark themes, and fails on any
-error the app reports.
+error the app reports. The second layer is behavior specs. They drive demo pages and check what
+their components do. See [Behavior specs](#behavior-specs).
 
 ## Structure
 
@@ -13,7 +14,9 @@ Two layers, kept strictly apart:
     - `test.ts` - the extended Playwright `test` and `expect`. Fixtures: `hoist` (app driver),
       `hoistErrors` (error monitor), worker-scoped auth. Options: `hoistAuth`, `hoistKnownIssues`,
       `hoistTrailingWaitMs`.
-    - `HoistApp.ts` - load an app and wait for `RUNNING`, settle, navigate, switch theme.
+    - `HoistApp.ts` - load an app and wait for `RUNNING`, settle, navigate, switch theme. Also
+      the factories for component helpers, and the toast and message helpers.
+    - `HoistComponent.ts`, `GridHelper.ts` - component helpers for behavior specs.
     - `ErrorMonitor.ts`, `KnownIssues.ts` - record console errors, page errors, failed requests,
       HTTP errors, the exception dialog and rendered error messages. They match records to known
       issues. The monitor also records dev-server activity in the page.
@@ -24,8 +27,8 @@ Two layers, kept strictly apart:
 - `playwright.config.ts` - passes the login strategy and known issues to the toolkit through
   `use`. Each worker loads the config itself, so class instances and RegExps arrive intact.
 - `tests/` - the specs. They import `test` and `expect` from `hoist/test.ts`. Each crawl spec is a
-  few lines of config for `defineSmokeCrawl()`. `toolkit.spec.ts` holds self-tests that prove each
-  detection path of the toolkit.
+  few lines of config for `defineSmokeCrawl()`. `grid.spec.ts` holds behavior specs.
+  `toolkit.spec.ts` holds self-tests that prove each detection path of the toolkit.
 
 ## Setup
 
@@ -57,7 +60,8 @@ Pre-flight checks the target before any test runs and names what to start if it 
 
 ```bash
 pnpm test                       # full suite, headless
-pnpm test --grep @admin         # one tag - @smoke, @desktop, @admin, @mobile, @examples, @<app>, @toolkit
+pnpm test --grep @admin         # one tag - see Tags below
+pnpm test --grep @behavior      # behavior specs only
 pnpm test --grep "desktop grids"
 pnpm test --workers=4           # default is 8
 pnpm test:ui                    # Playwright UI mode
@@ -65,6 +69,14 @@ pnpm report                     # open the HTML report of the last run
 pnpm typecheck
 pnpm format
 ```
+
+Tags:
+
+- `@smoke` - the crawl. `@desktop`, `@admin`, `@mobile`, `@examples` and `@<app>` for each example
+  app, such as `@weather`, narrow it to an app.
+- `@behavior` - behavior specs. Each also has a tag for its area, such as `@grids`, and its app
+  tag, such as `@desktop`.
+- `@toolkit` - self-tests of the toolkit.
 
 Output is the `line` reporter, then a short summary: time per app, routes not crawled, checks
 repeated after a dev-server rebuild, and known issues that never matched. Entries flagged `intermittent` are only counted there. The HTML report
@@ -92,6 +104,81 @@ test mounts in light, the next in dark, and so on. Reversing `themes` in a spec 
 After each test the page stays open for a short trailing wait - at least 1.6s, then until no new
 error arrives for 250ms. Errors raised in it, for example a rejected promise from a timer, fail the
 test. Set `hoistTrailingWaitMs` in `use` to change the floor, or to 0 to turn it off.
+
+## Behavior specs
+
+A behavior spec opens one demo page and checks what a component does when a user works it. Specs
+follow these rules:
+
+1. Drive the thing under test through the DOM, as a user would. Use models only for setup and to
+   read state.
+2. No fixed sleeps. Assertions retry. Use `hoist.settleAsync()`, Playwright's auto-waiting
+   locators and the polling matchers below.
+3. Never depend on literal data from the server. Read expected values from the model, such as a
+   store's records, and compare them with what the page shows.
+4. All workers log in as the same user, so never write shared server state - no preference changes
+   and no saved views. Browser-local state is fine.
+5. The error monitor stays on. Any console error, page error or failed request fails the spec. A
+   real error is a bug to fix or report, not a known issue to add from a spec.
+6. Find components by `testId`. Give landmarks in the app descriptive, stable kebab-case ids, and
+   let composite components derive sub-ids from them.
+
+Tag each test `@behavior`, its area, such as `@grids`, and its app, such as `@desktop`.
+
+### Component helpers
+
+`hoist.openRouteAsync(app, route)` loads an app at a route. It also sets the error monitor's
+context, so known issues scoped to the app and route apply.
+
+A component helper drives one Hoist component, found by its `testId`. Get one from a factory on
+`hoist`, such as `hoist.grid('standard-grid')`. Every helper has `page`, `root` (the testId
+locator), `sub(suffix)` (a locator for the sub-id `${testId}-${suffix}`, searched page-wide, as
+popovers render outside the root) and a protected `withModelAsync(fn, arg)` that runs `fn` in the
+page against the model Hoist registers for the testId. To add a helper, extend `HoistComponent`
+and add a factory to `HoistApp`.
+
+`GridHelper`:
+
+- Locators: `row(id)`, `rowAt(index)`, `cell(id, colId)`, `cellAt(index, colId)`,
+  `header(colId)`, `groupRows()`, `contextMenu()`.
+- State, from the model: `getStateAsync()` returns the record count, selected ids, `sortBy`,
+  `groupBy`, visible column ids and the record ids in display order, in one round trip.
+  `getRecordsAsync({all})` returns the store's records, to compute expected values from.
+- Actions, through the DOM: `clickRowAsync(id, {colId, modifiers})`, `clickHeaderAsync(colId)`,
+  `openContextMenuAsync(id, {colId})`, `scrollToRecordAsync(id)`.
+- Setup, through the model: `selectViaModelAsync(ids)`.
+
+Row actions scroll a row into view when it is not rendered. Hoist debounces header clicks, so
+check the result of one click before the next.
+
+Matchers on the extended `expect` poll the model until they pass or time out, and support `.not`:
+`toHaveRecordCount(n)`, `toHaveSelectedIds(ids)` (any order), `toHaveSortBy(sorters)` and
+`toHaveGroupBy(colIds)`. A failure prints the expected and the last received value.
+
+For toasts and message dialogs: `hoist.toast(text?)` and `hoist.message(text?)` return locators,
+`hoist.dismissToastAsync(text?)` closes a toast, and `hoist.dismissMessageAsync('confirm' |
+'cancel')` closes a message.
+
+### Example
+
+```ts
+test.describe('standard grid', {tag: ['@behavior', '@grids', '@desktop']}, () => {
+    test('a header click sorts', async ({hoist}) => {
+        await hoist.openRouteAsync('app', 'default.grids.standard');
+        const grid = hoist.grid('standard-grid'),
+            records = await grid.getRecordsAsync<{company: string}>(),
+            byId = new Map(records.map(it => [it.id, it.data.company])),
+            expected = records.map(it => it.data.company).sort((a, b) => a.localeCompare(b));
+
+        await grid.clickHeaderAsync('company');
+        await expect(grid).toHaveSortBy('company|asc');
+        await expect
+            .poll(async () => (await grid.getStateAsync()).displayedIds.map(id => byId.get(id)))
+            .toEqual(expected);
+        await expect(grid.cellAt(0, 'company')).toHaveText(expected[0]);
+    });
+});
+```
 
 ## Dev-server rebuilds
 

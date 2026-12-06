@@ -42,6 +42,7 @@ export class SampleGridModel extends HoistModel {
     viewDetailsAction = {
         text: 'View Details',
         icon: Icon.search(),
+        testId: 'view-details-action',
         tooltip: 'View details on the selected company',
         recordsRequired: 1,
         displayFn: ({record}) =>
@@ -52,6 +53,7 @@ export class SampleGridModel extends HoistModel {
     terminateAction = {
         text: 'Terminate',
         icon: Icon.skull({intent: 'danger'}),
+        testId: 'terminate-action',
         intent: 'danger',
         tooltip: 'Terminate this company.',
         recordsRequired: 1,

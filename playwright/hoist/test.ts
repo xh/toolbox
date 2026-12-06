@@ -1,12 +1,16 @@
+import type {ExpectMatcherState, MatcherReturnType} from '@playwright/test';
 import {expect as baseExpect, test as baseTest} from '@playwright/test';
+import type {StoreRecordId} from '@xh/hoist/data';
 import {writeFile} from 'node:fs/promises';
+import {isDeepStrictEqual} from 'node:util';
 import type {AuthStrategy, HoistSession} from './AuthStrategy';
 import {KNOWN_ISSUES_ATTACHMENT, RECORDS_FILE} from './Constants';
 import {ErrorMonitor} from './ErrorMonitor';
 import {formatFailures} from './Format';
+import type {GridHelper, GridState} from './GridHelper';
 import {HoistApp} from './HoistApp';
 import {validateKnownIssues} from './KnownIssues';
-import {TRAILING_WAIT_MS} from './Timeouts';
+import {MATCHER_POLL_MS, TRAILING_WAIT_MS} from './Timeouts';
 import type {ErrorRecord, KnownIssue} from './Types';
 
 /** Options an app sets per test, via the config `use` block or `test.use()`. */
@@ -120,11 +124,25 @@ export const test = baseTest.extend<
     }
 });
 
+/** Options for the component matchers. */
+export interface HoistMatcherOptions {
+    /** Ms to poll before failing. Defaults to the expect timeout of the config. */
+    timeout?: number;
+}
+
 /**
  * Playwright `expect`, extended for Hoist checks.
  *
  * `expect.soft(await hoistErrors.takeNewFailuresAsync()).toHaveNoErrors('route x [dark]')`
  * passes for an empty list, and otherwise fails with every record and its context.
+ *
+ * Grid matchers take a {@link GridHelper} and read state from its model. They poll until the
+ * state matches or the timeout ends, like Playwright's own web-first assertions, and support
+ * `.not`. On failure they print the expected and the last received value.
+ *
+ * ```ts
+ * await expect(grid).toHaveSortBy('company|asc');
+ * ```
  */
 export const expect = baseExpect.extend({
     toHaveNoErrors(received: ErrorRecord[], scope: string) {
@@ -147,5 +165,90 @@ export const expect = baseExpect.extend({
             name: 'toHaveNoFailure',
             message: () => (pass ? `${scope}: expected a failure` : `${scope}: ${received}`)
         };
+    },
+
+    /** Passes when the grid's store has this many records that pass its filter. */
+    async toHaveRecordCount(grid: GridHelper, expected: number, opts?: HoistMatcherOptions) {
+        return pollGridAsync(this, 'toHaveRecordCount', grid, expected, s => s.recordCount, opts);
+    },
+
+    /** Passes when exactly these records are selected, in any order. */
+    async toHaveSelectedIds(
+        grid: GridHelper,
+        expected: StoreRecordId[],
+        opts?: HoistMatcherOptions
+    ) {
+        return pollGridAsync(
+            this,
+            'toHaveSelectedIds',
+            grid,
+            sortIds(expected),
+            s => sortIds(s.selectedIds),
+            opts
+        );
+    },
+
+    /** Passes when the grid sorts by these sorters, in order, e.g. `'company|asc'`. */
+    async toHaveSortBy(grid: GridHelper, expected: string | string[], opts?: HoistMatcherOptions) {
+        return pollGridAsync(this, 'toHaveSortBy', grid, [expected].flat(), s => s.sortBy, opts);
+    },
+
+    /** Passes when the grid groups by these column ids, in order. Pass `[]` for ungrouped. */
+    async toHaveGroupBy(grid: GridHelper, expected: string | string[], opts?: HoistMatcherOptions) {
+        return pollGridAsync(this, 'toHaveGroupBy', grid, [expected].flat(), s => s.groupBy, opts);
     }
 });
+
+/**
+ * Poll a grid's state until `read` returns a value deep-equal to `expected`, or the timeout ends.
+ * With `.not`, poll until it differs. A failure to read the state, e.g. no model for the testId,
+ * fails the matcher either way, with that error.
+ */
+async function pollGridAsync<T>(
+    ctx: ExpectMatcherState,
+    name: string,
+    grid: GridHelper,
+    expected: T,
+    read: (state: GridState) => T,
+    opts: HoistMatcherOptions = {}
+): Promise<MatcherReturnType> {
+    const {isNot, utils} = ctx,
+        timeout = opts.timeout ?? ctx.timeout,
+        deadline = Date.now() + timeout;
+    let received: T,
+        error: string = null,
+        matches = false;
+
+    while (true) {
+        try {
+            received = read(await grid.getStateAsync());
+            error = null;
+            matches = isDeepStrictEqual(received, expected);
+        } catch (e) {
+            error = String((e as Error)?.message ?? e).split('\n')[0];
+        }
+        if ((!error && matches !== isNot) || Date.now() >= deadline) break;
+        await grid.page.waitForTimeout(MATCHER_POLL_MS);
+    }
+
+    return {
+        pass: error ? isNot : matches,
+        name,
+        expected,
+        actual: received,
+        message: () =>
+            [
+                utils.matcherHint(name, undefined, undefined, {isNot}),
+                '',
+                `Grid: '${grid.testId}'`,
+                `Expected: ${isNot ? 'not ' : ''}${utils.printExpected(expected)}`,
+                error ? `Error: ${error}` : `Received: ${utils.printReceived(received)}`,
+                `Polled for ${timeout}ms.`
+            ].join('\n')
+    };
+}
+
+/** Ids in a stable order, for comparisons that ignore order. */
+function sortIds(ids: StoreRecordId[]): StoreRecordId[] {
+    return [...ids].sort((a, b) => String(a).localeCompare(String(b)));
+}

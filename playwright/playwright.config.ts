@@ -25,6 +25,9 @@ export default defineConfig<HoistTestOptions, HoistWorkerOptions>({
     ],
     use: {
         baseURL: BASE_URL,
+        // A click on an element that never becomes actionable fails in seconds, not at the test
+        // timeout.
+        actionTimeout: 15_000,
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
         // Toolkit options. Each worker loads this file, so the strategy instance and the RegExps

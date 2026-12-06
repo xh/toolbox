@@ -1,5 +1,6 @@
-import type {Page} from '@playwright/test';
+import type {Locator, Page} from '@playwright/test';
 import type {ErrorMonitor} from './ErrorMonitor';
+import {GridHelper} from './GridHelper';
 import {NetworkTracker} from './NetworkTracker';
 import type {RouteParams} from './Routes';
 import {discoverRoutesAsync} from './Routes';
@@ -85,6 +86,20 @@ export class HoistApp {
         this.monitor.expectDocumentLoad();
         await this.page.goto(this.appPath);
         await this.waitForRunningAsync();
+    }
+
+    /**
+     * Load an app and navigate to a route, for a spec that tests one page. Sets the error
+     * monitor's context first, so known issues scoped to the app and route apply.
+     */
+    async openRouteAsync(
+        app: string,
+        route: string,
+        params: Record<string, string> = {}
+    ): Promise<void> {
+        this.monitor.setContext({app, route});
+        await this.openAsync(app);
+        await this.navigateAsync(route, params);
     }
 
     /**
@@ -289,6 +304,51 @@ export class HoistApp {
         if (dark !== (theme === 'dark')) {
             throw new HoistAppError('theme', `Theme did not switch to ${theme}.`);
         }
+    }
+
+    //------------------
+    // Components
+    //------------------
+    // One factory per component helper. Each takes the testId given to the component.
+
+    /** Helper for the `Grid` with this testId. */
+    grid(testId: string): GridHelper {
+        return new GridHelper(this, testId);
+    }
+
+    //------------------
+    // Toasts and messages
+    //------------------
+    /** Open toasts, from `XH.toast()` and its variants. Pass text to match one by its content. */
+    toast(text?: string | RegExp): Locator {
+        const toasts = this.page.locator('.xh-toast');
+        return text ? toasts.filter({hasText: text}) : toasts;
+    }
+
+    /**
+     * Close the first open toast that matches, with its close button, and wait until it is gone.
+     * Pass text that only one toast shows.
+     */
+    async dismissToastAsync(text?: string | RegExp): Promise<void> {
+        const toast = this.toast(text).first();
+        await toast.getByRole('button', {name: 'Close'}).click();
+        await toast.waitFor({state: 'hidden'});
+    }
+
+    /**
+     * The open message dialog, from `XH.message()`, `XH.alert()`, `XH.confirm()` or
+     * `XH.prompt()`. Pass text to match it by its content.
+     */
+    message(text?: string | RegExp): Locator {
+        const messages = this.page.locator('.xh-message');
+        return text ? messages.filter({hasText: text}) : messages;
+    }
+
+    /** Close the open message with its confirm or cancel button, and wait until it is gone. */
+    async dismissMessageAsync(button: 'confirm' | 'cancel' = 'confirm'): Promise<void> {
+        const message = this.message();
+        await message.getByTestId(`xh-message-${button}-btn`).click();
+        await message.waitFor({state: 'hidden'});
     }
 
     //------------------

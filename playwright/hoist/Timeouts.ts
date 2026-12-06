@@ -48,5 +48,8 @@ export const TRAILING_POLL_MS = 50;
  */
 export const DEV_SERVER_IDLE_TIMEOUT = 60_000;
 
+/** Poll interval for the component matchers, e.g. `toHaveSortBy`, until their expect timeout. */
+export const MATCHER_POLL_MS = 100;
+
 /** Maximum time for a pre-flight HTTP check against the server under test. */
 export const PREFLIGHT_TIMEOUT = 10_000;

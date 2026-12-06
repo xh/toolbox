@@ -97,7 +97,7 @@ export const standardGridPanel = hoistCmp.factory({
             ],
             children: panel({
                 className: 'tb-grid-wrapper-panel',
-                children: sampleGrid()
+                children: sampleGrid({testId: 'standard-grid'})
             })
         });
     }

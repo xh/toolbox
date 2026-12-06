@@ -141,6 +141,87 @@ test.describe('toolkit', {tag: '@toolkit'}, () => {
 });
 
 //------------------
+// Component helpers
+//------------------
+test.describe('toolkit component helpers', {tag: '@toolkit'}, () => {
+    test('grid matchers poll, and report expected and received', async ({hoist, page}) => {
+        await hoist.openRouteAsync('app', 'default.grids.standard');
+        const grid = hoist.grid('standard-grid');
+        await expect(grid).not.toHaveRecordCount(0);
+        const {recordCount, displayedIds} = await grid.getStateAsync(),
+            id = displayedIds[1];
+
+        // A change that lands after the matcher starts still passes.
+        await page.evaluate(
+            recId =>
+                setTimeout(
+                    () => window.XH.getModelByTestId<any>('standard-grid').selectAsync(recId),
+                    500
+                ),
+            id
+        );
+        await expect(grid).toHaveSelectedIds([id]);
+
+        const wrong = await failureOf(
+            expect(grid).toHaveRecordCount(recordCount + 1, {timeout: 300})
+        );
+        expect(wrong).toContain(`Grid: 'standard-grid'`);
+        expect(wrong).toContain(`Expected: ${recordCount + 1}`);
+        expect(wrong).toContain(`Received: ${recordCount}`);
+
+        const negated = await failureOf(
+            expect(grid).not.toHaveRecordCount(recordCount, {timeout: 300})
+        );
+        expect(negated).toContain(`Expected: not ${recordCount}`);
+    });
+
+    test('a testId with no model fails with a readable error', async ({hoist}) => {
+        await hoist.openRouteAsync('app', 'default.grids.standard');
+        const missing = hoist.grid('selfcheck-no-such-grid'),
+            reason = "no model is registered for testId 'selfcheck-no-such-grid'";
+
+        await expect(missing.getStateAsync()).rejects.toThrow(reason);
+        // Either way round, a matcher that cannot read the state fails with the reason.
+        for (const pending of [
+            expect(missing).toHaveRecordCount(0, {timeout: 300}),
+            expect(missing).not.toHaveRecordCount(0, {timeout: 300})
+        ]) {
+            expect(await failureOf(pending)).toContain(
+                `Error: GridHelper 'selfcheck-no-such-grid': ${reason}`
+            );
+        }
+    });
+
+    test('toast and message helpers find and dismiss them', async ({hoist, hoistErrors, page}) => {
+        hoistErrors.setContext({app: 'fileManager'});
+        await hoist.openAsync('fileManager');
+        await hoist.settleAsync();
+
+        await page.evaluate(() => {
+            window.XH.toast({message: 'selfcheck toast', timeout: 60_000});
+            void window.XH.alert({title: 'Selfcheck', message: 'selfcheck alert'});
+        });
+        await expect(hoist.message('selfcheck alert')).toBeVisible();
+        await hoist.dismissMessageAsync();
+        await expect(hoist.message()).toBeHidden();
+
+        await expect(hoist.toast('selfcheck toast')).toBeVisible();
+        await hoist.dismissToastAsync('selfcheck toast');
+        await expect(hoist.toast('selfcheck toast')).toBeHidden();
+    });
+});
+
+/** The message of an expect call that must fail, without color codes. */
+async function failureOf(pending: Promise<unknown>): Promise<string> {
+    const error = await pending.then(
+        () => null,
+        (e: Error) => e
+    );
+    if (!error) throw new Error('Expected the assertion to fail, but it passed.');
+    return error.message.replace(/\u001b\[[0-9;]*m/g, '');
+}
+
+//------------------
 // Dev-server activity
 //------------------
 test.describe('toolkit dev-server activity', {tag: '@toolkit'}, () => {
