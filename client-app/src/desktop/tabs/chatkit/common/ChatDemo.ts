@@ -2,13 +2,14 @@ import type {ChatModelConfig} from '@xh/hoist-chat-kit/core';
 import {ChatModel} from '@xh/hoist-chat-kit/core';
 import type {ChatSuggestion} from '@xh/hoist-chat-kit/desktop/cmp/chat';
 import {chatClearButton, chatPanel} from '@xh/hoist-chat-kit/desktop/cmp/chat';
+import {button} from '@xh/hoist/cmp/button';
 import {box, code, div, hframe, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import classNames from 'classnames';
-import {isEmpty} from 'lodash';
+import {isEmpty, isString} from 'lodash';
 import type {ReactNode} from 'react';
 import type {ToolboxLinkProps} from '../../../../core/cmp/ToolboxLink';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
@@ -115,7 +116,10 @@ export interface ChatDemoSpec {
     /** Supporting text for the empty conversation - what to try and what to watch for. */
     intro: string;
 
-    /** Prompts offered in the empty conversation. Any message gets the demo's reply. */
+    /**
+     * The demo's prompts: cards in the empty conversation, then chips above the input. The script
+     * answers only these, so Send accepts no other text.
+     */
     suggestions: Array<ChatSuggestion | string>;
 
     /** Placeholder for the composer. */
@@ -151,6 +155,26 @@ export class ChatDemoModel extends HoistModel {
         this.spec = spec;
         this.page = chatKitPage(spec.pageId);
         this.chatModel = new ChatModel(this.createChatConfig());
+        this.chatModel.addSendBlocker(() => this.offScriptReason);
+    }
+
+    /** The text of each prompt the script answers. */
+    get prompts(): string[] {
+        return this.spec.suggestions.map(it => (isString(it) ? it : (it.prompt ?? it.text)));
+    }
+
+    /**
+     * Why the draft cannot be sent, or null. The script answers only its prompts, so it refuses
+     * other text rather than fake a reply. An empty draft passes, so the demo's own buttons and
+     * files sent alone still work.
+     */
+    get offScriptReason(): string {
+        const {text, attachments} = this.chatModel.composerModel,
+            draft = normalize(text);
+        if (!draft || !isEmpty(attachments)) return null;
+        return this.prompts.some(it => normalize(it) === draft)
+            ? null
+            : 'This demo is scripted. Send one of its prompts.';
     }
 
     /** The config for the chat. A subclass can extend it, such as with `prepareAgentState`. */
@@ -222,6 +246,11 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
                         icon,
                         compactHeader: true,
                         headerItems: [
+                            span({
+                                className: 'tb-chatkit-scripted',
+                                title: 'The replies come from a script, not a model. The demo answers only its prompts. Live Model talks to a real one.',
+                                item: 'Scripted'
+                            }),
                             chatClearButton({
                                 chatModel,
                                 tooltip: 'Clear the conversation, to run the demo again'
@@ -229,7 +258,11 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
                         ],
                         emptyStateProps: {icon: null, title: spec.heading, text: spec.intro},
                         suggestions: spec.suggestions,
-                        composerProps: {placeholder: spec.placeholder},
+                        composerProps: {
+                            placeholder:
+                                spec.placeholder ?? 'Scripted demo - send one of its prompts',
+                            topItems: chatModel.isEmpty ? null : promptChips(model)
+                        },
                         messageListProps: {assistantName: 'Chat Kit'}
                     })
                 }),
@@ -238,6 +271,32 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
         });
     }
 });
+
+/** The demo's prompts as chips that send at once, for the turns after the first. */
+function promptChips(model: ChatDemoModel): ReactNode {
+    const {chatModel, prompts} = model;
+    return div({
+        className: 'tb-chatkit-prompts',
+        items: prompts.map(text =>
+            button({
+                key: text,
+                text,
+                outlined: true,
+                disabled: chatModel.isBusy,
+                onClick: () => chatModel.sendAsync(text)
+            })
+        )
+    });
+}
+
+/** Text for comparing a draft with a prompt: case, spacing and closing punctuation aside. */
+function normalize(text: string): string {
+    return (text ?? '')
+        .trim()
+        .replace(/[.?!]+$/, '')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+}
 
 /** The demo region's content, with any aside at its right. */
 function withAside(content: ReactNode, aside: ReactNode): ReactNode {

@@ -169,7 +169,10 @@ export const liveModelPanel = hoistCmp.factory({
                       model: chatModel,
                       className: 'tb-chatkit-demo',
                       testId: 'chatkit-liveModel',
-                      flex: 1,
+                      // The Wrapper centers its demo region's child, so fill it explicitly. With
+                      // flex alone the chat took the width of its content.
+                      width: '100%',
+                      height: '100%',
                       title,
                       icon,
                       compactHeader: true,

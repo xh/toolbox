@@ -89,7 +89,7 @@ export function createResponse(
             textEvents(
                 isDrillDown
                     ? 'Want me to break any of these down further?'
-                    : 'Use the buttons on the card to dig into NVDA, or ask about any position.'
+                    : 'Use the buttons on the card to dig into NVDA.'
             )
         ];
     }
