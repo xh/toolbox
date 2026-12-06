@@ -4,12 +4,14 @@ import {TreeStyle} from '@xh/hoist/cmp/grid';
 import type {HoistProps, SizingMode} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
 import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {tooltip} from '@xh/hoist/cmp/tooltip';
 import {slider} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {startCase} from 'lodash';
 import type {ReactElement} from 'react';
 import {wrapperAction, wrapperOption} from '../../Wrapper';
+import './GridDisplayOptions.scss';
 
 /**
  * Standard grid display-option rows (sizing mode + styling switches) for a Wrapper `options`
@@ -32,8 +34,7 @@ export function agGridDisplayOptions(
         wrapperOption({
             label: 'Sizing Mode',
             propName: `${configClass}.sizingMode`,
-            control: sizingModeSlider(model),
-            stacked: true
+            control: sizingModeSlider(model)
         }),
         wrapperOption({
             label: 'Hide Headers',
@@ -73,19 +74,31 @@ const SIZING_MODES: SizingMode[] = ['tiny', 'compact', 'standard', 'large'];
 
 /**
  * A slider with one stop for each sizing mode, bound to the `sizingMode` of the supplied model.
+ * It labels each stop with the initial of its mode, so it fits beside its option label. A tooltip
+ * names the current mode.
  * A slider holds a number, so its value is the position of the mode.
  */
 export function sizingModeSlider(model: {sizingMode: SizingMode}): ReactElement {
-    return slider({
-        value: SIZING_MODES.indexOf(model.sizingMode),
-        onChange: idx => (model.sizingMode = SIZING_MODES[idx]),
-        min: 0,
-        max: SIZING_MODES.length - 1,
-        stepSize: 1,
-        labelStepSize: 1,
-        labelRenderer: idx => startCase(SIZING_MODES[idx]),
-        showTrackFill: false,
-        width: 240
+    const {sizingMode} = model;
+    return tooltip({
+        className: 'tbox-sizing-mode-slider',
+        content: startCase(sizingMode),
+        position: 'top',
+        children: slider({
+            value: SIZING_MODES.indexOf(sizingMode),
+            onChange: idx => (model.sizingMode = SIZING_MODES[idx]),
+            min: 0,
+            max: SIZING_MODES.length - 1,
+            stepSize: 1,
+            labelStepSize: 1,
+            labelRenderer: idx => SIZING_MODES[idx][0].toUpperCase(),
+            showTrackFill: false,
+            // Half a handle on each side, in place of the default 20px, so the last stop sits
+            // flush with the switches below.
+            paddingLeft: 8,
+            paddingRight: 8,
+            width: 146
+        })
     });
 }
 
