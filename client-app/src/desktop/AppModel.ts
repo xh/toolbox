@@ -60,14 +60,15 @@ import {groupingChooserPanel} from './tabs/grids/GroupingChooserPanel';
 import {storeFilterFieldPanel} from './tabs/grids/StoreFilterFieldPanel';
 import {columnGroupsGridPanel} from './tabs/grids/ColumnGroupsGridPanel';
 import {dataViewPanel} from './tabs/grids/DataViewPanel';
-import {externalSortGridPanel} from './tabs/grids/ExternalSortGridPanel';
 import {inlineEditingPanel} from './tabs/grids/InlineEditingPanel';
 import {restGridPanel} from './tabs/grids/RestGridPanel';
 import {standardGridPanel} from './tabs/grids/StandardGridPanel';
 import {treeGridPanel} from './tabs/grids/TreeGridPanel';
 import {selectionPanel} from './tabs/grids/SelectionPanel';
 import {treeGridWithCheckboxPanel} from './tabs/grids/TreeGridWithCheckboxPanel';
+import {cubeAggregatorsPanel} from './tabs/grids/CubeAggregatorsPanel';
 import {cubeGridPanel} from './tabs/grids/CubeGridPanel';
+import {cubePerformancePanel} from './tabs/grids/CubePerformancePanel';
 import {zoneGridPanel} from './tabs/grids/ZoneGridPanel';
 import {homeTab} from './tabs/home/HomeTab';
 import {cardPanel} from './tabs/layout/CardPanel';
@@ -299,8 +300,9 @@ export class AppModel extends BaseAppModel {
                             {name: 'rest', path: '/rest'},
                             {name: 'inlineEditing', path: '/inlineEditing'},
                             {name: 'columnFiltering', path: '/columnFiltering'},
-                            {name: 'externalSort', path: '/externalSort'},
                             {name: 'cubeGrid', path: '/cubeGrid'},
+                            {name: 'cubeAggregators', path: '/cubeAggregators'},
+                            {name: 'cubePerformance', path: '/cubePerformance'},
                             {name: 'zoneGrid', path: '/zoneGrid'},
                             {name: 'dataview', path: '/dataview'},
                             {name: 'agGrid', path: '/agGrid'},
@@ -457,7 +459,8 @@ export class AppModel extends BaseAppModel {
                         ...switcher,
                         groups: [
                             {key: 'grid', title: 'Grid'},
-                            {key: 'variants', title: 'Grid Variants'},
+                            {key: 'cube', title: 'Cube Grid'},
+                            {key: 'variants', title: 'Other Variants'},
                             {key: 'helpers', title: 'Grid Helpers'}
                         ]
                     },
@@ -482,12 +485,24 @@ export class AppModel extends BaseAppModel {
                                 content: columnChooserPanel
                             },
                             {id: 'columnFiltering', content: columnFilteringPanel},
-                            {id: 'inlineEditing', content: inlineEditingPanel},
-                            {id: 'externalSort', content: externalSortGridPanel}
+                            {id: 'inlineEditing', content: inlineEditingPanel}
                         ].map(it => ({...it, group: 'grid'})),
+                        // CubeGrid over a Cube View - querying, aggregation and streaming updates.
+                        ...[
+                            {id: 'cubeGrid', title: 'Views', content: cubeGridPanel},
+                            {
+                                id: 'cubeAggregators',
+                                title: 'Aggregators',
+                                content: cubeAggregatorsPanel
+                            },
+                            {
+                                id: 'cubePerformance',
+                                title: 'Performance',
+                                content: cubePerformancePanel
+                            }
+                        ].map(it => ({...it, group: 'cube'})),
                         // Components built on or around GridModel, each with its own API.
                         ...[
-                            {id: 'cubeGrid', title: 'Cube Grid', content: cubeGridPanel},
                             {id: 'zoneGrid', title: 'Zone Grid', content: zoneGridPanel},
                             {id: 'dataview', title: 'DataView', content: dataViewPanel},
                             {id: 'rest', title: 'REST Editor', content: restGridPanel},
