@@ -1,9 +1,13 @@
 import type {Locator, Page} from '@playwright/test';
 import type {ErrorMonitor} from './ErrorMonitor';
+import {FormHelper} from './FormHelper';
 import {GridHelper} from './GridHelper';
 import {NetworkTracker} from './NetworkTracker';
 import type {RouteParams} from './Routes';
 import {discoverRoutesAsync} from './Routes';
+import {SelectHelper} from './SelectHelper';
+import {SwitchHelper} from './SwitchHelper';
+import {TabContainerHelper} from './TabContainerHelper';
 import {
     APP_START_TIMEOUT,
     DEV_SERVER_IDLE_TIMEOUT,
@@ -314,6 +318,26 @@ export class HoistApp {
     /** Helper for the `Grid` with this testId. */
     grid(testId: string): GridHelper {
         return new GridHelper(this, testId);
+    }
+
+    /** Helper for the `Form` with this testId. */
+    form(testId: string): FormHelper {
+        return new FormHelper(this, testId);
+    }
+
+    /** Helper for the `Select` with this testId, e.g. a form field's `-input` id. */
+    select(testId: string): SelectHelper {
+        return new SelectHelper(this, testId);
+    }
+
+    /** Helper for the `SwitchInput` or `Checkbox` with this testId. */
+    switchInput(testId: string): SwitchHelper {
+        return new SwitchHelper(this, testId);
+    }
+
+    /** Helper for the `TabContainer` with this testId. */
+    tabContainer(testId: string): TabContainerHelper {
+        return new TabContainerHelper(this, testId);
     }
 
     //------------------

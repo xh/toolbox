@@ -5,6 +5,7 @@ import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
+import {getTestId} from '@xh/hoist/utils/js';
 import {omit} from 'lodash';
 import {EXAMPLE_ROUTE} from './SimpleExample';
 
@@ -14,10 +15,12 @@ const BASE_ROUTE = `${EXAMPLE_ROUTE}.routing`;
  * Routed TabContainer, nested within the (also routed) outer example container. Each tab owns an
  * `?item` route param - see the matching route definitions in the desktop AppModel.
  */
-export const routingExample = hoistCmp.factory(() =>
+export const routingExample = hoistCmp.factory(({testId}) =>
     panel({
         className: 'tb-layout-tabs__child',
+        testId,
         children: tabContainer({
+            testId: getTestId(testId, 'tabs'),
             modelConfig: {
                 route: BASE_ROUTE,
                 tabs: [
@@ -25,13 +28,21 @@ export const routingExample = hoistCmp.factory(() =>
                         id: 'people',
                         icon: Icon.user(),
                         content: () =>
-                            routedItemPanel({tabId: 'people', options: ['Ann', 'Bob', 'Cat']})
+                            routedItemPanel({
+                                tabId: 'people',
+                                options: ['Ann', 'Bob', 'Cat'],
+                                testId: getTestId(testId, 'people')
+                            })
                     },
                     {
                         id: 'places',
                         icon: Icon.location(),
                         content: () =>
-                            routedItemPanel({tabId: 'places', options: ['Paris', 'Oslo', 'Rome']})
+                            routedItemPanel({
+                                tabId: 'places',
+                                options: ['Paris', 'Oslo', 'Rome'],
+                                testId: getTestId(testId, 'places')
+                            })
                     }
                 ]
             }
@@ -43,7 +54,7 @@ export const routingExample = hoistCmp.factory(() =>
 const routedItemPanel = hoistCmp.factory({
     model: creates(() => RoutedItemModel),
 
-    render({model}) {
+    render({model, testId}) {
         return vframe({
             alignItems: 'center',
             justifyContent: 'center',
@@ -68,7 +79,13 @@ const routedItemPanel = hoistCmp.factory({
                         )
                     ]
                 }),
-                select({bind: 'item', options: model.options, placeholder: 'Select...', width: 150})
+                select({
+                    testId: getTestId(testId, 'select'),
+                    bind: 'item',
+                    options: model.options,
+                    placeholder: 'Select...',
+                    width: 150
+                })
             ]
         });
     }

@@ -6,12 +6,13 @@ import {select} from '@xh/hoist/cmp/input';
 import {buttonGroupInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
+import {getTestId} from '@xh/hoist/utils/js';
 import {createContainerModelConfig, EXAMPLE_ROUTE} from './SimpleExample';
 
 export const customExample = hoistCmp.factory({
     model: creates(() => CustomExampleModel),
 
-    render({model}) {
+    render({model, testId}) {
         const {detachedTabModel} = model,
             tabOptions = detachedTabModel.tabs.map(t => ({
                 value: t.id,
@@ -21,8 +22,10 @@ export const customExample = hoistCmp.factory({
 
         return panel({
             className: 'tb-layout-tabs__child',
+            testId,
             tbar: [
                 segmentedControl({
+                    testId: getTestId(testId, 'segmented-control'),
                     model: detachedTabModel,
                     bind: 'activeTabId',
                     intent: 'primary',
@@ -30,23 +33,34 @@ export const customExample = hoistCmp.factory({
                 }),
                 '-',
                 buttonGroupInput({
+                    testId: getTestId(testId, 'button-group'),
                     model: detachedTabModel,
                     bind: 'activeTabId',
                     outlined: true,
                     intent: 'primary',
                     children: tabOptions.map(o =>
-                        button({value: o.value, icon: o.icon, text: o.label})
+                        button({
+                            testId: getTestId(testId, `button-group-${o.value}`),
+                            value: o.value,
+                            icon: o.icon,
+                            text: o.label
+                        })
                     )
                 }),
                 '-',
                 select({
+                    testId: getTestId(testId, 'select'),
                     model: detachedTabModel,
                     bind: 'activeTabId',
                     options: tabOptions,
                     width: 140
                 })
             ],
-            children: tabContainer({model: detachedTabModel, switcher: false}),
+            children: tabContainer({
+                testId: getTestId(testId, 'tabs'),
+                model: detachedTabModel,
+                switcher: false
+            }),
             bbar: [
                 Icon.infoCircle(),
                 span(

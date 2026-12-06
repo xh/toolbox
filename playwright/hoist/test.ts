@@ -1,4 +1,4 @@
-import type {ExpectMatcherState, MatcherReturnType} from '@playwright/test';
+import type {ExpectMatcherState, MatcherReturnType, Page} from '@playwright/test';
 import {expect as baseExpect, test as baseTest} from '@playwright/test';
 import type {StoreRecordId} from '@xh/hoist/data';
 import {writeFile} from 'node:fs/promises';
@@ -7,6 +7,7 @@ import type {AuthStrategy, HoistSession} from './AuthStrategy';
 import {KNOWN_ISSUES_ATTACHMENT, RECORDS_FILE} from './Constants';
 import {ErrorMonitor} from './ErrorMonitor';
 import {formatFailures} from './Format';
+import type {FormHelper, FormState} from './FormHelper';
 import type {GridHelper, GridState} from './GridHelper';
 import {HoistApp} from './HoistApp';
 import {validateKnownIssues} from './KnownIssues';
@@ -136,12 +137,14 @@ export interface HoistMatcherOptions {
  * `expect.soft(await hoistErrors.takeNewFailuresAsync()).toHaveNoErrors('route x [dark]')`
  * passes for an empty list, and otherwise fails with every record and its context.
  *
- * Grid matchers take a {@link GridHelper} and read state from its model. They poll until the
- * state matches or the timeout ends, like Playwright's own web-first assertions, and support
- * `.not`. On failure they print the expected and the last received value.
+ * Component matchers take a helper, such as a {@link GridHelper} or {@link FormHelper}, and read
+ * state from its model. They poll until the state matches or the timeout ends, like Playwright's
+ * own web-first assertions, and support `.not`. On failure they print the expected and the last
+ * received value.
  *
  * ```ts
  * await expect(grid).toHaveSortBy('company|asc');
+ * await expect(form).toHaveFieldErrors('email', ['Email is required.']);
  * ```
  */
 export const expect = baseExpect.extend({
@@ -169,7 +172,12 @@ export const expect = baseExpect.extend({
 
     /** Passes when the grid's store has this many records that pass its filter. */
     async toHaveRecordCount(grid: GridHelper, expected: number, opts?: HoistMatcherOptions) {
-        return pollGridAsync(this, 'toHaveRecordCount', grid, expected, s => s.recordCount, opts);
+        return pollStateAsync(
+            this,
+            'toHaveRecordCount',
+            gridSpec(grid, expected, s => s.recordCount),
+            opts
+        );
     },
 
     /** Passes when exactly these records are selected, in any order. */
@@ -178,41 +186,115 @@ export const expect = baseExpect.extend({
         expected: StoreRecordId[],
         opts?: HoistMatcherOptions
     ) {
-        return pollGridAsync(
-            this,
-            'toHaveSelectedIds',
-            grid,
-            sortIds(expected),
-            s => sortIds(s.selectedIds),
-            opts
-        );
+        const spec = gridSpec(grid, sortIds(expected), s => sortIds(s.selectedIds));
+        return pollStateAsync(this, 'toHaveSelectedIds', spec, opts);
     },
 
     /** Passes when the grid sorts by these sorters, in order, e.g. `'company|asc'`. */
     async toHaveSortBy(grid: GridHelper, expected: string | string[], opts?: HoistMatcherOptions) {
-        return pollGridAsync(this, 'toHaveSortBy', grid, [expected].flat(), s => s.sortBy, opts);
+        const spec = gridSpec(grid, [expected].flat(), s => s.sortBy);
+        return pollStateAsync(this, 'toHaveSortBy', spec, opts);
     },
 
     /** Passes when the grid groups by these column ids, in order. Pass `[]` for ungrouped. */
     async toHaveGroupBy(grid: GridHelper, expected: string | string[], opts?: HoistMatcherOptions) {
-        return pollGridAsync(this, 'toHaveGroupBy', grid, [expected].flat(), s => s.groupBy, opts);
+        const spec = gridSpec(grid, [expected].flat(), s => s.groupBy);
+        return pollStateAsync(this, 'toHaveGroupBy', spec, opts);
+    },
+
+    /**
+     * Passes when a field's value, as JSON, deep-equals `expected`. A field with no value has
+     * `null`. Dates compare as strings, e.g. `'2026-01-31'`.
+     */
+    async toHaveFieldValue(
+        form: FormHelper,
+        field: string,
+        expected: unknown,
+        opts?: HoistMatcherOptions
+    ) {
+        const spec = formSpec(form, field, expected, s => s.values[field] ?? null);
+        return pollStateAsync(this, 'toHaveFieldValue', spec, opts);
+    },
+
+    /**
+     * Passes when a field shows exactly these error messages, in order. Pass `[]` for none. A field
+     * shows nothing until it displays its validation.
+     */
+    async toHaveFieldErrors(
+        form: FormHelper,
+        field: string,
+        expected: string[],
+        opts?: HoistMatcherOptions
+    ) {
+        const spec = formSpec(form, field, expected, s => fieldState(s, field).errors);
+        return pollStateAsync(this, 'toHaveFieldErrors', spec, opts);
+    },
+
+    /**
+     * Passes when a field shows exactly these warning messages, in order. Pass `[]` for none. A
+     * field with errors shows no warnings.
+     */
+    async toHaveFieldWarnings(
+        form: FormHelper,
+        field: string,
+        expected: string[],
+        opts?: HoistMatcherOptions
+    ) {
+        const spec = formSpec(form, field, expected, s => fieldState(s, field).warnings);
+        return pollStateAsync(this, 'toHaveFieldWarnings', spec, opts);
     }
 });
 
+/** What a polling matcher reads, and how to describe it. */
+interface PollSpec<S, T> {
+    /** Page to wait in between reads. */
+    page: Page;
+    /** Line that names the subject in a failure, e.g. `Grid: 'positions-grid'`. */
+    subject: string;
+    getStateAsync: () => Promise<S>;
+    read: (state: S) => T;
+    expected: T;
+}
+
+function gridSpec<T>(grid: GridHelper, expected: T, read: (s: GridState) => T) {
+    return {
+        page: grid.page,
+        subject: `Grid: '${grid.testId}'`,
+        getStateAsync: () => grid.getStateAsync(),
+        read,
+        expected
+    } satisfies PollSpec<GridState, T>;
+}
+
+function formSpec<T>(form: FormHelper, field: string, expected: T, read: (s: FormState) => T) {
+    return {
+        page: form.page,
+        subject: `Form: '${form.testId}', field: '${field}'`,
+        getStateAsync: () => form.getStateAsync(),
+        read,
+        expected
+    } satisfies PollSpec<FormState, T>;
+}
+
+function fieldState(state: FormState, field: string) {
+    const ret = state.fields[field];
+    if (!ret) throw new Error(`The form has no field '${field}'.`);
+    return ret;
+}
+
 /**
- * Poll a grid's state until `read` returns a value deep-equal to `expected`, or the timeout ends.
- * With `.not`, poll until it differs. A failure to read the state, e.g. no model for the testId,
- * fails the matcher either way, with that error.
+ * Poll a helper's state until `read` returns a value deep-equal to `expected`, or the timeout
+ * ends. With `.not`, poll until it differs. A failure to read the state, e.g. no model for the
+ * testId, fails the matcher either way, with that error.
  */
-async function pollGridAsync<T>(
+async function pollStateAsync<S, T>(
     ctx: ExpectMatcherState,
     name: string,
-    grid: GridHelper,
-    expected: T,
-    read: (state: GridState) => T,
+    spec: PollSpec<S, T>,
     opts: HoistMatcherOptions = {}
 ): Promise<MatcherReturnType> {
     const {isNot, utils} = ctx,
+        {expected} = spec,
         timeout = opts.timeout ?? ctx.timeout,
         deadline = Date.now() + timeout;
     let received: T,
@@ -221,14 +303,14 @@ async function pollGridAsync<T>(
 
     while (true) {
         try {
-            received = read(await grid.getStateAsync());
+            received = spec.read(await spec.getStateAsync());
             error = null;
             matches = isDeepStrictEqual(received, expected);
         } catch (e) {
             error = String((e as Error)?.message ?? e).split('\n')[0];
         }
         if ((!error && matches !== isNot) || Date.now() >= deadline) break;
-        await grid.page.waitForTimeout(MATCHER_POLL_MS);
+        await spec.page.waitForTimeout(MATCHER_POLL_MS);
     }
 
     return {
@@ -240,7 +322,7 @@ async function pollGridAsync<T>(
             [
                 utils.matcherHint(name, undefined, undefined, {isNot}),
                 '',
-                `Grid: '${grid.testId}'`,
+                spec.subject,
                 `Expected: ${isNot ? 'not ' : ''}${utils.printExpected(expected)}`,
                 error ? `Error: ${error}` : `Received: ${utils.printReceived(received)}`,
                 `Polled for ${timeout}ms.`

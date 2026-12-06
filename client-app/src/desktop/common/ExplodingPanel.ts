@@ -4,6 +4,7 @@ import {p, vframe} from '@xh/hoist/cmp/layout';
 import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {fmtDate} from '@xh/hoist/format';
+import {getTestId} from '@xh/hoist/utils/js';
 
 export const explodingPanel = hoistCmp.factory({
     model: creates(() => ErrorExampleModel),
@@ -22,6 +23,7 @@ export const explodingPanel = hoistCmp.factory({
                 ),
                 p(extraText),
                 button({
+                    testId: getTestId(props, 'click-btn'),
                     text: 'Click me a few times...',
                     icon: Icon.skull(),
                     intent: 'danger',

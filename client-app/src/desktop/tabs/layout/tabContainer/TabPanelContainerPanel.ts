@@ -57,7 +57,10 @@ export const tabPanelContainerPanel = hoistCmp.factory({
                 className: 'tb-layout-tabs',
                 height: '60vh',
                 width: '90%',
-                children: tabContainer({switcher: {orientation: 'top', enableOverflow: true}})
+                children: tabContainer({
+                    testId: 'tabs-demo',
+                    switcher: {orientation: 'top', enableOverflow: true}
+                })
             })
         });
     }
@@ -76,47 +79,47 @@ class TabPanelContainerPanelModel extends HoistModel {
             {
                 id: 'bottom',
                 title: 'Bottom',
-                content: simpleExample({orientation: 'bottom'})
+                content: simpleExample({orientation: 'bottom', testId: 'bottom-example'})
             },
             {
                 id: 'left',
                 title: 'Left',
-                content: simpleExample({orientation: 'left'})
+                content: simpleExample({orientation: 'left', testId: 'left-example'})
             },
             {
                 id: 'right',
                 title: 'Right',
-                content: simpleExample({orientation: 'right'})
+                content: simpleExample({orientation: 'right', testId: 'right-example'})
             },
             {
                 id: 'groups',
                 title: 'Tab Groups',
-                content: groupsExample()
+                content: groupsExample({testId: 'groups-example'})
             },
             {
                 id: 'custom',
                 title: 'Custom Switchers',
-                content: customExample()
+                content: customExample({testId: 'custom-example'})
             },
             {
                 id: 'state',
                 title: 'State',
-                content: tabStateExample()
+                content: tabStateExample({testId: 'state-example'})
             },
             {
                 id: 'dynamic',
                 title: 'Dynamic',
-                content: dynamicExample()
+                content: dynamicExample({testId: 'dynamic-example'})
             },
             {
                 id: 'routing',
                 title: 'Routing',
-                content: routingExample()
+                content: routingExample({testId: 'routing-example'})
             },
             {
                 id: 'error',
                 title: 'Error Boundary',
-                content: errorExample()
+                content: errorExample({testId: 'error-example'})
             }
         ]
     });

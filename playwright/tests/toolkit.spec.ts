@@ -209,6 +209,56 @@ test.describe('toolkit component helpers', {tag: '@toolkit'}, () => {
         await hoist.dismissToastAsync('selfcheck toast');
         await expect(hoist.toast('selfcheck toast')).toBeHidden();
     });
+
+    test('form matchers name the field, and fail readably for an unknown one', async ({hoist}) => {
+        await hoist.openRouteAsync('app', 'default.forms.form');
+        const form = hoist.form('new-hire-form');
+        await expect(form).toHaveFieldValue('employmentType', 'fullTime');
+
+        const wrong = await failureOf(
+            expect(form).toHaveFieldValue('employmentType', 'contractor', {timeout: 300})
+        );
+        expect(wrong).toContain(`Form: 'new-hire-form', field: 'employmentType'`);
+        expect(wrong).toContain('Expected: "contractor"');
+        expect(wrong).toContain('Received: "fullTime"');
+
+        // A field with no value reads as null, so unset fields need no special case.
+        await expect(form).toHaveFieldValue('firstName', null);
+
+        for (const pending of [
+            expect(form).toHaveFieldErrors('selfcheckNoSuchField', [], {timeout: 300}),
+            expect(form).not.toHaveFieldErrors('selfcheckNoSuchField', [], {timeout: 300})
+        ]) {
+            expect(await failureOf(pending)).toContain(
+                "Error: The form has no field 'selfcheckNoSuchField'."
+            );
+        }
+    });
+
+    test('a tab container helper finds its own container, or fails readably', async ({
+        hoist,
+        page
+    }) => {
+        await hoist.openRouteAsync('app', 'default.layout.tabPanel.dynamic');
+        const outer = hoist.tabContainer('tabs-demo'),
+            inner = hoist.tabContainer('dynamic-example-tabs');
+
+        // Each helper reads its own container, not the one nested in it or around it.
+        await expect.poll(async () => (await outer.getStateAsync()).activeTabId).toBe('dynamic');
+        const innerIds = (await inner.getStateAsync()).tabs.map(it => it.id);
+        expect(innerIds).not.toContain('dynamic');
+
+        // With no tabs there is no mounted tab to read the container from.
+        await page.getByTestId('dynamic-example-clear-btn').click();
+        await expect
+            .poll(() =>
+                inner
+                    .getStateAsync()
+                    .then(() => 'read')
+                    .catch((e: Error) => e.message)
+            )
+            .toContain("found no TabContainerModel for testId 'dynamic-example-tabs'");
+    });
 });
 
 /** The message of an expect call that must fail, without color codes. */

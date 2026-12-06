@@ -16,7 +16,8 @@ Two layers, kept strictly apart:
       `hoistTrailingWaitMs`.
     - `HoistApp.ts` - load an app and wait for `RUNNING`, settle, navigate, switch theme. Also
       the factories for component helpers, and the toast and message helpers.
-    - `HoistComponent.ts`, `GridHelper.ts` - component helpers for behavior specs.
+    - `HoistComponent.ts`, `GridHelper.ts`, `TabContainerHelper.ts`, `FormHelper.ts`,
+      `SelectHelper.ts`, `SwitchHelper.ts` - component helpers for behavior specs.
     - `ErrorMonitor.ts`, `KnownIssues.ts` - record console errors, page errors, failed requests,
       HTTP errors, the exception dialog and rendered error messages. They match records to known
       issues. The monitor also records dev-server activity in the page.
@@ -27,8 +28,8 @@ Two layers, kept strictly apart:
 - `playwright.config.ts` - passes the login strategy and known issues to the toolkit through
   `use`. Each worker loads the config itself, so class instances and RegExps arrive intact.
 - `tests/` - the specs. They import `test` and `expect` from `hoist/test.ts`. Each crawl spec is a
-  few lines of config for `defineSmokeCrawl()`. `grid.spec.ts` holds behavior specs.
-  `toolkit.spec.ts` holds self-tests that prove each detection path of the toolkit.
+  few lines of config for `defineSmokeCrawl()`. `grid.spec.ts`, `tabs.spec.ts` and `form.spec.ts`
+  hold behavior specs. `toolkit.spec.ts` holds self-tests that prove each detection path of the toolkit.
 
 ## Setup
 
@@ -74,8 +75,8 @@ Tags:
 
 - `@smoke` - the crawl. `@desktop`, `@admin`, `@mobile`, `@examples` and `@<app>` for each example
   app, such as `@weather`, narrow it to an app.
-- `@behavior` - behavior specs. Each also has a tag for its area, such as `@grids`, and its app
-  tag, such as `@desktop`.
+- `@behavior` - behavior specs. Each also has a tag for its area - `@grids`, `@tabs` or `@forms` -
+  and its app tag, such as `@desktop`.
 - `@toolkit` - self-tests of the toolkit.
 
 Output is the `line` reporter, then a short summary: time per app, routes not crawled, checks
@@ -154,6 +155,56 @@ check the result of one click before the next.
 Matchers on the extended `expect` poll the model until they pass or time out, and support `.not`:
 `toHaveRecordCount(n)`, `toHaveSelectedIds(ids)` (any order), `toHaveSortBy(sorters)` and
 `toHaveGroupBy(colIds)`. A failure prints the expected and the last received value.
+
+`TabContainerHelper`, from `hoist.tabContainer(testId)`:
+
+- Locators: `switcher()`, `switcherTab(tabId)`, `tab(tabId)` (the content), `removeButton(tabId)`.
+  `switcherTab()` is the element with the `tab` role, so check `aria-selected` and
+  `aria-disabled` on it.
+- State, from the model and the DOM: `getStateAsync()` returns the active tab id and, for each
+  tab, its id, string title, `disabled`, `excludeFromSwitcher`, render mode and whether its content
+  is mounted, in one round trip.
+- Actions, through the DOM: `activateAsync(tabId)`, `removeAsync(tabId)`.
+
+Hoist registers no model for a `TabContainer`'s testId. It registers each `TabModel` under its
+content's sub-id, `${testId}-${tabId}`, and the helper reads the container from a mounted tab. So
+state reads fail for a container with no tabs. A routed container activates a tab once the router
+moves, so poll for the result of a click.
+
+`FormHelper`, from `hoist.form(testId)`:
+
+- Locators: `field(name)`, `input(name)`, `readonlyDisplay(name)` and `validationMessage(name)`.
+  They use the ids Hoist derives from the form's testId, e.g. `${testId}-${name}-input`.
+  `select(name)` and `switchInput(name)` return the helpers below for a field's input.
+- State, from the model: `getStateAsync()` returns the values as JSON, `isValid`, `isDirty`,
+  `isValidationPending`, `readonly`, `disabled` and, for each field, the errors and warnings it
+  shows, in one round trip.
+- Actions, through the DOM: `fillAsync(name, text)` types into a text, text area, number or date
+  input and blurs it, which commits the value and shows the field's validation.
+- Setup, through the model: `setValuesViaModelAsync(values)`. Values cross as JSON, so set a date
+  through its input.
+
+`Form` renders no element, so `root` finds nothing. A sub-form is a `Form` of its own - give it a
+testId and drive it with its own `FormHelper`. A field shows its validation only after a blur, a
+change or a validate call, and shows only its most severe results, so errors hide warnings.
+
+`SelectHelper`, from `hoist.select(testId)`, drives a react-select based `Select`:
+
+- Locators: `input()`, `menu()`, `option(label)`, `singleValue()`, `multiValues()`,
+  `clearButton()`.
+- State, from the DOM: `getValueLabelsAsync()`. `Select` registers no model, so read the value
+  from the bound model, e.g. with the form matchers.
+- Actions: `openAsync()`, `selectAsync(...labels)`, `createAsync(text)`, `removeAsync(label)`
+  and `clearAsync()`.
+
+`SwitchHelper`, from `hoist.switchInput(testId)`, drives a `SwitchInput` or `Checkbox`:
+`checkAsync()`, `uncheckAsync()` and `setCheckedAsync(checked)`. Their indicator covers the native
+checkbox, so Playwright's `check()` on it fails. The helper clicks the label instead. Other inputs
+need no helper: a `SegmentedControl` gives each option the sub-id `-input-${value}`, and a
+`DateInput` gives its buttons `-input-clear` and `-input-picker`.
+
+Form matchers poll the model like the grid ones: `toHaveFieldValue(name, value)` (`null` for no
+value), `toHaveFieldErrors(name, messages)` and `toHaveFieldWarnings(name, messages)`.
 
 For toasts and message dialogs: `hoist.toast(text?)` and `hoist.message(text?)` return locators,
 `hoist.dismissToastAsync(text?)` closes a toast, and `hoist.dismissMessageAsync('confirm' |

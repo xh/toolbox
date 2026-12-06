@@ -13,11 +13,18 @@ import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
+import {getTestId, TEST_ID} from '@xh/hoist/utils/js';
 import {isNil} from 'lodash';
 import {sizeOption} from '../../common/SizeOption';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 import './FormPanel.scss';
 import {FormPanelModel} from './FormPanelModel';
+
+/**
+ * TestId of the form. Its fields derive their ids from it, e.g. `new-hire-form-email-input`, and so
+ * do the form's buttons, so a test reaches all of them from one id.
+ */
+const FORM_TEST_ID = 'new-hire-form';
 
 export const formPanel = hoistCmp.factory({
     model: creates(FormPanelModel),
@@ -100,16 +107,25 @@ export const formPanel = hoistCmp.factory({
                 wrapperOption({
                     label: 'Read-only',
                     propName: 'FormModel.readonly',
-                    control: switchInput({model: formModel, bind: 'readonly'})
+                    control: switchInput({
+                        model: formModel,
+                        bind: 'readonly',
+                        testId: 'new-hire-readonly-switch'
+                    })
                 }),
                 wrapperOption({
                     label: 'Disabled',
                     propName: 'FormModel.disabled',
-                    control: switchInput({model: formModel, bind: 'disabled'})
+                    control: switchInput({
+                        model: formModel,
+                        bind: 'disabled',
+                        testId: 'new-hire-disabled-switch'
+                    })
                 })
             ],
             children: panel({
                 className,
+                testId: 'new-hire-panel',
                 title: model.panelTitle,
                 icon: Icon.addressCard(),
                 compactHeader: model.size === 'compact',
@@ -145,6 +161,7 @@ const formContent = hoistCmp.factory<FormPanelModel>(({model}) => {
         scrollable: true,
         contentBoxProps: {padding: true, gap: true},
         children: form({
+            testId: FORM_TEST_ID,
             fieldDefaults: {
                 size,
                 labelSide,
@@ -407,6 +424,7 @@ const skills = hoistCmp.factory(() =>
         children: select({
             enableMulti: true,
             enableCreate: true,
+            enableClear: true,
             options: ['TypeScript', 'React', 'Groovy', 'SQL', 'AWS', 'Design', 'Sales']
         })
     })
@@ -425,9 +443,12 @@ const references = hoistCmp.factory<FormPanelModel>(({model}) => {
     const {formModel, size} = model,
         references = formModel.fields.references as SubformsFieldModel,
         disableButtons = formModel.disabled || formModel.readonly,
-        rows = references.value.map(refModel =>
-            form({
+        rows = references.value.map((refModel, idx) => {
+            // Ids follow list position, so a test can address the nth reference.
+            const testId = getTestId(FORM_TEST_ID, `references-${idx}`);
+            return form({
                 model: refModel,
+                testId,
                 fieldDefaults: {label: null, labelSide: 'top'},
                 children: hbox({
                     className: 'tb-form-panel__reference-row',
@@ -462,12 +483,13 @@ const references = hoistCmp.factory<FormPanelModel>(({model}) => {
                             size,
                             disabled: disableButtons,
                             alignSelf: 'start',
+                            testId: getTestId(testId, 'remove-btn'),
                             onClick: () => references.remove(refModel)
                         })
                     ]
                 })
-            })
-        );
+            });
+        });
 
     return vbox({
         className: 'tb-form-panel__references',
@@ -477,13 +499,18 @@ const references = hoistCmp.factory<FormPanelModel>(({model}) => {
                 icon: Icon.add(),
                 text: 'Add reference',
                 size,
+                testId: getTestId(FORM_TEST_ID, 'references-add-btn'),
                 disabled: disableButtons,
                 alignSelf: 'start',
                 onClick: () => references.add()
             }),
             // The list has no FormField of its own, so show its rule's message here.
             references.validationDisplayed && references.errors.length
-                ? div({className: 'tb-form-panel__references-error', item: references.errors[0]})
+                ? div({
+                      className: 'tb-form-panel__references-error',
+                      [TEST_ID]: getTestId(FORM_TEST_ID, 'references-error'),
+                      item: references.errors[0]
+                  })
                 : null
         ]
     });
@@ -501,6 +528,7 @@ const bbar = hoistCmp.factory<FormPanelModel>(({model}) => {
                 text: 'Reset',
                 icon: Icon.reset({intent: 'danger'}),
                 size,
+                testId: getTestId(FORM_TEST_ID, 'reset-btn'),
                 onClick: () => model.reset(),
                 disabled: !formModel.isDirty
             }),
@@ -513,6 +541,7 @@ const bbar = hoistCmp.factory<FormPanelModel>(({model}) => {
                 minimal: false,
                 intent: 'success',
                 size,
+                testId: getTestId(FORM_TEST_ID, 'submit-btn'),
                 onClick: () => model.submitAsync()
             })
         ]
@@ -541,9 +570,11 @@ const issuesButton = hoistCmp.factory<FormPanelModel>(({model}) => {
             icon: errCount ? Icon.xCircle() : Icon.warning(),
             intent: errCount ? 'danger' : 'warning',
             size,
-            rightIcon: Icon.chevronUp()
+            rightIcon: Icon.chevronUp(),
+            testId: getTestId(FORM_TEST_ID, 'issues-btn')
         }),
         content: menu({
+            testId: getTestId(FORM_TEST_ID, 'issues-menu'),
             menuItems: issues.map(issue => ({
                 icon:
                     issue.severity === 'error'
@@ -565,12 +596,14 @@ const formStatus = hoistCmp.factory<FormPanelModel>(({model}) => {
     if (formModel.isValidationPending) {
         return span({
             className: 'tb-form-panel__status',
+            [TEST_ID]: getTestId(FORM_TEST_ID, 'status'),
             children: [Icon.spinner({className: 'fa-spin'}), ' Validating...']
         });
     }
     if (formModel.isDirty) {
         return span({
             className: 'tb-form-panel__status',
+            [TEST_ID]: getTestId(FORM_TEST_ID, 'status'),
             children: [Icon.edit(), ' Unsaved changes']
         });
     }

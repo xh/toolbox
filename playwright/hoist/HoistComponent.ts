@@ -7,7 +7,8 @@ import type {HoistApp} from './HoistApp';
  * Subclasses act on the component through the DOM, as a user would. They read state, and do setup,
  * through the model Hoist registers for the testId - see `XH.getModelByTestId()`. Hoist registers
  * a model only for some types (`GridModel`, `DataViewModel`, `FormModel`, `TabModel` and
- * `ViewManagerModel`), and only while the component is mounted.
+ * `ViewManagerModel`), and only while the component is mounted. A helper for a component with no
+ * registered model, e.g. `SelectHelper`, leaves `M` unset and never calls `withModelAsync()`.
  *
  * Create helpers with a factory on {@link HoistApp}, e.g. `hoist.grid('positions-grid')`. A helper
  * holds no page state, so it is cheap to create and stays valid across navigations.
@@ -55,22 +56,31 @@ export abstract class HoistComponent<M = unknown> {
         fn: (model: M, arg: A) => R | Promise<R>,
         arg?: A
     ): Promise<R> {
-        const handle = await this.page.evaluateHandle(
-            id => window.XH?.getModelByTestId(id) ?? null,
-            this.testId
-        );
+        const handle = await this.page.evaluateHandle(this.findModelInPage, this.testId);
         try {
             if (await handle.evaluate(model => model == null)) {
-                throw new Error(
-                    `${this.description}: no model is registered for testId '${this.testId}'. ` +
-                        `Hoist registers a GridModel, DataViewModel, FormModel, TabModel or ` +
-                        `ViewManagerModel while its component is mounted with that testId. Check ` +
-                        `the testId, and that the component is on screen.`
-                );
+                throw new Error(`${this.description}: ${this.noModelMessage}`);
             }
             return (await handle.evaluate(fn as any, arg)) as R;
         } finally {
             await handle.dispose().catch(() => {});
         }
+    }
+
+    /**
+     * Finds the model for a testId, or returns null. Runs in the page, so it can use only its
+     * argument. Override it for a component whose own model Hoist does not register.
+     */
+    protected get findModelInPage(): (testId: string) => unknown {
+        return id => window.XH?.getModelByTestId(id) ?? null;
+    }
+
+    /** Why no model was found, for the error {@link withModelAsync} throws. */
+    protected get noModelMessage(): string {
+        return (
+            `no model is registered for testId '${this.testId}'. Hoist registers a GridModel, ` +
+            `DataViewModel, FormModel, TabModel or ViewManagerModel while its component is ` +
+            `mounted with that testId. Check the testId, and that the component is on screen.`
+        );
     }
 }

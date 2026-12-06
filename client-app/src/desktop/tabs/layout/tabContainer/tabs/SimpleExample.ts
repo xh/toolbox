@@ -3,10 +3,12 @@ import type {TabContainerConfig} from '@xh/hoist/cmp/tab';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {placeholder} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
+import {getTestId} from '@xh/hoist/utils/js';
 
-export const simpleExample = hoistCmp.factory(({orientation}) =>
+export const simpleExample = hoistCmp.factory(({orientation, testId}) =>
     tabContainer({
         className: 'tb-layout-tabs__child',
+        testId: getTestId(testId, 'tabs'),
         switcher: {orientation},
         modelConfig: createContainerModelConfig(`${EXAMPLE_ROUTE}.${orientation}`)
     })

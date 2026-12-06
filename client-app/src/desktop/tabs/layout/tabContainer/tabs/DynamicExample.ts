@@ -5,22 +5,26 @@ import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {div} from '@xh/hoist/cmp/layout';
 import {fmtTime} from '@xh/hoist/format';
+import {getTestId} from '@xh/hoist/utils/js';
 import {isEmpty} from 'lodash';
 
 export const dynamicExample = hoistCmp.factory({
     model: creates(() => DynamicExampleModel),
 
-    render({model}) {
+    render({model, testId}) {
         return panel({
             className: 'tb-layout-tabs__child',
+            testId,
             bbar: [
                 button({
+                    testId: getTestId(testId, 'add-btn'),
                     icon: Icon.add(),
                     text: 'Add',
                     onClick: () => model.addDynamic()
                 }),
                 '-',
                 button({
+                    testId: getTestId(testId, 'remove-active-btn'),
                     icon: Icon.x(),
                     text: 'Remove Active',
                     onClick: () => model.removeActive(),
@@ -28,6 +32,7 @@ export const dynamicExample = hoistCmp.factory({
                 }),
                 '-',
                 button({
+                    testId: getTestId(testId, 'clear-btn'),
                     icon: Icon.xCircle(),
                     text: 'Clear',
                     onClick: () => model.clearDynamic(),
@@ -35,6 +40,7 @@ export const dynamicExample = hoistCmp.factory({
                 })
             ],
             children: tabContainer({
+                testId: getTestId(testId, 'tabs'),
                 model: model.dynamicModel,
                 switcher: {
                     orientation: 'top',

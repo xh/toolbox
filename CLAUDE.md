@@ -428,7 +428,8 @@ errors, page errors, failed requests, HTTP errors, exception dialogs and rendere
 - From `playwright/`, run `pnpm install` and `pnpm install:browser` once. Then run `pnpm test` for
   everything, or `pnpm test --grep @admin` for one tag. Tags are `@smoke`, `@desktop`, `@admin`,
   `@mobile`, `@examples`, `@<app>` for each example app, such as `@weather`, `@behavior` for the
-  behavior specs, `@grids` for one area of them, and `@toolkit` for the toolkit self-tests.
+  behavior specs, `@grids`, `@tabs` and `@forms` for areas of them, and `@toolkit` for the
+  toolkit self-tests.
 - Behavior specs drive a demo page through the DOM and read state from the models Hoist registers
   for `testId`s. They never depend on literal server data and never write shared server state.
   See "Behavior specs" in `playwright/README.md`.
