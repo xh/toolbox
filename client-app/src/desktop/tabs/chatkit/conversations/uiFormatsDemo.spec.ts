@@ -46,7 +46,6 @@ describe('UI Formats wires', () => {
     it('streams each data part as snapshots of one part, the last one complete', () => {
         [
             ['Send it as an xh.chat.ui data part', 'xh.chat.ui'],
-            ['Send it as an openui data part', 'openui'],
             ['Send it through a custom protocol adapter', 'desk-report']
         ].forEach(([prompt, dataType]) => {
             const parts = events(prompt)

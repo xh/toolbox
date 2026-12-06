@@ -2,7 +2,7 @@ import type {ChatMessage, ChatTextPart} from '@xh/hoist-chat-kit/core';
 import type {ChatUiCatalog, ChatUiElement, ChatUiTextSegment} from '@xh/hoist-chat-kit/genui';
 import type {OpenUiDocumentSegment} from '@xh/hoist-chat-kit/genui/openui';
 import {isOpenUiDocumentSegment} from '@xh/hoist-chat-kit/genui/openui';
-import {isArray, isEmpty, isPlainObject, isString, mapValues, omitBy} from 'lodash';
+import {isEmpty} from 'lodash';
 
 /**
  * How one OpenUI Lang program of a reply fared.
@@ -25,8 +25,8 @@ export interface OpenUiElementReport {
     isPartial: boolean;
     /**
      * True for an element with a prop that the state computes: from a `$variable`, a query
-     * result or another expression. The kit evaluates such a prop as the program renders, so this
-     * report checks only the element's plain values.
+     * result or another expression. The kit has no way to check such an element before it
+     * resolves the prop, so this report leaves it unchecked. The kit checks it as it renders.
      */
     readsState: boolean;
     /** Why it renders as a fallback. Empty for an element that renders. */
@@ -59,8 +59,8 @@ export interface OpenUiProgramReport {
  * that the root does not reach. This adds the catalog's own check of each element.
  *
  * A program that runs with state gives a document that the kit resolves as it renders. The
- * segment holds no final value for a prop that the state computes, and lists the elements with
- * such a prop. This marks each of them as one that reads state, and checks its plain values only.
+ * segment lists the elements with a prop that the state computes. This marks each of them as one
+ * that reads state, and does not check it.
  */
 export function inspectOpenUiMessage(
     catalog: ChatUiCatalog,
@@ -155,34 +155,11 @@ function inspectElement(
 
     // A stand-in for a statement that the parser refused has no props of its own to check.
     if (!isEmpty(parserErrors)) return {...base, errors: parserErrors};
+    if (readsState) return {...base, errors: []};
     // A program's rows may come from a Query(), so each prop's own row cap applies in full, as
     // when the kit renders it.
-    if (!readsState) {
-        return {
-            ...base,
-            errors: catalog.validate(component, props ?? {}, {isPartial, queryRows: true})
-        };
-    }
-
-    // An element that reads state has no final value for a computed prop until the kit evaluates
-    // it. Check the rest: a list over its limit or a wrong plain value fails at render too. A
-    // computed prop is missing from the props, so skip the check that a required prop is there.
-    const errors = catalog.validate(component, withoutExpressions(props ?? {}), {
-        isPartial,
-        queryRows: true
-    });
-    return {...base, errors: errors.filter(it => !it.endsWith(': required'))};
-}
-
-/** The props with each value that the state computes left out, at any depth. */
-function withoutExpressions(value: unknown): any {
-    if (isArray(value)) return value.filter(it => !isExpression(it)).map(withoutExpressions);
-    if (!isPlainObject(value)) return value;
-    return mapValues(omitBy(value as object, isExpression), withoutExpressions);
-}
-
-/** True for an expression node of lang-core, such as `{k: 'StateRef', n: '$limit'}`. */
-function isExpression(value: unknown): boolean {
-    const kind = isPlainObject(value) ? (value as {k?: unknown}).k : null;
-    return isString(kind) && /^[A-Z]/.test(kind);
+    return {
+        ...base,
+        errors: catalog.validate(component, props ?? {}, {isPartial, queryRows: true})
+    };
 }

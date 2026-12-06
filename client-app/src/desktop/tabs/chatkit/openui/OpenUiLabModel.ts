@@ -1,10 +1,9 @@
 import type {ChatMessage, ChatToolSpec} from '@xh/hoist-chat-kit/core';
 import {ChatModel} from '@xh/hoist-chat-kit/core';
 import type {ChatUiCatalog} from '@xh/hoist-chat-kit/genui';
-import type {OpenUiToolCall} from '@xh/hoist-chat-kit/genui/openui';
 import {AnthropicCodec, HoistChatTransport} from '@xh/hoist-chat-kit/transport';
 import {HoistModel, managed} from '@xh/hoist/core';
-import {action, observableRef} from '@xh/hoist/mobx';
+import {observableRef} from '@xh/hoist/mobx';
 import {findLast} from 'lodash';
 import {createOpenUiLabCatalog} from './OpenUiLabCatalog';
 import {createOpenUiLabTools, toOpenUiQueryTools} from './OpenUiLabTools';
@@ -15,20 +14,9 @@ import {createOpenUiReplayTransport} from './OpenUiReplay';
 /** Where a lab page gets its replies. */
 export type OpenUiLabSource = 'live' | 'replay';
 
-/** One call to a data tool, for the inspector's call log. */
-export interface OpenUiLabToolCall extends OpenUiToolCall {
-    /** Position of the call in the log, from 1. */
-    index: number;
-    /** Epoch millis when the lab first saw the call. */
-    at: number;
-    /** Who made the call: the model in a reply, or a program with `Query()`. */
-    by: 'model' | 'program';
-}
-
 /**
- * The model of an OpenUI Lab page: a chat whose replies hold OpenUI Lang, and what the inspector
- * shows of them - a report on each program of the latest reply, and a log of the tool calls that
- * the model and its programs made.
+ * The model of an OpenUI Lab page: a chat whose replies hold OpenUI Lang, and a report on each
+ * program of the latest reply, for the inspector.
  *
  * A `live` page asks Claude through the Toolbox server relay. A `replay` page streams scripted
  * replies, and any text the user sends, with no model. Both use the same catalog and data tools.
@@ -43,8 +31,7 @@ export class OpenUiLabModel extends HoistModel {
     readonly tools: ChatToolSpec[] = createOpenUiLabTools();
 
     readonly catalog: ChatUiCatalog = createOpenUiLabCatalog({
-        queryTools: toOpenUiQueryTools(this.tools),
-        onToolCall: call => this.logToolCall(call, 'program')
+        queryTools: toOpenUiQueryTools(this.tools)
     });
 
     /**
@@ -60,16 +47,6 @@ export class OpenUiLabModel extends HoistModel {
 
     /** A report per OpenUI Lang program of the inspected reply. */
     @observableRef accessor reports: OpenUiProgramReport[] = [];
-
-    /**
-     * Each call to a data tool in this chat, oldest first: those the model made in a reply, and
-     * those a program started with `Query()`. A `Query()` call is not part of the chat's history,
-     * so this log is its only trace.
-     */
-    @observableRef accessor toolCalls: OpenUiLabToolCall[] = [];
-
-    // Keys of the model's calls already in the log, so that each shows once.
-    private readonly loggedModelCalls = new Set<string>();
 
     constructor(source: OpenUiLabSource) {
         super();
@@ -100,49 +77,6 @@ export class OpenUiLabModel extends HoistModel {
             },
             debounce: 150
         });
-
-        // The model's own calls are parts of its replies. Log each once its arguments are complete.
-        this.addReaction({
-            track: () => this.chatModel.messages,
-            run: messages => this.logModelCalls(messages)
-        });
-
-        // A cleared chat starts its log again.
-        this.addReaction({
-            track: () => this.chatModel.isEmpty,
-            run: isEmpty => {
-                if (!isEmpty) return;
-                this.toolCalls = [];
-                this.loggedModelCalls.clear();
-            }
-        });
-    }
-
-    /** Empty the inspector's call log. */
-    @action
-    clearToolCalls() {
-        this.toolCalls = [];
-    }
-
-    //------------------
-    // Implementation
-    //------------------
-    @action
-    private logToolCall(call: OpenUiToolCall, by: OpenUiLabToolCall['by']) {
-        const {toolCalls} = this;
-        this.toolCalls = [...toolCalls, {...call, by, index: toolCalls.length + 1, at: Date.now()}];
-    }
-
-    private logModelCalls(messages: ChatMessage[]) {
-        const {loggedModelCalls} = this;
-        messages.forEach(message =>
-            message.toolCalls.forEach(({id, toolName, input, state}) => {
-                const key = `${message.id}:${id}`;
-                if (state === 'input-streaming' || loggedModelCalls.has(key)) return;
-                loggedModelCalls.add(key);
-                this.logToolCall({toolName, args: input ?? {}, messageId: message.id}, 'model');
-            })
-        );
     }
 }
 
@@ -154,6 +88,6 @@ const APP_PROMPT = [
     'for the Hoist framework by Extremely Heavy Industries (XH). The lab tests how well a model',
     'can answer with UI.',
     '',
-    'Your tools read the sample trading portfolio that Toolbox serves: positions, trades and',
-    'daily prices. The figures are generated sample data, not real holdings. Keep prose short.'
+    'Your tools read the sample trading portfolio that Toolbox serves: positions and daily',
+    'prices. The figures are generated sample data, not real holdings. Keep prose short.'
 ].join('\n');

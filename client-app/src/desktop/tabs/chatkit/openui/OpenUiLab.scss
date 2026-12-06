@@ -16,12 +16,6 @@
     padding: var(--xh-spacing);
   }
 
-  &__note {
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
-    line-height: 1.5;
-  }
-
   &__meta {
     color: var(--xh-text-color-muted);
     font-size: var(--xh-font-size-small);
@@ -29,7 +23,7 @@
   }
 }
 
-// Program source, the prompt and the reply text, as written.
+// Program source and the prompt, as written.
 .tb-openui-code {
   background-color: var(--xh-bg-alt);
   font-family: var(--xh-font-family-mono);

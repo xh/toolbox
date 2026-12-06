@@ -1,0 +1,59 @@
+.tb-dialog-panel {
+  &__body {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--xh-spacing-double);
+    padding: var(--xh-spacing-double);
+    overflow: auto;
+  }
+
+  // A panel as dialog content has no natural height, so give it one that yields to a short window.
+  &__inner {
+    flex: 1 1 auto;
+    height: 380px;
+    min-height: 0;
+  }
+
+  &__list {
+    height: 100%;
+    overflow: auto;
+  }
+
+  &__row {
+    padding: var(--xh-spacing) var(--xh-spacing-double);
+    border-bottom: var(--xh-border-solid);
+  }
+}
+
+// Cards - one per dialog, each with a button to open it.
+.tb-dialog-card {
+  gap: var(--xh-spacing);
+  padding: var(--xh-spacing-double);
+  border: var(--xh-border-solid);
+  border-radius: var(--xh-border-radius-px);
+  background: var(--xh-bg-alt);
+
+  &__icon {
+    color: var(--xh-blue);
+    font-size: var(--xh-font-size-large);
+  }
+
+  &__title {
+    font-size: var(--xh-font-size-large);
+    font-weight: 600;
+  }
+
+  &__text {
+    flex: 1;
+    color: var(--xh-text-color-muted);
+  }
+
+  &__button.xh-button {
+    flex: none;
+    height: 44px;
+    margin-top: var(--xh-spacing);
+    font-size: var(--xh-font-size);
+  }
+}

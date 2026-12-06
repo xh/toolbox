@@ -1,20 +1,18 @@
-import {ChatModel} from '@xh/hoist-chat-kit/core';
-import {chatClearButton, chatPanel} from '@xh/hoist-chat-kit/desktop/cmp/chat';
+import type {ChatModelConfig} from '@xh/hoist-chat-kit/core';
 import type {ChatEvent, ChatRunRequest, ScriptedItem} from '@xh/hoist-chat-kit/transport';
 import {ScriptedChatTransport, scriptedDelay, textEvents} from '@xh/hoist-chat-kit/transport';
 import {button} from '@xh/hoist/cmp/button';
-import {div, filler, hbox, hframe, pre, span} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, pre, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps, PlainObject} from '@xh/hoist/core';
-import {creates, hoistCmp, HoistModel, managed, uses, XH} from '@xh/hoist/core';
-import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {hoistCmp, uses, XH} from '@xh/hoist/core';
+import {select, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import classNames from 'classnames';
 import {isString} from 'lodash';
-import {wrapper, wrapperAction, wrapperOption} from '../../../common/Wrapper';
-import {chatKitPage} from '../ChatKitCatalog';
-import {KIT_LINKS, tabSourceLink} from '../common/ChatDemo';
+import type {ChatDemoSpec} from '../common/ChatDemo';
+import {ChatDemoModel, chatDemoPanel, KIT_LINKS} from '../common/ChatDemo';
 import './SharedState.scss';
 
 /**
@@ -23,99 +21,61 @@ import './SharedState.scss';
  * turns with `setAgentState()`, `prepareAgentState` adds the app's selected desk to every run, and
  * the scripted agent reads both back from the request.
  */
-export const sharedStatePanel = hoistCmp.factory({
-    displayName: 'SharedStatePanel',
-    model: creates(() => new SharedStateModel()),
+const DEMO: ChatDemoSpec = {
+    pageId: 'sharedState',
+    description: [
+        'An agent shares its **state** with the app - here, its plan. The scripted agent sends the',
+        'plan in an AG-UI `STATE_SNAPSHOT`, then marks each step with a `STATE_DELTA` patch as it',
+        'works. The chat holds the result in `ChatModel.agentState`, an observable JSON value, and',
+        "the **Agent plan** panel renders it. The kit never reads the state: its shape is the agent's.",
+        '',
+        'Between turns, check off, remove or add a step. Each edit calls `setAgentState()`, which',
+        'works only while `canSetAgentState` is true - the panel locks while the agent runs. The next',
+        'request carries the edited state, and the agent works from it.',
+        '',
+        "The **Desk** select is the app's own value. `prepareAgentState` spreads it into the state",
+        'before every run, so the agent always knows which desk the user picked.'
+    ],
+    kitApi: [
+        'ChatModel.agentState',
+        'STATE_SNAPSHOT',
+        'STATE_DELTA',
+        'setAgentState',
+        'canSetAgentState',
+        'ChatModelConfig.prepareAgentState',
+        'ChatRunRequest.agentState'
+    ],
+    links: [
+        {
+            url: '$CK/core/README.md#share-state-with-an-agent',
+            text: 'Share state with an agent',
+            notes: 'agentState, setAgentState() and prepareAgentState.'
+        },
+        KIT_LINKS.protocols
+    ],
+    heading: 'Plan a rebalance with an agent',
+    intro:
+        'The agent writes its plan into shared state, and the panel at the right renders it. ' +
+        'Edit the plan between turns, then let the agent carry on.',
+    suggestions: [
+        {text: 'Plan a rebalance of my book', icon: Icon.treeList()},
+        {text: 'Carry on', icon: Icon.arrowRight()}
+    ],
+    placeholder: 'Ask the agent to plan, then to carry on...',
+    createChatConfig: () => ({
+        transport: new ScriptedChatTransport({
+            delayMs: 14,
+            respond: request => sharedStateReply(request)
+        })
+    }),
+    aside: () => planPanel()
+};
 
-    render({model}) {
-        const {chatModel} = model,
-            page = chatKitPage(PAGE_ID),
-            title = page.title,
-            icon = page.icon();
-
-        return wrapper({
-            title,
-            icon,
-            description: DESCRIPTION,
-            links: [
-                tabSourceLink(`conversations/${PAGE_ID}Demo.ts`),
-                {
-                    url: '$CK/core/README.md#share-state-with-an-agent',
-                    text: 'Share state with an agent',
-                    notes: 'agentState, setAgentState() and prepareAgentState.'
-                },
-                KIT_LINKS.protocols
-            ],
-            options: [
-                wrapperOption({
-                    label: 'Show the state as JSON',
-                    info: 'The value the chat holds, marked by who wrote each key.',
-                    control: switchInput({bind: 'showJson'})
-                }),
-                wrapperAction({
-                    icon: Icon.reset(),
-                    text: 'Clear conversation',
-                    intent: 'danger',
-                    disabled: chatModel.isEmpty,
-                    onClick: () => chatModel.clear()
-                })
-            ],
-            children: hframe({
-                className: 'tb-shared-state',
-                children: [
-                    chatPanel({
-                        model: chatModel,
-                        className: 'tb-chatkit-demo',
-                        testId: `chatkit-${PAGE_ID}`,
-                        flex: 1,
-                        minWidth: 380,
-                        title,
-                        icon,
-                        compactHeader: true,
-                        headerItems: [chatClearButton({chatModel})],
-                        emptyStateProps: {
-                            icon: null,
-                            title: 'Plan a rebalance with an agent',
-                            text:
-                                'The agent writes its plan into shared state, and the panel at ' +
-                                'the right renders it. Edit the plan between turns, then let ' +
-                                'the agent carry on.'
-                        },
-                        suggestions: [
-                            {text: 'Plan a rebalance of my book', icon: Icon.treeList()},
-                            {text: 'Carry on', icon: Icon.arrowRight()}
-                        ],
-                        composerProps: {placeholder: 'Ask the agent to plan, then to carry on...'}
-                    }),
-                    planPanel()
-                ]
-            })
-        });
-    }
-});
+export const sharedStatePanel = chatDemoPanel(DEMO, () => new SharedStateModel());
 
 //------------------
 // Implementation
 //------------------
-const PAGE_ID = 'sharedState';
-
-const DESCRIPTION = [
-    'An agent shares its **state** with the app - here, its plan. The scripted agent sends the',
-    'plan in an AG-UI `STATE_SNAPSHOT`, then marks each step with a `STATE_DELTA` patch as it',
-    'works. The chat holds the result in `ChatModel.agentState`, an observable JSON value, and',
-    "the **Agent plan** panel renders it. The kit never reads the state: its shape is the agent's.",
-    '',
-    'Between turns, check off, remove or add a step. Each edit calls `setAgentState()`, which',
-    'works only while `canSetAgentState` is true - the panel locks while the agent runs. The next',
-    'request carries the edited state, and the agent works from it.',
-    '',
-    "The **Desk** select is the app's own value. `prepareAgentState` spreads it into the state",
-    'before every run, so the agent always knows which desk the user picked.',
-    '',
-    '**Kit API:** `ChatModel.agentState`, `STATE_SNAPSHOT`, `STATE_DELTA`, `setAgentState`,',
-    '`canSetAgentState`, `ChatModelConfig.prepareAgentState`, `ChatRunRequest.agentState`'
-];
-
 type TodoStatus = 'pending' | 'inProgress' | 'done';
 
 interface Todo {
@@ -128,31 +88,25 @@ interface Todo {
 
 const DESKS = ['Rates', 'Credit', 'FX', 'Equities'];
 
-/** Which side writes each top-level key of the state, for the JSON view. */
-const KEY_SOURCES: Record<string, string> = {
-    todos: 'From the agent (STATE_SNAPSHOT, STATE_DELTA), and your edits (setAgentState)',
-    desk: 'From the app (prepareAgentState, before every run)'
-};
-
-export class SharedStateModel extends HoistModel {
+export class SharedStateModel extends ChatDemoModel {
     /** The desk the user picked. `prepareAgentState` sends it with every run. */
     @bindable accessor desk = 'Rates';
 
     /** Text of a step the user is adding. */
     @bindable accessor newTodo = '';
 
-    /** True to show the state the chat holds as JSON. */
-    @bindable accessor showJson = true;
+    constructor() {
+        super(DEMO);
+    }
 
-    @managed readonly chatModel = new ChatModel({
-        transport: new ScriptedChatTransport({
-            delayMs: 14,
-            respond: request => sharedStateReply(request)
-        }),
-        // Spread the state the chat holds, and add the app's value. Returning only the app's
-        // value would drop the agent's plan from every request.
-        prepareAgentState: state => ({...state, desk: this.desk})
-    });
+    protected override createChatConfig(): ChatModelConfig {
+        return {
+            ...super.createChatConfig(),
+            // Spread the state the chat holds, and add the app's value. Returning only the app's
+            // value would drop the agent's plan from every request.
+            prepareAgentState: state => ({...state, desk: this.desk})
+        };
+    }
 
     /** The agent's plan, checked for shape: the agent may send any JSON value. */
     get todos(): Todo[] {
@@ -195,11 +149,11 @@ const planPanel = hoistCmp.factory<HoistProps<SharedStateModel>>({
     model: uses(SharedStateModel),
 
     render({model}) {
-        const {chatModel, todos, showJson} = model,
+        const {chatModel, todos} = model,
             locked = !chatModel.canSetAgentState;
 
         return panel({
-            className: 'tb-shared-state__plan',
+            className: 'tb-shared-state',
             title: 'Agent plan',
             icon: Icon.treeList(),
             compactHeader: true,
@@ -255,7 +209,11 @@ const planPanel = hoistCmp.factory<HoistProps<SharedStateModel>>({
                         children:
                             "The app's own value. prepareAgentState adds it to the state before every run."
                     }),
-                    showJson ? stateJson({state: chatModel.agentState}) : null
+                    div({className: 'tb-shared-state__label', children: 'ChatModel.agentState'}),
+                    pre({
+                        className: 'tb-shared-state__json',
+                        children: JSON.stringify(chatModel.agentState ?? {}, null, 2)
+                    })
                 ]
             })
         });
@@ -305,37 +263,6 @@ const STATUS_ICONS: Record<TodoStatus, () => ReturnType<typeof Icon.circle>> = {
     inProgress: () => Icon.circleNotch({intent: 'primary', spin: true}),
     done: () => Icon.checkCircle({intent: 'success'})
 };
-
-/** The state as JSON, with a comment above each key that says who writes it. */
-const stateJson = hoistCmp.factory<HoistProps & {state: PlainObject}>({
-    displayName: 'SharedStateJson',
-    model: false,
-
-    render({state}) {
-        const keys = Object.keys(state ?? {}),
-            lines = keys.length
-                ? [
-                      '{',
-                      ...keys.flatMap((key, idx) => {
-                          const value = JSON.stringify(state[key], null, 2).replace(/\n/g, '\n  '),
-                              comma = idx < keys.length - 1 ? ',' : '';
-                          return [
-                              `  // ${KEY_SOURCES[key] ?? 'From the agent'}`,
-                              `  ${JSON.stringify(key)}: ${value}${comma}`
-                          ];
-                      }),
-                      '}'
-                  ]
-                : ['{}'];
-
-        return div({
-            children: [
-                div({className: 'tb-shared-state__label', children: 'ChatModel.agentState'}),
-                pre({className: 'tb-shared-state__json', children: lines.join('\n')})
-            ]
-        });
-    }
-});
 
 function isTodo(it: any): it is Todo {
     return (

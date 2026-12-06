@@ -18,7 +18,7 @@ import {
     chatUiTreeMapSpec
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import {ChatUiCatalog} from '@xh/hoist-chat-kit/genui';
-import type {OpenUiToolCall, OpenUiToolSpec} from '@xh/hoist-chat-kit/genui/openui';
+import type {OpenUiToolSpec} from '@xh/hoist-chat-kit/genui/openui';
 import {openUiLangFormat} from '@xh/hoist-chat-kit/genui/openui';
 
 /** What the lab's catalog needs from the chat that uses it. */
@@ -28,9 +28,6 @@ export interface OpenUiLabCatalogConfig {
      * tools that read, have no side effects, and need no approval. Default none.
      */
     queryTools?: OpenUiToolSpec[];
-
-    /** Called as each `Query()` call of a program starts, for the inspector's call log. */
-    onToolCall?: (call: OpenUiToolCall) => void;
 }
 
 /**
@@ -45,8 +42,7 @@ export interface OpenUiLabCatalogConfig {
  * `@Reset`, and `Query()` on the tools in `queryTools`. A program cannot change data.
  */
 export function createOpenUiLabCatalog({
-    queryTools = [],
-    onToolCall
+    queryTools = []
 }: OpenUiLabCatalogConfig = {}): ChatUiCatalog {
     return new ChatUiCatalog({
         components: [
@@ -69,7 +65,6 @@ export function createOpenUiLabCatalog({
             chatUiRecordCardSpec(),
             // Rows that a tool produced, named by artifact id.
             chatUiGridSpec({name: 'dataGrid', byReference: true}),
-            chatUiChartSpec({name: 'dataChart', byReference: true}),
             // Series over time: rows a tool produced, by artifact id, or the rows of a Query. The
             // cap is low enough that a comparison of many symbols over two years shows its notice.
             chatUiTimeSeriesChartSpec({maxRows: TIME_SERIES_MAX_ROWS}),
@@ -79,7 +74,7 @@ export function createOpenUiLabCatalog({
             // A form, a button, and an input of each kind. Each input can bind a `$variable`.
             ...chatUiInputSpecs()
         ],
-        textFormats: [openUiLangFormat({root: 'stack', bindings: true, queryTools, onToolCall})],
+        textFormats: [openUiLangFormat({root: 'stack', bindings: true, queryTools})],
         // With only `openui` here, the chat sends no catalog tools: UI arrives as reply text.
         modes: ['openui'],
         instructions: INSTRUCTIONS
@@ -93,16 +88,16 @@ const TIME_SERIES_MAX_ROWS = 2_000,
     CATEGORY_MAX_ROWS = 200;
 
 // The generated prompt names two ways to show a tool's data, and does not say when to use which.
-// It also tells the model to make up data where no tool fits. These lines settle both.
+// These lines settle that, and say which chart fits which data.
 const INSTRUCTIONS = [
     'The user explores a sample trading portfolio. There are two ways to show its data:',
     '- For a fixed view, call a data tool yourself first. Its result names its rows as an ' +
-        'artifact. Show them with DataGrid or DataChart by that id, and write its summary ' +
+        'artifact. Show them by that id, with DataGrid or a chart below, and write its summary ' +
         'figures into StatCardStrip.',
     '- For a view that the user should change, such as its sector or its sort, bind an input ' +
         'to a $variable and read the data in the program with Query. A Query result has no ' +
-        'artifact, so DataGrid and DataChart cannot show it. Read its summary for StatCardStrip ' +
-        'and its firstRows for a Grid or a Chart, and set preview to the number of rows you show.',
+        'artifact, so DataGrid cannot show it. Read its summary for StatCardStrip and its ' +
+        'firstRows for a Grid or a chart, and set preview to the number of rows you show.',
     '- For prices or any other values over time, use TimeSeriesChart. Pass it the artifact id ' +
         'of a tool you called, or the firstRows of a Query. Use compare_prices and split the ' +
         'close by symbol to compare symbols.',

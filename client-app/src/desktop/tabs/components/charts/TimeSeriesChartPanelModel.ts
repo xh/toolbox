@@ -2,7 +2,7 @@ import {TimeSeriesChartModel} from '@xh/hoist/cmp/chart';
 import type {ChartLegendSpec, ChartPointEvent, TimeSeriesChartConfig} from '@xh/hoist/cmp/chart';
 import {HoistModel, type LoadSpec, managed, XH} from '@xh/hoist/core';
 import {Store} from '@xh/hoist/data';
-import {fmtDate, fmtNumber, fmtThousands} from '@xh/hoist/format';
+import {fmtDate, fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef, observableRef} from '@xh/hoist/mobx';
 import {LocalDate} from '@xh/hoist/utils/datetime';
@@ -98,20 +98,12 @@ export class TimeSeriesChartPanelModel extends HoistModel {
                 {
                     id: 'price',
                     pane: 'price',
-                    format: v => String(fmtNumber(v, {precision: 0, asHtml: true}))
+                    format: {name: 'number', precision: 0}
                 },
                 {
                     id: 'volume',
                     pane: 'volume',
-                    format: v =>
-                        String(
-                            fmtThousands(v, {
-                                precision: 0,
-                                label: true,
-                                labelCls: null,
-                                asHtml: true
-                            })
-                        )
+                    format: {name: 'thousands', precision: 0, label: true}
                 }
             ],
             series: [
@@ -121,7 +113,7 @@ export class TimeSeriesChartPanelModel extends HoistModel {
                     axis: 'price',
                     splitBy: 'symbol',
                     lineWidth: 1.5,
-                    format: v => String(fmtNumber(v, {precision: 2, asHtml: true}))
+                    format: {name: 'number', precision: 2}
                 },
                 {
                     id: 'volume',
@@ -138,7 +130,6 @@ export class TimeSeriesChartPanelModel extends HoistModel {
             rangePresets: ['mtd', 'prev3Months', 'prev6Months', 'ytd', 'prev12Months', 'all'],
             range: 'prev6Months',
             showNavigator: true,
-            valueLines: [{axis: 'price', value: 100, label: 'Price target', color: 'positive'}],
             timeBands: [
                 {
                     from: today.subtract(4, 'months').isoString,
