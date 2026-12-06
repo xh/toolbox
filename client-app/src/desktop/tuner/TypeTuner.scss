@@ -1,0 +1,201 @@
+// The tuner sets its own sizes in px, so a pick never changes the panel that offers it.
+.tb-type-tuner {
+  --xh-font-size: 13px;
+  --xh-font-size-small: 11px;
+  --xh-button-compact-font-size: 12px;
+  --xh-input-compact-font-size: 12px;
+  --xh-toolbar-compact-font-size: 12px;
+  --xh-title-compact-font-size: 13px;
+  --xh-grid-compact-font-size: 12px;
+  --xh-grid-header-font-weight: 600;
+
+  font-size: 12px;
+  line-height: 1.35;
+
+  &__scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    overflow-y: auto;
+  }
+
+  &__eyebrow {
+    color: var(--xh-text-color-muted);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  &__why {
+    line-height: 1.5;
+  }
+
+  &__look {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    color: var(--xh-text-color-muted);
+    line-height: 1.4;
+  }
+
+  &__options {
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  &__option {
+    gap: 10px;
+    align-items: center;
+    padding: 9px 10px;
+    border: 1px solid var(--xh-border-color);
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      background: var(--xh-bg-alt);
+    }
+
+    &--selected {
+      border-color: var(--xh-intent-primary);
+      box-shadow: inset 0 0 0 1px var(--xh-intent-primary);
+    }
+  }
+
+  &__option-label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__option-note {
+    color: var(--xh-text-color-muted);
+    line-height: 1.35;
+  }
+
+  &__badge {
+    margin-left: 8px;
+    color: var(--xh-intent-primary-text-color);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  &__key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    padding: 0 5px;
+    border: 1px solid var(--xh-border-color);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: var(--xh-text-color-muted);
+    font-family: var(--xh-font-family-mono);
+    font-size: 11px;
+  }
+
+  &__option &__key {
+    margin-left: 0;
+  }
+
+  &__hint {
+    color: var(--xh-text-color-muted);
+  }
+
+  &__export {
+    flex: 1;
+    padding: 10px 12px;
+    overflow: auto;
+    font-family: var(--xh-font-family-mono);
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre;
+    user-select: text;
+  }
+}
+
+// Text that the selected census row counts.
+.tb-type-tuner-hit {
+  outline: 1px solid #e5484d;
+  outline-offset: 1px;
+  background: rgb(229 72 77 / 0.12);
+}
+
+//------------------------------------------------------------------
+// Type Bench
+//------------------------------------------------------------------
+.tb-type-bench {
+  &__scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing);
+    overflow: auto;
+  }
+
+  &__grids {
+    flex: none;
+    gap: var(--xh-spacing);
+    height: 300px;
+  }
+
+  &__lower {
+    flex: none;
+    gap: var(--xh-spacing);
+  }
+
+  &__body {
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing);
+    overflow: auto;
+  }
+
+  &__role {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: var(--xh-spacing);
+    align-items: baseline;
+  }
+
+  &__role-name {
+    color: var(--xh-text-color-muted);
+    font-family: var(--xh-font-family-mono);
+    font-size: 11px;
+  }
+
+  &__heading {
+    font-size: var(--xh-font-size-large);
+    font-weight: 600;
+  }
+
+  &__mono {
+    font-family: var(--xh-font-family-mono);
+  }
+
+  &__small-muted {
+    color: var(--xh-text-color-muted);
+    font-size: var(--xh-font-size-small);
+  }
+
+  &__row {
+    flex-wrap: wrap;
+    gap: var(--xh-spacing);
+    align-items: center;
+
+    > * {
+      flex: none;
+    }
+  }
+}

@@ -124,6 +124,8 @@ import {toolbarPanel} from './tabs/layout/panels/ToolbarPanel';
 import './tabs/grids/GridsTab.scss';
 import './tabs/layout/LayoutTab.scss';
 import {githubIcon} from '../core/Icons';
+import {typeBenchPanel} from './tuner/TypeBenchPanel';
+import {TypeTunerModel} from './tuner/TypeTunerModel';
 
 export class AppModel extends BaseAppModel {
     /** Singleton instance reference - installed by XH upon init. */
@@ -133,12 +135,17 @@ export class AppModel extends BaseAppModel {
     @managed
     themeTintModel = new ThemeTintModel();
 
+    /** Dev-only type tuner. Created in `initAsync`, once local storage is ready. */
+    @managed
+    typeTunerModel: TypeTunerModel = null;
+
     @managed
     tabModel: TabContainerModel = this.createTabContainerModel();
 
     override async initAsync(ctx: InitContext) {
         await super.initAsync(ctx);
         this.applyFont(XH.getPref('font'));
+        if (XH.isDevelopmentMode) this.typeTunerModel = new TypeTunerModel();
         await XH.installServicesAsync([DocService, GitHubService, PortfolioService], ctx);
 
         // Demo app-specific handling of EnvironmentService.serverVersion observable.
@@ -394,7 +401,8 @@ export class AppModel extends BaseAppModel {
                                 children: [{name: 'recordId', path: '/:recordId'}]
                             },
                             {name: 'theme', path: '/theme'},
-                            {name: 'toast', path: '/toast'}
+                            {name: 'toast', path: '/toast'},
+                            {name: 'typeBench', path: '/typeBench'}
                         ]
                     },
                     chatKitRoutes(),
@@ -730,6 +738,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'inspector', content: inspectorPanel},
                             {id: 'simpleRouting', content: simpleRoutingPanel},
                             {id: 'theme', content: themePanel},
+                            {id: 'typeBench', title: 'Type Bench', content: typeBenchPanel},
                             {
                                 id: 'updatesIdle',
                                 title: 'Updates & Idle',

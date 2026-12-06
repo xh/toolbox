@@ -1,0 +1,105 @@
+// Picks. A star marks a pick that differs from the recommended option.
+// Whole-pixel scale: 13px body, 1px steps
+// General small text: 11px
+// Field labels and messages: Both 12px
+// Caps labels: 11px
+// Panel and dialog titles: 16px regular *
+// Panel header and toolbar heights: Both 36px *
+// Compact and large controls: Compact 11, large 14 *
+// Grid text by sizing mode: Two sizes: 11 and 13
+// Grid row heights: 16, 20 and 26, 30 *
+// Grid header heights: 20, 24, 28, 32
+// Grid cell padding: 2, 6, 8, 12
+// Grid header weight: Medium 500
+// Tracking on dense grid text: -0.02em
+// Inter digit and letter forms: Open digits and disambiguation *
+// App font: Inter
+// Body line height: 1.4
+
+body {
+  --xh-font-size: 13px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-font-size-small: 11px; // General small text: 11px
+  --xh-font-size-compact: 11px; // Compact and large controls: Compact 11, large 14
+  --xh-font-size-large: 16px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-form-field-label-font-size: 12px; // Field labels and messages: Both 12px
+  --xh-form-field-message-font-size: 12px; // Field labels and messages: Both 12px
+  --xh-tooltip-font-size: 12px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-appbar-title-font-size: 24px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-stat-card-value-font-size: 24px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-stat-card-sub-value-font-size: 14px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-stat-card-large-value-font-size: 40px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-stat-card-large-sub-value-font-size: 20px; // Whole-pixel scale: 13px body, 1px steps
+  --xh-caps-font-size: 11px; // Caps labels: 11px
+  --xh-caps-letter-spacing: 0.03em; // Caps labels: 11px
+  --xh-title-font-size: 16px; // Panel and dialog titles: 16px regular
+  --xh-title-font-weight: 400; // Panel and dialog titles: 16px regular
+  --xh-popup-title-font-size: 16px; // Panel and dialog titles: 16px regular
+  --xh-popup-title-font-weight: 400; // Panel and dialog titles: 16px regular
+  --xh-title-height: 36px; // Panel header and toolbar heights: Both 36px
+  --xh-toolbar-min-size: 36px; // Panel header and toolbar heights: Both 36px
+  --xh-button-large-font-size: 14px; // Compact and large controls: Compact 11, large 14
+  --xh-input-large-font-size: 14px; // Compact and large controls: Compact 11, large 14
+  --xh-grid-tiny-font-size: 11px; // Grid text by sizing mode: Two sizes: 11 and 13
+  --xh-grid-compact-font-size: 11px; // Grid text by sizing mode: Two sizes: 11 and 13
+  --xh-grid-font-size: 13px; // Grid text by sizing mode: Two sizes: 11 and 13
+  --xh-grid-large-font-size: 13px; // Grid text by sizing mode: Two sizes: 11 and 13
+  --xh-grid-tiny-cell-padding-inline: 2px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-tiny-header-padding-inline: 4px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-compact-cell-padding-inline: 6px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-compact-header-padding-inline: 6px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-cell-padding-inline: 8px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-header-padding-inline: 8px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-large-cell-padding-inline: 12px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-large-header-padding-inline: 12px; // Grid cell padding: 2, 6, 8, 12
+  --xh-grid-header-font-weight: 500; // Grid header weight: Medium 500
+  --xh-font-family: 'InterVariable', system-ui, sans-serif; // App font: Inter
+  --xh-font-feature-settings: 'tnum'; // App font: Inter
+}
+
+// Panel header and toolbar heights: Both 36px
+body.xh-app.xh-app.xh-app .xh-toolbar:not(.xh-toolbar--compact):not(.xh-toolbar--vertical) {
+  padding-block: 2px;
+}
+
+// Tracking on dense grid text: -0.02em
+body.xh-app.xh-app.xh-app *:not(.xh-data-view) > .xh-ag-grid--tiny,
+body.xh-app.xh-app.xh-app *:not(.xh-data-view) > .xh-ag-grid--compact {
+  letter-spacing: -0.02em;
+}
+
+// Inter digit and letter forms: Open digits and disambiguation
+body.xh-app.xh-app.xh-app {
+  --xh-font-feature-settings: 'tnum', 'ss01', 'ss04';
+}
+
+// Body line height: 1.4
+body.xh-app.xh-app.xh-app {
+  line-height: 1.4;
+}
+
+// AgGrid.ROW_HEIGHTS = {tiny:16,compact:20,standard:26,large:30}
+// AgGrid.HEADER_HEIGHTS = {tiny:19,compact:23,standard:27,large:31}
+// AgGrid.GROUP_ROW_HEIGHTS = {tiny:16,compact:20,standard:24,large:26}
+
+/* Tuner state. Reload with xhTypeTuner.setState(...)
+{
+  "picks": {
+    "scale": "px13",
+    "app-font": "af-inter",
+    "small": "s11",
+    "labels": "both12",
+    "caps": "c11",
+    "titles": "t16",
+    "bars": "b36",
+    "controls": "c11-l14",
+    "grid-text": "p11-13",
+    "grid-rows": "r-split",
+    "grid-header-height": "gh-ladder",
+    "grid-pad": "pad-2-6-8-12",
+    "grid-header": "h500",
+    "tracking": "tr-2",
+    "features": "f-both",
+    "leading": "lh-140"
+  }
+}
+*/
