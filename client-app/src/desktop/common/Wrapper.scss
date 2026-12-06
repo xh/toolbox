@@ -188,6 +188,23 @@
     }
   }
 
+  // Control below the label, centered across the full width of the rail.
+  &__option-row--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    .tbox-wrapper__option-label {
+      flex: none;
+      min-height: 26px;
+    }
+
+    .tbox-wrapper__option-control {
+      display: flex;
+      justify-content: center;
+    }
+  }
+
   &__option-label {
     flex: 1;
     min-width: 0;

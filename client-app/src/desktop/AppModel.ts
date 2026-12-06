@@ -220,7 +220,7 @@ export class AppModel extends BaseAppModel {
             style: {
                 fontFamily: isPlex
                     ? "'IBM Plex Sans', system-ui, sans-serif"
-                    : 'Inter, system-ui, sans-serif',
+                    : 'InterVariable, system-ui, sans-serif',
                 fontFeatureSettings: isPlex ? "'zero', 'ss01'" : 'normal'
             },
             children: [

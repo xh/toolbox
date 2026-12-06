@@ -1,11 +1,13 @@
 import type {AgGridModel} from '@xh/hoist/cmp/ag-grid';
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {TreeStyle} from '@xh/hoist/cmp/grid';
-import type {HoistProps} from '@xh/hoist/core';
+import type {HoistProps, SizingMode} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
 import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {slider} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
+import {startCase} from 'lodash';
 import type {ReactElement} from 'react';
 import {wrapperAction, wrapperOption} from '../../Wrapper';
 
@@ -30,18 +32,8 @@ export function agGridDisplayOptions(
         wrapperOption({
             label: 'Sizing Mode',
             propName: `${configClass}.sizingMode`,
-            control: select({
-                model,
-                bind: 'sizingMode',
-                width: 130,
-                enableFilter: false,
-                options: [
-                    {label: 'Tiny', value: 'tiny'},
-                    {label: 'Compact', value: 'compact'},
-                    {label: 'Standard', value: 'standard'},
-                    {label: 'Large', value: 'large'}
-                ]
-            })
+            control: sizingModeSlider(model),
+            stacked: true
         }),
         wrapperOption({
             label: 'Hide Headers',
@@ -74,6 +66,27 @@ export function agGridDisplayOptions(
             control: switchInput({model, bind: 'showCellFocus'})
         })
     ];
+}
+
+/** Sizing modes in order, from the smallest to the largest. */
+const SIZING_MODES: SizingMode[] = ['tiny', 'compact', 'standard', 'large'];
+
+/**
+ * A slider with one stop for each sizing mode, bound to the `sizingMode` of the supplied model.
+ * A slider holds a number, so its value is the position of the mode.
+ */
+export function sizingModeSlider(model: {sizingMode: SizingMode}): ReactElement {
+    return slider({
+        value: SIZING_MODES.indexOf(model.sizingMode),
+        onChange: idx => (model.sizingMode = SIZING_MODES[idx]),
+        min: 0,
+        max: SIZING_MODES.length - 1,
+        stepSize: 1,
+        labelStepSize: 1,
+        labelRenderer: idx => startCase(SIZING_MODES[idx]),
+        showTrackFill: false,
+        width: 240
+    });
 }
 
 /**

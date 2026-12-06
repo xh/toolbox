@@ -29,10 +29,12 @@
 }
 
 // Overriding `--xh-font-family` cascades the app font to buttons, grids, and charts.
-// `zero`/`ss01` enable IBM Plex's slashed zero and single-story letterforms.
+// `zero`/`ss01` enable IBM Plex's slashed zero and single-story letterforms. Grids take the same
+// features, as Hoist's default grid features are codes for Inter.
 body.xh-app.tbox-font--plex {
   --xh-font-family: 'IBM Plex Sans', system-ui, sans-serif;
   --xh-font-feature-settings: 'tnum', 'zero', 'ss01';
+  --xh-grid-font-feature-settings: var(--xh-font-feature-settings);
 }
 
 // Font-choice card previews (see AppModel.fontSwatch): a type specimen rendered in each candidate

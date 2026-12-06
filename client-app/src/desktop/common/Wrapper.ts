@@ -185,6 +185,11 @@ interface WrapperOptionProps extends HoistProps {
      * control that stacks several inputs, so the label sits beside the first of them.
      */
     alignTop?: boolean;
+    /**
+     * True to set the control below the label, across the full width of the rail - for a control
+     * too wide to sit beside its label, such as a slider with a label at each stop.
+     */
+    stacked?: boolean;
 }
 
 /**
@@ -195,7 +200,7 @@ interface WrapperOptionProps extends HoistProps {
  */
 export const [WrapperOption, wrapperOption] = hoistCmp.withFactory<WrapperOptionProps>({
     displayName: 'WrapperOption',
-    render({label, control, propName, info, alignTop}) {
+    render({label, control, propName, info, alignTop, stacked}) {
         return div({
             className: 'tbox-wrapper__option',
             // Native tooltip with the full property name - useful when the revealed pill ellipsizes.
@@ -204,7 +209,8 @@ export const [WrapperOption, wrapperOption] = hoistCmp.withFactory<WrapperOption
                 div({
                     className: classNames(
                         'tbox-wrapper__option-row',
-                        alignTop && 'tbox-wrapper__option-row--top'
+                        alignTop && 'tbox-wrapper__option-row--top',
+                        stacked && 'tbox-wrapper__option-row--stacked'
                     ),
                     children: [
                         div({
