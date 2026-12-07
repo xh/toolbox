@@ -225,14 +225,14 @@ export const sortableListPanel = hoistCmp.factory({
                             children: [
                                 demoFrame({
                                     label: 'Horizontal',
-                                    info: "orientation: 'horizontal', wrap, handle: 'item', itemKey - plain strings, drawn as tags",
+                                    info: "vertical: false, wrap, handle: 'item', itemKey - plain strings, drawn as tags",
                                     children: div({
                                         className:
                                             'tb-sortable-list-panel__pad tb-sortable-list-panel__tags',
                                         children: sortableList({
                                             model,
                                             bind: 'tabs',
-                                            orientation: 'horizontal',
+                                            vertical: false,
                                             wrap: true,
                                             handle: 'item',
                                             itemKey: (it: string) => it,
