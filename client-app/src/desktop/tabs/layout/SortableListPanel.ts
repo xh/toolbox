@@ -32,7 +32,8 @@ interface PlaygroundListProps {
     bind: string;
     maxHeight?: number;
     height?: number;
-    variant?: SortableListProps['variant'];
+    dividers?: boolean;
+    gap?: number;
     handle?: SortableListProps['handle'];
     compact?: boolean;
     disabled?: boolean;
@@ -125,12 +126,28 @@ export const sortableListPanel = hoistCmp.factory({
                             })
                         }),
                         wrapperOption({
-                            label: 'Variant',
-                            propName: 'SortableListProps.variant',
-                            control: segmentedControl({
-                                bind: 'variant',
-                                fill: false,
-                                options: ['plain', 'divided', 'spaced']
+                            label: 'Dividers',
+                            propName: 'SortableListProps.dividers',
+                            info: 'One border around the list, and a line between items.',
+                            control: switchInput({bind: 'dividers'})
+                        }),
+                        wrapperOption({
+                            label: 'Gap',
+                            propName: 'SortableListProps.gap',
+                            info: 'Pixels between items - a layout prop. Suits a list without dividers.',
+                            alignTop: true,
+                            control: vbox({
+                                width: 160,
+                                children: [
+                                    slider({
+                                        bind: 'gap',
+                                        min: 0,
+                                        max: 16,
+                                        stepSize: 1,
+                                        labelRenderer: false
+                                    }),
+                                    numberInput({bind: 'gap', width: 80, min: 0, max: 16})
+                                ]
                             })
                         }),
                         wrapperOption({
@@ -225,7 +242,7 @@ export const sortableListPanel = hoistCmp.factory({
                             children: [
                                 demoFrame({
                                     label: 'Horizontal',
-                                    info: "vertical: false, wrap, handle: 'item', itemKey - plain strings, drawn as tags",
+                                    info: "vertical: false, wrap, gap: 6, handle: 'item', itemKey - plain strings, drawn as tags",
                                     children: div({
                                         className:
                                             'tb-sortable-list-panel__pad tb-sortable-list-panel__tags',
@@ -234,6 +251,7 @@ export const sortableListPanel = hoistCmp.factory({
                                             bind: 'tabs',
                                             vertical: false,
                                             wrap: true,
+                                            gap: 6,
                                             handle: 'item',
                                             itemKey: (it: string) => it,
                                             getItemLabel: (it: string) => it,
@@ -247,13 +265,13 @@ export const sortableListPanel = hoistCmp.factory({
                                 }),
                                 demoFrame({
                                     label: 'Scrolling',
-                                    info: "value and onChange, height: 180, variant: 'divided' - the items scroll inside the list; drag to an edge to auto-scroll",
+                                    info: 'value and onChange, height: 180, dividers - the items scroll inside the list; drag to an edge to auto-scroll',
                                     children: div({
                                         className: 'tb-sortable-list-panel__pad',
                                         children: sortableList({
                                             value: model.widgets,
                                             onChange: widgets => (model.widgets = widgets),
-                                            variant: 'divided',
+                                            dividers: true,
                                             height: 180,
                                             getItemLabel: entryLabel,
                                             itemRenderer: (it: Entry) => entryRow({entry: it})
@@ -262,13 +280,13 @@ export const sortableListPanel = hoistCmp.factory({
                                 }),
                                 demoFrame({
                                     label: 'Tilted drag',
-                                    info: "dragRotation: 2, variant: 'divided', compact, handle: 'end' - the lifted item tilts while dragged by pointer",
+                                    info: "dragRotation: 2, dividers, compact, handle: 'end' - the lifted item tilts while dragged by pointer",
                                     children: div({
                                         className: 'tb-sortable-list-panel__pad',
                                         children: sortableList({
                                             model,
                                             bind: 'steps',
-                                            variant: 'divided',
+                                            dividers: true,
                                             compact: true,
                                             handle: 'end',
                                             dragRotation: 2,
@@ -348,7 +366,8 @@ const dimPicker = hoistCmp.factory<SortableListPanelModel>({
 const entryLabel = (it: Entry) => it.name;
 
 class SortableListPanelModel extends HoistModel {
-    @bindable accessor variant: SortableListProps['variant'] = 'divided';
+    @bindable accessor dividers = true;
+    @bindable accessor gap = 0;
     @bindable accessor handle: SortableListProps['handle'] = 'start';
     @bindable accessor compact = false;
     @bindable accessor disabled = false;
@@ -362,11 +381,12 @@ class SortableListPanelModel extends HoistModel {
 
     /** The Playground list's plain-valued props. Props at their defaults are undefined, so the snippet leaves them out. */
     get playgroundProps(): PlaygroundListProps {
-        const {variant, handle, compact, disabled, dragRotation, sizing} = this;
+        const {dividers, gap, handle, compact, disabled, dragRotation, sizing} = this;
         return {
             bind: 'dims',
             ...(sizing === 'max' ? {maxHeight: 180} : {height: 180}),
-            variant: variant !== 'plain' ? variant : undefined,
+            dividers: dividers || undefined,
+            gap: gap || undefined,
             handle: handle !== 'start' ? handle : undefined,
             compact: compact || undefined,
             disabled: disabled || undefined,

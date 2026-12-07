@@ -40,9 +40,8 @@
   padding: var(--xh-spacing);
 }
 
-// Tags draw their own frame - no item padding, and room between them.
+// Tags draw their own frame, so the items take no padding.
 .tb-sortable-list-panel__tags {
-  --xh-sortable-list-gap: 6px;
   --xh-sortable-list-item-padding: 0;
 }
 
