@@ -9,11 +9,13 @@ import {SECONDS} from '@xh/hoist/utils/datetime';
 import {intersection, mean, random, times} from 'lodash';
 import {
     createPositionCube,
+    CUSTOM_COLUMNS,
     loadPositionsAsync,
     MULTI_FIELD_COLUMNS,
-    positionFields,
     SIMPLE_COLUMNS,
-    withPnlFields
+    EXTERNAL_COLUMNS,
+    withPnlFields,
+    ytdReturns
 } from './PositionCube';
 
 export class CubePerformancePanelModel extends HoistModel {
@@ -27,12 +29,8 @@ export class CubePerformancePanelModel extends HoistModel {
     @observable accessor updateCount = 0;
     @observable accessor rowUpdateCount = 0;
 
-    // Without the custom aggregator. Each position carries a revision, bumped on every change -
-    // unchanged positions skip parsing.
-    @managed cube = createPositionCube({
-        fields: positionFields().filter(it => it.name !== 'hitRate'),
-        store: {digestSpec: 'rev'}
-    });
+    // Each position carries a revision, bumped on every change - unchanged positions skip parsing.
+    @managed cube = createPositionCube({store: {digestSpec: 'rev'}});
 
     @managed cubeGridModel = new CubeGridModel({
         cube: this.cube,
@@ -116,6 +114,7 @@ export class CubePerformancePanelModel extends HoistModel {
             return {...position, id: `${position.id}-${Math.floor(idx / source.length)}`, rev: 0};
         });
         await this.cube.loadDataAsync(this.positions);
+        await this.cube.loadExternalAggregatesAsync(ytdReturns(this.positions));
     }
 
     @action
@@ -179,13 +178,18 @@ export class CubePerformancePanelModel extends HoistModel {
     }
 }
 
-const CHANGED_FIELDS = new Set(['mktVal', 'pnl', 'avgPnl', 'returnPct', 'lastTrade']);
+const CHANGED_FIELDS = new Set(['mktVal', 'pnl', 'avgPnl', 'returnPct', 'hitRate', 'lastTrade']);
 
 const DEFAULT_FIELDS = ['mktVal', 'pnl', 'returnPct'];
 
-// The Aggregators example's columns, ungrouped and without the custom aggregator. All but the
-// defaults start hidden, for the column chooser to show.
-const COLUMNS: ColumnSpec[] = [...SIMPLE_COLUMNS, ...MULTI_FIELD_COLUMNS].map(it => ({
+// The Aggregators example's columns, ungrouped. All but the defaults start hidden, for the column
+// chooser to show.
+const COLUMNS: ColumnSpec[] = [
+    ...SIMPLE_COLUMNS,
+    ...MULTI_FIELD_COLUMNS,
+    ...EXTERNAL_COLUMNS,
+    ...CUSTOM_COLUMNS
+].map(it => ({
     ...it,
     hidden: !DEFAULT_FIELDS.includes(it.field as string)
 }));

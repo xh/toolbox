@@ -14,6 +14,7 @@ import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {wrapper} from '../../common/Wrapper';
 import {CubePerformancePanelModel} from './CubePerformancePanelModel';
+import {positionColumnNotes} from './PositionColumnNotes';
 
 export const cubePerformancePanel = hoistCmp.factory({
     model: creates(CubePerformancePanelModel),
@@ -24,8 +25,7 @@ export const cubePerformancePanel = hoistCmp.factory({
             description: [
                 'A cube grid stays responsive under a steady stream of updates. Start the stream to',
                 'move the price of random positions, and watch what each update costs. The cube is',
-                'the one from the Aggregators example, without its custom aggregator and with most',
-                'of its columns hidden at first.',
+                'the one from the Aggregators example, with most of its columns hidden at first.',
                 '',
                 '- **Incremental aggregation.** An update re-aggregates only the rows above the',
                 'positions it changes, and only the fields it declares in `changedFields`. Aggregators',
@@ -79,7 +79,8 @@ export const cubePerformancePanel = hoistCmp.factory({
                 bbar: bbar(),
                 children: vframe(
                     heroMetrics(),
-                    hframe(cubeGrid({model: model.cubeGridModel}), stagesPanel())
+                    hframe(cubeGrid({model: model.cubeGridModel}), stagesPanel()),
+                    positionColumnNotes({defaultCollapsed: true})
                 )
             })
         });
