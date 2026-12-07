@@ -40,10 +40,20 @@
   padding: var(--xh-spacing);
 }
 
-// Chips draw their own frame - no row padding, and room between them.
-.tb-sortable-list-panel__chips {
+// Tags draw their own frame - no item padding, and room between them.
+.tb-sortable-list-panel__tags {
   --xh-sortable-list-gap: 6px;
   --xh-sortable-list-item-padding: 0;
+}
+
+.tb-sortable-list-panel__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--xh-spacing);
+  background-color: var(--xh-bg);
+  border: var(--xh-border-solid);
+  border-radius: var(--xh-border-radius);
 }
 
 .tb-sortable-list-panel__row {
@@ -71,13 +81,7 @@
   color: var(--xh-text-color-muted);
 }
 
-.tb-sortable-list-panel__detail {
-  padding: var(--xh-spacing);
-  background-color: var(--xh-bg-alt);
-  font-size: var(--xh-font-size-small);
-}
-
-// Flush with the list's frame until focused, as GroupingChooser's Add level row is.
+// Text-like until focused, as GroupingChooser's Add level select is.
 .tb-sortable-list-panel__dim-picker {
   .xh-select__control:not(.xh-select__control--is-focused) {
     background: none;

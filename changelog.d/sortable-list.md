@@ -1,8 +1,9 @@
 ### New Features
 
-* Added a `SortableList` demo page to Components > General, showing hoist-react's new
-  drag-to-reorder list. It has a playground for the list's options, a horizontal list of chips, a
-  scrolling list with auto-scroll, locked items, and compact rows with expandable details.
+* Added a `SortableList` demo page to Layout > Containers, showing hoist-react's new
+  drag-to-reorder container. It has a playground for the list's options, with the app's own remove
+  buttons and add picker, a horizontal list of tags, a scrolling list with auto-scroll, and compact
+  rows with a tilted drag.
 
 ### Technical
 

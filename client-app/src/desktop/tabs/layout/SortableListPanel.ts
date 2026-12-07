@@ -1,13 +1,13 @@
-import {chip} from '@xh/hoist/cmp/chip';
+import {button} from '@xh/hoist/cmp/button';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {SortableItemContext, SortableListProps} from '@xh/hoist/cmp/sortablelist';
 import {sortableList} from '@xh/hoist/cmp/sortablelist';
 import type {HoistProps} from '@xh/hoist/core';
-import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
+import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
 import {numberInput, select, switchInput} from '@xh/hoist/cmp/input';
 import {segmentedControl, slider} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
-import {bindable, bindableRef} from '@xh/hoist/mobx';
+import {action, bindable, bindableRef} from '@xh/hoist/mobx';
 import {differenceBy, find} from 'lodash';
 import {
     demoFrame,
@@ -17,15 +17,14 @@ import {
     demoSection,
     fmtDemoConfig,
     raw
-} from '../../../common/Demo';
-import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
+} from '../../common/Demo';
+import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
 import './SortableListPanel.scss';
 
 interface Entry {
     id: string;
     name: string;
     meta?: string;
-    locked?: boolean;
 }
 
 /** The Playground list's plain-valued props, shared by the live list and its code snippet. */
@@ -37,11 +36,7 @@ interface PlaygroundListProps {
     handle?: SortableListProps['handle'];
     compact?: boolean;
     disabled?: boolean;
-    scrollAcceleration?: number;
-    removable?: boolean;
-    showRemoveOnHover?: boolean;
-    emptyText: string;
-    addText?: string;
+    dragRotation?: number;
 }
 
 const DIMS: Entry[] = [
@@ -77,20 +72,11 @@ const DIMS: Entry[] = [
         'Notes',
         'Heatmap'
     ].map((name, i) => ({id: `w${i}`, name, meta: `widget ${i + 1}`})),
-    COLUMNS: Entry[] = [
-        {id: 'symbol', name: 'Symbol', meta: 'locked', locked: true},
-        {id: 'qty', name: 'Quantity'},
-        {id: 'px', name: 'Price'},
-        {id: 'mv', name: 'Mkt Value'},
-        {id: 'pnl', name: 'P&L', meta: 'locked', locked: true}
-    ],
     STEPS: Entry[] = [
         {id: 's1', name: 'Load positions', meta: 'source'},
         {id: 's2', name: 'Filter to open', meta: 'filter'},
         {id: 's3', name: 'Group by desk', meta: 'transform'}
-    ],
-    // The library's default `scrollAcceleration`, left out of the snippet.
-    DEFAULT_SCROLL_ACCELERATION = 15;
+    ];
 
 export const sortableListPanel = hoistCmp.factory({
     displayName: 'SortableListPanel',
@@ -101,17 +87,18 @@ export const sortableListPanel = hoistCmp.factory({
             title: 'SortableList',
             icon: Icon.gripVertical(),
             description: [
-                'A `SortableList` lets users reorder items by dragging or with the keyboard. You',
-                'render each item; the list draws the handles, the lifted item, the drop',
+                'A `SortableList` is a container users reorder by dragging or with the keyboard.',
+                'You render each item; the list draws the handles, the lifted item, the drop',
                 'placeholder and the screen reader announcements. It writes nothing until a',
-                'reorder completes, then writes `bind` and calls `onReorder` once.',
+                'reorder completes, then writes `bind` and calls `onChange` once. Controls to',
+                'add or remove items are your own, as in the Playground.',
                 '',
                 'Keyboard: Tab to a handle, Space to lift, arrow keys to move, Space to drop,',
                 'Escape to cancel. Alt with an arrow key moves an item one place at once.'
             ],
             links: [
                 {
-                    url: '$TB/client-app/src/desktop/tabs/components/general/SortableListPanel.ts',
+                    url: '$TB/client-app/src/desktop/tabs/layout/SortableListPanel.ts',
                     notes: 'This example.'
                 },
                 {url: '$HR/cmp/sortablelist/README.md', text: 'SortableList docs'},
@@ -162,57 +149,26 @@ export const sortableListPanel = hoistCmp.factory({
                             control: switchInput({bind: 'compact'})
                         }),
                         wrapperOption({
-                            label: 'Removable',
-                            propName: 'SortableListProps.removable',
-                            control: switchInput({bind: 'removable'})
-                        }),
-                        wrapperOption({
-                            label: 'Remove on hover',
-                            propName: 'SortableListProps.showRemoveOnHover',
-                            control: switchInput({
-                                bind: 'showRemoveOnHover',
-                                disabled: !model.removable
-                            })
-                        }),
-                        wrapperOption({
-                            label: 'Add row',
-                            info: 'A built-in button (getNewItem), or a picker of your own (addRenderer).',
-                            control: segmentedControl({
-                                bind: 'addMode',
-                                fill: false,
-                                options: [
-                                    {value: 'none', label: 'none'},
-                                    {value: 'button', label: 'getNewItem'},
-                                    {value: 'picker', label: 'addRenderer'}
-                                ]
-                            })
-                        }),
-                        wrapperOption({
                             label: 'Disabled',
                             propName: 'SortableListProps.disabled',
                             control: switchInput({bind: 'disabled'})
                         }),
                         wrapperOption({
-                            label: 'Scroll acceleration',
-                            propName: 'SortableListProps.scrollAcceleration',
-                            info: 'Auto-scroll speed while dragging near an edge. Add items to make the list scroll.',
+                            label: 'Drag rotation',
+                            propName: 'SortableListProps.dragRotation',
+                            info: 'Degrees to tilt the item lifted by a pointer drag.',
                             alignTop: true,
                             control: vbox({
                                 width: 160,
                                 children: [
                                     slider({
-                                        bind: 'scrollAcceleration',
-                                        min: 5,
-                                        max: 40,
-                                        stepSize: 5,
+                                        bind: 'dragRotation',
+                                        min: 0,
+                                        max: 5,
+                                        stepSize: 1,
                                         labelRenderer: false
                                     }),
-                                    numberInput({
-                                        bind: 'scrollAcceleration',
-                                        width: 80,
-                                        min: 5,
-                                        max: 40
-                                    })
+                                    numberInput({bind: 'dragRotation', width: 80, min: 0, max: 5})
                                 ]
                             })
                         })
@@ -228,43 +184,37 @@ export const sortableListPanel = hoistCmp.factory({
                             className: 'tb-sortable-list-panel__playground',
                             value: model.dims,
                             caption:
-                                'Drag a grip, or Tab to one and use the keyboard. Delete or Backspace on a grip removes its item.',
+                                "Drag a grip, or Tab to one and use the keyboard. The remove buttons and the picker below are the app's own.",
                             config: fmtDemoConfig<SortableListProps>('sortableList', {
                                 ...model.playgroundProps,
                                 getItemLabel: raw('it => it.name'),
                                 itemRenderer: raw(
                                     model.handle === 'custom'
-                                        ? '(it, ctx) => entryRow({entry: it, handleRef: ctx.handleRef})'
-                                        : 'it => entryRow({entry: it})'
-                                ),
-                                getNewItem:
-                                    model.addMode === 'button'
-                                        ? raw('() => model.newDim()')
-                                        : undefined,
-                                addRenderer:
-                                    model.addMode === 'picker'
-                                        ? raw(
-                                              '({add, value, disabled}) => dimPicker({add, chosen: value, disabled})'
-                                          )
-                                        : undefined
+                                        ? '(it, ctx) => entryRow({entry: it, handleRef: ctx.handleRef, onRemove})'
+                                        : 'it => entryRow({entry: it, onRemove})'
+                                )
                             }),
-                            children: sortableList({
-                                ...model.playgroundProps,
-                                model,
+                            children: vbox({
                                 flex: 1,
-                                getItemLabel: entryLabel,
-                                itemRenderer: (it: Entry, ctx: SortableItemContext) =>
-                                    entryRow({
-                                        entry: it,
-                                        handleRef: model.handle === 'custom' ? ctx.handleRef : null
+                                children: [
+                                    sortableList({
+                                        ...model.playgroundProps,
+                                        model,
+                                        getItemLabel: entryLabel,
+                                        itemRenderer: (it: Entry, ctx: SortableItemContext) =>
+                                            entryRow({
+                                                entry: it,
+                                                handleRef:
+                                                    model.handle === 'custom'
+                                                        ? ctx.handleRef
+                                                        : null,
+                                                onRemove: model.disabled
+                                                    ? null
+                                                    : () => model.removeDim(it)
+                                            })
                                     }),
-                                getNewItem:
-                                    model.addMode === 'button' ? () => model.newDim() : null,
-                                addRenderer:
-                                    model.addMode === 'picker'
-                                        ? ({add, value, disabled}) =>
-                                              dimPicker({add, chosen: value, disabled})
-                                        : null
+                                    dimPicker()
+                                ]
                             })
                         })
                     }),
@@ -275,10 +225,10 @@ export const sortableListPanel = hoistCmp.factory({
                             children: [
                                 demoFrame({
                                     label: 'Horizontal',
-                                    info: "orientation: 'horizontal', wrap, handle: 'item', itemKey - plain strings, drawn as chips",
+                                    info: "orientation: 'horizontal', wrap, handle: 'item', itemKey - plain strings, drawn as tags",
                                     children: div({
                                         className:
-                                            'tb-sortable-list-panel__pad tb-sortable-list-panel__chips',
+                                            'tb-sortable-list-panel__pad tb-sortable-list-panel__tags',
                                         children: sortableList({
                                             model,
                                             bind: 'tabs',
@@ -288,18 +238,21 @@ export const sortableListPanel = hoistCmp.factory({
                                             itemKey: (it: string) => it,
                                             getItemLabel: (it: string) => it,
                                             itemRenderer: (it: string) =>
-                                                chip({outlined: true, size: 'large', children: it})
+                                                span({
+                                                    className: 'tb-sortable-list-panel__tag',
+                                                    children: it
+                                                })
                                         })
                                     })
                                 }),
                                 demoFrame({
                                     label: 'Scrolling',
-                                    info: "value and onReorder, height: 180, variant: 'divided' - the items scroll inside the list; drag to an edge to auto-scroll",
+                                    info: "value and onChange, height: 180, variant: 'divided' - the items scroll inside the list; drag to an edge to auto-scroll",
                                     children: div({
                                         className: 'tb-sortable-list-panel__pad',
                                         children: sortableList({
                                             value: model.widgets,
-                                            onReorder: e => (model.widgets = e.items),
+                                            onChange: widgets => (model.widgets = widgets),
                                             variant: 'divided',
                                             height: 180,
                                             getItemLabel: entryLabel,
@@ -308,23 +261,22 @@ export const sortableListPanel = hoistCmp.factory({
                                     })
                                 }),
                                 demoFrame({
-                                    label: 'Locked items',
-                                    info: "variant: 'spaced', removable, isItemMovable, isItemRemovable - a locked item can't be dragged or removed, but others still move past it",
+                                    label: 'Tilted drag',
+                                    info: "dragRotation: 2, variant: 'divided', compact, handle: 'end' - the lifted item tilts while dragged by pointer",
                                     children: div({
                                         className: 'tb-sortable-list-panel__pad',
                                         children: sortableList({
                                             model,
-                                            bind: 'columns',
-                                            variant: 'spaced',
-                                            removable: true,
-                                            isItemMovable: (it: Entry) => !it.locked,
-                                            isItemRemovable: (it: Entry) => !it.locked,
+                                            bind: 'steps',
+                                            variant: 'divided',
+                                            compact: true,
+                                            handle: 'end',
+                                            dragRotation: 2,
                                             getItemLabel: entryLabel,
                                             itemRenderer: (it: Entry) => entryRow({entry: it})
                                         })
                                     })
-                                }),
-                                stepsEditor()
+                                })
                             ]
                         })
                     })
@@ -335,11 +287,15 @@ export const sortableListPanel = hoistCmp.factory({
 });
 
 const entryRow = hoistCmp.factory<
-    HoistProps & {entry: Entry; handleRef?: SortableItemContext['handleRef']}
+    HoistProps & {
+        entry: Entry;
+        handleRef?: SortableItemContext['handleRef'];
+        onRemove?: () => void;
+    }
 >({
     displayName: 'SortableEntryRow',
     model: false,
-    render({entry, handleRef}) {
+    render({entry, handleRef, onRemove}) {
         return hbox({
             className: 'tb-sortable-list-panel__row',
             children: [
@@ -351,63 +307,40 @@ const entryRow = hoistCmp.factory<
                 }),
                 span({className: 'tb-sortable-list-panel__name', children: entry.name}),
                 filler(),
-                span({className: 'tb-sortable-list-panel__meta', children: entry.meta})
+                span({className: 'tb-sortable-list-panel__meta', children: entry.meta}),
+                button({
+                    omit: !onRemove,
+                    icon: Icon.x(),
+                    intent: 'danger',
+                    tooltip: `Remove ${entry.name}`,
+                    onClick: onRemove
+                })
             ]
         });
     }
 });
 
-// Leaves out the dimensions already in the list. Focus stays here, ready for the next pick.
-const dimPicker = hoistCmp.factory<
-    HoistProps & {add: (e: Entry) => void; chosen: Entry[]; disabled: boolean}
->({
+// The app's own control for adding items, below the list. Leaves out the dimensions already chosen.
+const dimPicker = hoistCmp.factory<SortableListPanelModel>({
     displayName: 'SortableDimPicker',
-    model: false,
-    render({add, chosen, disabled}) {
-        const options = differenceBy(ALL_DIMS, chosen, 'id').map(d => ({
+    render({model}) {
+        const options = differenceBy(ALL_DIMS, model.dims, 'id').map(d => ({
             value: d.id,
             label: d.name
         }));
         return select({
-            // A new key on each add clears the typed text. The list refocuses it after the add.
+            // A new key on each add clears the typed text.
             key: options.length,
             className: 'tb-sortable-list-panel__dim-picker',
             options,
             placeholder: options.length ? 'Add dimension...' : 'All dimensions added',
-            disabled: disabled || !options.length,
+            disabled: model.disabled || !options.length,
             leftIcon: Icon.add(),
-            flex: 1,
+            width: null,
             enableFilter: true,
             hideDropdownIndicator: true,
             hideSelectedOptionCheck: true,
-            onChange: id => add(find(ALL_DIMS, {id}))
-        });
-    }
-});
-
-const stepsEditor = hoistCmp.factory<SortableListPanelModel>({
-    displayName: 'SortableStepsEditor',
-    render({model}) {
-        return demoFrame({
-            label: 'Detail rows',
-            info: "detailRenderer, variant: 'divided', compact, handle at end - click a row or its chevron",
-            children: div({
-                className: 'tb-sortable-list-panel__pad',
-                children: sortableList({
-                    model,
-                    bind: 'steps',
-                    variant: 'divided',
-                    compact: true,
-                    handle: 'end',
-                    getItemLabel: entryLabel,
-                    itemRenderer: (it: Entry) => entryRow({entry: it}),
-                    detailRenderer: (it: Entry) =>
-                        div({
-                            className: 'tb-sortable-list-panel__detail',
-                            children: `Settings for "${it.name}" - this slot spans the list's width.`
-                        })
-                })
-            })
+            onChange: id => model.addDim(find(ALL_DIMS, {id}))
         });
     }
 });
@@ -419,50 +352,35 @@ class SortableListPanelModel extends HoistModel {
     @bindable accessor handle: SortableListProps['handle'] = 'start';
     @bindable accessor compact = false;
     @bindable accessor disabled = false;
-    @bindable accessor scrollAcceleration = DEFAULT_SCROLL_ACCELERATION;
+    @bindable accessor dragRotation = 0;
     @bindable accessor sizing: 'max' | 'fixed' = 'max';
-    @bindable accessor removable = true;
-    @bindable accessor addMode: 'none' | 'button' | 'picker' = 'picker';
-    @bindable accessor showRemoveOnHover = false;
 
     @bindableRef accessor dims: Entry[] = DIMS;
     @bindableRef accessor tabs: string[] = TABS;
     @bindableRef accessor widgets: Entry[] = WIDGETS;
-    @bindableRef accessor columns: Entry[] = COLUMNS;
     @bindableRef accessor steps: Entry[] = STEPS;
 
-    /**
-     * The Playground list's plain-valued props. Props at their defaults are undefined, so the
-     * snippet leaves them out. A cleared scroll acceleration falls back to the default.
-     */
+    /** The Playground list's plain-valued props. Props at their defaults are undefined, so the snippet leaves them out. */
     get playgroundProps(): PlaygroundListProps {
-        const {variant, handle, compact, disabled, scrollAcceleration, removable} = this,
-            {showRemoveOnHover, addMode, sizing} = this;
+        const {variant, handle, compact, disabled, dragRotation, sizing} = this;
         return {
             bind: 'dims',
-            ...(sizing === 'max' ? {maxHeight: 230} : {height: 230}),
+            ...(sizing === 'max' ? {maxHeight: 180} : {height: 180}),
             variant: variant !== 'plain' ? variant : undefined,
             handle: handle !== 'start' ? handle : undefined,
             compact: compact || undefined,
             disabled: disabled || undefined,
-            scrollAcceleration:
-                scrollAcceleration != null && scrollAcceleration !== DEFAULT_SCROLL_ACCELERATION
-                    ? scrollAcceleration
-                    : undefined,
-            removable: removable || undefined,
-            showRemoveOnHover: (removable && showRemoveOnHover) || undefined,
-            emptyText: 'No dimensions',
-            addText: addMode === 'button' ? 'Add dimension...' : undefined
+            dragRotation: dragRotation || undefined
         };
     }
 
-    /** The data for a new item - the list adds it through `bind`. */
-    newDim(): Entry {
-        return {id: XH.genId(), name: `New dimension ${++this.newDimCount}`, meta: 'string'};
+    @action
+    addDim(dim: Entry) {
+        if (dim) this.dims = [...this.dims, dim];
     }
 
-    //------------------------
-    // Implementation
-    //------------------------
-    private newDimCount = 0;
+    @action
+    removeDim(dim: Entry) {
+        this.dims = this.dims.filter(it => it !== dim);
+    }
 }
