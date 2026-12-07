@@ -1,16 +1,15 @@
 import {cubeGrid, CubeGridModel} from '@xh/hoist/cmp/cubegrid';
 import {select} from '@xh/hoist/cmp/input';
-import {box, code, div, filler, span, vframe} from '@xh/hoist/cmp/layout';
-import {propertyTable} from '@xh/hoist/cmp/propertytable';
+import {filler, span, vframe} from '@xh/hoist/cmp/layout';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
-import {toolboxLink} from '../../../core/cmp/ToolboxLink';
 import {wrapper} from '../../common/Wrapper';
-import {createPositionCube, loadPositionsAsync, POSITION_COLUMNS} from './PositionCube';
+import {positionColumnNotes} from './PositionColumnNotes';
+import {createPositionCube, loadPositionsAsync, POSITION_COLUMNS, ytdReturns} from './PositionCube';
 
 export const cubeAggregatorsPanel = hoistCmp.factory({
     model: creates(() => CubeAggregatorsPanelModel),
@@ -31,13 +30,19 @@ export const cubeAggregatorsPanel = hoistCmp.factory({
                 'belongs to a whole fund. Create one with that field, and it declares the field in',
                 '`dependsOn`.',
                 '',
+                '**External** values come from outside the Cube, for measures it cannot compute.',
+                'YTD RoR depends on capital flows over the year, so a performance system reports it',
+                'for each group. The `EXTERNAL` aggregator shows the value passed to the Cube for the',
+                "row's dimension values, or null where none was passed.",
+                '',
                 '**Custom** aggregators cover anything else: extend `Aggregator` and implement',
                 '`aggregate()`. `HitRateAggregator`, in `PositionCube.ts`, keeps counts as',
                 "aggregator state, so each row adds up its children's counts instead of revisiting",
                 'every position.',
                 '',
                 'The table below the grid lists the aggregator behind each column. Group by',
-                '**Trader › Fund** to see the fund values combine across funds.'
+                '**Trader › Fund** to see the fund values combine across funds. Group by',
+                '**Sector › Fund** to see YTD RoR only on the total, the one group given a value there.'
             ],
             links: [
                 {
@@ -61,32 +66,7 @@ export const cubeAggregatorsPanel = hoistCmp.factory({
             children: panel({
                 className: 'tb-grid-wrapper-panel',
                 mask: 'onLoad',
-                children: vframe(
-                    cubeGrid({model: model.cubeGridModel}),
-                    panel({
-                        title: 'Columns',
-                        icon: Icon.info(),
-                        compactHeader: true,
-                        modelConfig: {side: 'bottom', defaultSize: 300, collapsible: true},
-                        children: box({
-                            overflowY: 'auto',
-                            padding: 8,
-                            children: propertyTable({
-                                entries: COLUMN_NOTES.map(([label, aggregator, url, notes]) => ({
-                                    label,
-                                    value: div(
-                                        code(toolboxLink({url, text: aggregator})),
-                                        div({className: 'xh-text-color-muted', children: notes})
-                                    )
-                                })),
-                                columns: 2,
-                                fillOrder: 'columns',
-                                dividers: true,
-                                size: 'compact'
-                            })
-                        })
-                    })
-                ),
+                children: vframe(cubeGrid({model: model.cubeGridModel}), positionColumnNotes()),
                 tbar: [
                     span('Group by:'),
                     select({
@@ -136,6 +116,7 @@ class CubeAggregatorsPanelModel extends HoistModel {
         const rows = await loadPositionsAsync(loadSpec);
         if (loadSpec.isStale) return;
         await this.cube.loadDataAsync(rows);
+        await this.cube.loadExternalAggregatesAsync(ytdReturns(rows));
     }
 
     private queryConfig() {
@@ -144,70 +125,4 @@ class CubeAggregatorsPanelModel extends HoistModel {
 }
 
 const THIS_FILE = '$TB/client-app/src/desktop/tabs/grids/CubeAggregatorsPanel.ts',
-    SHARED_FILE = '$TB/client-app/src/desktop/tabs/grids/PositionCube.ts',
-    AGGREGATORS = '$HR/data/cube/aggregate';
-
-// Column, aggregator and what it shows, for the table below the grid.
-const COLUMN_NOTES = [
-    [
-        '# Pos',
-        'LEAF_COUNT',
-        `${AGGREGATORS}/LeafCountAggregator.ts`,
-        'Number of positions beneath the row.'
-    ],
-    [
-        'Mkt Val',
-        'SUM',
-        `${AGGREGATORS}/SumAggregator.ts`,
-        'Total market value, skipping nulls. SUM_STRICT shows null if any value is null.'
-    ],
-    ['P&L', 'SUM', `${AGGREGATORS}/SumAggregator.ts`, 'Total P&L.'],
-    [
-        'Avg P&L',
-        'AVG',
-        `${AGGREGATORS}/AverageAggregator.ts`,
-        "Mean P&L per position, built from each child's running total and count."
-    ],
-    [
-        'Last Trade',
-        'MAX',
-        `${AGGREGATORS}/MaxAggregator.ts`,
-        'Time of the latest order beneath the row.'
-    ],
-    [
-        'Return',
-        "WeightedAverageAggregator('mktVal', {absolute: true})",
-        `${AGGREGATORS}/WeightedAverageAggregator.ts`,
-        'P&L over the size of market value, so short positions add weight.'
-    ],
-    [
-        'Top Long',
-        "MaxByAggregator('mktVal')",
-        `${AGGREGATORS}/MaxByAggregator.ts`,
-        'Symbol of the position with the greatest market value.'
-    ],
-    [
-        'Top Short',
-        "MinByAggregator('mktVal')",
-        `${AGGREGATORS}/MinByAggregator.ts`,
-        'Symbol of the position with the least market value.'
-    ],
-    [
-        'Fund NAV',
-        "KeyedUniqueAggregator({keyFields: ['fund'], acrossKeys: 'SUM'})",
-        `${AGGREGATORS}/KeyedUniqueAggregator.ts`,
-        'Each fund counts once. A row above a fund sums the funds it holds.'
-    ],
-    [
-        'Fund Manager',
-        "KeyedUniqueAggregator({keyFields: ['fund'], useNonStructuralKey: true})",
-        `${AGGREGATORS}/KeyedUniqueAggregator.ts`,
-        'Shows on any row whose positions are all in one fund.'
-    ],
-    [
-        'Hit Rate',
-        'HitRateAggregator',
-        SHARED_FILE,
-        'Custom - share of positions with a positive P&L.'
-    ]
-];
+    SHARED_FILE = '$TB/client-app/src/desktop/tabs/grids/PositionCube.ts';

@@ -1,7 +1,13 @@
 import type {ColumnGroupSpec, ColumnSpec} from '@xh/hoist/cmp/grid';
 import type {LoadSpec, PlainObject} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
-import type {AggregationContext, CubeConfig, CubeFieldSpec, ViewRow} from '@xh/hoist/data';
+import type {
+    AggregationContext,
+    CubeConfig,
+    CubeFieldSpec,
+    ExternalAggregate,
+    ViewRow
+} from '@xh/hoist/data';
 import {
     Aggregator,
     Cube,
@@ -11,7 +17,7 @@ import {
     WeightedAverageAggregator
 } from '@xh/hoist/data';
 import {fmtDateTime, fmtMillions, fmtNumber, fmtPercent} from '@xh/hoist/format';
-import {groupBy, mapValues, maxBy, sortBy, uniq} from 'lodash';
+import {groupBy, mapValues, maxBy, sortBy, uniq, uniqBy} from 'lodash';
 
 /**
  * A Cube of portfolio positions, with a measure for each kind of aggregator. Shared by the Cube
@@ -54,6 +60,7 @@ export function positionFields(): CubeFieldSpec[] {
                 useNonStructuralKey: true
             })
         },
+        {name: 'ytdReturn', displayName: 'YTD RoR', type: 'number', aggregator: 'EXTERNAL'},
         {
             name: 'hitRate',
             displayName: 'Hit Rate',
@@ -95,6 +102,30 @@ export async function loadPositionsAsync(loadSpec: LoadSpec): Promise<PlainObjec
             topShort: it.symbol
         })
     );
+}
+
+/**
+ * Made-up YTD returns for {@link loadPositionsAsync} rows, as a performance system would report
+ * them: for the firm, each fund, each trader, and each trader's sleeve of a fund. Returns depend
+ * on capital flows over the year, so cannot be derived from the positions.
+ */
+export function ytdReturns(rows: PlainObject[]): ExternalAggregate[] {
+    const funds = sortBy(uniq(rows.map(it => it.fund))),
+        traders = sortBy(uniq(rows.map(it => it.trader))),
+        fundReturn = (fund: string) => FUND_RETURNS[funds.indexOf(fund) % FUND_RETURNS.length],
+        traderReturn = (trader: string) =>
+            TRADER_RETURNS[traders.indexOf(trader) % TRADER_RETURNS.length],
+        sleeves = uniqBy(rows, it => `${it.fund}|${it.trader}`);
+
+    return [
+        {dims: {}, values: {ytdReturn: 0.064}},
+        ...funds.map(fund => ({dims: {fund}, values: {ytdReturn: fundReturn(fund)}})),
+        ...traders.map(trader => ({dims: {trader}, values: {ytdReturn: traderReturn(trader)}})),
+        ...sleeves.map(({fund, trader}) => ({
+            dims: {fund, trader},
+            values: {ytdReturn: (fundReturn(fund) + traderReturn(trader)) / 2}
+        }))
+    ];
 }
 
 /**
@@ -155,6 +186,16 @@ export const MULTI_FIELD_COLUMNS: ColumnSpec[] = [
     }
 ];
 
+/** Columns for measures whose group values come from outside the Cube. */
+export const EXTERNAL_COLUMNS: ColumnSpec[] = [
+    {
+        field: 'ytdReturn',
+        width: 90,
+        headerTooltip: 'EXTERNAL - reported for the firm, each fund, trader and sleeve',
+        renderer: v => fmtPercent(v, {precision: 1, colorSpec: true})
+    }
+];
+
 /** Columns for measures with a custom aggregator. */
 export const CUSTOM_COLUMNS: ColumnSpec[] = [
     {
@@ -169,6 +210,7 @@ export const CUSTOM_COLUMNS: ColumnSpec[] = [
 export const POSITION_COLUMNS: ColumnGroupSpec[] = [
     {groupId: 'simple', headerName: 'Built-in (simple)', children: SIMPLE_COLUMNS},
     {groupId: 'multiField', headerName: 'Built-in (multi-field)', children: MULTI_FIELD_COLUMNS},
+    {groupId: 'external', headerName: 'External', children: EXTERNAL_COLUMNS},
     {groupId: 'custom', headerName: 'Custom', children: CUSTOM_COLUMNS}
 ];
 
@@ -205,5 +247,8 @@ interface HitRateState {
 }
 
 const FUND_MANAGERS = ['Adams', 'Baker', 'Chen', 'Diaz', 'Evans'];
+
+const FUND_RETURNS = [0.084, -0.021, 0.137, 0.052, 0.019],
+    TRADER_RETURNS = [0.112, -0.046, 0.071, 0.008, 0.155, -0.012, 0.033, 0.096, -0.078, 0.047];
 
 const positionKey = ({symbol, trader, model, fund}) => [symbol, trader, model, fund].join('|');
