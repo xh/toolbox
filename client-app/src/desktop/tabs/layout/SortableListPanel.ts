@@ -134,7 +134,7 @@ export const sortableListPanel = hoistCmp.factory({
                         wrapperOption({
                             label: 'Gap',
                             propName: 'SortableListProps.gap',
-                            info: 'Pixels between items - a layout prop. Suits a list without dividers.',
+                            info: 'Pixels between items - a layout prop. A divider sits in the center of the gap.',
                             alignTop: true,
                             control: vbox({
                                 width: 160,
