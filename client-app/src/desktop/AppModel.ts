@@ -74,6 +74,7 @@ import {homeTab} from './tabs/home/HomeTab';
 import {cardPanel} from './tabs/layout/CardPanel';
 import {dashCanvasPanel} from './tabs/layout/dashCanvas/DashCanvasPanel';
 import {boxContainerPanel} from './tabs/layout/BoxContainerPanel';
+import {sortableListPanel} from './tabs/layout/SortableListPanel';
 import {dashContainerPanel} from './tabs/layout/dashContainer/DashContainerPanel';
 import {dockContainerPanel} from './tabs/layout/DockContainerPanel';
 import {dialogPanel} from './tabs/layout/DialogPanel';
@@ -288,6 +289,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'dock', path: '/dock'},
                             {name: 'dialog', path: '/dialog'},
                             {name: 'drawer', path: '/drawer'},
+                            {name: 'sortableList', path: '/sortableList'},
                             {name: 'tileFrame', path: '/tileFrame'},
                             {name: 'dashContainer', path: '/dashContainer'},
                             {name: 'dashCanvas', path: '/dashCanvas'}
@@ -567,6 +569,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'dialog', title: 'Dialog', content: dialogPanel},
                             {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
                             {id: 'drawer', title: 'Drawer', content: drawerPanel},
+                            {id: 'sortableList', title: 'SortableList', content: sortableListPanel},
                             {
                                 id: 'tabPanel',
                                 title: 'TabContainer',
