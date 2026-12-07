@@ -2,7 +2,14 @@ import {div, filler, hbox, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {dragDropProvider, isSortable, useDroppable, useSortable} from '@xh/hoist/kit/dnd-kit';
+import {
+    DND_TRANSITION,
+    dragDropProvider,
+    isSortable,
+    stopDragKeys,
+    useDroppable,
+    useSortable
+} from '@xh/hoist/kit/dnd-kit';
 import {button} from '@xh/hoist/cmp/button';
 import {switchInput} from '@xh/hoist/cmp/input';
 import classNames from 'classnames';
@@ -130,7 +137,9 @@ const group = hoistCmp.factory<GroupProps>(({groupId, label, widgets, emptyText}
                 ref,
                 children: isEmpty(widgets)
                     ? div({className: 'tb-manage-widgets__empty', children: emptyText})
-                    : widgets.map((w, idx) => widgetRow({key: w.id, w, idx, groupId}))
+                    : widgets.map((w, idx) =>
+                          widgetRow({key: w.id, w, idx, count: widgets.length, groupId})
+                      )
             })
         ]
     });
@@ -139,16 +148,20 @@ const group = hoistCmp.factory<GroupProps>(({groupId, label, widgets, emptyText}
 interface WidgetRowProps extends HoistProps<HomeModel> {
     w: WidgetSpec;
     idx: number;
+    count: number;
     groupId: WidgetGroup;
 }
 
-const widgetRow = hoistCmp.factory<WidgetRowProps>(({model, w, idx, groupId}) => {
+const widgetRow = hoistCmp.factory<WidgetRowProps>(({model, w, idx, count, groupId}) => {
     const sortable = useSortable({
         id: w.id,
         index: idx,
         group: groupId,
         type: 'widget',
-        accept: 'widget'
+        accept: 'widget',
+        // Read by the screen reader announcements of Hoist's drag defaults.
+        data: {label: w.title, count},
+        transition: DND_TRANSITION
     });
     return div({
         className: classNames(
@@ -162,6 +175,7 @@ const widgetRow = hoistCmp.factory<WidgetRowProps>(({model, w, idx, groupId}) =>
                 className: 'tb-manage-widgets__grip',
                 ref: sortable.handleRef,
                 'aria-label': w.title,
+                onKeyDown: e => stopDragKeys(e, sortable.isDragging),
                 children: Icon.grip({prefix: 'fas'})
             }),
             div({className: 'tb-manage-widgets__row-icon', children: w.icon}),
