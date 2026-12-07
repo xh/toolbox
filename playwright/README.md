@@ -1,0 +1,177 @@
+# Toolbox end-to-end tests
+
+Playwright tests that drive a running Toolbox in Chromium. The first layer is a smoke crawl. It
+loads every Toolbox client app, visits every route in light and dark themes, and fails on any
+error the app reports.
+
+## Structure
+
+Two layers, kept strictly apart:
+
+- `hoist/` - an app-agnostic Hoist testing toolkit. Nothing in it knows about Toolbox. It is meant
+  to move into `@xh/hoist` later, for any Hoist app to use.
+    - `test.ts` - the extended Playwright `test` and `expect`. Fixtures: `hoist` (app driver),
+      `hoistErrors` (error monitor), worker-scoped auth. Options: `hoistAuth`, `hoistKnownIssues`,
+      `hoistTrailingWaitMs`.
+    - `HoistApp.ts` - load an app and wait for `RUNNING`, settle, navigate, switch theme.
+    - `ErrorMonitor.ts`, `KnownIssues.ts` - record console errors, page errors, failed requests,
+      HTTP errors, the exception dialog and rendered error messages. They match records to known
+      issues. The monitor also records dev-server activity in the page.
+    - `SmokeCrawl.ts` - `defineSmokeCrawl()`, the route crawl any Hoist app can adopt.
+    - `AuthStrategy.ts`, `Preflight.ts`, `SummaryReporter.ts`, `Routes.ts`, `NetworkTracker.ts`,
+      `Timeouts.ts`, `Types.ts`, `Format.ts`, `Constants.ts` - supporting pieces.
+- `toolbox/` - the thin Toolbox layer: target URL, login strategy, pre-flight and known issues.
+- `playwright.config.ts` - passes the login strategy and known issues to the toolkit through
+  `use`. Each worker loads the config itself, so class instances and RegExps arrive intact.
+- `tests/` - the specs. They import `test` and `expect` from `hoist/test.ts`. Each crawl spec is a
+  few lines of config for `defineSmokeCrawl()`. `toolkit.spec.ts` holds self-tests that prove each
+  detection path of the toolkit.
+
+## Setup
+
+Needs Node and pnpm, plus an installed `client-app/` (the typecheck reads Hoist types from
+`../client-app/node_modules`).
+
+```bash
+cd playwright
+pnpm install
+pnpm install:browser
+```
+
+## Start the servers
+
+The suite does not start servers. It needs the client dev server and a Hoist server that accepts
+password login, with the throwaway admin `agent@xh.io` / `localDevOnly`.
+
+- Run `xh-server start --agent-login` from anywhere in the repo, then `xh-server wait`.
+- To start them by hand, see "Agent-driven sessions" in `docs/running-locally.md`.
+
+Pre-flight checks the target before any test runs and names what to start if it is wrong.
+
+| Variable                              | Default                                   | Purpose                  |
+| ------------------------------------- | ----------------------------------------- | ------------------------ |
+| `XH_E2E_BASE_URL`                     | `http://localhost:${XH_DEV_PORT ?? 3000}` | Client dev server origin |
+| `XH_E2E_USERNAME` / `XH_E2E_PASSWORD` | `agent@xh.io` / `localDevOnly`            | Login                    |
+
+## Run
+
+```bash
+pnpm test                       # full suite, headless
+pnpm test --grep @admin         # one tag - @smoke, @desktop, @admin, @mobile, @examples, @<app>, @toolkit
+pnpm test --grep "desktop grids"
+pnpm test --workers=4           # default is 8
+pnpm test:ui                    # Playwright UI mode
+pnpm report                     # open the HTML report of the last run
+pnpm typecheck
+pnpm format
+```
+
+Output is the `line` reporter, then a short summary: time per app, routes not crawled, checks
+repeated after a dev-server rebuild, and known issues that never matched. Entries flagged `intermittent` are only counted there. The HTML report
+goes to `playwright-report/` and never opens on its own. Playwright keeps traces for failed tests
+in `test-results/`.
+
+## How the crawl works
+
+Each test loads the app once, then visits its routes in-app with `XH.router`. On each route it
+settles the page and checks the error monitor. Then it switches theme with
+`XH.setTheme(theme, false)`, settles and checks again. The theme order alternates between routes,
+so each route costs one switch. Each route is one `test.step` and checks are soft, so one bad route
+does not hide the rest.
+
+Apps with many routes get one test per top-level route section. Large sections are split into
+parts, so workers can run them in parallel. A guard test fails if the app's sections differ from
+the spec's list. The crawl skips routes whose paths need parameters, routes with `forwardTo` and
+routes a `routeFilter` excludes. The run summary lists them. To visit a route that needs
+parameters, give values in the spec's `routeParams` - only values that exist on a fresh server.
+
+Theme coverage has a limit. A route mounts in one theme and is then switched to the other, so code
+that reads the theme only when it mounts runs in the mount theme only. The first route of each
+test mounts in light, the next in dark, and so on. Reversing `themes` in a spec flips this.
+
+After each test the page stays open for a short trailing wait - at least 1.6s, then until no new
+error arrives for 250ms. Errors raised in it, for example a rejected promise from a timer, fail the
+test. Set `hoistTrailingWaitMs` in `use` to change the floor, or to 0 to turn it off.
+
+## Dev-server rebuilds
+
+The Rsbuild dev server compiles dynamic imports lazily. The first page that runs an `import()`
+asks the server to compile that module, and the server rebuilds. Every open page gets the rebuild
+through its hot-update client, in every worker. A page that cannot apply the update reloads
+itself. Both can raise errors that the app does not have, for example a 404 for a
+`*.hot-update.json` file, `Unexpected token '<'`, or `Cannot read properties of undefined (reading
+'call')`. This happens in the first run after a client start. Later runs find the modules
+compiled.
+
+The toolkit handles it like this:
+
+- The error monitor records `dev-server` activity in each page: hot-update requests, lazy-compile
+  requests, and page loads that no test action asked for. These records never fail a test.
+- When a check fails and the page has shown such activity since the toolkit loaded it, the crawl
+  waits for the build to finish, loads the app again and repeats the check. It makes at most 3
+  attempts. A check that fails with no such activity runs once.
+- Errors of a repeated attempt stay in `hoist-records.json`, with a `discarded` reason. The run
+  summary lists each repeated check, with its outcome and first error.
+- If all attempts fail, the crawl reports the errors with a note that names the dev server. Errors
+  after the last check of a test get the same note.
+
+This has one limit. A repeated check starts from a fresh load of the app. A real error that only
+shows after the routes visited before it can then pass on the repeat. It does not fail the test,
+but the run summary and the records file still show it. So read the "repeated checks" list of a
+cold run, and trust a warm run more.
+
+To avoid the rebuilds, start the client with `XH_DEV_LAZY_COMPILATION=false`:
+`xh-server start --agent-login --rsbuild-env XH_DEV_LAZY_COMPILATION=false`. A gitignored
+`client-app/.env.local` with that line also works. The dev server then compiles every dynamic
+import on start.
+
+A production build has no dev server, so none of this applies there.
+
+## Read a failure
+
+A failed check names the app, route and theme. It lists each error with its type, text, URL and
+detail. A page error also shows its first app-source stack frame. For example:
+
+```
+Route 'default.components.clock' [dark]: 2 unexpected error(s)
+  1. [http-error] HTTP 404 GET http://localhost:3000/api/xh/getTimeZoneOffset?... - NotFoundException: ...
+     seen on: app=app route=default.components.clock theme=dark
+```
+
+Types: `console-error`, `page-error` (uncaught exception or rejection), `request-failed`,
+`http-error` (status 400 or more), `exception-dialog`, `error-message` (a rendered Hoist
+`ErrorMessage`, for example from an error boundary). A failure to drive the app has its own
+message. Examples are a route that lands elsewhere and a page that never settles. Console warnings,
+aborted requests and `dev-server` records never fail a test.
+
+A message that says "the dev server rebuilt or reloaded the page" means each attempt of the check
+ran during a rebuild. See [Dev-server rebuilds](#dev-server-rebuilds). Run the suite again. If the
+errors stay on a run with no rebuild, they come from the app.
+
+Console and page errors that arrive after a route settles are reported on the next route checked,
+so the message also names the previous route. Every failure prints the path of the test's
+`hoist-records.json`, which holds all records with their full text, including allowed errors and
+warnings.
+
+To dig deeper: `pnpm exec playwright show-trace <path from the output>`.
+
+## Add a known issue
+
+Add an entry to `toolbox/knownIssues.ts`. Every entry needs a `reason` that says what is wrong and
+where, and a `text` or `url` matcher. A matcher that matches an empty string, such as `''` or
+`/.*/`, is rejected. Scope it as narrowly as possible with `app`, `route`, `type` and `theme`.
+Never add broad entries such as "all 4xx" or "all console errors on admin".
+
+```ts
+{
+    reason: 'Toolbox bug: <what is wrong, and the source file>.',
+    type: 'page-error',
+    app: 'app',
+    route: 'default.forms.codeInputs',
+    text: 'specific error text'
+}
+```
+
+The run summary lists entries that never matched on a route the run visited. Remove them once the
+issue is fixed. Flag an entry `intermittent: true` when it does not show on every run - a timing
+race, an external service, or one build mode. Such entries stay out of that list.
