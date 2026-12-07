@@ -5,7 +5,7 @@ import {time, TreeStyle} from '@xh/hoist/cmp/grid';
 import {fragment} from '@xh/hoist/cmp/layout';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import {numberEditor, textEditor} from '@xh/hoist/desktop/cmp/grid';
-import {fmtNumber, numberTextRenderer} from '@xh/hoist/format';
+import {fmtNumber, numberTextRenderer, percentTextRenderer} from '@xh/hoist/format';
 import {
     action,
     bindable,
@@ -297,6 +297,38 @@ export class CubeTestModel extends HoistModel {
                             fmtNumber(v, {precision: 0, ledger: true, colorSpec: true}),
                             v >= 0 ? ' ▲' : ' ▼'
                         )
+                },
+                {field: 'maxCommSymbol', headerName: 'Max Comm', width: 100},
+                {field: 'minCommSymbol', headerName: 'Min Comm', width: 100},
+                {
+                    field: 'fundNav',
+                    headerName: 'Fund NAV',
+                    align: 'right',
+                    width: 140,
+                    textRenderer: numberTextRenderer({precision: 0})
+                },
+                {
+                    field: 'fundLeverage',
+                    headerName: 'Max Fund Lev',
+                    align: 'right',
+                    width: 110,
+                    textRenderer: numberTextRenderer({precision: 1})
+                },
+                {field: 'fundManager', headerName: 'Fund Mgr', width: 100},
+                {
+                    field: 'avgCommission',
+                    headerName: 'Avg Comm',
+                    align: 'right',
+                    width: 110,
+                    textRenderer: numberTextRenderer({precision: 0, ledger: true})
+                },
+                {field: 'orderCount', headerName: '# Orders', align: 'right', width: 90},
+                {
+                    field: 'ytdReturn',
+                    headerName: 'YTD RoR',
+                    align: 'right',
+                    width: 90,
+                    textRenderer: percentTextRenderer({precision: 1, colorSpec: true})
                 },
                 {field: 'time', ...time}
             ],

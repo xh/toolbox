@@ -3,6 +3,7 @@ import {
     chatUiBadgeSpec,
     chatUiCalloutSpec,
     chatUiCardSpec,
+    chatUiCategoryChartSpec,
     chatUiChartSpec,
     chatUiGridSpec,
     chatUiInputSpecs,
@@ -14,16 +15,19 @@ import {
     chatUiStackSpec,
     chatUiStatCardStripSpec,
     chatUiTabContainerSpec,
+    chatUiTimeSeriesChartSpec,
     chatUiTreeMapSpec
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 
 /**
- * The generative UI catalog for the Chat Kit demos, with every built-in component.
+ * The generative UI catalog for the Chat Kit demos and the Live Model page, with every built-in
+ * component.
  *
  * Standalone components each have a tool: `show_stat_card_strip`, `show_grid`, `show_chart`,
- * `show_record_card`, `show_callout` and `show_tree_map`. The rest - the stack, tab container,
- * card, separator, markdown, badge, property table, progress bar, and the form with its inputs and
- * buttons - show only nested in a `show_ui` document.
+ * `show_time_series_chart`, `show_category_chart`, `show_record_card`, `show_callout` and
+ * `show_tree_map`. The rest - the stack, tab container, card, separator, markdown, badge,
+ * property table, progress bar, and the form with its inputs and buttons - show only nested in a
+ * `show_ui` document.
  */
 export function createCatalog(): ChatUiCatalog {
     return new ChatUiCatalog({
@@ -32,6 +36,8 @@ export function createCatalog(): ChatUiCatalog {
             chatUiStatCardStripSpec(),
             chatUiGridSpec({maxRows: 50}),
             chatUiChartSpec(),
+            chatUiTimeSeriesChartSpec(),
+            chatUiCategoryChartSpec(),
             chatUiRecordCardSpec(),
             chatUiCalloutSpec(),
             chatUiTreeMapSpec(),
@@ -51,7 +57,8 @@ export function createCatalog(): ChatUiCatalog {
         instructions: [
             'The user is a portfolio manager.',
             '- Lead with a stat card strip for headline numbers. Use a grid for positions or ' +
-                'trades, a chart for performance over time, a tree map for where the money sits, ' +
+                'trades, a time series chart for performance over time, a category chart to compare ' +
+                'groups, a tree map for where the money sits, ' +
                 'and a record card for the details of a single security.',
             '- Flag a breach or a risk with a callout, before the detail.',
             '- In a show_ui document, show weights or usage against a limit as progress bars, ' +

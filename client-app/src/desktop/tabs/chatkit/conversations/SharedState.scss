@@ -1,10 +1,5 @@
-// Shared State: a chat beside the agent's plan. Both fill the Wrapper's demo region.
+// Shared State: the agent's plan, beside the chat.
 .tb-shared-state {
-  // The demo region centers its children. Stretch, so the page takes the full width.
-  align-self: stretch;
-  min-height: 0;
-  min-width: 0;
-
   &__scroll {
     display: flex;
     flex: 1;

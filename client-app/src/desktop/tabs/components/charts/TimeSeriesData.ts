@@ -18,7 +18,10 @@ export async function loadPriceRowsAsync(
 ): Promise<PlainObject[]> {
     const bySymbol = await Promise.all(
         symbols.map(async symbol => {
-            const prices = await XH.fetchJson({url: `portfolio/prices/${symbol}`}, ctx);
+            const prices = await XH.fetchJson(
+                {url: `portfolio/prices/${encodeURIComponent(symbol)}`},
+                ctx
+            );
             return prices.map(it => ({
                 date: LocalDate.get(it.day),
                 symbol,

@@ -2,17 +2,17 @@ import type {ChatModelConfig} from '@xh/hoist-chat-kit/core';
 import {ChatModel} from '@xh/hoist-chat-kit/core';
 import type {ChatSuggestion} from '@xh/hoist-chat-kit/desktop/cmp/chat';
 import {chatClearButton, chatPanel} from '@xh/hoist-chat-kit/desktop/cmp/chat';
+import {button} from '@xh/hoist/cmp/button';
 import {box, code, div, hframe, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
-import {switchInput, textInput} from '@xh/hoist/cmp/input';
-import {Icon} from '@xh/hoist/icon';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import classNames from 'classnames';
-import {isEmpty} from 'lodash';
+import {isEmpty, isString} from 'lodash';
 import type {ReactNode} from 'react';
 import type {ToolboxLinkProps} from '../../../../core/cmp/ToolboxLink';
-import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
+import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {ChatKitPage} from '../ChatKitCatalog';
 import {chatKitPage} from '../ChatKitCatalog';
 
@@ -116,17 +116,23 @@ export interface ChatDemoSpec {
     /** Supporting text for the empty conversation - what to try and what to watch for. */
     intro: string;
 
-    /** Prompts offered in the empty conversation. Any message gets the demo's reply. */
+    /**
+     * The demo's prompts: cards in the empty conversation, then chips above the input. The script
+     * answers only these, so Send accepts no other text.
+     */
     suggestions: Array<ChatSuggestion | string>;
 
     /** Placeholder for the composer. */
     placeholder?: string;
 
-    /** Name on the assistant's replies. Default 'Chat Kit'. */
-    assistantName?: string;
-
     /** Rail option rows of the demo's own, shown after the display options. */
     options?: () => ReactNode[];
+
+    /**
+     * Content beside the chat, such as a panel that renders state the chat holds. It renders in
+     * the context of the page's model, so it can look up a `ChatDemoModel` subclass.
+     */
+    aside?: () => ReactNode;
 
     /** Creates the config for the demo's ChatModel - its transport, tools and composer. */
     createChatConfig: () => ChatModelConfig;
@@ -139,10 +145,6 @@ export class ChatDemoModel extends HoistModel {
 
     @managed readonly chatModel: ChatModel;
 
-    /** Name on the assistant's replies. */
-    @bindable accessor assistantName: string;
-    /** `ChatMessageListProps.showMessageHeader`. */
-    @bindable accessor showMessageHeader = true;
     /** True to show the chat in a narrow frame docked to the right, as an app's side panel. */
     @bindable accessor docked = false;
     /** True to add `xh-chat--reduced-motion` above the chat, for the static twins of its cues. */
@@ -152,8 +154,32 @@ export class ChatDemoModel extends HoistModel {
         super();
         this.spec = spec;
         this.page = chatKitPage(spec.pageId);
-        this.assistantName = spec.assistantName ?? 'Chat Kit';
-        this.chatModel = new ChatModel(spec.createChatConfig());
+        this.chatModel = new ChatModel(this.createChatConfig());
+        this.chatModel.addSendBlocker(() => this.offScriptReason);
+    }
+
+    /** The text of each prompt the script answers. */
+    get prompts(): string[] {
+        return this.spec.suggestions.map(it => (isString(it) ? it : (it.prompt ?? it.text)));
+    }
+
+    /**
+     * Why the draft cannot be sent, or null. The script answers only its prompts, so it refuses
+     * other text rather than fake a reply. An empty draft passes, so the demo's own buttons and
+     * files sent alone still work.
+     */
+    get offScriptReason(): string {
+        const {text, attachments} = this.chatModel.composerModel,
+            draft = normalize(text);
+        if (!draft || !isEmpty(attachments)) return null;
+        return this.prompts.some(it => normalize(it) === draft)
+            ? null
+            : 'This demo is scripted. Send one of its prompts.';
+    }
+
+    /** The config for the chat. A subclass can extend it, such as with `prepareAgentState`. */
+    protected createChatConfig(): ChatModelConfig {
+        return this.spec.createChatConfig();
     }
 }
 
@@ -163,8 +189,7 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
     model: uses(ChatDemoModel),
 
     render({model}) {
-        const {spec, page, chatModel, assistantName, showMessageHeader, docked, reducedMotion} =
-                model,
+        const {spec, page, chatModel, docked, reducedMotion} = model,
             title = page.title,
             icon = page.icon();
 
@@ -187,16 +212,6 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
                     info: 'How the chat renders. The conversation itself comes from the script.',
                     children: [
                         wrapperOption({
-                            label: 'Assistant name',
-                            propName: 'ChatMessageListProps.assistantName',
-                            control: textInput({bind: 'assistantName', width: 120})
-                        }),
-                        wrapperOption({
-                            label: 'Message headers',
-                            propName: 'ChatMessageListProps.showMessageHeader',
-                            control: switchInput({bind: 'showMessageHeader'})
-                        }),
-                        wrapperOption({
                             label: 'Docked width',
                             info: `Shows the chat in a ${DOCKED_WIDTH} px frame at the right, as a side panel of an app. The kit compacts a chat this narrow.`,
                             control: switchInput({bind: 'docked'})
@@ -212,45 +227,88 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
                         })
                     ]
                 }),
-                ...(spec.options?.() ?? []),
-                wrapperAction({
-                    icon: Icon.reset(),
-                    text: 'Clear conversation',
-                    intent: 'danger',
-                    disabled: chatModel.isEmpty,
-                    onClick: () => chatModel.clear()
-                })
+                ...(spec.options?.() ?? [])
             ],
-            children: dockedFrame({
-                docked,
-                children: chatPanel({
-                    model: chatModel,
-                    className: classNames(
-                        'tb-chatkit-demo',
-                        reducedMotion && 'xh-chat--reduced-motion'
-                    ),
-                    testId: `chatkit-${spec.pageId}`,
-                    // The Wrapper centers its demo region's child, so fill it explicitly.
-                    width: '100%',
-                    height: '100%',
-                    title,
-                    icon,
-                    compactHeader: true,
-                    headerItems: [
-                        chatClearButton({
-                            chatModel,
-                            tooltip: 'Clear the conversation, to run the demo again'
-                        })
-                    ],
-                    emptyStateProps: {icon: null, title: spec.heading, text: spec.intro},
-                    suggestions: spec.suggestions,
-                    composerProps: {placeholder: spec.placeholder},
-                    messageListProps: {assistantName, showMessageHeader}
-                })
-            })
+            children: withAside(
+                dockedFrame({
+                    docked,
+                    children: chatPanel({
+                        model: chatModel,
+                        className: classNames(
+                            'tb-chatkit-demo',
+                            reducedMotion && 'xh-chat--reduced-motion'
+                        ),
+                        testId: `chatkit-${spec.pageId}`,
+                        // The Wrapper centers its demo region's child, so fill it explicitly.
+                        width: '100%',
+                        height: '100%',
+                        title,
+                        icon,
+                        compactHeader: true,
+                        headerItems: [
+                            span({
+                                className: 'tb-chatkit-scripted',
+                                title: 'The replies come from a script, not a model. The demo answers only its prompts. Live Model talks to a real one.',
+                                item: 'Scripted'
+                            }),
+                            chatClearButton({
+                                chatModel,
+                                tooltip: 'Clear the conversation, to run the demo again'
+                            })
+                        ],
+                        emptyStateProps: {icon: null, title: spec.heading, text: spec.intro},
+                        suggestions: spec.suggestions,
+                        composerProps: {
+                            placeholder:
+                                spec.placeholder ?? 'Scripted demo - send one of its prompts',
+                            topItems: chatModel.isEmpty ? null : promptChips(model)
+                        },
+                        messageListProps: {assistantName: 'Chat Kit'}
+                    })
+                }),
+                spec.aside?.()
+            )
         });
     }
 });
+
+/** The demo's prompts as chips that send at once, for the turns after the first. */
+function promptChips(model: ChatDemoModel): ReactNode {
+    const {chatModel, prompts} = model;
+    return div({
+        className: 'tb-chatkit-prompts',
+        items: prompts.map(text =>
+            button({
+                key: text,
+                text,
+                outlined: true,
+                disabled: chatModel.isBusy,
+                onClick: () => chatModel.sendAsync(text)
+            })
+        )
+    });
+}
+
+/** Text for comparing a draft with a prompt: case, spacing and closing punctuation aside. */
+function normalize(text: string): string {
+    return (text ?? '')
+        .trim()
+        .replace(/[.?!]+$/, '')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+}
+
+/** The demo region's content, with any aside at its right. */
+function withAside(content: ReactNode, aside: ReactNode): ReactNode {
+    if (!aside) return content;
+    return hframe({
+        // The demo region centers its child. Stretch, so the chat takes the free width.
+        alignSelf: 'stretch',
+        minHeight: 0,
+        minWidth: 0,
+        children: [box({flex: 1, minWidth: 380, children: content}), aside]
+    });
+}
 
 /** Width of the docked frame, at or under the width where the kit compacts a chat. */
 export const DOCKED_WIDTH = 380;
@@ -280,10 +338,13 @@ export const dockedFrame = hoistCmp.factory<HoistProps & {docked: boolean}>({
 });
 
 /** A page component for a conversation demo, for the tab's content. */
-export function chatDemoPanel(spec: ChatDemoSpec) {
+export function chatDemoPanel(
+    spec: ChatDemoSpec,
+    createModel: () => ChatDemoModel = () => new ChatDemoModel(spec)
+) {
     return hoistCmp.factory({
         displayName: `ChatDemo-${spec.pageId}`,
-        model: creates(() => new ChatDemoModel(spec)),
+        model: creates(createModel),
         render: () => chatDemoPage()
     });
 }

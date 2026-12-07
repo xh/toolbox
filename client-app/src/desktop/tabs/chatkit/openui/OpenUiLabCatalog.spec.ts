@@ -24,7 +24,6 @@ describe('createOpenUiLabCatalog', () => {
             'TreeMap',
             'RecordCard',
             'DataGrid',
-            'DataChart',
             'TimeSeriesChart',
             'CategoryChart'
         ].forEach(name => expect(instructions).toContain(`${name}(`));

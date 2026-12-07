@@ -7,11 +7,11 @@ import type {
 } from '@xh/hoist-chat-kit/genui';
 import {HoistBase} from '@xh/hoist/core';
 import {fmtNumber, fmtPercent} from '@xh/hoist/format';
-import {action, observable} from '@xh/hoist/mobx';
+import {bindable} from '@xh/hoist/mobx';
 import {isFinite} from 'lodash';
 
 /**
- * A trade ticket with state, for the Generative UI demo. The server sends the facts of a position
+ * A trade ticket with state, for the Document State demo. The server sends the facts of a position
  * in a `trade-ticket` data part. The adapter gives its document a `ChatUiStateSpec`: the side and
  * the quantity live in a `TicketState`, the inputs write them through bindings, and the figures
  * and buttons resolve again on each change.
@@ -61,8 +61,8 @@ type Side = 'Sell' | 'Buy';
 class TicketState extends HoistBase implements ChatUiState {
     readonly payload: TradeTicketPayload;
 
-    @observable accessor side: Side = 'Sell';
-    @observable accessor quantity: number;
+    @bindable accessor side: Side = 'Sell';
+    @bindable accessor quantity: number;
 
     constructor(payload: TradeTicketPayload) {
         super();
@@ -76,24 +76,14 @@ class TicketState extends HoistBase implements ChatUiState {
         return Math.min(position, Math.ceil((sectorValue - limit * nav) / price));
     }
 
-    @action
-    setSide(side: Side) {
-        this.side = side;
-    }
-
-    @action
-    setQuantity(quantity: number) {
-        this.quantity = quantity;
-    }
-
     async runActionAsync(stateAction: ChatUiStateAction) {
         switch (stateAction.id) {
             case 'toLimit':
-                this.setQuantity(this.toLimit);
+                this.quantity = this.toLimit;
                 break;
             case 'reset':
-                this.setSide('Sell');
-                this.setQuantity(this.payload.suggested);
+                this.side = 'Sell';
+                this.quantity = this.payload.suggested;
                 break;
         }
     }
@@ -125,7 +115,7 @@ function resolveTicket(state: TicketState): ChatUiDocument {
             side: {
                 component: 'segmentedControl',
                 props: {name: 'side', label: 'Side', options: ['Sell', 'Buy'], value: side},
-                bindings: {value: {set: value => state.setSide(value as Side)}}
+                bindings: {value: {set: value => (state.side = value as Side)}}
             },
             qty: {
                 component: 'numberInput',
@@ -135,7 +125,7 @@ function resolveTicket(state: TicketState): ChatUiDocument {
                     value: state.quantity,
                     rules: {required: true, min: 1, max: maxQty}
                 },
-                bindings: {value: {set: value => state.setQuantity(value as number)}}
+                bindings: {value: {set: value => (state.quantity = value as number)}}
             },
             figures: {
                 component: 'propertyTable',
