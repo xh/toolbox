@@ -461,7 +461,7 @@ class ButtonsModel extends HoistModel {
     /** `Icon` name for the Playground button's icon, or null for none. */
     @bindable accessor pgIcon: string = 'check';
     @bindable accessor pgIntent: Intent = 'primary';
-    @bindable accessor pgStyle: ButtonStyle = 'minimal';
+    @bindable accessor pgStyle: ButtonStyle = 'outlined';
     @bindable accessor pgSize: ComponentSize = 'standard';
     @bindable accessor pgLoading = false;
 

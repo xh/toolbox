@@ -1,13 +1,44 @@
-import {hoistCmp} from '@xh/hoist/core';
-import {explodingPanel} from '../../../../common/ExplodingPanel';
+import {button} from '@xh/hoist/cmp/button';
+import {p, vframe} from '@xh/hoist/cmp/layout';
+import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {Icon} from '@xh/hoist/icon';
+import {bindable} from '@xh/hoist/mobx';
 
 export const errorExample = hoistCmp.factory({
-    render() {
-        return explodingPanel({
-            extraText:
-                'Fortunately, Hoist tabs are automatically wrapped in an ErrorBoundary, so ' +
-                'the entire app will not crash - only this tab, which will have its contents ' +
-                'replaced by a managed error message.'
+    model: creates(() => ErrorExampleModel),
+
+    render({model}) {
+        // A routine exception is not logged on the server - this one exists only to be caught.
+        if (model.throwOnRender) {
+            throw XH.exception({message: 'Example error thrown while rendering.', isRoutine: true});
+        }
+
+        return panel({
+            className: 'tb-layout-tabs__child',
+            children: vframe({
+                alignItems: 'center',
+                justifyContent: 'center',
+                className: 'xh-pad',
+                gap: true,
+                children: [
+                    p('Click to throw an error while this tab renders.'),
+                    button({
+                        text: 'Throw an error',
+                        icon: Icon.skull(),
+                        intent: 'danger',
+                        outlined: true,
+                        size: 'large',
+                        onClick: () => (model.throwOnRender = true)
+                    })
+                ]
+            })
         });
     }
 });
+
+class ErrorExampleModel extends HoistModel {
+    // The boundary unmounts this tab's content when it catches the error, so Retry mounts a
+    // fresh model with this flag cleared.
+    @bindable accessor throwOnRender = false;
+}

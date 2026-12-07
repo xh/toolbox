@@ -14,6 +14,7 @@ import {fmtMillions, fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, bindableRef} from '@xh/hoist/mobx';
 import {capitalize, takeRight} from 'lodash';
+import {sizingModeSlider} from '../../common/grid/options/GridDisplayOptions';
 import {wrapper, wrapperOption, wrapperOptionTabs} from '../../common/Wrapper';
 
 export const cubeGridPanel = hoistCmp.factory({
@@ -141,13 +142,7 @@ function mainOptions(model: CubeGridPanelModel) {
         wrapperOption({
             label: 'Sizing mode',
             propName: 'GridModel.sizingMode',
-            control: select({
-                model: gridModel,
-                bind: 'sizingMode',
-                options: ['tiny', 'compact', 'standard', 'large'],
-                enableFilter: false,
-                width: 110
-            })
+            control: sizingModeSlider(gridModel)
         }),
         wrapperOption({
             label: 'Expand rows to',

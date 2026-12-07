@@ -220,7 +220,7 @@ export class AppModel extends BaseAppModel {
             style: {
                 fontFamily: isPlex
                     ? "'IBM Plex Sans', system-ui, sans-serif"
-                    : 'Inter, system-ui, sans-serif',
+                    : 'InterVariable, system-ui, sans-serif',
                 fontFeatureSettings: isPlex ? "'zero', 'ss01'" : 'normal'
             },
             children: [
@@ -233,7 +233,14 @@ export class AppModel extends BaseAppModel {
     override getRoutes() {
         // Child routes for the TabContainer example's nested people/places/things containers.
         const simpleTabRoutes = () =>
-            ['people', 'places', 'things'].map(name => ({name, path: `/${name}`}));
+                ['people', 'places', 'things'].map(name => ({name, path: `/${name}`})),
+            groupedTabRoutes = () =>
+                ['overview', 'staff', 'customers', 'offices', 'warehouses', 'settings'].map(
+                    name => ({
+                        name,
+                        path: `/${name}`
+                    })
+                );
 
         return [
             {
@@ -262,9 +269,8 @@ export class AppModel extends BaseAppModel {
                                 children: [
                                     {name: 'top', path: '/top'},
                                     {name: 'bottom', path: '/bottom', children: simpleTabRoutes()},
-                                    {name: 'left', path: '/left', children: simpleTabRoutes()},
-                                    {name: 'right', path: '/right', children: simpleTabRoutes()},
-                                    {name: 'groups', path: '/groups'},
+                                    {name: 'left', path: '/left', children: groupedTabRoutes()},
+                                    {name: 'right', path: '/right', children: groupedTabRoutes()},
                                     {name: 'custom', path: '/custom', children: simpleTabRoutes()},
                                     {name: 'state', path: '/state', children: simpleTabRoutes()},
                                     {name: 'dynamic', path: '/dynamic'},
