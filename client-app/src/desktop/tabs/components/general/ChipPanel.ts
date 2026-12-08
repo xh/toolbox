@@ -8,7 +8,7 @@ import {div, hbox, span} from '@xh/hoist/cmp/layout';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {iconPicker, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observableRef} from '@xh/hoist/mobx';
 import {
@@ -17,6 +17,7 @@ import {
     demoPanel,
     demoPlayground,
     demoSection,
+    demoToolbar,
     fmtDemoConfig,
     raw
 } from '../../../common/Demo';
@@ -330,6 +331,14 @@ export const chipPanel = hoistCmp.factory({
                         })
                     }),
                     demoSection({
+                        title: 'In a Toolbar',
+                        note: 'A chip with no size takes the size of its toolbar. The last three set their own.',
+                        children: [
+                            demoToolbar({children: toolbarItems()}),
+                            demoToolbar({compact: true, children: toolbarItems()})
+                        ]
+                    }),
+                    demoSection({
                         title: 'In Context',
                         note: 'Toggle chips in a toolbar, and a status column in a grid.',
                         children: demoGrid({
@@ -375,6 +384,18 @@ const statusGrid = hoistCmp.factory<ChipPanelModel>({
     }
 });
 
+function toolbarItems() {
+    return [
+        button({icon: Icon.add(), text: 'New', intent: 'success'}),
+        textInput({placeholder: 'Search...', leftIcon: Icon.search(), width: 140}),
+        chip({intent: 'primary', minimal: true, children: 'No size'}),
+        toolbarSep(),
+        ...(['compact', 'standard', 'large'] as const).map(size =>
+            chip({key: size, size, intent: 'success', minimal: true, children: size})
+        )
+    ];
+}
+
 function styleProps(style: ChipStyle): Partial<ChipProps> {
     return {minimal: style === 'minimal', outlined: style === 'outlined'};
 }
@@ -409,8 +430,7 @@ class ChipPanelModel extends HoistModel {
             {
                 field: 'status',
                 width: 100,
-                renderer: v =>
-                    chip({intent: STATUS_INTENTS[v], minimal: true, size: 'compact', children: v})
+                renderer: v => chip({intent: STATUS_INTENTS[v], minimal: true, children: v})
             },
             {field: {name: 'qty', type: 'number'}, headerName: 'Qty', flex: 1, align: 'right'}
         ]
