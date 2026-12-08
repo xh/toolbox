@@ -37,7 +37,6 @@ interface PlaygroundListProps {
     handle?: SortableListProps['handle'];
     compact?: boolean;
     disabled?: boolean;
-    dragRotation?: number;
 }
 
 const DIMS: Entry[] = [
@@ -169,25 +168,6 @@ export const sortableListPanel = hoistCmp.factory({
                             label: 'Disabled',
                             propName: 'SortableListProps.disabled',
                             control: switchInput({bind: 'disabled'})
-                        }),
-                        wrapperOption({
-                            label: 'Drag rotation',
-                            propName: 'SortableListProps.dragRotation',
-                            info: 'Degrees to tilt the item lifted by a pointer drag.',
-                            alignTop: true,
-                            control: vbox({
-                                width: 160,
-                                children: [
-                                    slider({
-                                        bind: 'dragRotation',
-                                        min: 0,
-                                        max: 5,
-                                        stepSize: 1,
-                                        labelRenderer: false
-                                    }),
-                                    numberInput({bind: 'dragRotation', width: 80, min: 0, max: 5})
-                                ]
-                            })
                         })
                     ]
                 })
@@ -276,8 +256,8 @@ export const sortableListPanel = hoistCmp.factory({
                                     })
                                 }),
                                 demoFrame({
-                                    label: 'Tilted drag',
-                                    info: "dragRotation: 2, outlined, compact, handle: 'end' - the lifted item tilts while dragged by pointer",
+                                    label: 'Compact',
+                                    info: "outlined, compact, handle: 'end' - 24px rows, with the grip at the end of each row",
                                     children: div({
                                         className: 'tb-sortable-list-panel__pad',
                                         children: sortableList({
@@ -286,7 +266,6 @@ export const sortableListPanel = hoistCmp.factory({
                                             outlined: true,
                                             compact: true,
                                             handle: 'end',
-                                            dragRotation: 2,
                                             getItemLabel: entryLabel,
                                             itemRenderer: (it: Entry) => entryRow({entry: it})
                                         })
@@ -368,7 +347,6 @@ class SortableListPanelModel extends HoistModel {
     @bindable accessor handle: SortableListProps['handle'] = 'start';
     @bindable accessor compact = false;
     @bindable accessor disabled = false;
-    @bindable accessor dragRotation = 0;
     @bindable accessor sizing: 'max' | 'fixed' = 'max';
 
     @bindableRef accessor dims: Entry[] = DIMS;
@@ -378,7 +356,7 @@ class SortableListPanelModel extends HoistModel {
 
     /** The Playground list's plain-valued props. Props at their defaults are undefined, so the snippet leaves them out. */
     get playgroundProps(): PlaygroundListProps {
-        const {outlined, gap, handle, compact, disabled, dragRotation, sizing} = this;
+        const {outlined, gap, handle, compact, disabled, sizing} = this;
         return {
             bind: 'dims',
             ...(sizing === 'max' ? {maxHeight: 180} : {height: 180}),
@@ -386,8 +364,7 @@ class SortableListPanelModel extends HoistModel {
             gap: gap || undefined,
             handle: handle !== 'start' ? handle : undefined,
             compact: compact || undefined,
-            disabled: disabled || undefined,
-            dragRotation: dragRotation || undefined
+            disabled: disabled || undefined
         };
     }
 
