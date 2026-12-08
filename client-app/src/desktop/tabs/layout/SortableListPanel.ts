@@ -32,7 +32,7 @@ interface PlaygroundListProps {
     bind: string;
     maxHeight?: number;
     height?: number;
-    dividers?: boolean;
+    outlined?: boolean;
     gap?: number;
     handle?: SortableListProps['handle'];
     compact?: boolean;
@@ -126,15 +126,15 @@ export const sortableListPanel = hoistCmp.factory({
                             })
                         }),
                         wrapperOption({
-                            label: 'Dividers',
-                            propName: 'SortableListProps.dividers',
-                            info: 'One border around the list, and a line between items.',
-                            control: switchInput({bind: 'dividers'})
+                            label: 'Outlined',
+                            propName: 'SortableListProps.outlined',
+                            info: 'Flush items share one border, with a line between each. With a gap, each item takes its own.',
+                            control: switchInput({bind: 'outlined'})
                         }),
                         wrapperOption({
                             label: 'Gap',
                             propName: 'SortableListProps.gap',
-                            info: 'Pixels between items - a layout prop. A divider sits in the center of the gap.',
+                            info: 'Pixels between items - a layout prop.',
                             alignTop: true,
                             control: vbox({
                                 width: 160,
@@ -242,7 +242,7 @@ export const sortableListPanel = hoistCmp.factory({
                             children: [
                                 demoFrame({
                                     label: 'Horizontal',
-                                    info: "vertical: false, wrap, gap: 6, handle: 'item', itemKey - plain strings, drawn as tags",
+                                    info: "vertical: false, wrap, gap: 6, outlined, handle: 'item', itemKey - plain strings, each outlined by the list",
                                     children: div({
                                         className:
                                             'tb-sortable-list-panel__pad tb-sortable-list-panel__tags',
@@ -252,26 +252,23 @@ export const sortableListPanel = hoistCmp.factory({
                                             vertical: false,
                                             wrap: true,
                                             gap: 6,
+                                            outlined: true,
                                             handle: 'item',
                                             itemKey: (it: string) => it,
                                             getItemLabel: (it: string) => it,
-                                            itemRenderer: (it: string) =>
-                                                span({
-                                                    className: 'tb-sortable-list-panel__tag',
-                                                    children: it
-                                                })
+                                            itemRenderer: (it: string) => it
                                         })
                                     })
                                 }),
                                 demoFrame({
                                     label: 'Scrolling',
-                                    info: 'value and onChange, height: 180, dividers - the items scroll inside the list; drag to an edge to auto-scroll',
+                                    info: 'value and onChange, height: 180, outlined - the items scroll inside the list; drag to an edge to auto-scroll',
                                     children: div({
                                         className: 'tb-sortable-list-panel__pad',
                                         children: sortableList({
                                             value: model.widgets,
                                             onChange: widgets => (model.widgets = widgets),
-                                            dividers: true,
+                                            outlined: true,
                                             height: 180,
                                             getItemLabel: entryLabel,
                                             itemRenderer: (it: Entry) => entryRow({entry: it})
@@ -280,13 +277,13 @@ export const sortableListPanel = hoistCmp.factory({
                                 }),
                                 demoFrame({
                                     label: 'Tilted drag',
-                                    info: "dragRotation: 2, dividers, compact, handle: 'end' - the lifted item tilts while dragged by pointer",
+                                    info: "dragRotation: 2, outlined, compact, handle: 'end' - the lifted item tilts while dragged by pointer",
                                     children: div({
                                         className: 'tb-sortable-list-panel__pad',
                                         children: sortableList({
                                             model,
                                             bind: 'steps',
-                                            dividers: true,
+                                            outlined: true,
                                             compact: true,
                                             handle: 'end',
                                             dragRotation: 2,
@@ -366,7 +363,7 @@ const dimPicker = hoistCmp.factory<SortableListPanelModel>({
 const entryLabel = (it: Entry) => it.name;
 
 class SortableListPanelModel extends HoistModel {
-    @bindable accessor dividers = true;
+    @bindable accessor outlined = true;
     @bindable accessor gap = 0;
     @bindable accessor handle: SortableListProps['handle'] = 'start';
     @bindable accessor compact = false;
@@ -381,11 +378,11 @@ class SortableListPanelModel extends HoistModel {
 
     /** The Playground list's plain-valued props. Props at their defaults are undefined, so the snippet leaves them out. */
     get playgroundProps(): PlaygroundListProps {
-        const {dividers, gap, handle, compact, disabled, dragRotation, sizing} = this;
+        const {outlined, gap, handle, compact, disabled, dragRotation, sizing} = this;
         return {
             bind: 'dims',
             ...(sizing === 'max' ? {maxHeight: 180} : {height: 180}),
-            dividers: dividers || undefined,
+            outlined: outlined || undefined,
             gap: gap || undefined,
             handle: handle !== 'start' ? handle : undefined,
             compact: compact || undefined,
