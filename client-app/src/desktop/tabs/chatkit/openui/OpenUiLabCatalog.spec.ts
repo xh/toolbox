@@ -16,6 +16,7 @@ describe('createOpenUiLabCatalog', () => {
             'Markdown',
             'Callout',
             'Badge',
+            'Icon',
             'StatCardStrip',
             'PropertyTable',
             'ProgressBar',
@@ -46,6 +47,11 @@ describe('createOpenUiLabCatalog', () => {
             'RadioInput',
             'Slider'
         ].forEach(name => expect(instructions).toContain(`${name}(`));
+    });
+
+    it("offers the model the app's format presets, registered before the catalog", () => {
+        // Toolbox registers its presets at startup, and the test setup does too.
+        expect(catalog.instructions).toContain('"pnl"');
     });
 
     it('delivers UI as reply text only, with no catalog tools for the model to call', () => {

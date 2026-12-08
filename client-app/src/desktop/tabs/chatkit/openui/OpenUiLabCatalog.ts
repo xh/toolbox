@@ -6,6 +6,7 @@ import {
     chatUiChartSpec,
     chatUiSeparatorSpec,
     chatUiGridSpec,
+    chatUiIconSpec,
     chatUiInputSpecs,
     chatUiMarkdownSpec,
     chatUiProgressBarSpec,
@@ -55,6 +56,8 @@ export function createOpenUiLabCatalog({
             chatUiMarkdownSpec(),
             chatUiCalloutSpec(),
             chatUiBadgeSpec(),
+            // A status mark beside a line of text, such as a warning on a breach.
+            chatUiIconSpec(),
             // Values that the model writes into the program.
             chatUiStatCardStripSpec({maxItems: 6}),
             chatUiPropertyTableSpec(),
