@@ -40,10 +40,14 @@ export const PROMPTS = {
     chartTop: 'Chart the top 10 trades by P&L',
     chartRefused: 'Chart the P&L of every trade',
     chartSwitch: 'Chart P&L by symbol, to switch its axes',
-    allCharts: 'Show every way a chart loads'
+    allCharts: 'Show every way a chart loads',
+    resolved: 'Save my trades to files, and show them'
 };
 
-type StepKey = Exclude<keyof typeof PROMPTS, 'all' | 'allCharts'>;
+/** Files the scripted code writes, and the result each holds. A path not listed names nothing. */
+export const FILES: Record<string, string> = {'out/trades.parquet': TRADES_ID};
+
+type StepKey = Exclude<keyof typeof PROMPTS, 'all' | 'allCharts' | 'resolved'>;
 
 /**
  * Data by Reference: tools announce result sets as artifacts, and the model shows them in grids and
@@ -73,12 +77,17 @@ const DEMO: ChatDemoSpec = {
         '',
         'A chart card loads only the columns it plots, once it scrolls into view, up to 5,000',
         'rows. A larger result needs a top, or the card says why it cannot draw and offers the',
-        'table. The expanded chart loads every column, so its switchers redraw with no new load.'
+        'table. The expanded chart loads every column, so its switchers redraw with no new load.',
+        '',
+        'Some backends announce no artifact. The model writes a reference, such as a file path,',
+        "and the source's `resolveAsync()` turns it into an artifact once the reply has ended.",
+        'The last prompt shows a file that resolves, and one that names nothing.'
     ],
     kitApi: [
         'ChatDataSource',
         'ChatDataLoadSpec',
         'ChatArtifact',
+        'ChatDataResolveSpec',
         'fromColumnar',
         'planLoad',
         'chatUiGridSpec',
@@ -109,10 +118,11 @@ const DEMO: ChatDemoSpec = {
         {text: PROMPTS.chartTop, icon: Icon.sortDesc()},
         {text: PROMPTS.chartRefused, icon: Icon.warning()},
         {text: PROMPTS.chartSwitch, icon: Icon.chartBar()},
-        {text: PROMPTS.allCharts, icon: Icon.layout()}
+        {text: PROMPTS.allCharts, icon: Icon.layout()},
+        {text: PROMPTS.resolved, icon: Icon.file()}
     ],
     createChatConfig: () => {
-        const dataSource = new SyntheticDataSource({results: createResults()});
+        const dataSource = new SyntheticDataSource({results: createResults(), files: FILES});
         return {
             transport: new ScriptedChatTransport({
                 delayMs: 15,
@@ -285,6 +295,7 @@ const STEPS: Record<StepKey, Step> = {
 export function createReply(source: SyntheticDataSource, text: string): ScriptedItem[] {
     const step = Object.values(STEPS).find(it => it.prompt === text);
     if (step) return [scriptedDelay(300), ...stepItems(source, step)];
+    if (text === PROMPTS.resolved) return resolvedItems();
 
     const isCharts = text === PROMPTS.allCharts;
     return [
@@ -304,6 +315,25 @@ function stepItems(source: SyntheticDataSource, step: Step): ScriptedItem[] {
         artifactEvent(source, artifactId),
         textEvents(text),
         toolCallEvents(tool, {data: artifactId, ...props})
+    ];
+}
+
+// Grids over files the model's code wrote, with no artifact announced. Each card waits while the
+// reply streams, then the source resolves its file.
+function resolvedItems(): ScriptedItem[] {
+    return [
+        scriptedDelay(300),
+        textEvents(
+            'My code wrote the trades to `out/trades.parquet`. The backend fixes that file only ' +
+                'when this reply ends, so each card waits, then the app resolves its file.'
+        ),
+        toolCallEvents('show_grid', {
+            data: 'out/trades.parquet',
+            title: 'Trades file - newest first',
+            sortBy: 'tradeDate|desc'
+        }),
+        textEvents('The archive file was never written, so the app finds nothing for it.'),
+        toolCallEvents('show_grid', {data: 'out/archive.parquet', title: 'Archived trades file'})
     ];
 }
 

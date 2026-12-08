@@ -3,6 +3,7 @@ import type {
     ChatDataColumn,
     ChatDataFrame,
     ChatDataLoadSpec,
+    ChatDataResolveSpec,
     ChatDataSource
 } from '@xh/hoist-chat-kit/genui';
 import {fromColumnar} from '@xh/hoist-chat-kit/genui';
@@ -36,6 +37,12 @@ export interface SyntheticDataSourceConfig {
     /** The results the source serves. */
     results: SyntheticResult[];
 
+    /**
+     * Files that a reply's code wrote, by path, with the id of the result each holds. The source
+     * resolves a reference to one of these paths. Default none.
+     */
+    files?: Record<string, string>;
+
     /** Shortest delay before a load returns, in ms. Default 100. */
     minDelayMs?: number;
 
@@ -52,6 +59,9 @@ export interface SyntheticDataSourceConfig {
  * result's own order. It returns exactly the rows requested, column by column through
  * `fromColumnar()`, after a short delay so that loading states show. It logs each load it
  * serves to the console, and keeps the most recent in `requests`.
+ *
+ * It also resolves references to `files`, as a backend that announces no artifact would, once the
+ * reply that names one has ended. It logs each resolve.
  */
 export class SyntheticDataSource implements ChatDataSource {
     readonly sorts = true;
@@ -60,13 +70,20 @@ export class SyntheticDataSource implements ChatDataSource {
     readonly requests: SyntheticLoadEntry[] = [];
 
     private readonly results: Map<string, SyntheticResult>;
+    private readonly files: Record<string, string>;
     private readonly minDelayMs: number;
     private readonly maxDelayMs: number;
     // The row order of each sort, by artifact and sorters. Kept for the few most recent.
     private readonly orders = new Map<string, Int32Array>();
 
-    constructor({results, minDelayMs = 100, maxDelayMs = 300}: SyntheticDataSourceConfig) {
+    constructor({
+        results,
+        files = {},
+        minDelayMs = 100,
+        maxDelayMs = 300
+    }: SyntheticDataSourceConfig) {
         this.results = new Map(results.map(it => [it.id, it]));
+        this.files = files;
         this.minDelayMs = minDelayMs;
         this.maxDelayMs = maxDelayMs;
     }
@@ -75,6 +92,17 @@ export class SyntheticDataSource implements ChatDataSource {
     artifact(id: string): ChatArtifact {
         const {columns, totalRows} = this.getResult(id);
         return {id, columns: columns.map(toDataColumn), totalRows};
+    }
+
+    /** The result a file holds, as an artifact with its path in `metadata`, or null for none. */
+    async resolveAsync({ref, message, signal}: ChatDataResolveSpec): Promise<ChatArtifact> {
+        await this.delayAsync(signal);
+        const id = Object.hasOwn(this.files, ref) ? this.files[ref] : null;
+        logInfo(
+            `Resolved ${ref} in message ${message.id}: ${id ?? 'names nothing'}`,
+            'SyntheticDataSource'
+        );
+        return id ? {...this.artifact(id), metadata: {path: ref}} : null;
     }
 
     async loadAsync(spec: ChatDataLoadSpec): Promise<ChatDataFrame> {

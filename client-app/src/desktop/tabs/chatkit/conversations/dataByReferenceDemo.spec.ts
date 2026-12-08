@@ -4,11 +4,11 @@ import type {ChatArtifact, ChatDataView, ChatUiCatalog} from '@xh/hoist-chat-kit
 import {planLoad} from '@xh/hoist-chat-kit/genui';
 import {flattenDeep, pick} from 'lodash';
 import {describe, expect, it} from 'vitest';
-import {createCatalog, createReply, PROMPTS} from './dataByReferenceDemo';
+import {createCatalog, createReply, FILES, PROMPTS} from './dataByReferenceDemo';
 import {createResults} from './dataByReferenceResults';
 import {SyntheticDataSource} from './syntheticData';
 
-const source = new SyntheticDataSource({results: createResults()}),
+const source = new SyntheticDataSource({results: createResults(), files: FILES}),
     catalog = createCatalog();
 
 describe('Data by Reference replies', () => {
@@ -16,12 +16,27 @@ describe('Data by Reference replies', () => {
         const {artifacts, calls} = parseReply(prompt);
         expect(calls.length).toBeGreaterThan(0);
         calls.forEach(({name, args}) => {
-            expect(
-                artifacts.map(it => it.id),
-                name
-            ).toContain(args.data);
+            // A reply with references names files, which resolve when it ends.
+            if (prompt !== PROMPTS.resolved) {
+                expect(
+                    artifacts.map(it => it.id),
+                    name
+                ).toContain(args.data);
+            }
             expect(catalog.validate(componentFor(catalog, name), args), name).toEqual([]);
         });
+    });
+
+    it('names one file that resolves and one that names nothing, with no artifact', async () => {
+        const {artifacts, calls} = parseReply(PROMPTS.resolved),
+            signal = new AbortController().signal,
+            message = {id: 'm1'} as any,
+            [found, missing] = await Promise.all(
+                calls.map(({args}) => source.resolveAsync({ref: args.data, message, signal}))
+            );
+        expect(artifacts).toEqual([]);
+        expect(found).toMatchObject({totalRows: 85_000, metadata: {path: 'out/trades.parquet'}});
+        expect(missing).toBeNull();
     });
 
     it.each([

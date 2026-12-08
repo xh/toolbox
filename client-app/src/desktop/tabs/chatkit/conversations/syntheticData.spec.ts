@@ -10,6 +10,7 @@ const source = new SyntheticDataSource({results: createResults(), minDelayMs: 0,
 function load(spec: Partial<ChatDataLoadSpec>) {
     return source.loadAsync({
         artifactId: TRADES_ID,
+        artifact: source.artifact(TRADES_ID),
         columns: ['tradeId', 'pnl'],
         offset: 0,
         limit: 10,
@@ -74,6 +75,7 @@ describe('SyntheticDataSource', () => {
             ctrl = new AbortController(),
             loading = slow.loadAsync({
                 artifactId: TRADES_ID,
+                artifact: slow.artifact(TRADES_ID),
                 columns: ['tradeId'],
                 offset: 0,
                 limit: 1,
