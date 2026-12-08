@@ -1,10 +1,13 @@
-import {div, span} from '@xh/hoist/cmp/layout';
+import {div, filler, span} from '@xh/hoist/cmp/layout';
 import {sparkline} from '@xh/hoist/cmp/sparkline';
 import type {StatCardProps} from '@xh/hoist/cmp/statcard';
 import {statCard, statCardStrip} from '@xh/hoist/cmp/statcard';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
+import {button} from '@xh/hoist/cmp/button';
 import {iconPicker, intentInput} from '@xh/hoist/desktop/cmp/input';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {select, textInput} from '@xh/hoist/cmp/input';
 import type {NumberFormatOptions} from '@xh/hoist/format';
 import {fmtMillions, fmtNumber, fmtPercent} from '@xh/hoist/format';
@@ -17,6 +20,7 @@ import {
     demoPanel,
     demoPlayground,
     demoSection,
+    demoToolbar,
     fmtDemoConfig,
     raw
 } from '../../../common/Demo';
@@ -36,6 +40,7 @@ interface PlaygroundCardProps {
     intent?: Intent;
     accent?: string;
     size?: StatCardProps['size'];
+    titleSide?: StatCardProps['titleSide'];
 }
 
 /**
@@ -75,6 +80,20 @@ const SALES_CARDS: StatCardProps[] = [
     }
 ];
 
+/** Trailing returns for a fund, shown in a panel header over a chart of its value. */
+const FUND_RETURNS: Array<[string, number]> = [
+        ['5Y', 1.4151],
+        ['4Y', 1.4498],
+        ['3Y', 0.9061],
+        ['2Y', 0.4788],
+        ['1Y', 0.3301],
+        ['YTD', 0.2417]
+    ],
+    FUND_VALUE = [
+        100, 97, 104, 112, 108, 121, 117, 129, 138, 131, 146, 158, 151, 167, 179, 172, 194, 211,
+        205, 226, 241
+    ];
+
 /** Series for the sparklines in the "With a Sparkline" section. */
 const WEEKLY_REVENUE = [
         2110450, 2154200, 2098730, 2187610, 2243980, 2219340, 2301870, 2289500, 2356120, 2398740,
@@ -96,6 +115,7 @@ export const statCardPanel = hoistCmp.factory({
                 'A `StatCard` calls out a key figure: a caption over a prominent value, with an',
                 'optional sub-value, info tooltip and sub-line. A `StatCardStrip` lays several',
                 'out in a row of equal-width cards, wrapping them onto new rows when space is short.',
+                'In a toolbar or panel header, a card drops its border and sits on the bar.',
                 '',
                 'The card is presentation-only. The caller formats the value and any change, and',
                 'colors them with `fmtNumber` - the card never colors a value based on its sign.',
@@ -144,7 +164,18 @@ export const statCardPanel = hoistCmp.factory({
                                 enableFilter: false,
                                 enableClear: true,
                                 width: 120,
-                                options: ['standard', 'large']
+                                options: ['compact', 'standard', 'large']
+                            })
+                        }),
+                        wrapperOption({
+                            label: 'Title side',
+                            propName: 'StatCardProps.titleSide',
+                            control: select({
+                                bind: 'titleSide',
+                                enableFilter: false,
+                                enableClear: true,
+                                width: 120,
+                                options: ['top', 'left']
                             })
                         }),
                         wrapperOption({
@@ -190,8 +221,8 @@ export const statCardPanel = hoistCmp.factory({
                     }),
                     demoSection({
                         title: 'Large',
-                        note: "size: 'large' for a headline figure, above a standard strip.",
-                        children: [
+                        note: "size: 'large' for headline figures.",
+                        children: statCardStrip(
                             statCard({
                                 title: 'Net Revenue · This Quarter',
                                 value: fmtMillions(7418250, {precision: 2, label: true}),
@@ -199,11 +230,48 @@ export const statCardPanel = hoistCmp.factory({
                                 detail: 'vs. last quarter, 42 locations',
                                 size: 'large'
                             }),
+                            statCard({
+                                title: 'Orders · This Quarter',
+                                value: fmtNumber(54920, {precision: 0}),
+                                subValue: fmtChange(0.034),
+                                detail: 'From 21,870 customers',
+                                size: 'large'
+                            })
+                        )
+                    }),
+                    demoSection({
+                        title: 'Compact',
+                        note: "size: 'compact' for dense layouts. titleSide: 'left' saves a line.",
+                        children: [
+                            statCardStrip({
+                                children: SALES_CARDS.map(it => statCard({...it, size: 'compact'}))
+                            }),
                             statCardStrip({
                                 marginTop: 10,
-                                children: SALES_CARDS.slice(1, 4).map(it => statCard(it))
+                                children: SALES_CARDS.slice(0, 4).map(({title, value, subValue}) =>
+                                    statCard({
+                                        title,
+                                        value,
+                                        subValue,
+                                        size: 'compact',
+                                        titleSide: 'left'
+                                    })
+                                )
                             })
                         ]
+                    }),
+                    demoSection({
+                        title: 'In a Toolbar',
+                        note: 'Cards sit on the bar in its colors. A compact bar puts the title on the left.',
+                        children: [
+                            demoToolbar({children: positionsToolbarItems()}),
+                            demoToolbar({compact: true, children: positionsToolbarItems()})
+                        ]
+                    }),
+                    demoSection({
+                        title: 'In a Panel Header',
+                        note: '--xh-stat-card-text-align centers each period over its return.',
+                        children: [fundPanel(false), fundPanel(true)]
                     }),
                     demoSection({
                         title: 'Sub-value and Units',
@@ -373,6 +441,59 @@ export const statCardPanel = hoistCmp.factory({
     }
 });
 
+/** A position summary as stat cards in a toolbar, with a clickable drill-down. */
+function positionsToolbarItems() {
+    return [
+        statCard({title: 'Positions', value: 312}),
+        statCard({
+            title: 'Gross Exposure',
+            value: fmtMillions(48250000, {precision: 2, label: true})
+        }),
+        statCard({
+            title: 'Net Exposure',
+            value: fmtMillions(12400000, {precision: 2, label: true})
+        }),
+        statCard({
+            title: 'Day P&L',
+            value: fmtNumber(184.2, {precision: 1, label: 'k', colorSpec: true})
+        }),
+        toolbarSep(),
+        statCard({
+            title: 'Breaks',
+            value: 3,
+            infoTooltip: 'Trades not yet matched with the custodian. Click to review.',
+            onClick: () => XH.toast({message: 'Drill into breaks'})
+        }),
+        filler(),
+        button({icon: Icon.refresh(), text: 'Refresh'})
+    ];
+}
+
+/** A panel with trailing returns in its header, centered over their values. */
+function fundPanel(compactHeader: boolean) {
+    return demoFrame({
+        label: compactHeader ? 'Compact Header' : 'Standard Header',
+        info: compactHeader ? 'compactHeader: true' : 'A compact card, its title over the value',
+        children: panel({
+            className: 'tb-stat-card-panel__centered',
+            title: 'Global Equity Growth Fund',
+            icon: Icon.chartLine(),
+            compactHeader,
+            headerItems: FUND_RETURNS.map(([title, v]) =>
+                statCard({title, value: fmtPercent(v, {precision: 2})})
+            ),
+            height: 140,
+            item: sparkline({
+                data: FUND_VALUE,
+                type: 'area',
+                intent: 'primary',
+                width: '100%',
+                height: '100%'
+            })
+        })
+    });
+}
+
 function salesStrip() {
     return statCardStrip({children: SALES_CARDS.map(it => statCard(it))});
 }
@@ -427,6 +548,7 @@ class StatCardPanelModel extends HoistModel {
     @bindable accessor intent: Intent = null;
     @bindable accessor accent: string = null;
     @bindable accessor size: StatCardProps['size'] = null;
+    @bindable accessor titleSide: StatCardProps['titleSide'] = null;
 
     /**
      * Props for the Playground card. Emptied fields resolve to undefined, so the snippet omits
@@ -434,7 +556,7 @@ class StatCardPanelModel extends HoistModel {
      * cannot drift from the instance beside it.
      */
     get cardProps(): PlaygroundCardProps {
-        const {title, value, subValue, detail, infoTooltip, intent, accent, size} = this;
+        const {title, value, subValue, detail, infoTooltip, intent, accent, size, titleSide} = this;
         return {
             title,
             value,
@@ -443,7 +565,8 @@ class StatCardPanelModel extends HoistModel {
             infoTooltip: infoTooltip || undefined,
             intent: intent || undefined,
             accent: accent || undefined,
-            size: size || undefined
+            size: size || undefined,
+            titleSide: titleSide || undefined
         };
     }
 }

@@ -105,6 +105,8 @@ export class NavBladeModel extends HoistModel {
                 icon: Icon.layout(),
                 items: [
                     {text: 'Containers', route: 'default.containers'},
+                    {text: 'Dialog', route: 'default.dialog'},
+                    {text: 'Drawer', route: 'default.drawer'},
                     {text: 'Panel', route: 'default.panel'},
                     {text: 'Tabs', route: 'default.tabs'}
                 ]
@@ -125,17 +127,6 @@ export class NavBladeModel extends HoistModel {
             },
             ...mobileTestNavBladeGroup
         ];
-    }
-
-    constructor() {
-        super();
-
-        // Dismiss the blade on any route change - covers browser back/forward and any navigation
-        // that originates outside the blade (mirrors how Hoist's built-in dialogs self-dismiss).
-        this.addReaction({
-            track: () => XH.routerState,
-            run: () => (this.isOpen = false)
-        });
     }
 
     @action

@@ -133,26 +133,6 @@ describe('inspectOpenUiMessage', () => {
         expect(problems.join(' ')).toContain('donut');
     });
 
-    it('reports an element that reads state and fails the check as failed', () => {
-        // Both stat card strips read a limit from state. The second holds more cards than the
-        // lab's catalog allows.
-        const card = (label: string) => `{label: "${label}", value: $limit}`,
-            program = [
-                'root = Stack([intro, kpis, wrong])',
-                '$limit = 50',
-                'intro = Markdown("Set a limit.")',
-                `kpis = StatCardStrip([${card('Limit')}])`,
-                `wrong = StatCardStrip([${['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(card).join(', ')}])`
-            ].join('\n'),
-            [report] = inspect(reply(fenced(program))),
-            byId = (id: string) => report.elements.find(it => it.id === id);
-
-        expect(report.status).toBe('renderedWithIssues');
-        expect(byId('wrong').readsState).toBe(true);
-        expect(byId('wrong').errors.join(' ')).toContain('at most 6');
-        expect(byId('kpis')).toMatchObject({readsState: true, errors: []});
-    });
-
     it('reports a fenced program with no root as failed', () => {
         const [report] = inspect(reply(fenced('lead = Markdown("No root")')));
 

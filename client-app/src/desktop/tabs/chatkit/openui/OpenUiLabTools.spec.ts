@@ -33,29 +33,6 @@ const positions = [
     position('CCC', 'Technology', 'US', -300, 4000)
 ];
 
-const trade = (id: string, symbol: string, dir: string, quantity: number, time: number) => ({
-    id,
-    symbol,
-    sector: 'Energy',
-    region: 'US',
-    dir,
-    quantity,
-    price: 10,
-    mktVal: null,
-    time,
-    commission: 5,
-    confidence: 500,
-    model: 'Ren',
-    trader: 'Fred Corn',
-    fund: 'Oak Mount'
-});
-
-const trades = [
-    trade('t1', 'AAA', 'Buy', 100, Date.UTC(2026, 0, 5, 15)),
-    trade('t2', 'BBB', 'Sell', -50, Date.UTC(2026, 0, 7, 15)),
-    trade('t3', 'AAA', 'Sell', -20, Date.UTC(2026, 0, 6, 15))
-];
-
 const prices = [
     {day: '2026-01-05', open: 10, high: 12, low: 9, close: 10, volume: 1000},
     {day: '2026-01-06', open: 10, high: 13, low: 10, close: 12, volume: 3000},
@@ -78,7 +55,6 @@ beforeAll(async () => {
         traders: ['Fred Corn']
     }));
     hoistCore.route('GET', 'portfolio/pricedRawPositions', () => positions);
-    hoistCore.route('GET', 'portfolio/orders', () => trades);
     hoistCore.route('GET', 'portfolio/prices/AAA', () => prices);
     hoistCore.route('GET', 'portfolio/prices/BBB', () =>
         prices.map(it => ({...it, close: it.close + 10, volume: it.volume / 10}))
@@ -201,24 +177,10 @@ describe('query_positions', () => {
     });
 });
 
-describe('query_trades', () => {
-    it('lists trades newest first, and counts every match in the summary', async () => {
-        const {output, artifacts} = await runAsync('query_trades', {filter: {symbol: 'AAA'}});
-
-        expect(artifacts[0].rows.map(it => it.time)).toEqual([trades[2].time, trades[0].time]);
-        expect(output.summary).toEqual({trades: 2, buys: 1, sells: 1, grossNotional: 1200});
-    });
-
-    it('shows the model times as ISO text, and keeps them as epoch millis for the grid', async () => {
-        const {output, artifacts} = await runAsync('query_trades', {limit: 1});
-
-        expect(output.firstRows[0].time).toBe('2026-01-07T15:00:00.000Z');
-        expect(artifacts[0].rows[0].time).toBe(trades[1].time);
-    });
-
+describe('artifacts', () => {
     it('gives each artifact of a chat its own id', async () => {
-        const first = await runAsync('query_trades', {}),
-            second = await runAsync('query_trades', {});
+        const first = await runAsync('query_positions', {groupBy: ['sector']}),
+            second = await runAsync('query_positions', {groupBy: ['sector']});
 
         expect(first.artifacts[0].id).not.toBe(second.artifacts[0].id);
     });

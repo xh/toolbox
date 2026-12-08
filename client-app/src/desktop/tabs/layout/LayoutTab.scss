@@ -4,12 +4,18 @@
   padding: var(--xh-spacing);
 }
 
+// Each outer tab shows its example in a shaded tray, so the example reads as a card set in it.
 .tb-layout-tabs {
-  .xh-tab {
-    padding: var(--xh-spacing);
+  .tb-layout-tabs__tray {
+    padding: calc(var(--xh-spacing) * 3);
+    background-color: var(--xh-bg-alt);
   }
 
   .tb-layout-tabs__child {
+    background-color: var(--xh-bg);
     border: var(--xh-border-solid);
+    border-radius: var(--xh-border-radius);
+    box-shadow: var(--xh-box-shadow-small);
+    overflow: hidden;
   }
 }
