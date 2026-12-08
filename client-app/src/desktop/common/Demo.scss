@@ -64,6 +64,8 @@
 }
 
 .tbox-demo-playground {
+  // Wraps the value readout below in a narrow pane, so the row never forces the page wider.
+  flex-wrap: wrap;
   gap: var(--xh-spacing-double);
   padding: var(--xh-spacing-double);
   border: 1px solid var(--xh-intent-primary-text-color);

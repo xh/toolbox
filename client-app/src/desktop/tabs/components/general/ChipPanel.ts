@@ -332,10 +332,15 @@ export const chipPanel = hoistCmp.factory({
                     }),
                     demoSection({
                         title: 'In a Toolbar',
-                        note: 'A chip with no size takes the size of its toolbar. The last three set their own.',
+                        note: 'Each chip takes the size of the buttons and inputs beside it.',
                         children: [
                             demoToolbar({children: toolbarItems()}),
-                            demoToolbar({compact: true, children: toolbarItems()})
+                            demoToolbar({compact: true, children: toolbarItems()}),
+                            demoFrame({
+                                label: 'Large',
+                                info: "size: 'large' on each item",
+                                children: toolbar(toolbarItems('large'))
+                            })
                         ]
                     }),
                     demoSection({
@@ -384,15 +389,15 @@ const statusGrid = hoistCmp.factory<ChipPanelModel>({
     }
 });
 
-function toolbarItems() {
+/** A button, an input and chips, at the given size or else the size of their toolbar. */
+function toolbarItems(size?: ChipProps['size']) {
     return [
-        button({icon: Icon.add(), text: 'New', intent: 'success'}),
-        textInput({placeholder: 'Search...', leftIcon: Icon.search(), width: 140}),
-        chip({intent: 'primary', minimal: true, children: 'No size'}),
+        button({size, icon: Icon.add(), text: 'New', intent: 'success'}),
+        textInput({size, placeholder: 'Search...', leftIcon: Icon.search(), width: 140}),
         toolbarSep(),
-        ...(['compact', 'standard', 'large'] as const).map(size =>
-            chip({key: size, size, intent: 'success', minimal: true, children: size})
-        )
+        chip({size, intent: 'primary', minimal: true, children: 'Rates'}),
+        chip({size, intent: 'success', minimal: true, icon: Icon.check(), children: 'Settled'}),
+        chip({size, outlined: true, round: true, onRemove: () => {}, children: 'Mine'})
     ];
 }
 
