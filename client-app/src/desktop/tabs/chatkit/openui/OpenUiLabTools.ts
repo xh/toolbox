@@ -95,20 +95,26 @@ export function createOpenUiLabTools(): ChatToolSpec[] {
                         id: nextId('positions'),
                         columns: [
                             ...dims.map((name: string): ChatDataColumn => ({name, type: 'string'})),
-                            {name: 'pnl', type: 'number', label: 'P&L', format: 'currency'},
+                            // `pnl` is a preset that Toolbox registers at startup.
+                            {name: 'pnl', type: 'number', label: 'P&L', format: 'pnl'},
                             {
                                 name: 'mktVal',
                                 type: 'number',
                                 label: 'Mkt Value',
-                                format: 'currency'
+                                format: {name: 'number', prefix: '$', precision: 0}
                             },
                             {
                                 name: 'grossMktVal',
                                 type: 'number',
                                 label: 'Gross Value',
-                                format: 'currency'
+                                format: {name: 'number', prefix: '$', precision: 0}
                             },
-                            {name: 'pnlReturn', type: 'number', label: 'Return', format: 'percent'},
+                            {
+                                name: 'pnlReturn',
+                                type: 'number',
+                                label: 'Return',
+                                format: {name: 'percent', withPlusSign: true}
+                            },
                             {name: 'positions', type: 'integer'}
                         ],
                         rows,
@@ -353,18 +359,18 @@ const MAX_COMPARE_SYMBOLS = 6;
 
 const PRICE_COLUMNS: ChatDataColumn[] = [
     {name: 'day', type: 'date'},
-    {name: 'open', type: 'number', format: 'currency', decimals: 2},
-    {name: 'high', type: 'number', format: 'currency', decimals: 2},
-    {name: 'low', type: 'number', format: 'currency', decimals: 2},
-    {name: 'close', type: 'number', format: 'currency', decimals: 2},
-    {name: 'change', type: 'number', format: 'currency', decimals: 2},
+    {name: 'open', type: 'number', format: 'price'},
+    {name: 'high', type: 'number', format: 'price'},
+    {name: 'low', type: 'number', format: 'price'},
+    {name: 'close', type: 'number', format: 'price'},
+    {name: 'change', type: 'number', format: {name: 'number', precision: 2, withPlusSign: true}},
     {name: 'volume', type: 'integer'}
 ];
 
 const COMPARE_COLUMNS: ChatDataColumn[] = [
     {name: 'day', type: 'date'},
     {name: 'symbol', type: 'string'},
-    {name: 'close', type: 'number', format: 'currency', decimals: 2},
+    {name: 'close', type: 'number', format: 'price'},
     {name: 'volume', type: 'integer'}
 ];
 

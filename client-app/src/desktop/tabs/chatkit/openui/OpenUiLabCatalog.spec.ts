@@ -48,6 +48,11 @@ describe('createOpenUiLabCatalog', () => {
         ].forEach(name => expect(instructions).toContain(`${name}(`));
     });
 
+    it("offers the model the app's format presets, registered before the catalog", () => {
+        // Toolbox registers its presets at startup, and the test setup does too.
+        expect(catalog.instructions).toContain('"pnl"');
+    });
+
     it('delivers UI as reply text only, with no catalog tools for the model to call', () => {
         expect(catalog.toToolSchemas()).toEqual([]);
     });

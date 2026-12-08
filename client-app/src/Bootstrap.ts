@@ -41,6 +41,9 @@ declare module '@xh/hoist/core' {
 // Custom icons, registered with Hoist's Icon catalog via Icon.register().
 import './core/Icons';
 
+// Format presets, registered with Hoist's Formats.register().
+import './core/Formats';
+
 //-----------------------------------------------------------------
 // ag-Grid -- Import and Register
 //
