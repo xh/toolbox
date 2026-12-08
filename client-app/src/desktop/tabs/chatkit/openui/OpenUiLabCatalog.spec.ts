@@ -26,7 +26,8 @@ describe('createOpenUiLabCatalog', () => {
             'RecordCard',
             'DataGrid',
             'TimeSeriesChart',
-            'CategoryChart'
+            'CategoryChart',
+            'XYChart'
         ].forEach(name => expect(instructions).toContain(`${name}(`));
         expect(instructions).toContain('root = Stack(');
     });

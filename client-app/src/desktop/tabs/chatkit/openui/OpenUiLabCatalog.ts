@@ -16,7 +16,8 @@ import {
     chatUiStackSpec,
     chatUiTabContainerSpec,
     chatUiTimeSeriesChartSpec,
-    chatUiTreeMapSpec
+    chatUiTreeMapSpec,
+    chatUiXYChartSpec
 } from '@xh/hoist-chat-kit/desktop/cmp/genui';
 import {ChatUiCatalog} from '@xh/hoist-chat-kit/genui';
 import type {OpenUiToolSpec} from '@xh/hoist-chat-kit/genui/openui';
@@ -74,6 +75,8 @@ export function createOpenUiLabCatalog({
             // Values across categories, such as P&L by sector: by artifact id, or the rows of a
             // Query. The cap is low enough that positions by symbol and fund show its notice.
             chatUiCategoryChartSpec({maxRows: CATEGORY_MAX_ROWS}),
+            // One point per row, such as return against volatility: a scatter, a bubble or a line.
+            chatUiXYChartSpec(),
             // A form, a button, and an input of each kind. Each input can bind a `$variable`.
             ...chatUiInputSpecs()
         ],
