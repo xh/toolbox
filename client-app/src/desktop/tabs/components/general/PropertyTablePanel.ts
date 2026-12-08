@@ -1,4 +1,4 @@
-import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import type {PropertyTableEntry, PropertyTableProps} from '@xh/hoist/cmp/propertytable';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';
 import {a, div} from '@xh/hoist/cmp/layout';
@@ -358,7 +358,11 @@ export const propertyTablePanel = hoistCmp.factory({
                                     {label: 'Desk', value: 'Rates', intent: 'primary'},
                                     {
                                         label: 'Rating',
-                                        value: badge({children: 'AA-', intent: 'success'})
+                                        value: chip({
+                                            intent: 'success',
+                                            size: 'compact',
+                                            children: 'AA-'
+                                        })
                                     },
                                     {
                                         label: 'Docs',
