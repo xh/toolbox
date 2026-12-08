@@ -16,6 +16,7 @@ describe('createOpenUiLabCatalog', () => {
             'Markdown',
             'Callout',
             'Badge',
+            'Icon',
             'StatCardStrip',
             'PropertyTable',
             'ProgressBar',

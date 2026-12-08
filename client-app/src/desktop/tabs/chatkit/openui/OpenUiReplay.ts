@@ -196,8 +196,11 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 'Exposure by sector against one limit, with the warning level marked on each bar.',
                 '',
                 fence(
-                    'root = Stack([kpis, split, bars], "column", "medium", "Risk view")',
+                    'root = Stack([kpis, breach, split, bars], "column", "medium", "Risk view")',
                     `kpis = StatCardStrip([{label: "Gross exposure", value: ${Math.round(Math.abs(sectors.summary.mktVal))}, format: {name: "millions", prefix: "$", precision: 1, label: true}}, {label: "P&L", value: ${sectors.summary.pnl}, format: "pnl", intent: "${intentOf(sectors.summary.pnl)}"}, {label: "${symbol} close", value: ${prices.summary.lastClose}, format: {name: "price", prefix: "$"}, delta: ${prices.summary.change}, deltaFormat: {name: "percent", precision: 1, withPlusSign: true}, deltaLabel: "30 days", trend: [${closes.join(', ')}]}])`,
+                    'breach = Stack([breachIcon, breachText], "row", "small")',
+                    'breachIcon = Icon("warning", "danger", null, "Over the limit")',
+                    `breachText = Markdown("**${rows[0].sector}** is over the limit.")`,
                     `split = Separator("Exposure against a limit of $${(limit / 1e6).toFixed(1)}m")`,
                     `bars = Stack([${rows.map((_, idx) => `bar${idx + 1}`).join(', ')}])`,
                     ...rows.map(
