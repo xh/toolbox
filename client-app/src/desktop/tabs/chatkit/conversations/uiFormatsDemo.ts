@@ -27,6 +27,7 @@ import {buttonGroup, button} from '@xh/hoist/cmp/button';
 import {pre} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
+import type {FormatRef} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {wrapperOptionGroup} from '../../../common/Wrapper';
 import type {ChatDemoSpec} from '../common/ChatDemo';
@@ -173,13 +174,16 @@ const CARDS: ChatUiStatCardStripSpecProps['cards'] = [
     {
         label: 'P&L',
         value: 1250000,
-        format: 'currency',
-        decimals: 0,
+        format: {name: 'millions', prefix: '$', precision: 2, label: true},
         delta: 0.042,
-        deltaFormat: 'percent',
+        deltaFormat: {name: 'percent', precision: 1, withPlusSign: true},
         deltaLabel: 'vs. last week'
     },
-    {label: 'Gross exposure', value: 41800000, format: 'currency', decimals: 0},
+    {
+        label: 'Gross exposure',
+        value: 41800000,
+        format: {name: 'millions', prefix: '$', precision: 1, label: true}
+    },
     {label: 'Limit breaches', value: 2, intent: 'danger'}
 ];
 
@@ -238,7 +242,7 @@ const TAG = `<ui-statCardStrip cards='${JSON.stringify(CARDS)}'/>`;
  */
 interface DeskReport {
     title?: string;
-    figures?: Array<{label: string; value: number; format?: 'currency'; decimals?: number}>;
+    figures?: Array<{label: string; value: number; format?: FormatRef}>;
     limits?: Array<{label: string; used: number; limit: number}>;
 }
 
@@ -293,8 +297,9 @@ const DESK_REPORT_ADAPTER: ChatUiAdapter = {
 const DESK_REPORT: DeskReport = {
     title: DESK,
     figures: [
-        {label: 'P&L', value: 1250000, format: 'currency', decimals: 0},
-        {label: 'Gross exposure', value: 41800000, format: 'currency', decimals: 0}
+        // `pnl` is a preset that Toolbox registers at startup, in `core/Formats.ts`.
+        {label: 'P&L', value: 1250000, format: 'pnl'},
+        {label: 'Gross exposure', value: 41800000, format: {name: 'number', prefix: '$'}}
     ],
     limits: [
         {label: 'VaR used, $M', used: 6.2, limit: 10},
