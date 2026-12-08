@@ -210,6 +210,13 @@ export const CHAT_KIT_PAGES: ChatKitPage[] = [
         icon: () => Icon.code()
     },
     {
+        id: 'dataByReference',
+        title: 'Data by Reference',
+        group: 'genui',
+        description: 'Grids over results of up to 85,000 rows, loaded and sorted by a data source.',
+        icon: () => Icon.database()
+    },
+    {
         id: 'openUiLive',
         title: 'OpenUI Live',
         group: 'genui',
