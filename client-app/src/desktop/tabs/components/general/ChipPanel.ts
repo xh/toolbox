@@ -334,8 +334,8 @@ export const chipPanel = hoistCmp.factory({
                         title: 'In a Toolbar',
                         note: 'Each chip takes the size of the buttons and inputs beside it.',
                         children: [
-                            demoToolbar({children: toolbarItems()}),
                             demoToolbar({compact: true, children: toolbarItems()}),
+                            demoToolbar({children: toolbarItems()}),
                             demoFrame({
                                 label: 'Large',
                                 info: "size: 'large' on each item",
