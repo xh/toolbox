@@ -26,6 +26,7 @@ import {ohlcChartPanel} from './tabs/components/charts/OHLCChartPanel';
 import {simpleTreeMapPanel} from './tabs/components/charts/SimpleTreeMapPanel';
 import {splitTreeMapPanel} from './tabs/components/charts/SplitTreeMapPanel';
 import {timeSeriesChartPanel} from './tabs/components/charts/TimeSeriesChartPanel';
+import {xyChartPanel} from './tabs/components/charts/XYChartPanel';
 import {chatKitRoutes, chatKitTab} from './tabs/chatkit/ChatKitTab';
 import {docsTab} from './tabs/docs/DocsTab';
 import {examplesTab} from './tabs/examples/ExamplesTab';
@@ -355,6 +356,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'line', path: '/line'},
                             {name: 'timeSeries', path: '/timeSeries'},
                             {name: 'categoryChart', path: '/categoryChart'},
+                            {name: 'xyChart', path: '/xyChart'},
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
                             {name: 'splitTreeMap', path: '/splitTreeMap'},
@@ -696,6 +698,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'ohlc', title: 'OHLC', content: ohlcChartPanel},
                             {id: 'timeSeries', title: 'Time Series', content: timeSeriesChartPanel},
                             {id: 'categoryChart', title: 'Category', content: categoryChartPanel},
+                            {id: 'xyChart', title: 'XY (Scatter)', content: xyChartPanel},
                             {id: 'simpleTreeMap', title: 'TreeMap', content: simpleTreeMapPanel},
                             {id: 'gridTreeMap', title: 'Grid TreeMap', content: gridTreeMapPanel},
                             {id: 'splitTreeMap', title: 'Split TreeMap', content: splitTreeMapPanel}
