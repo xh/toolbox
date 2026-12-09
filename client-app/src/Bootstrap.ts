@@ -44,6 +44,9 @@ import './core/Icons';
 // Format presets, registered with Hoist's Formats.register().
 import './core/Formats';
 
+// App colors, registered with Hoist's Colors.register().
+import './core/Colors';
+
 //-----------------------------------------------------------------
 // ag-Grid -- Import and Register
 //

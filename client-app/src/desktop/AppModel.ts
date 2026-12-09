@@ -112,6 +112,7 @@ import {statCardPanel} from './tabs/components/general/StatCardPanel';
 import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
 import {relativeTimestampPanel} from './tabs/components/general/relativetimestamp/RelativeTimestampPanel';
 import {simpleRoutingPanel} from './tabs/system/routing/SimpleRoutingPanel';
+import {colorsPanel} from './tabs/system/colors/ColorsPanel';
 import {themePanel} from './tabs/system/theme/ThemePanel';
 import {ThemeTintModel} from './tabs/system/theme/ThemeTintModel';
 import {bannerPanel} from './tabs/layout/panels/BannerPanel';
@@ -406,6 +407,7 @@ export class AppModel extends BaseAppModel {
                                 children: [{name: 'recordId', path: '/:recordId'}]
                             },
                             {name: 'theme', path: '/theme'},
+                            {name: 'colors', path: '/colors'},
                             {name: 'toast', path: '/toast'}
                         ]
                     },
@@ -745,6 +747,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'inspector', content: inspectorPanel},
                             {id: 'simpleRouting', content: simpleRoutingPanel},
                             {id: 'theme', content: themePanel},
+                            {id: 'colors', content: colorsPanel},
                             {
                                 id: 'updatesIdle',
                                 title: 'Updates & Idle',
