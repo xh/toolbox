@@ -2,8 +2,18 @@ import {badge} from '@xh/hoist/cmp/badge';
 import {button} from '@xh/hoist/cmp/button';
 import {chip} from '@xh/hoist/cmp/chip';
 import {div, hbox, pre, span} from '@xh/hoist/cmp/layout';
-import {hoistCmp, type HoistProps, Colors, type ColorMember, XH} from '@xh/hoist/core';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+import {
+    creates,
+    hoistCmp,
+    HoistModel,
+    type HoistProps,
+    Colors,
+    type ColorMember,
+    XH
+} from '@xh/hoist/core';
+import {switchInput} from '@xh/hoist/cmp/input';
+import {bindable} from '@xh/hoist/mobx';
+import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {paletteIcon} from '../../../../core/Icons';
 import {demoFrame, demoPanel, demoSection} from '../../../common/Demo';
@@ -12,16 +22,18 @@ import './ColorsPanel.scss';
 
 export const colorsPanel = hoistCmp.factory({
     displayName: 'ColorsPanel',
+    model: creates(() => ColorsPanelModel),
 
-    render() {
+    render({model}) {
         return wrapper({
             title: 'Colors',
             icon: paletteIcon(),
             description: [
                 'Every color in Hoist is a color family: a base and the members Hoist derives from',
                 'it, such as text lit for each theme and a label that contrasts with the fill.',
-                'The intents and eight named colors are built in. An app adds its own, in SCSS with',
-                'the `color-family` mixin or at runtime, and registers each by name with `Colors`.',
+                'The intents, eight named colors and three semantic aliases are built in. An app adds',
+                'its own, in SCSS with the `color-family` mixin or at runtime, and registers each by name',
+                'with `Colors`. An alias follows another color, and an app remaps it in the registry.',
                 '',
                 'Chip, Badge and Icon take a name, or any CSS color, as `color`. Switch themes to',
                 'see every family re-lit.'
@@ -51,6 +63,11 @@ export const colorsPanel = hoistCmp.factory({
                         icon: XH.darkTheme ? Icon.sun() : Icon.moon(),
                         text: `Switch to ${XH.darkTheme ? 'light' : 'dark'}`,
                         onClick: () => XH.toggleTheme()
+                    }),
+                    toolbarSep(),
+                    switchInput({
+                        label: 'Remap positive to red, negative to green',
+                        bind: 'remapped'
                     })
                 ),
                 children: [
@@ -58,6 +75,11 @@ export const colorsPanel = hoistCmp.factory({
                         title: 'Families',
                         note: 'Every registered color, by group.',
                         children: [
+                            familiesFrame({
+                                label: 'Semantic aliases',
+                                info: 'positive: success, negative: danger, accent: orange.',
+                                names: SEMANTIC
+                            }),
                             familiesFrame({label: 'Intents', names: INTENTS}),
                             familiesFrame({label: 'Named colors', names: NAMED_COLORS}),
                             familiesFrame({
@@ -169,7 +191,8 @@ const cssColorFrame = hoistCmp.factory(() =>
 //------------------
 // Config
 //------------------
-const INTENTS = ['primary', 'success', 'warning', 'danger'],
+const SEMANTIC = ['positive', 'negative', 'accent'],
+    INTENTS = ['primary', 'success', 'warning', 'danger'],
     NAMED_COLORS = ['blue', 'green', 'teal', 'purple', 'pink', 'red', 'orange', 'yellow'],
     APP_COLORS = ['rates', 'client'];
 
@@ -213,5 +236,29 @@ badge({color: 'client', children: 3});
 Icon.circle({color: 'teal', muted: true});
 Colors.resolve('rates', 'trans1');  // 'var(--tbox-rates-trans1)'
 
+// Remap a semantic alias. .xh-pos-val, colorSpec and color: 'positive' all follow.
+Colors.register({name: 'positive', alias: 'red'}, {replace: true});
+
 // Bare classes, such as a grid cellClass
-'xh-intent-warning-text-color', 'xh-teal-muted-text-color'`;
+'xh-intent-warning-text-color', 'xh-teal-muted-text-color', 'xh-positive-text-color'`;
+
+class ColorsPanelModel extends HoistModel {
+    @bindable accessor remapped = false;
+
+    override onLinked() {
+        this.addReaction({
+            track: () => this.remapped,
+            run: remapped => {
+                const [pos, neg] = remapped ? ['red', 'green'] : ['success', 'danger'];
+                Colors.register({name: 'positive', alias: pos}, {replace: true});
+                Colors.register({name: 'negative', alias: neg}, {replace: true});
+            }
+        });
+    }
+
+    override destroy() {
+        Colors.register({name: 'positive', alias: 'success'}, {replace: true});
+        Colors.register({name: 'negative', alias: 'danger'}, {replace: true});
+        super.destroy();
+    }
+}

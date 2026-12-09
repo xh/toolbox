@@ -1,5 +1,5 @@
 import {filler, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, Intent} from '@xh/hoist/core';
+import type {HoistProps, ColorName, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {
@@ -8,6 +8,7 @@ import {
     codeInput,
     dateInput,
     iconPicker,
+    colorInput,
     intentInput,
     jsonInput,
     picker,
@@ -289,6 +290,8 @@ const TILE_INPUTS: Record<string, (m: InputsIndexModel) => ReactElement> = {
         }),
     IntentInput: m =>
         intentInput({bind: 'intent', disabled: m.disabled, ...sizePropsFor('IntentInput', m.size)}),
+    ColorInput: m =>
+        colorInput({bind: 'color', disabled: m.disabled, ...sizePropsFor('ColorInput', m.size)}),
     IconPicker: m =>
         iconPicker({
             bind: 'icon',
@@ -335,6 +338,7 @@ const SEEDS = {
     side: 'Buy',
     intent: 'primary' as Intent,
     icon: 'rocket',
+    color: 'teal' as ColorName,
     checked: true
 };
 
@@ -357,6 +361,7 @@ class InputsIndexModel extends InputDemoModel {
     @bindable accessor side: string = SEEDS.side;
     @bindable accessor intent: Intent = SEEDS.intent;
     @bindable accessor icon: string = SEEDS.icon;
+    @bindable accessor color: ColorName = SEEDS.color;
     @bindable accessor checked: boolean = SEEDS.checked;
 
     get inputSeeds() {
