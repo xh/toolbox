@@ -29,8 +29,8 @@ export const workbookExportPanel = hoistCmp.factory({
                 'columns, formats, summary rows, tree outline, table style and widths.',
                 '',
                 'Each sheet names its grid, and may name the report it belongs to. Sheets of one',
-                'report share a tab colour, so a workbook that merges several reports still shows',
-                'which sheets belong together. Grids with no data are skipped.',
+                'report share a tab colour. A workbook that merges several reports also starts',
+                'each sheet name with its report. Grids with no data are skipped.',
                 '',
                 'Use `getExportSheet()` to build a sheet without exporting it, for example to send',
                 'it to a server-side job that emails the workbook.'
@@ -87,7 +87,7 @@ export const workbookExportPanel = hoistCmp.factory({
                             }),
                             demoRow({
                                 label: 'Both reports in one workbook',
-                                info: 'Sheets of each report share a tab colour.',
+                                info: "Each sheet is named 'Report - Grid', and sheets of one report share a tab colour.",
                                 children: hbox({
                                     gap: 6,
                                     children: button({
