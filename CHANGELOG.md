@@ -13,7 +13,91 @@
   3. Plain ASCII punctuation only. Use " - " for in-sentence breaks, never an em dash.
 -->
 
-## 14.0-SNAPSHOT - unreleased
+## 15.0-SNAPSHOT - unreleased
+
+## 14.0.0 - 2026-12-09
+
+### New Features
+
+* Merged the HBox and VBox examples into one Box tab.
+* Added a Category example to the Charts tab for the new declarative `CategoryChartModel`, with
+  stacked columns, bars, a pie and a waterfall.
+* Added a Chat Kit tab to the desktop app, a tour of `@xh/hoist-chat-kit`, XH's new library of chat
+  components for Hoist apps.
+  * Each major component has a playground. Scripted conversations run without a server or model.
+  * Integration pages show a full `chatWorkspace` and a live Claude chat with tools that act on
+    the app.
+  * Generative UI pages show built-in and app-defined components, document and shared state, and
+    each UI format the kit reads.
+  * The OpenUI Lab renders OpenUI Lang programs from a live model or a replay with Hoist
+    components as they stream.
+* Added the Chat Kit docs to the Docs tab.
+* Added a `Chip` demo page to Components > General, showing hoist-react's new compact label. It has
+  a playground and a matrix of filled, minimal and outlined styles for each intent and a custom
+  color. It also shows sizes, toggle and removable chips, and chips in a toolbar and a grid column.
+* Adopted `chip` for the Meet XH widget tags, the Docs search result labels and the `PropertyTable`
+  demo rating.
+* Added sizes, the loading state and `SplitButton` to the desktop and mobile Buttons demos.
+* Added a YTD RoR column to the Cube Grid Aggregators and Performance examples, to show the new
+  `EXTERNAL` aggregator with made-up returns for the firm, each fund, trader and fund × trader. Both
+  examples now list every aggregator in a shared Columns table.
+* Added `LEAF_COUNT`, `AVG` and `EXTERNAL` columns to the Admin Cube test, with `MaxByAggregator`
+  and `MinByAggregator` columns and `KeyedUniqueAggregator` fund columns.
+* Added a group-by option and price sparklines to the DataView example cards.
+* Added a Cube Grid section to the Grids tab, with Views, Aggregators and Performance examples.
+  The Performance example streams live updates through a cube grid of up to 500,000 positions.
+* Removed the External Sort grid example.
+* Added Dialog examples to the desktop Layout tab and the mobile app, for the shared `Dialog`.
+* Added Drawer examples to the desktop Layout tab and the mobile app, for Hoist's new `Drawer`.
+* Reworked the Forms in Toolbars demo for the new `FormField` toolbar layout.
+* Reworked the FormModel demo as a new-hire form, with async validation, computed fields and a
+  menu that jumps to each invalid field.
+* Added a Grids > Selection example for record selection and Excel-style cell range selection,
+  and a Cell Selection option to the Inline Editing example.
+* Added a Mode option to the GridFindField demo for its new `cells` mode, which finds and selects
+  matching cells like Excel's Find.
+* Added a Size option to the input demos, for the new compact, standard and large input sizes.
+* Added a Multi-select example to the mobile Select demo.
+* Added the `@xh/package-template` docs to the Docs tab, to show how a custom package ships docs
+  for the viewer and for AI coding agents.
+* Added a `SortableList` demo page to Layout > Containers, showing hoist-react's new
+  drag-to-reorder container. It has a playground for the list's options, with the app's own remove
+  buttons and add picker, a horizontal list of tags, a scrolling list with auto-scroll, and compact
+  rows with an end handle.
+* Added compact, toolbar and panel header examples to the StatCard demo, with options for `size` and
+  `titleSide`.
+* Added a Theme page under System, with sliders that re-tint the whole app. Toolbox colors now
+  follow the Hoist theme.
+* Added a Time Series example to the Charts tab for the new declarative `TimeSeriesChartModel`,
+  with live prices, panes, rebasing and a navigator.
+* Added an XY (Scatter) example to the Charts tab for the new declarative `XYChartModel`, with
+  scatter, bubble and date-axis views.
+
+### Bug Fixes
+
+* Fixed the `daysBack` and `returnAllGroups` parameters of the portfolio API endpoints.
+
+### Technical
+
+* Added `LlmService` to relay the Anthropic Messages API for the live Chat Kit demos. Access needs
+  the `ACCESS_LLM_FEATURES` role. Configure it with the `llmApiKey` and `llmConfig` configs.
+* Kept the weather and news API keys out of request URLs in errors and traces.
+* Moved Toolbox off Blueprint, which hoist-react no longer includes. Toolbox now uses Hoist's own
+  dialogs, tooltips, menus and popovers.
+* Moved the mobile Manage widgets sheet from react-beautiful-dnd to dnd-kit, as hoist-react
+  removed `kit/react-beautiful-dnd`.
+* Moved local framework development to the `xh-server` and `xh-checkouts` tools from
+  hoist-dev-utils. Removed `startWithHoist`, `testWithHoist` and `runHoistInline`.
+
+### Libraries
+
+* @xh/hoist `91.0 → 92.0`
+* @xh/hoist-chat-kit `3.0 → 4.0`
+* @xh/hoist-dev-utils `16.5 → 17.0`
+* hoist-core `45.0 → 45.1`
+* @xh/package-template `4.0 → 6.0`
+* @openuidev/lang-core `1.2` - new
+* zod `4.6` - new
 
 ## 13.0.0 - 2026-11-20
 
