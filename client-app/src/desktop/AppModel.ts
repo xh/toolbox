@@ -67,6 +67,7 @@ import {standardGridPanel} from './tabs/grids/StandardGridPanel';
 import {treeGridPanel} from './tabs/grids/TreeGridPanel';
 import {selectionPanel} from './tabs/grids/SelectionPanel';
 import {treeGridWithCheckboxPanel} from './tabs/grids/TreeGridWithCheckboxPanel';
+import {workbookExportPanel} from './tabs/grids/WorkbookExportPanel';
 import {cubeAggregatorsPanel} from './tabs/grids/CubeAggregatorsPanel';
 import {cubeGridPanel} from './tabs/grids/CubeGridPanel';
 import {cubePerformancePanel} from './tabs/grids/CubePerformancePanel';
@@ -310,6 +311,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'rest', path: '/rest'},
                             {name: 'inlineEditing', path: '/inlineEditing'},
                             {name: 'columnFiltering', path: '/columnFiltering'},
+                            {name: 'workbookExport', path: '/workbookExport'},
                             {name: 'cubeGrid', path: '/cubeGrid'},
                             {name: 'cubeAggregators', path: '/cubeAggregators'},
                             {name: 'cubePerformance', path: '/cubePerformance'},
@@ -497,7 +499,12 @@ export class AppModel extends BaseAppModel {
                                 content: columnChooserPanel
                             },
                             {id: 'columnFiltering', content: columnFilteringPanel},
-                            {id: 'inlineEditing', content: inlineEditingPanel}
+                            {id: 'inlineEditing', content: inlineEditingPanel},
+                            {
+                                id: 'workbookExport',
+                                title: 'Workbook Export',
+                                content: workbookExportPanel
+                            }
                         ].map(it => ({...it, group: 'grid'})),
                         // CubeGrid over a Cube View - querying, aggregation and streaming updates.
                         ...[
