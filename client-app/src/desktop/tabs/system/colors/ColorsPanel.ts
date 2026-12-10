@@ -1,23 +1,17 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {button} from '@xh/hoist/cmp/button';
 import {chip} from '@xh/hoist/cmp/chip';
-import {div, hbox, pre, span} from '@xh/hoist/cmp/layout';
-import {
-    creates,
-    hoistCmp,
-    HoistModel,
-    type HoistProps,
-    Colors,
-    type ColorMember,
-    XH
-} from '@xh/hoist/core';
 import {switchInput} from '@xh/hoist/cmp/input';
+import {div, hbox, pre, span} from '@xh/hoist/cmp/layout';
+import type {ColorGroup, ColorMember, HoistProps} from '@xh/hoist/core';
+import {Colors, creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {paletteIcon} from '../../../../core/Icons';
 import {demoFrame, demoPanel, demoSection} from '../../../common/Demo';
 import {wrapper} from '../../../common/Wrapper';
+import type {ReactNode} from 'react';
 import './ColorsPanel.scss';
 
 export const colorsPanel = hoistCmp.factory({
@@ -30,13 +24,13 @@ export const colorsPanel = hoistCmp.factory({
             icon: paletteIcon(),
             description: [
                 'Every color in Hoist is a color family: a base and the members Hoist derives from',
-                'it, such as text lit for each theme and a label that contrasts with the fill.',
+                'it, such as a text color for each theme and a label that contrasts with the fill.',
                 'The intents, eight named colors and three semantic aliases are built in. An app adds',
                 'its own, in SCSS with the `color-family` mixin or at runtime, and registers each by name',
                 'with `Colors`. An alias follows another color, and an app remaps it in the registry.',
                 '',
                 'Chip, Badge and Icon take a name, or any CSS color, as `color`. Switch themes to',
-                'see every family re-lit.'
+                'see every family change.'
             ],
             links: [
                 {
@@ -54,7 +48,7 @@ export const colorsPanel = hoistCmp.factory({
                 },
                 {
                     url: '$HR/styles/helpers.scss',
-                    notes: 'The color and color-classes mixins.'
+                    notes: 'The color-family, color-alias and color-classes mixins.'
                 }
             ],
             children: demoPanel({
@@ -77,15 +71,17 @@ export const colorsPanel = hoistCmp.factory({
                         children: [
                             familiesFrame({
                                 label: 'Semantic aliases',
-                                info: 'positive: success, negative: danger, accent: orange.',
-                                names: SEMANTIC
+                                info: model.remapped
+                                    ? 'positive: red, negative: green, accent: orange.'
+                                    : 'positive: success, negative: danger, accent: orange.',
+                                group: 'semantic'
                             }),
-                            familiesFrame({label: 'Intents', names: INTENTS}),
-                            familiesFrame({label: 'Named colors', names: NAMED_COLORS}),
+                            familiesFrame({label: 'Intents', group: 'intent'}),
+                            familiesFrame({label: 'Named colors', group: 'palette'}),
                             familiesFrame({
                                 label: 'App colors',
                                 info: 'rates: SCSS mixin. client: set at runtime, with a dark base.',
-                                names: APP_COLORS
+                                group: 'app'
                             })
                         ]
                     }),
@@ -110,10 +106,10 @@ export const colorsPanel = hoistCmp.factory({
 interface FamiliesFrameProps extends HoistProps {
     label: string;
     info?: string;
-    names: string[];
+    group: ColorGroup;
 }
 
-const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, names}) =>
+const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, group}) =>
     demoFrame({
         label,
         info,
@@ -126,7 +122,7 @@ const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, names}
                         span({key: it, children: it})
                     )
                 }),
-                ...names.map(name =>
+                ...namesIn(group).map(name =>
                     div({
                         key: name,
                         className: 'tb-colors__row',
@@ -149,7 +145,7 @@ const componentsFrame = hoistCmp.factory(() =>
         info: 'One name each, filled, minimal and outlined.',
         children: div({
             className: 'tb-colors__components',
-            children: [...NAMED_COLORS, ...APP_COLORS].map(color =>
+            children: [...namesIn('palette'), ...namesIn('app')].map(color =>
                 hbox({
                     key: color,
                     className: 'tb-colors__component-row',
@@ -191,10 +187,7 @@ const cssColorFrame = hoistCmp.factory(() =>
 //------------------
 // Config
 //------------------
-const SEMANTIC = ['positive', 'negative', 'accent'],
-    INTENTS = ['primary', 'success', 'warning', 'danger'],
-    NAMED_COLORS = ['blue', 'green', 'teal', 'purple', 'pink', 'red', 'orange', 'yellow'],
-    APP_COLORS = ['rates', 'client'];
+const namesIn = (group: ColorGroup) => Colors.list({groups: [group]}).map(it => it.name);
 
 const fill = (member: ColorMember) => (name: string) =>
     div({
@@ -210,7 +203,7 @@ const fill = (member: ColorMember) => (name: string) =>
 const text = (member: ColorMember, sample: string) => (name: string) =>
     span({style: {color: Colors.resolve(name, member)}, children: sample});
 
-const COLUMNS: {label: string; render: (name: string) => any}[] = [
+const COLUMNS: {label: string; render: (name: string) => ReactNode}[] = [
     {label: 'Base', render: fill('base')},
     {label: 'Muted', render: fill('muted')},
     {label: 'Light', render: fill('light')},
@@ -246,19 +239,21 @@ class ColorsPanelModel extends HoistModel {
     @bindable accessor remapped = false;
 
     override onLinked() {
+        // Only while this page shows, so other demos keep the standard aliases.
         this.addReaction({
-            track: () => this.remapped,
-            run: remapped => {
-                const [pos, neg] = remapped ? ['red', 'green'] : ['success', 'danger'];
-                Colors.register({name: 'positive', alias: pos}, {replace: true});
-                Colors.register({name: 'negative', alias: neg}, {replace: true});
-            }
+            track: () => this.remapped && XH.routerState?.name === 'default.system.colors',
+            run: remapSemantics
         });
     }
 
     override destroy() {
-        Colors.register({name: 'positive', alias: 'success'}, {replace: true});
-        Colors.register({name: 'negative', alias: 'danger'}, {replace: true});
+        remapSemantics(false);
         super.destroy();
     }
+}
+
+function remapSemantics(remapped: boolean) {
+    const [pos, neg] = remapped ? ['red', 'green'] : ['success', 'danger'];
+    Colors.register({name: 'positive', alias: pos}, {replace: true});
+    Colors.register({name: 'negative', alias: neg}, {replace: true});
 }
