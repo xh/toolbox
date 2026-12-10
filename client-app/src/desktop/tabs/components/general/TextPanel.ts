@@ -110,7 +110,7 @@ export const textPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'type',
                                 fill: false,
-                                compact: true,
+                                size: 'compact',
                                 disabled: model.isHeading,
                                 options: [{value: null, label: 'none'}, ...TYPES]
                             })
@@ -133,7 +133,7 @@ export const textPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'muted',
                                 fill: false,
-                                compact: true,
+                                size: 'compact',
                                 options: [
                                     {value: null, label: 'default'},
                                     {value: true, label: 'true'},
@@ -152,7 +152,7 @@ export const textPanel = hoistCmp.factory({
                             control: segmentedControl({
                                 bind: 'truncate',
                                 fill: false,
-                                compact: true,
+                                size: 'compact',
                                 options: [
                                     {value: null, label: 'none'},
                                     {value: true, label: 'true'},
