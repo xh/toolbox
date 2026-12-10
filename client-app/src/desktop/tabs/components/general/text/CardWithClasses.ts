@@ -14,7 +14,7 @@ export const cardWithClasses = hoistCmp.factory({
                 }),
                 h3({className: 'xh-text--heading', children: 'AAPL'}),
                 span({className: 'xh-text--caption', children: 'Updated 2 minutes ago'}),
-                div({
+                span({
                     className: 'xh-text--description xh-text--clamp',
                     style: {'--xh-text-lines': 3} as CSSProperties,
                     children:

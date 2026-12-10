@@ -477,7 +477,7 @@ class TextPanelModel extends HoistModel {
             mutedByType = !isHeading && includes(['description', 'caption'], type),
             muted = this.mutedValue ?? mutedByType,
             truncate = this.truncateValue,
-            tag = isHeading ? 'h3' : type === 'description' ? 'div' : 'span',
+            tag = isHeading ? 'h3' : 'span',
             style: string[] = [];
 
         let colorClass: string = null;
