@@ -1,14 +1,14 @@
 import {filler, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, ColorName, Intent} from '@xh/hoist/core';
+import type {ColorName, HoistProps, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {
     buttonGroupInput,
     checkboxButton,
     codeInput,
+    colorInput,
     dateInput,
     iconPicker,
-    colorInput,
     intentInput,
     jsonInput,
     picker,

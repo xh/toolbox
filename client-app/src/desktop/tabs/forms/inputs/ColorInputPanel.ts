@@ -2,8 +2,8 @@ import {chip} from '@xh/hoist/cmp/chip';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {hbox, span} from '@xh/hoist/cmp/layout';
-import type {HoistProps, ColorName} from '@xh/hoist/core';
-import {creates, hoistCmp, Colors, managed} from '@xh/hoist/core';
+import type {ColorName, HoistProps} from '@xh/hoist/core';
+import {Colors, creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {ColorInputProps} from '@xh/hoist/desktop/cmp/input';
@@ -76,7 +76,6 @@ export const colorInputPanel = hoistCmp.factory({
                 }),
                 value: model.playground,
                 children: hbox({
-                    className: 'tb-color-input__preview',
                     alignItems: 'center',
                     gap: 8,
                     children: [
@@ -99,7 +98,7 @@ export const colorInputPanel = hoistCmp.factory({
                 }),
                 demoRow({
                     label: 'Groups',
-                    info: "groups: ['semantic', 'app']",
+                    info: "groups: ['semantic', 'app'], enableCustom: false",
                     children: colorInput({
                         bind: 'grouped',
                         ...ambientProps,
@@ -109,7 +108,7 @@ export const colorInputPanel = hoistCmp.factory({
                 }),
                 demoRow({
                     label: 'Colors',
-                    info: "colors: ['positive', 'negative', 'rates'], enableClear: true",
+                    info: "colors: ['positive', 'negative', 'rates'], enableClear: true, enableCustom: false",
                     children: colorInput({
                         bind: 'subset',
                         ...ambientProps,
@@ -166,7 +165,6 @@ export const colorInputPanel = hoistCmp.factory({
     }
 });
 
-/** The chosen color as a reader of the value would draw it: text, a tint and a fill. */
 interface PreviewProps extends HoistProps {
     color: ColorName;
 }

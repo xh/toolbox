@@ -86,7 +86,7 @@ export const chipPanel = hoistCmp.factory({
                                 fill: false,
                                 compact: true,
                                 options: [
-                                    {value: null, label: 'None'},
+                                    {value: null, label: 'none'},
                                     ...COLORS.map(value => ({value, label: value}))
                                 ]
                             })
