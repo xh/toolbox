@@ -44,15 +44,19 @@ const TYPES: TextType[] = ['label', 'description', 'caption', 'code'],
     LONG =
         'Net exposure by sector and region, as of the close of business. Includes pending trades and excludes positions held for settlement.',
     TYPE_ROWS: Array<[string, () => any, string]> = [
-        ['heading', () => heading({children: 'Global Equities'}), '--xh-heading-*'],
-        ['label', () => text({type: 'label', children: 'Trader'}), '--xh-label-*'],
-        ['description', () => text({type: 'description', children: BOOK}), '--xh-description-*'],
+        ['heading', () => heading({children: 'Global Equities'}), '--xh-text-heading-*'],
+        ['label', () => text({type: 'label', children: 'Trader'}), '--xh-text-label-*'],
+        [
+            'description',
+            () => text({type: 'description', children: BOOK}),
+            '--xh-text-description-*'
+        ],
         [
             'caption',
             () => text({type: 'caption', children: 'Updated 2 minutes ago'}),
-            '--xh-caption-*'
+            '--xh-text-caption-*'
         ],
-        ['code', () => text({type: 'code', children: 'T-40213'}), '--xh-code-*'],
+        ['code', () => text({type: 'code', children: 'T-40213'}), '--xh-text-code-*'],
         ['none', () => text({children: 'Body text at the base size.'}), '--xh-font-size']
     ],
     VARIANTS: Array<[string, Partial<TextProps>]> = [
@@ -80,7 +84,7 @@ export const textPanel = hoistCmp.factory({
             description: [
                 '`text` and `heading` render text of a named type: a label, a description, a',
                 'caption, code, or a heading. The app names what the text is, and Hoist sets its',
-                'font, size, weight, line height and color from the `--xh-{type}-*` vars.',
+                'font, size, weight, line height and color from the `--xh-text-{type}-*` vars.',
                 '',
                 '`intent`, `color`, `muted`, `caps` and `truncate` combine on any type. Hoist',
                 'components that show the same text read the same vars - `FormField` labels read',
