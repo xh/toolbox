@@ -30,6 +30,15 @@ publicHoistPattern:
 minimumReleaseAgeExclude:
   - '@xh/*'
   - eslint@10.9.1
+  - ag-charts-community@15.0.0
+  - ag-charts-core@15.0.0
+  - ag-charts-enterprise@15.0.0
+  - ag-charts-locale@15.0.0
+  - ag-charts-types@15.0.0
+  - ag-grid-community@37.0.0
+  - ag-grid-enterprise@37.0.0
+  - ag-grid-react@37.0.0
+  - ag-stack@37.0.0
 
 # Several transitive deps (react-popper, react-onsenui, react-windowed-select)
 # still declare react/react-dom peer ranges capped at 18. The app runs React 19 per hoist-react
