@@ -213,7 +213,7 @@ const suspectBanner = hoistCmp.factory<GridTestBenchmarkModel>(({model}) =>
         omit: !model.warning,
         alignItems: 'center',
         padding: 5,
-        style: {background: 'var(--xh-intent-warning-trans1)'},
+        style: {background: 'var(--xh-intent-warning-tint)'},
         children: [Icon.warning({intent: 'warning'}), hspacer(5), span(model.warning)]
     })
 );
