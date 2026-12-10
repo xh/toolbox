@@ -1,0 +1,61 @@
+.tb-text-panel__types {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 10px 16px;
+  align-items: baseline;
+}
+
+.tb-text-panel__matrix {
+  display: grid;
+  // Sized to its content, so the 1fr columns all take the widest cell's width.
+  width: max-content;
+  grid-template-columns: max-content repeat(6, 1fr);
+  gap: 8px 16px;
+  align-items: baseline;
+}
+
+.tb-text-panel__field {
+  gap: 3px;
+}
+
+.tb-text-panel__grid {
+  display: flex;
+  flex-direction: column;
+  height: 140px;
+}
+
+// Sections side by side, stacking when the demo is too narrow for both.
+.tb-text-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--xh-spacing-double);
+
+  > .tbox-demo-section {
+    flex: 1 1 420px;
+  }
+}
+
+.tb-text-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 260px;
+  padding-bottom: var(--xh-spacing);
+
+  &__values {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    gap: 2px 12px;
+    align-items: baseline;
+    margin-top: 4px;
+  }
+}
+
+.tb-text-panel__source {
+  margin: 0;
+  padding-top: var(--xh-spacing);
+  border-top: 1px solid var(--xh-border-color);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

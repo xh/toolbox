@@ -1,4 +1,5 @@
 import {div, hbox, pre, separator, span, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -74,7 +75,12 @@ export const [DemoSection, demoSection] = hoistCmp.withFactory<DemoSectionProps>
                     className: 'tbox-demo-section__header',
                     children: [
                         separator({label: title, labelPosition: 'start'}),
-                        span({className: 'tbox-demo-section__note', children: note, omit: !note})
+                        text({
+                            type: 'caption',
+                            className: 'tbox-demo-section__note',
+                            children: note,
+                            omit: !note
+                        })
                     ]
                 }),
                 div({className: 'tbox-demo-section__body', children})
@@ -101,8 +107,13 @@ export const [DemoRow, demoRow] = hoistCmp.withFactory<DemoRowProps>({
         return vbox({
             className,
             children: [
-                span({className: 'tbox-demo-row__label', children: label}),
-                span({className: 'tbox-demo-row__info', children: info, omit: !info}),
+                text({type: 'label', children: label}),
+                text({
+                    type: 'description',
+                    className: 'tbox-demo-row__info',
+                    children: info,
+                    omit: !info
+                }),
                 div({className: 'tbox-demo-row__control', children})
             ]
         });
@@ -115,6 +126,10 @@ export const [DemoRow, demoRow] = hoistCmp.withFactory<DemoRowProps>({
 export interface DemoPlaygroundProps extends HoistProps {
     /** The generated factory call for the current rail settings - see `fmtDemoConfig`. */
     config: string;
+    /** A second snippet beside the config, such as the same result written another way. */
+    altConfig?: string;
+    /** Label over `altConfig`. */
+    altConfigLabel?: string;
     /** The playground instance's current bound value, shown beside the config. */
     value?: unknown;
     /** False to omit the current-value readout. Default true. */
@@ -136,6 +151,8 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
     render({
         className,
         config,
+        altConfig,
+        altConfigLabel,
         value,
         showValue = true,
         caption = 'Combine the curated props in any permutation.',
@@ -150,29 +167,37 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
                     width: instanceWidth,
                     children: [
                         div({className: 'tbox-demo-playground__instance-body', children}),
-                        span({className: 'tbox-demo-playground__caption', children: caption})
+                        text({type: 'description', children: caption})
                     ]
                 }),
                 vbox({
                     className: 'tbox-demo-playground__config',
                     children: [
-                        span({
-                            className: 'tbox-demo-playground__config-label xh-caps',
-                            children: 'Current config'
-                        }),
-                        pre({className: 'tbox-demo-playground__code', children: config})
+                        text({caps: true, muted: true, children: 'Current config'}),
+                        pre({
+                            className: 'tbox-demo-playground__code xh-text--code',
+                            children: config
+                        })
+                    ]
+                }),
+                vbox({
+                    className: 'tbox-demo-playground__config',
+                    omit: !altConfig,
+                    children: [
+                        text({caps: true, muted: true, children: altConfigLabel}),
+                        pre({
+                            className: 'tbox-demo-playground__code xh-text--code',
+                            children: altConfig
+                        })
                     ]
                 }),
                 vbox({
                     className: 'tbox-demo-playground__value',
                     omit: !showValue,
                     children: [
-                        span({
-                            className: 'tbox-demo-playground__config-label xh-caps',
-                            children: 'Current value'
-                        }),
+                        text({caps: true, muted: true, children: 'Current value'}),
                         pre({
-                            className: 'tbox-demo-playground__code',
+                            className: 'tbox-demo-playground__code xh-text--code',
                             children: fmtDemoValue(value)
                         })
                     ]
@@ -207,17 +232,16 @@ export const [DemoFrame, demoFrame] = hoistCmp.withFactory<DemoFrameProps>({
                     className: 'tbox-demo-frame__caption',
                     omit: !hasCaption,
                     children: [
-                        span({
-                            className: 'tbox-demo-frame__label',
-                            children: label,
-                            omit: isNil(label)
-                        }),
-                        span({
+                        text({type: 'label', children: label, omit: isNil(label)}),
+                        text({
+                            type: 'description',
                             className: 'tbox-demo-frame__info',
                             children: info,
                             omit: isNil(info)
                         }),
-                        span({
+                        text({
+                            type: 'code',
+                            muted: true,
                             className: 'tbox-demo-frame__chip',
                             children: chip,
                             omit: isNil(chip)
@@ -334,7 +358,8 @@ export const [DemoGalleryTile, demoGalleryTile] = hoistCmp.withFactory<DemoGalle
                     className: 'tbox-demo-gallery-tile__name',
                     children: [span(title), Icon.arrowRight({omit: !onClick})]
                 }),
-                div({
+                text({
+                    type: 'description',
                     className: 'tbox-demo-gallery-tile__description',
                     children: description,
                     omit: !showInstance || !description

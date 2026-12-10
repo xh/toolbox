@@ -96,7 +96,6 @@
   &__resources-label,
   &__options-label {
     margin-bottom: var(--xh-spacing-half);
-    color: var(--xh-text-color-muted);
   }
 
   // Consolidated demo display-options, between the description and the resource links.
@@ -147,9 +146,6 @@
   // Scope note under the group label - which of the two option scopes this group is.
   &__option-group-info {
     margin: -3px 0 var(--xh-spacing-half);
-    color: var(--xh-text-color-muted);
-    font-size: 0.85em;
-    line-height: 1.35;
   }
 
   // Intent-colored group (the Playground group) - label and underline follow the intent.
@@ -244,9 +240,6 @@
   // Optional explanatory text below an option row (label/control), muted and smaller.
   &__option-info {
     margin-top: 2px;
-    color: var(--xh-text-color-muted);
-    font-size: 0.85em;
-    line-height: 1.35;
   }
 
   &__resource {
@@ -259,12 +252,6 @@
       font-size: 0.85em;
       color: var(--xh-text-color-muted);
     }
-  }
-
-  &__resource-note {
-    color: var(--xh-text-color-muted);
-    font-size: 0.9em;
-    line-height: 1.35;
   }
 
   // Flexible demo region. Fills with space-filling demos (aligning to the rail) and centers
