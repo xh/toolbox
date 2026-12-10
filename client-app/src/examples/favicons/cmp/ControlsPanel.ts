@@ -131,11 +131,13 @@ const colorsCard = hoistCmp.factory({
             children: [
                 hbox({
                     alignItems: 'flex-end',
-                    justifyContent: 'space-between',
+                    gap: 4,
                     children: [
                         fieldRow({
                             label: 'Glyph',
+                            flex: 1,
                             children: colorInput({
+                                width: '100%',
                                 value: model.fgColor,
                                 onChange: v => (model.fgColor = toHexColor(v) ?? model.fgColor)
                             })
@@ -148,7 +150,9 @@ const colorsCard = hoistCmp.factory({
                         }),
                         fieldRow({
                             label: 'Backdrop',
+                            flex: 1,
                             children: colorInput({
+                                width: '100%',
                                 value: model.bgColor,
                                 onChange: v => (model.bgColor = toHexColor(v) ?? model.bgColor)
                             })
@@ -244,13 +248,21 @@ function controlCard(props: ElementSpec<CardProps>) {
 function fieldRow({
     label,
     value,
+    flex,
     children
 }: {
     label: string;
     value?: string;
+    /**
+     * Flex for a row that shares a line with others. The row then starts from zero width, so an
+     * input's natural width does not widen the card.
+     */
+    flex?: number;
     children: ReactElement;
 }) {
     return vbox({
+        flex,
+        width: flex ? 0 : null,
         gap: 2,
         overflow: 'visible',
         children: [
