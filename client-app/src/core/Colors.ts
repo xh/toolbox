@@ -5,7 +5,7 @@ import {Colors} from '@xh/hoist/core';
  * `Bootstrap.ts`, so a `color` prop or a stored row style can name them from the start.
  */
 
-/** A desk color, defined in `Toolbox.scss` with Hoist's `color` mixin. */
+/** A desk color, defined in `Toolbox.scss` with Hoist's `color-family` mixin. */
 Colors.register({name: 'rates', cssVar: '--tbox-rates'});
 
 /** A client's brand color, as an app would read it from config at startup. */
