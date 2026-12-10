@@ -1,4 +1,4 @@
-import {hbox} from '@xh/hoist/cmp/layout';
+import {hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {ComponentSize, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, TaskObserver, XH} from '@xh/hoist/core';
 import type {ButtonGroupProps, ButtonProps} from '@xh/hoist/cmp/button';
@@ -80,6 +80,7 @@ export const buttonsPanel = hoistCmp.factory({
                     notes: 'This example.'
                 },
                 {url: '$HR/cmp/button/Button.ts', notes: 'Hoist component.'},
+                {url: '$HR/cmp/tooltip/Tooltip.ts', notes: "Shown by a button's tooltip."},
                 {url: '$HR/cmp/button/ButtonGroup.ts', notes: 'Joins adjacent buttons.'},
                 {
                     url: '$HR/cmp/button/SplitButton.ts',
@@ -330,6 +331,44 @@ export const buttonsPanel = hoistCmp.factory({
                         ]
                     }),
                     demoSection({
+                        title: 'Tooltips',
+                        note: 'tooltip takes text, or a config with any Tooltip prop.',
+                        children: demoGrid({
+                            columns: 2,
+                            children: [
+                                demoRow({
+                                    label: 'Hover (default)',
+                                    info: "interactionKind: 'hover' - stays open while the pointer moves onto it, so its content can be selected or clicked. Closes as soon as the pointer heads elsewhere.",
+                                    children: buttonRow(
+                                        button({
+                                            ...ambientProps,
+                                            ...STYLE_PROPS.outlined,
+                                            icon: Icon.info(),
+                                            text: 'Hover me',
+                                            tooltip: {content: interactiveTooltip()}
+                                        })
+                                    )
+                                }),
+                                demoRow({
+                                    label: 'Hover target',
+                                    info: "interactionKind: 'hover-target' - closes as the pointer leaves the button, and lets the pointer pass through it",
+                                    children: buttonRow(
+                                        button({
+                                            ...ambientProps,
+                                            ...STYLE_PROPS.outlined,
+                                            icon: Icon.info(),
+                                            text: 'Hover me',
+                                            tooltip: {
+                                                content: TOOLTIP_DETAIL,
+                                                interactionKind: 'hover-target'
+                                            }
+                                        })
+                                    )
+                                })
+                            ]
+                        })
+                    }),
+                    demoSection({
                         title: 'In a Toolbar',
                         note: 'Alongside the controls they usually sit with.',
                         children: [
@@ -379,6 +418,25 @@ function styleSnippetProps(style: ButtonStyle): DemoConfigProps<ButtonProps> {
         minimal: style === 'standard' ? false : undefined,
         outlined: style === 'outlined' ? true : undefined
     };
+}
+
+const TOOLTIP_DETAIL = 'Trade ID 7F3A-92C1 - select or copy this text.';
+
+/** Tooltip content with a button, to show a tooltip the user can reach and click. */
+function interactiveTooltip() {
+    return vbox({
+        gap: 6,
+        alignItems: 'flex-start',
+        children: [
+            span(TOOLTIP_DETAIL),
+            button({
+                ...STYLE_PROPS.outlined,
+                icon: Icon.copy(),
+                text: 'Copy ID',
+                onClick: () => XH.toast({message: 'Copied 7F3A-92C1'})
+            })
+        ]
+    });
 }
 
 function capitalize(s: string) {
