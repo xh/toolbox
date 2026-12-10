@@ -143,7 +143,7 @@ const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, group}
 const componentsFrame = hoistCmp.factory(() =>
     demoFrame({
         label: 'Chip, Badge and Icon',
-        info: 'One name each, filled, minimal and outlined.',
+        info: 'One name each: an icon and its muted form, filled, minimal and outlined chips, and a badge.',
         children: div({
             className: 'tb-colors__components',
             children: [...namesIn('palette'), ...namesIn('app')].map(color =>
@@ -151,8 +151,8 @@ const componentsFrame = hoistCmp.factory(() =>
                     key: color,
                     className: 'tb-colors__component-row',
                     children: [
-                        Icon.circle({color, prefix: 'fas'}),
-                        Icon.circle({color, prefix: 'fas', muted: true}),
+                        Icon.tag({color, prefix: 'fas'}),
+                        Icon.tag({color, prefix: 'fas', muted: true}),
                         chip({color, children: color}),
                         chip({color, minimal: true, children: color}),
                         chip({color, outlined: true, children: color}),
@@ -227,7 +227,7 @@ Colors.register({name: 'client', color: '#c8102e', darkColor: '#ff5a6e'});
 // Anywhere
 chip({color: 'rates', minimal: true, children: 'Rates'});
 badge({color: 'client', children: 3});
-Icon.circle({color: 'teal', muted: true});
+Icon.tag({color: 'teal', muted: true});
 Colors.resolve('rates', 'trans1');  // 'var(--tbox-rates-trans1)'
 
 // Remap a semantic alias. .xh-pos-val, colorSpec and color: 'positive' all follow.
