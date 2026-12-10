@@ -76,7 +76,7 @@ export const [DemoSection, demoSection] = hoistCmp.withFactory<DemoSectionProps>
                     children: [
                         separator({label: title, labelPosition: 'start'}),
                         text({
-                            type: 'caption',
+                            type: 'description',
                             className: 'tbox-demo-section__note',
                             children: note,
                             omit: !note
@@ -127,9 +127,7 @@ export interface DemoPlaygroundProps extends HoistProps {
     /** The generated factory call for the current rail settings - see `fmtDemoConfig`. */
     config: string;
     /** A second snippet beside the config, such as the same result written another way. */
-    altConfig?: string;
-    /** Label over `altConfig`. */
-    altConfigLabel?: string;
+    altConfig?: {label: string; code: string};
     /** The playground instance's current bound value, shown beside the config. */
     value?: unknown;
     /** False to omit the current-value readout. Default true. */
@@ -142,8 +140,8 @@ export interface DemoPlaygroundProps extends HoistProps {
 
 /**
  * The Playground band: a primary-accented frame holding the live instance driven by the rail's
- * Playground options (left), the literal config a developer would write to get it (center), and
- * the instance's current bound value (right).
+ * Playground options, the literal config a developer would write to get it, an optional second
+ * snippet, and the instance's current bound value.
  */
 export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygroundProps>({
     displayName: 'DemoPlayground',
@@ -152,7 +150,6 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
         className,
         config,
         altConfig,
-        altConfigLabel,
         value,
         showValue = true,
         caption = 'Combine the curated props in any permutation.',
@@ -170,42 +167,29 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
                         text({type: 'description', children: caption})
                     ]
                 }),
-                vbox({
-                    className: 'tbox-demo-playground__config',
-                    children: [
-                        text({caps: true, muted: true, children: 'Current config'}),
-                        pre({
-                            className: 'tbox-demo-playground__code xh-text--code',
-                            children: config
-                        })
-                    ]
-                }),
-                vbox({
-                    className: 'tbox-demo-playground__config',
-                    omit: !altConfig,
-                    children: [
-                        text({caps: true, muted: true, children: altConfigLabel}),
-                        pre({
-                            className: 'tbox-demo-playground__code xh-text--code',
-                            children: altConfig
-                        })
-                    ]
-                }),
-                vbox({
-                    className: 'tbox-demo-playground__value',
-                    omit: !showValue,
-                    children: [
-                        text({caps: true, muted: true, children: 'Current value'}),
-                        pre({
-                            className: 'tbox-demo-playground__code xh-text--code',
-                            children: fmtDemoValue(value)
-                        })
-                    ]
-                })
+                configBlock('Current config', config),
+                altConfig ? configBlock(altConfig.label, altConfig.code) : null,
+                showValue
+                    ? configBlock(
+                          'Current value',
+                          fmtDemoValue(value),
+                          'tbox-demo-playground__value'
+                      )
+                    : null
             ]
         });
     }
 });
+
+function configBlock(label: string, code: string, className = 'tbox-demo-playground__config') {
+    return vbox({
+        className,
+        children: [
+            text({caps: true, muted: true, children: label}),
+            pre({className: 'tbox-demo-playground__code xh-text--code', children: code})
+        ]
+    });
+}
 
 //------------------------------------------------------------------
 // Frame, Toolbar, Grid

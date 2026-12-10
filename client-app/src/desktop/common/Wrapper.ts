@@ -389,7 +389,6 @@ const resources = hoistCmp.factory<ResourcesProps>({
                                     toolboxLink(link),
                                     text({
                                         type: 'description',
-                                        className: 'tbox-wrapper__resource-note',
                                         children: link.notes,
                                         omit: !link.notes
                                     })

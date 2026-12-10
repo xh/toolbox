@@ -9,10 +9,11 @@ import type {ColorName, Intent} from '@xh/hoist/core';
 import {Colors, creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {colorInput, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {compact, includes, isNumber} from 'lodash';
-import type {ReactNode} from 'react';
+import type {HTMLAttributes, ReactNode} from 'react';
 import {
     demoFrame,
     demoGrid,
@@ -30,20 +31,11 @@ import {cardWithComponents} from './text/CardWithComponents';
 import componentsSource from './text/CardWithComponents.ts?raw';
 import './TextPanel.scss';
 
-type Muted = 'default' | 'true' | 'false';
-
-interface TagProps {
-    className?: string;
-    style?: unknown;
-    children?: unknown;
-}
-type Truncate = 'none' | 'one' | 'two';
-
 const TYPES: TextType[] = ['label', 'description', 'caption', 'code'],
     BOOK = 'Positions as of the close of business, with P&L by sector and the largest movers.',
     LONG =
         'Net exposure by sector and region, as of the close of business. Includes pending trades and excludes positions held for settlement.',
-    TYPE_ROWS: Array<[string, () => any, string]> = [
+    TYPE_ROWS: Array<[string, () => ReactNode, string]> = [
         ['heading', () => heading({children: 'Global Equities'}), '--xh-text-heading-*'],
         ['label', () => text({type: 'label', children: 'Trader'}), '--xh-text-label-*'],
         [
@@ -98,7 +90,7 @@ export const textPanel = hoistCmp.factory({
                 {url: '$HR/cmp/text/README.md', text: 'Text docs'},
                 {url: '$HR/cmp/text/Text.ts', notes: 'Hoist components.'},
                 {url: '$HR/styles/XH.scss', notes: 'The .xh-text--* classes.'},
-                {url: '$HR/styles/vars.scss', notes: 'CSS variables, beside --xh-caps-*.'}
+                {url: '$HR/styles/vars.scss', notes: 'The --xh-text-{type}-* vars.'}
             ],
             options: [
                 wrapperOptionGroup({
@@ -142,7 +134,11 @@ export const textPanel = hoistCmp.factory({
                                 bind: 'muted',
                                 fill: false,
                                 compact: true,
-                                options: ['default', 'true', 'false']
+                                options: [
+                                    {value: null, label: 'default'},
+                                    {value: true, label: 'true'},
+                                    {value: false, label: 'false'}
+                                ]
                             })
                         }),
                         wrapperOption({
@@ -158,9 +154,9 @@ export const textPanel = hoistCmp.factory({
                                 fill: false,
                                 compact: true,
                                 options: [
-                                    {value: 'none', label: 'none'},
-                                    {value: 'one', label: 'true'},
-                                    {value: 'two', label: '2'}
+                                    {value: null, label: 'none'},
+                                    {value: true, label: 'true'},
+                                    {value: 2, label: '2'}
                                 ]
                             })
                         }),
@@ -169,7 +165,7 @@ export const textPanel = hoistCmp.factory({
                             propName: 'TextProps.children',
                             alignTop: true,
                             control: textArea({
-                                bind: 'text',
+                                bind: 'sample',
                                 width: 160,
                                 height: 90,
                                 commitOnChange: true
@@ -185,8 +181,7 @@ export const textPanel = hoistCmp.factory({
                         intent: 'primary',
                         children: demoPlayground({
                             showValue: false,
-                            altConfig: model.classSnippet,
-                            altConfigLabel: 'With tags and classes',
+                            altConfig: {label: 'With tags and classes', code: model.classSnippet},
                             caption: 'The instance column is 340px wide, to show truncation.',
                             config: model.isHeading
                                 ? fmtDemoConfig<HeadingProps>('heading', model.snippet)
@@ -195,8 +190,8 @@ export const textPanel = hoistCmp.factory({
                                       ...model.snippet
                                   }),
                             children: model.isHeading
-                                ? heading(model.props)
-                                : text({type: model.type, ...model.props})
+                                ? heading(model.snippet)
+                                : text({type: model.type, ...model.snippet})
                         })
                     }),
                     div({
@@ -333,7 +328,6 @@ export const textPanel = hoistCmp.factory({
     }
 });
 
-/** A book's name, count and day's P&L, in toolbar text. */
 function toolbarItems(model: TextPanelModel) {
     const {pnl} = model;
     return [
@@ -343,14 +337,14 @@ function toolbarItems(model: TextPanelModel) {
         text({type: 'caption', children: 'Day P&L'}),
         text({
             color: pnl >= 0 ? 'positive' : 'negative',
-            children: `${pnl >= 0 ? '+' : ''}${pnl.toLocaleString()}`
+            children: fmtNumber(pnl, {precision: 0, withPlusSign: true})
         }),
         button({icon: Icon.refresh(), minimal: true, onClick: () => (model.pnl = -pnl)})
     ];
 }
 
 const fieldForm = hoistCmp.factory<TextPanelModel>({
-    displayName: 'TextFieldForm',
+    displayName: 'FieldForm',
     render({model}) {
         return demoFrame({
             label: 'FormField',
@@ -368,7 +362,7 @@ const fieldForm = hoistCmp.factory<TextPanelModel>({
 });
 
 const fieldText = hoistCmp.factory({
-    displayName: 'TextFieldText',
+    displayName: 'FieldText',
     render() {
         return demoFrame({
             label: 'text',
@@ -384,7 +378,6 @@ const fieldText = hoistCmp.factory({
     }
 });
 
-/** A card above the source file that renders it. */
 function sourceFrame({label, card, source}: {label: string; card: ReactNode; source: string}) {
     return demoFrame({
         label,
@@ -398,10 +391,10 @@ class TextPanelModel extends HoistModel {
     @bindable accessor type: TextType = 'description';
     @bindable accessor intent: Intent = null;
     @bindable accessor color: ColorName = null;
-    @bindable accessor muted: Muted = 'default';
+    @bindable accessor muted: boolean = null;
     @bindable accessor caps = false;
-    @bindable accessor truncate: Truncate = 'two';
-    @bindable accessor text = BOOK;
+    @bindable accessor truncate: boolean | number = 2;
+    @bindable accessor sample = BOOK;
     @bindable accessor pnl = 184250;
 
     @managed formModel = new FormModel({
@@ -453,34 +446,25 @@ class TextPanelModel extends HoistModel {
         ]);
     }
 
-    private get mutedValue(): boolean {
-        return this.muted === 'default' ? undefined : this.muted === 'true';
-    }
-
-    private get truncateValue(): boolean | number {
-        return {none: undefined, one: true, two: 2}[this.truncate];
-    }
-
     /** Props for the Playground snippet. Options at their default resolve to undefined. */
     get snippet() {
-        const {intent, color, caps, text} = this;
+        const {intent, color, muted, caps, truncate, sample} = this;
         return {
             intent: intent ?? undefined,
             color: color ?? undefined,
-            muted: this.mutedValue,
+            muted: muted ?? undefined,
             caps: caps || undefined,
-            truncate: this.truncateValue,
-            children: text
+            truncate: truncate ?? undefined,
+            children: sample
         };
     }
 
     /** The Playground instance as a plain tag with the type and color classes. */
     get classSnippet(): string {
-        const {isHeading, type, intent, color, caps, text} = this,
+        const {isHeading, type, intent, color, caps, truncate, sample} = this,
             colorName = color ?? intent,
             mutedByType = !isHeading && includes(['description', 'caption'], type),
-            muted = this.mutedValue ?? mutedByType,
-            truncate = this.truncateValue,
+            muted = this.muted ?? mutedByType,
             tag = isHeading ? 'h3' : 'span',
             style: string[] = [];
 
@@ -500,7 +484,6 @@ class TextPanelModel extends HoistModel {
         } else if (muted !== mutedByType) {
             colorClass = muted ? 'xh-text-color-muted' : 'xh-text-color';
         }
-        if (isNumber(truncate) && truncate !== 2) style.push(`'--xh-text-lines': ${truncate}`);
 
         const classes = compact([
             isHeading ? 'xh-text--heading' : type ? `xh-text--${type}` : null,
@@ -509,23 +492,10 @@ class TextPanelModel extends HoistModel {
             truncate === true && 'xh-text--truncate',
             isNumber(truncate) && 'xh-text--clamp'
         ]);
-        return fmtDemoConfig<TagProps>(tag, {
+        return fmtDemoConfig<HTMLAttributes<HTMLElement>>(tag, {
             className: classes.length ? classes.join(' ') : undefined,
             style: style.length ? raw(`{${style.join(', ')}}`) : undefined,
-            children: text
+            children: sample
         });
-    }
-
-    /** Props for the Playground instance. */
-    get props(): TextProps {
-        const {intent, color, caps, text} = this;
-        return {
-            intent,
-            color,
-            muted: this.mutedValue,
-            caps,
-            truncate: this.truncateValue,
-            children: text
-        };
     }
 }

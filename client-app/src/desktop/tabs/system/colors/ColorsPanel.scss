@@ -11,18 +11,6 @@
 
   &__row {
     display: contents;
-
-    &--header > span {
-      font-size: var(--xh-caps-font-size);
-      font-weight: var(--xh-caps-font-weight);
-      letter-spacing: var(--xh-caps-letter-spacing);
-      text-transform: var(--xh-caps-text-transform);
-      color: var(--xh-text-color-muted);
-    }
-  }
-
-  &__name {
-    font-family: var(--xh-font-family-mono);
   }
 
   &__fill {
@@ -48,6 +36,5 @@
 
   &__code {
     margin: 0;
-    font-size: var(--xh-font-size-small);
   }
 }

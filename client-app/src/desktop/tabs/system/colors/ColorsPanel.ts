@@ -3,6 +3,7 @@ import {button} from '@xh/hoist/cmp/button';
 import {chip} from '@xh/hoist/cmp/chip';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {div, hbox, pre, span} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {ColorGroup, ColorMember, HoistProps} from '@xh/hoist/core';
 import {Colors, creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
@@ -92,7 +93,7 @@ export const colorsPanel = hoistCmp.factory({
                     }),
                     demoSection({
                         title: 'Code',
-                        children: pre({className: 'tb-colors__code', children: CODE})
+                        children: pre({className: 'tb-colors__code xh-text--code', children: CODE})
                     })
                 ]
             })
@@ -117,9 +118,9 @@ const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, group}
             className: 'tb-colors__table',
             children: [
                 div({
-                    className: 'tb-colors__row tb-colors__row--header',
+                    className: 'tb-colors__row',
                     children: ['Color', ...COLUMNS.map(it => it.label)].map(it =>
-                        span({key: it, children: it})
+                        text({key: it, caps: true, muted: true, children: it})
                     )
                 }),
                 ...namesIn(group).map(name =>
@@ -127,7 +128,7 @@ const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, group}
                         key: name,
                         className: 'tb-colors__row',
                         children: [
-                            span({className: 'tb-colors__name', children: name}),
+                            text({type: 'code', children: name}),
                             ...COLUMNS.map(({label, render}) =>
                                 span({key: label, children: render(name)})
                             )
@@ -200,7 +201,7 @@ const fill = (member: ColorMember) => (name: string) =>
         children: member === 'base' ? 'Aa' : null
     });
 
-const text = (member: ColorMember, sample: string) => (name: string) =>
+const textIn = (member: ColorMember, sample: string) => (name: string) =>
     span({style: {color: Colors.resolve(name, member)}, children: sample});
 
 const COLUMNS: {label: string; render: (name: string) => ReactNode}[] = [
@@ -209,8 +210,8 @@ const COLUMNS: {label: string; render: (name: string) => ReactNode}[] = [
     {label: 'Light', render: fill('light')},
     {label: 'Dark', render: fill('dark')},
     {label: 'Tints', render: name => hbox(fill('trans1')(name), fill('trans2')(name))},
-    {label: 'Text', render: text('textColor', 'Positions')},
-    {label: 'Muted text', render: text('mutedTextColor', 'Updated 2h ago')}
+    {label: 'Text', render: textIn('textColor', 'Positions')},
+    {label: 'Muted text', render: textIn('mutedTextColor', 'Updated 2h ago')}
 ];
 
 const CODE = `// Toolbox.scss
