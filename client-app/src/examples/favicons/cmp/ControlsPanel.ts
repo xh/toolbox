@@ -7,7 +7,7 @@ import type {ElementSpec} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import type {SliderProps} from '@xh/hoist/desktop/cmp/input';
-import {iconPicker, segmentedControl, slider} from '@xh/hoist/desktop/cmp/input';
+import {colorInput, iconPicker, segmentedControl, slider} from '@xh/hoist/desktop/cmp/input';
 import {textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
@@ -15,7 +15,7 @@ import {FaviconModel} from '../FaviconModel';
 import type {FaviconShape} from '../lib/FaviconSpec';
 import {MAX_PADDING, MAX_RADIUS} from '../lib/FaviconSpec';
 import {FAVICON_PRESETS} from '../lib/Presets';
-import {colorField} from '../../../core/cmp/ColorField';
+import {toHexColor} from '../lib/Colors';
 
 const SHAPE_OPTIONS: {value: FaviconShape; label: string}[] = [
     {value: 'none', label: 'None'},
@@ -133,10 +133,12 @@ const colorsCard = hoistCmp.factory({
                     alignItems: 'flex-end',
                     justifyContent: 'space-between',
                     children: [
-                        colorField({
+                        fieldRow({
                             label: 'Glyph',
-                            value: model.fgColor,
-                            onChange: v => (model.fgColor = v)
+                            children: colorInput({
+                                value: model.fgColor,
+                                onChange: v => (model.fgColor = toHexColor(v) ?? model.fgColor)
+                            })
                         }),
                         button({
                             marginBottom: 1,
@@ -144,10 +146,12 @@ const colorsCard = hoistCmp.factory({
                             tooltip: 'Swap glyph and backdrop colors',
                             onClick: () => model.swapColors()
                         }),
-                        colorField({
+                        fieldRow({
                             label: 'Backdrop',
-                            value: model.bgColor,
-                            onChange: v => (model.bgColor = v)
+                            children: colorInput({
+                                value: model.bgColor,
+                                onChange: v => (model.bgColor = toHexColor(v) ?? model.bgColor)
+                            })
                         })
                     ]
                 }),
