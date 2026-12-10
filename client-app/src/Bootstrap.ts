@@ -70,6 +70,7 @@ import {
     RowSelectionModule,
     RowStyleModule,
     ScrollApiModule,
+    ScrollGestureModule,
     TextEditorModule,
     TextFilterModule,
     TooltipModule
@@ -88,6 +89,7 @@ ModuleRegistry.registerModules([
     RowSelectionModule,
     RowStyleModule,
     ScrollApiModule,
+    ScrollGestureModule,
     TextEditorModule,
     TextFilterModule,
     TooltipModule
