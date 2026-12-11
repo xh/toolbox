@@ -5,7 +5,7 @@ import {chip} from '@xh/hoist/cmp/chip';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {div, hbox, span} from '@xh/hoist/cmp/layout';
-import type {Intent} from '@xh/hoist/core';
+import type {ColorName, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {iconPicker, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
@@ -28,7 +28,7 @@ type ChipStyle = 'filled' | 'minimal' | 'outlined';
 
 const INTENTS: Intent[] = [null, 'primary', 'success', 'warning', 'danger'],
     STYLES: ChipStyle[] = ['filled', 'minimal', 'outlined'],
-    COLORS = {purple: 'var(--xh-purple)', green: 'var(--xh-green)'},
+    COLORS: ColorName[] = ['purple', 'teal', 'yellow', 'rates', '#0a8f8a'],
     FILES = ['q3-positions-final-reconciled.csv', 'risk-limits.xlsx', 'jane.smith', 'EOD snapshot'],
     FILTERS = ['Open', 'Filled', 'Cancelled', 'Mine', 'Today'],
     STATUS_INTENTS: Record<string, Intent> = {
@@ -80,15 +80,14 @@ export const chipPanel = hoistCmp.factory({
                         wrapperOption({
                             label: 'Color',
                             propName: 'ChipProps.color',
-                            info: 'Any CSS color. Wins over intent.',
+                            info: 'A color name or any CSS color. Wins over intent.',
                             control: segmentedControl({
                                 bind: 'colorName',
                                 fill: false,
                                 compact: true,
                                 options: [
-                                    {value: null, label: 'None'},
-                                    {value: 'purple', label: 'Purple'},
-                                    {value: 'green', label: 'Green'}
+                                    {value: null, label: 'none'},
+                                    ...COLORS.map(value => ({value, label: value}))
                                 ]
                             })
                         }),
@@ -194,7 +193,7 @@ export const chipPanel = hoistCmp.factory({
                                         ),
                                         chip({
                                             key: `${style}-color`,
-                                            color: COLORS.purple,
+                                            color: 'purple',
                                             ...styleProps(style),
                                             children: 'Preset'
                                         })
@@ -412,7 +411,7 @@ function toggle(values: string[], value: string): string[] {
 
 class ChipPanelModel extends HoistModel {
     @bindable accessor intent: Intent = 'primary';
-    @bindable accessor colorName: keyof typeof COLORS = null;
+    @bindable accessor colorName: ColorName = null;
     @bindable accessor chipStyle: ChipStyle = 'minimal';
     @bindable accessor size: ChipProps['size'] = 'standard';
     @bindable accessor iconName: string = 'tag';
@@ -478,7 +477,7 @@ class ChipPanelModel extends HoistModel {
             {clickable, active, removable, disabled} = this;
         return {
             intent: !colorName && intent ? intent : undefined,
-            color: colorName ? COLORS[colorName] : undefined,
+            color: colorName ?? undefined,
             minimal: chipStyle === 'minimal' || undefined,
             outlined: chipStyle === 'outlined' || undefined,
             size: size !== 'standard' ? size : undefined,
@@ -498,7 +497,7 @@ class ChipPanelModel extends HoistModel {
             {clickable, active, removable, disabled} = this;
         return {
             intent,
-            color: colorName ? COLORS[colorName] : null,
+            color: colorName,
             ...styleProps(chipStyle),
             size,
             round,
