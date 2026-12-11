@@ -1,16 +1,14 @@
 import {badge} from '@xh/hoist/cmp/badge';
-import {button} from '@xh/hoist/cmp/button';
 import {chip} from '@xh/hoist/cmp/chip';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {div, hbox, pre, span} from '@xh/hoist/cmp/layout';
 import type {ColorGroup, ColorMember, HoistProps} from '@xh/hoist/core';
 import {Colors, creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
-import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {paletteIcon} from '../../../../core/Icons';
 import {demoFrame, demoPanel, demoSection} from '../../../common/Demo';
-import {wrapper} from '../../../common/Wrapper';
+import {wrapper, wrapperAction, wrapperOption} from '../../../common/Wrapper';
 import type {ReactNode} from 'react';
 import './ColorsPanel.scss';
 
@@ -51,19 +49,19 @@ export const colorsPanel = hoistCmp.factory({
                     notes: 'The color-family, color-alias and color-classes mixins.'
                 }
             ],
+            options: [
+                wrapperOption({
+                    label: 'Remap aliases',
+                    control: switchInput({bind: 'remapped'}),
+                    info: 'positive to blue, negative to yellow, accent to teal'
+                }),
+                wrapperAction({
+                    icon: XH.darkTheme ? Icon.sun() : Icon.moon(),
+                    text: XH.darkTheme ? 'Switch to light theme' : 'Switch to dark theme',
+                    onClick: () => XH.toggleTheme()
+                })
+            ],
             children: demoPanel({
-                tbar: toolbar(
-                    button({
-                        icon: XH.darkTheme ? Icon.sun() : Icon.moon(),
-                        text: `Switch to ${XH.darkTheme ? 'light' : 'dark'}`,
-                        onClick: () => XH.toggleTheme()
-                    }),
-                    toolbarSep(),
-                    switchInput({
-                        label: 'Remap positive to red, negative to green',
-                        bind: 'remapped'
-                    })
-                ),
                 children: [
                     demoSection({
                         title: 'Families',
@@ -72,7 +70,7 @@ export const colorsPanel = hoistCmp.factory({
                             familiesFrame({
                                 label: 'Semantic aliases',
                                 info: model.remapped
-                                    ? 'positive: red, negative: green, accent: orange.'
+                                    ? 'positive: blue, negative: yellow, accent: teal.'
                                     : 'positive: success, negative: danger, accent: orange.',
                                 group: 'semantic'
                             }),
@@ -114,27 +112,30 @@ const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, group}
         label,
         info,
         children: div({
-            className: 'tb-colors__table',
-            children: [
-                div({
-                    className: 'tb-colors__row tb-colors__row--header',
-                    children: ['Color', ...COLUMNS.map(it => it.label)].map(it =>
-                        span({key: it, children: it})
-                    )
-                }),
-                ...namesIn(group).map(name =>
+            className: 'tb-colors__scroll',
+            children: div({
+                className: 'tb-colors__table',
+                children: [
                     div({
-                        key: name,
-                        className: 'tb-colors__row',
-                        children: [
-                            span({className: 'tb-colors__name', children: name}),
-                            ...COLUMNS.map(({label, render}) =>
-                                span({key: label, children: render(name)})
-                            )
-                        ]
-                    })
-                )
-            ]
+                        className: 'tb-colors__row tb-colors__row--header',
+                        children: ['Color', ...COLUMNS.map(it => it.label)].map(it =>
+                            span({key: it, children: it})
+                        )
+                    }),
+                    ...namesIn(group).map(name =>
+                        div({
+                            key: name,
+                            className: 'tb-colors__row',
+                            children: [
+                                span({className: 'tb-colors__name', children: name}),
+                                ...COLUMNS.map(({label, render}) =>
+                                    span({key: label, children: render(name)})
+                                )
+                            ]
+                        })
+                    )
+                ]
+            })
         })
     })
 );
@@ -142,7 +143,7 @@ const familiesFrame = hoistCmp.factory<FamiliesFrameProps>(({label, info, group}
 const componentsFrame = hoistCmp.factory(() =>
     demoFrame({
         label: 'Chip, Badge and Icon',
-        info: 'One name each, filled, minimal and outlined.',
+        info: 'One name each: an icon and its muted form, filled, minimal and outlined chips, and a badge.',
         children: div({
             className: 'tb-colors__components',
             children: [...namesIn('palette'), ...namesIn('app')].map(color =>
@@ -150,8 +151,8 @@ const componentsFrame = hoistCmp.factory(() =>
                     key: color,
                     className: 'tb-colors__component-row',
                     children: [
-                        Icon.circle({color, prefix: 'fas'}),
-                        Icon.circle({color, prefix: 'fas', muted: true}),
+                        Icon.tag({color, prefix: 'fas'}),
+                        Icon.tag({color, prefix: 'fas', muted: true}),
                         chip({color, children: color}),
                         chip({color, minimal: true, children: color}),
                         chip({color, outlined: true, children: color}),
@@ -226,11 +227,11 @@ Colors.register({name: 'client', color: '#c8102e', darkColor: '#ff5a6e'});
 // Anywhere
 chip({color: 'rates', minimal: true, children: 'Rates'});
 badge({color: 'client', children: 3});
-Icon.circle({color: 'teal', muted: true});
+Icon.tag({color: 'teal', muted: true});
 Colors.resolve('rates', 'tint');  // 'var(--tbox-rates-tint)'
 
 // Remap a semantic alias. .xh-pos-val, colorSpec and color: 'positive' all follow.
-Colors.register({name: 'positive', alias: 'red'}, {replace: true});
+Colors.register({name: 'positive', alias: 'blue'}, {replace: true});
 
 // Bare classes, such as a grid cellClass
 'xh-intent-warning-text-color', 'xh-teal-muted-text-color', 'xh-positive-text-color'`;
@@ -253,7 +254,10 @@ class ColorsPanelModel extends HoistModel {
 }
 
 function remapSemantics(remapped: boolean) {
-    const [pos, neg] = remapped ? ['red', 'green'] : ['success', 'danger'];
+    const [pos, neg, accent] = remapped
+        ? ['blue', 'yellow', 'teal']
+        : ['success', 'danger', 'orange'];
     Colors.register({name: 'positive', alias: pos}, {replace: true});
     Colors.register({name: 'negative', alias: neg}, {replace: true});
+    Colors.register({name: 'accent', alias: accent}, {replace: true});
 }
