@@ -13,7 +13,7 @@ export const cardWithComponents = hoistCmp.factory({
                 text({type: 'caption', children: 'Updated 2 minutes ago'}),
                 text({
                     type: 'description',
-                    truncate: 3,
+                    lineClamp: 3,
                     children:
                         'Core holding in the growth book, sized to two percent of NAV. Trimmed after the last earnings print and rebuilt on the pullback. Review at the next rebalance.'
                 }),

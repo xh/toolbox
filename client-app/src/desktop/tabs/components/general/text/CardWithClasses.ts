@@ -9,10 +9,10 @@ export const cardWithClasses = hoistCmp.factory({
             className: 'tb-text-card',
             children: [
                 h4({
-                    className: 'xh-text--heading xh-caps xh-text-color-muted',
+                    className: 'xh-heading xh-caps xh-text-color-muted',
                     children: 'Equities'
                 }),
-                h3({className: 'xh-text--heading', children: 'AAPL'}),
+                h3({className: 'xh-heading', children: 'AAPL'}),
                 span({className: 'xh-text--caption', children: 'Updated 2 minutes ago'}),
                 span({
                     className: 'xh-text--description xh-text--clamp',

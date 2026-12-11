@@ -184,6 +184,17 @@
     }
   }
 
+  // Label above a full-width control.
+  &__option-row--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--xh-spacing-half);
+
+    .tbox-wrapper__option-control {
+      display: block;
+    }
+  }
+
   &__option-label {
     flex: 1;
     min-width: 0;

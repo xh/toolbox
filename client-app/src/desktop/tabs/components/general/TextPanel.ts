@@ -12,7 +12,7 @@ import {colorInput, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/i
 import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
-import {compact, includes, isNumber} from 'lodash';
+import {compact, includes} from 'lodash';
 import type {HTMLAttributes, ReactNode} from 'react';
 import {
     demoFrame,
@@ -22,6 +22,7 @@ import {
     demoSection,
     demoToolbar,
     fmtDemoConfig,
+    quoteLiteral,
     raw
 } from '../../../common/Demo';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
@@ -32,11 +33,13 @@ import componentsSource from './text/CardWithComponents.ts?raw';
 import './TextPanel.scss';
 
 const TYPES: TextType[] = ['label', 'description', 'caption', 'code'],
+    LEVELS: Array<HeadingProps['level']> = [1, 2, 3, 4, 5, 6],
     BOOK = 'Positions as of the close of business, with P&L by sector and the largest movers.',
+    SAMPLE =
+        'Positions as of the close of business, with P&L by sector and the largest movers. Marks use the 4pm snapshot, and trades booked after the cutoff roll into the next day. Restated figures carry a footnote.',
     LONG =
         'Net exposure by sector and region, as of the close of business. Includes pending trades and excludes positions held for settlement.',
     TYPE_ROWS: Array<[string, () => ReactNode, string]> = [
-        ['heading', () => heading({children: 'Global Equities'}), '--xh-text-heading-*'],
         ['label', () => text({type: 'label', children: 'Trader'}), '--xh-text-label-*'],
         [
             'description',
@@ -59,10 +62,10 @@ const TYPES: TextType[] = ['label', 'description', 'caption', 'code'],
         ['teal', {color: 'teal'}],
         ['caps', {caps: true}]
     ],
-    TRUNCATIONS: Array<[string, string, TextProps['truncate']]> = [
-        ['No truncation', 'Wraps to fit', null],
-        ['truncate: true', 'One line, with an ellipsis', true],
-        ['truncate: 2', 'Clamped to two lines', 2]
+    TRUNCATIONS: Array<[string, string, TextProps]> = [
+        ['No truncation', 'Wraps to fit', {}],
+        ['truncate: true', 'One line, with an ellipsis', {truncate: true}],
+        ['lineClamp: 2', 'Clamped to two lines', {lineClamp: 2}]
     ];
 
 export const textPanel = hoistCmp.factory({
@@ -74,13 +77,17 @@ export const textPanel = hoistCmp.factory({
             title: 'Text',
             icon: Icon.fileText(),
             description: [
-                '`text` and `heading` render text of a named type: a label, a description, a',
-                'caption, code, or a heading. The app names what the text is, and Hoist sets its',
-                'font, size, weight, line height and color from the `--xh-text-{type}-*` vars.',
+                '`text` renders text of a named type: a label, a description, a caption, or code.',
+                'The app names what the text is, and Hoist sets its font, size, weight, line height',
+                'and color from the `--xh-text-{type}-*` vars.',
                 '',
-                '`intent`, `color`, `muted`, `caps` and `truncate` combine on any type. Hoist',
-                'components that show the same text read the same vars - `FormField` labels read',
-                'the label type.'
+                '`heading` renders an h1-h6, and its `level` sets both the tag and the look. Plain',
+                'h-tags read the same `--xh-heading-*` vars, so `h2()` and `heading({level: 2})`',
+                'match. A `heading` has no outer margin.',
+                '',
+                '`intent`, `color`, `muted`, `caps`, `truncate` and `lineClamp` work on both.',
+                'Hoist components that show the same text read the same vars - `FormField` labels',
+                'read the label type.'
             ],
             links: [
                 {
@@ -90,7 +97,7 @@ export const textPanel = hoistCmp.factory({
                 {url: '$HR/cmp/text/README.md', text: 'Text docs'},
                 {url: '$HR/cmp/text/Text.ts', notes: 'Hoist components.'},
                 {url: '$HR/styles/XH.scss', notes: 'The .xh-text--* classes.'},
-                {url: '$HR/styles/vars.scss', notes: 'The --xh-text-{type}-* vars.'}
+                {url: '$HR/styles/vars.scss', notes: 'The --xh-text-* and --xh-heading-* vars.'}
             ],
             options: [
                 wrapperOptionGroup({
@@ -100,19 +107,37 @@ export const textPanel = hoistCmp.factory({
                     intent: 'primary',
                     children: [
                         wrapperOption({
-                            label: 'Heading',
-                            info: 'heading() in place of text()',
-                            control: switchInput({bind: 'isHeading'})
+                            label: 'Component',
+                            control: segmentedControl({
+                                bind: 'component',
+                                fill: false,
+                                size: 'compact',
+                                options: [
+                                    {value: 'text', label: 'text()'},
+                                    {value: 'heading', label: 'heading()'}
+                                ]
+                            })
                         }),
                         wrapperOption({
                             label: 'Type',
                             propName: 'TextProps.type',
+                            omit: model.isHeading,
                             control: segmentedControl({
                                 bind: 'type',
                                 fill: false,
                                 size: 'compact',
-                                disabled: model.isHeading,
                                 options: [{value: null, label: 'none'}, ...TYPES]
+                            })
+                        }),
+                        wrapperOption({
+                            label: 'Level',
+                            propName: 'HeadingProps.level',
+                            omit: !model.isHeading,
+                            control: segmentedControl({
+                                bind: 'level',
+                                fill: false,
+                                size: 'compact',
+                                options: LEVELS
                             })
                         }),
                         wrapperOption({
@@ -149,25 +174,30 @@ export const textPanel = hoistCmp.factory({
                         wrapperOption({
                             label: 'Truncate',
                             propName: 'TextProps.truncate',
+                            control: switchInput({bind: 'truncate'})
+                        }),
+                        wrapperOption({
+                            label: 'Line clamp',
+                            propName: 'TextProps.lineClamp',
                             control: segmentedControl({
-                                bind: 'truncate',
+                                bind: 'lineClamp',
                                 fill: false,
                                 size: 'compact',
                                 options: [
                                     {value: null, label: 'none'},
-                                    {value: true, label: 'true'},
-                                    {value: 2, label: '2'}
+                                    {value: 2, label: '2'},
+                                    {value: 3, label: '3'}
                                 ]
                             })
                         }),
                         wrapperOption({
                             label: 'Text',
                             propName: 'TextProps.children',
-                            alignTop: true,
+                            stacked: true,
                             control: textArea({
                                 bind: 'sample',
-                                width: 160,
-                                height: 90,
+                                width: '100%',
+                                height: 116,
                                 commitOnChange: true
                             })
                         })
@@ -184,13 +214,16 @@ export const textPanel = hoistCmp.factory({
                             altConfig: {label: 'With tags and classes', code: model.classSnippet},
                             caption: 'The instance column is 340px wide, to show truncation.',
                             config: model.isHeading
-                                ? fmtDemoConfig<HeadingProps>('heading', model.snippet)
+                                ? fmtDemoConfig<HeadingProps>('heading', {
+                                      level: model.level === 3 ? undefined : model.level,
+                                      ...model.snippet
+                                  })
                                 : fmtDemoConfig<TextProps>('text', {
                                       type: model.type ?? undefined,
                                       ...model.snippet
                                   }),
                             children: model.isHeading
-                                ? heading(model.snippet)
+                                ? heading({level: model.level, ...model.snippet})
                                 : text({type: model.type, ...model.snippet})
                         })
                     }),
@@ -255,17 +288,43 @@ export const textPanel = hoistCmp.factory({
                         ]
                     }),
                     demoSection({
+                        title: 'Headings',
+                        note: 'Each level, with the vars it reads.',
+                        children: demoFrame({
+                            info: 'All levels share --xh-heading-font-family, -text-color, -line-height and -margin.',
+                            children: div({
+                                className: 'tb-text-panel__types',
+                                children: LEVELS.flatMap(level => [
+                                    text({
+                                        key: `${level}-name`,
+                                        type: 'code',
+                                        children: `h${level}`
+                                    }),
+                                    div({
+                                        key: `${level}-sample`,
+                                        children: heading({level, children: 'Global Equities'})
+                                    }),
+                                    text({
+                                        key: `${level}-vars`,
+                                        type: 'caption',
+                                        children: `--xh-heading-${level}-*`
+                                    })
+                                ])
+                            })
+                        })
+                    }),
+                    demoSection({
                         title: 'Truncation',
                         note: 'The same description, 220px wide.',
                         children: demoGrid({
-                            children: TRUNCATIONS.map(([label, info, truncate]) =>
+                            children: TRUNCATIONS.map(([label, info, props]) =>
                                 demoFrame({
                                     key: label,
                                     label,
                                     info,
                                     children: text({
                                         type: 'description',
-                                        truncate,
+                                        ...props,
                                         width: 220,
                                         children: LONG
                                     })
@@ -387,14 +446,16 @@ function sourceFrame({label, card, source}: {label: string; card: ReactNode; sou
 }
 
 class TextPanelModel extends HoistModel {
-    @bindable accessor isHeading = false;
+    @bindable accessor component: 'text' | 'heading' = 'text';
     @bindable accessor type: TextType = 'description';
+    @bindable accessor level: HeadingProps['level'] = 3;
     @bindable accessor intent: Intent = null;
     @bindable accessor color: ColorName = null;
     @bindable accessor muted: boolean = null;
     @bindable accessor caps = false;
-    @bindable accessor truncate: boolean | number = 2;
-    @bindable accessor sample = BOOK;
+    @bindable accessor truncate = false;
+    @bindable accessor lineClamp: number = 2;
+    @bindable accessor sample = SAMPLE;
     @bindable accessor pnl = 184250;
 
     @managed formModel = new FormModel({
@@ -446,26 +507,31 @@ class TextPanelModel extends HoistModel {
         ]);
     }
 
+    get isHeading(): boolean {
+        return this.component === 'heading';
+    }
+
     /** Props for the Playground snippet. Options at their default resolve to undefined. */
     get snippet() {
-        const {intent, color, muted, caps, truncate, sample} = this;
+        const {intent, color, muted, caps, truncate, lineClamp, sample} = this;
         return {
             intent: intent ?? undefined,
             color: color ?? undefined,
             muted: muted ?? undefined,
             caps: caps || undefined,
-            truncate: truncate ?? undefined,
+            truncate: truncate || undefined,
+            lineClamp: lineClamp ?? undefined,
             children: sample
         };
     }
 
     /** The Playground instance as a plain tag with the type and color classes. */
     get classSnippet(): string {
-        const {isHeading, type, intent, color, caps, truncate, sample} = this,
+        const {isHeading, level, type, intent, color, caps, truncate, lineClamp, sample} = this,
             colorName = color ?? intent,
             mutedByType = !isHeading && includes(['description', 'caption'], type),
             muted = this.muted ?? mutedByType,
-            tag = isHeading ? 'h3' : 'span',
+            tag = isHeading ? `h${level}` : 'span',
             style: string[] = [];
 
         let colorClass: string = null;
@@ -486,12 +552,14 @@ class TextPanelModel extends HoistModel {
         }
 
         const classes = compact([
-            isHeading ? 'xh-text--heading' : type ? `xh-text--${type}` : null,
+            isHeading ? 'xh-heading' : type ? `xh-text--${type}` : null,
             colorClass,
             caps && 'xh-caps',
-            truncate === true && 'xh-text--truncate',
-            isNumber(truncate) && 'xh-text--clamp'
+            truncate && !lineClamp && 'xh-text--truncate',
+            lineClamp && 'xh-text--clamp'
         ]);
+        if (lineClamp) style.push(`'--xh-text-lines': ${lineClamp}`);
+        if (!classes.length && !style.length) return `${tag}(${quoteLiteral(sample)})`;
         return fmtDemoConfig<HTMLAttributes<HTMLElement>>(tag, {
             className: classes.length ? classes.join(' ') : undefined,
             style: style.length ? raw(`{${style.join(', ')}}`) : undefined,

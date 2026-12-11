@@ -257,7 +257,7 @@ export const [DemoToolbar, demoToolbar] = hoistCmp.withFactory<DemoToolbarProps>
             info: compact
                 ? "compact: true - provides size: 'compact' to its items"
                 : 'Default toolbar height, 30px controls',
-            chip: readCssVar(compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'),
+            chip: resolveCssLength(compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'),
             children: toolbar({compact, children})
         });
     }
@@ -443,11 +443,20 @@ function fmtValue(v: DemoConfigValue): string {
  * Newlines are escaped by default, keeping a config snippet valid, copyable code. The value
  * readout passes `multiline` to keep them, so a TextArea's line breaks show as they are.
  */
-function quoteLiteral(v: string, multiline = false): string {
+export function quoteLiteral(v: string, multiline = false): string {
     const escaped = v.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     return `'${multiline ? escaped : escaped.replace(/\n/g, '\\n')}'`;
 }
 
-function readCssVar(name: string): string {
-    return window.getComputedStyle(document.body).getPropertyValue(name).trim();
+/**
+ * Resolve a length custom property to px. Reading the property returns its unevaluated value,
+ * such as `calc(24px + 4px)`, so apply it to a probe element's height and read that back.
+ */
+function resolveCssLength(name: string): string {
+    const probe = document.createElement('div');
+    probe.style.cssText = `position: absolute; visibility: hidden; height: var(${name})`;
+    document.body.appendChild(probe);
+    const ret = window.getComputedStyle(probe).height;
+    probe.remove();
+    return ret;
 }
