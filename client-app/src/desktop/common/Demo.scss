@@ -61,7 +61,7 @@
   padding: var(--xh-spacing-double);
   border: 1px solid var(--xh-intent-primary-text-color);
   border-radius: var(--xh-border-radius);
-  // Quiet 5% wash of the primary fill, fainter on purpose than `--xh-intent-primary-trans1`.
+  // Quiet 5% wash of the primary fill, fainter on purpose than `--xh-intent-primary-tint`.
   background: color-mix(in srgb, var(--xh-intent-primary) 5%, transparent);
 
   &__instance {

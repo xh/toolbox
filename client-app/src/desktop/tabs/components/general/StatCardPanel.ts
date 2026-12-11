@@ -2,10 +2,10 @@ import {div, filler, span} from '@xh/hoist/cmp/layout';
 import {sparkline} from '@xh/hoist/cmp/sparkline';
 import type {StatCardProps} from '@xh/hoist/cmp/statcard';
 import {statCard, statCardStrip} from '@xh/hoist/cmp/statcard';
-import type {Intent} from '@xh/hoist/core';
+import type {ColorName, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {iconPicker, intentInput} from '@xh/hoist/desktop/cmp/input';
+import {colorInput, iconPicker, intentInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {select, textInput} from '@xh/hoist/cmp/input';
@@ -14,7 +14,6 @@ import {fmtMillions, fmtNumber, fmtPercent} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {first, last} from 'lodash';
-import {colorField} from '../../../../core/cmp/ColorField';
 import {
     demoFrame,
     demoPanel,
@@ -38,7 +37,7 @@ interface PlaygroundCardProps {
     detail?: string;
     infoTooltip?: string;
     intent?: Intent;
-    accent?: string;
+    accent?: ColorName;
     size?: StatCardProps['size'];
     titleSide?: StatCardProps['titleSide'];
 }
@@ -181,11 +180,7 @@ export const statCardPanel = hoistCmp.factory({
                         wrapperOption({
                             label: 'Accent',
                             propName: 'StatCardProps.accent',
-                            control: colorField({
-                                value: model.accent,
-                                enableClear: true,
-                                onChange: v => (model.accent = v)
-                            })
+                            control: colorInput({bind: 'accent', enableClear: true, width: 160})
                         })
                     ]
                 })
@@ -504,19 +499,19 @@ function regionStrip() {
             title: 'North America',
             value: '$1.24m',
             detail: '18 stores',
-            accent: 'var(--xh-blue)'
+            accent: 'blue'
         }),
         statCard({
             title: 'Europe',
             value: '$836.5k',
             detail: '15 stores',
-            accent: 'var(--xh-orange)'
+            accent: 'orange'
         }),
         statCard({
             title: 'Asia Pacific',
             value: '$407.4k',
             detail: '9 stores',
-            accent: 'var(--xh-purple)'
+            accent: 'purple'
         })
     );
 }
@@ -546,7 +541,7 @@ class StatCardPanelModel extends HoistModel {
     /** `Icon` name for `infoIcon`, held apart from `cardProps` as the card and snippet render it differently. */
     @bindable accessor infoIcon: string = null;
     @bindable accessor intent: Intent = null;
-    @bindable accessor accent: string = null;
+    @bindable accessor accent: ColorName = null;
     @bindable accessor size: StatCardProps['size'] = null;
     @bindable accessor titleSide: StatCardProps['titleSide'] = null;
 

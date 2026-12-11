@@ -46,7 +46,8 @@ export interface WrapperProps extends HoistProps {
      * the thing being demonstrated should stay in the demo content.
      *
      * Match the control to the prop type. Use `intentInput` (with `enableClear` when null is
-     * valid) for any intent prop, and `iconPicker` for any icon prop - not a generic `select`.
+     * valid) for any intent prop, `colorInput` for any color prop, and `iconPicker` for any icon
+     * prop - not a generic `select`.
      */
     options?: ReactNode;
 
@@ -163,6 +164,7 @@ interface WrapperOptionProps extends HoistProps {
      * The control element shown at the right. Match the control to the type of the prop it sets,
      * and use Hoist's purpose-built inputs over a generic `select`:
      * - An `Intent` - `intentInput`, with `enableClear` when no intent is a valid setting.
+     * - A color - `colorInput`, with `enableClear` when no color is a valid setting.
      * - An icon - `iconPicker` with `valueField: 'name'`. Render the picked name with `Icon.get()`
      *   and show it in a Playground snippet with `raw()`, as a call such as `Icon.clock()`.
      * - A boolean - `switchInput`. A few fixed values - `segmentedControl`. More - `select`.

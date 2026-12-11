@@ -1,16 +1,31 @@
 // Colors demo (ColorsPanel.ts).
 
 .tb-colors {
+  // Below the table's minimum width, scroll inside the frame. The containment sits on this
+  // wrapper because a grid keeps its explicit track sizes under size containment.
+  &__scroll {
+    overflow-x: auto;
+    contain: inline-size;
+  }
+
+  // Bounded tracks: they tighten to fit the content and spread to a cap. Fixed bounds, not
+  // content sizes, so the four Families tables line up.
   &__table {
     display: grid;
-    grid-template-columns: 90px repeat(4, 48px) 100px 100px auto;
+    grid-template-columns:
+      minmax(68px, 120px) repeat(4, minmax(44px, 72px)) minmax(84px, 120px)
+      minmax(60px, 120px) minmax(100px, 160px);
     justify-content: start;
-    gap: 6px 12px;
+    gap: 6px 8px;
     align-items: center;
   }
 
   &__row {
     display: contents;
+
+    > span {
+      white-space: nowrap;
+    }
   }
 
   &__fill {
@@ -30,11 +45,14 @@
   }
 
   &__component-row {
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--xh-spacing);
   }
 
   &__code {
     margin: 0;
+    overflow-x: auto;
+    contain: inline-size;
   }
 }
