@@ -209,7 +209,7 @@ const COLUMNS: {label: string; render: (name: string) => ReactNode}[] = [
     {label: 'Muted', render: fill('muted')},
     {label: 'Light', render: fill('light')},
     {label: 'Dark', render: fill('dark')},
-    {label: 'Tints', render: name => hbox(fill('trans1')(name), fill('trans2')(name))},
+    {label: 'Tints', render: name => hbox(fill('tint')(name), fill('tintStrong')(name))},
     {label: 'Text', render: text('textColor', 'Positions')},
     {label: 'Muted text', render: text('mutedTextColor', 'Updated 2h ago')}
 ];
@@ -228,7 +228,7 @@ Colors.register({name: 'client', color: '#c8102e', darkColor: '#ff5a6e'});
 chip({color: 'rates', minimal: true, children: 'Rates'});
 badge({color: 'client', children: 3});
 Icon.tag({color: 'teal', muted: true});
-Colors.resolve('rates', 'trans1');  // 'var(--tbox-rates-trans1)'
+Colors.resolve('rates', 'tint');  // 'var(--tbox-rates-tint)'
 
 // Remap a semantic alias. .xh-pos-val, colorSpec and color: 'positive' all follow.
 Colors.register({name: 'positive', alias: 'blue'}, {replace: true});

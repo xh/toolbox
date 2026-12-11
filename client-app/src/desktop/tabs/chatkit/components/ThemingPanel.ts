@@ -228,8 +228,8 @@ const DEFAULTS = {
 const USER_BG_OPTIONS = [
     {value: 'default', label: 'Primary tint (default)'},
     {value: 'var(--xh-bg-alt)', label: 'Alternate background'},
-    {value: 'var(--xh-intent-success-trans1)', label: 'Success tint'},
-    {value: 'var(--xh-intent-warning-trans1)', label: 'Warning tint'},
+    {value: 'var(--xh-intent-success-tint)', label: 'Success tint'},
+    {value: 'var(--xh-intent-warning-tint)', label: 'Warning tint'},
     {value: 'transparent', label: 'None'}
 ];
 
@@ -353,7 +353,7 @@ const VARIABLES: Array<[group: string, name: string, def: string]> = [
     ['Layout', '--xh-chat-border-radius', '--xh-border-radius (4px), for every frame'],
     ['Color', '--xh-chat-bg, --xh-chat-text-color', '--xh-bg, --xh-text-color'],
     ['Color', '--xh-chat-meta-text-color', '--xh-blue-gray, --xh-text-color-muted in dark'],
-    ['Color', '--xh-chat-user-bg', '--xh-intent-primary-trans1, a light tint of the primary color'],
+    ['Color', '--xh-chat-user-bg', '--xh-intent-primary-tint, a light tint of the primary color'],
     ['Color', '--xh-chat-part-border-color', '--xh-border-color'],
     ['Color', '--xh-chat-code-bg', '--xh-grid-odd-row-bg'],
     ['Status', '--xh-chat-busy-color', '--xh-intent-primary-text-color'],

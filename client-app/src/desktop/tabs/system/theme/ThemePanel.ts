@@ -330,7 +330,7 @@ const cssFrame = hoistCmp.factory<ThemeTintModel>(({model}) =>
 );
 
 const INTENTS = ['primary', 'success', 'warning', 'danger'] as const;
-const SHADES = ['darkest', 'darker', 'lighter', 'lightest', 'trans1'];
+const SHADES = ['darkest', 'darker', 'lighter', 'lightest', 'tint'];
 
 class ThemePanelModel extends HoistModel {
     @lookup(ThemeTintModel) tintModel: ThemeTintModel;
