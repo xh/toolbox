@@ -93,11 +93,11 @@ export function sizingModeSlider(model: {sizingMode: SizingMode}): ReactElement 
             labelStepSize: 1,
             labelRenderer: idx => SIZING_MODES[idx][0].toUpperCase(),
             showTrackFill: false,
-            // Half a handle on each side, in place of the default 20px, so the last stop sits
-            // flush with the switches below.
-            paddingLeft: 8,
-            paddingRight: 8,
-            width: 146
+            // Half a handle on each side, plus 2px for its ring and shadow, in place of the
+            // default 20px, so the last stop sits near flush with the switches below.
+            paddingLeft: 10,
+            paddingRight: 10,
+            width: 150
         })
     });
 }

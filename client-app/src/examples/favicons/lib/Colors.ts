@@ -1,3 +1,4 @@
+import {Colors} from '@xh/hoist/core';
 import {clamp} from 'lodash';
 import {normalizeHex} from './FaviconSpec';
 
@@ -7,6 +8,25 @@ import {normalizeHex} from './FaviconSpec';
  */
 export const LIGHT_FG = '#ffffff';
 export const DARK_FG = '#212121';
+
+/**
+ * A `ColorInput` value as lowercase '#rrggbb', for the output files: a hex as given, or the base
+ * color of a registered name in the current theme.
+ * @returns the hex color, or null for no color or an unknown name.
+ */
+export function toHexColor(color: string): string {
+    const rgb = /^rgba?\((\d+), (\d+), (\d+)/.exec(Colors.resolveColor(color) ?? '');
+    return (
+        normalizeHex(color) ??
+        (rgb
+            ? '#' +
+              rgb
+                  .slice(1, 4)
+                  .map(it => Number(it).toString(16).padStart(2, '0'))
+                  .join('')
+            : null)
+    );
+}
 
 /**
  * WCAG 2.x contrast ratio between two colors, from 1 (identical luminance) to 21 (black on white).

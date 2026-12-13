@@ -38,7 +38,8 @@ export const SIZED_INPUTS = new Set([
     'SegmentedControl',
     'ButtonGroupInput',
     'CheckboxButton',
-    'IntentInput'
+    'IntentInput',
+    'ColorInput'
 ]);
 
 /** The props that pass a demo size to one input, by catalog name. */
