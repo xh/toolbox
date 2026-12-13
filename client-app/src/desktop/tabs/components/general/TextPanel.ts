@@ -8,7 +8,7 @@ import {heading, text} from '@xh/hoist/cmp/text';
 import type {ColorName, Intent} from '@xh/hoist/core';
 import {Colors, creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {colorInput, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {colorInput, intentInput, segmentedControl, slider} from '@xh/hoist/desktop/cmp/input';
 import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -133,11 +133,13 @@ export const textPanel = hoistCmp.factory({
                             label: 'Level',
                             propName: 'HeadingProps.level',
                             omit: !model.isHeading,
-                            control: segmentedControl({
+                            control: slider({
                                 bind: 'level',
-                                fill: false,
-                                size: 'compact',
-                                options: LEVELS
+                                min: 1,
+                                max: 6,
+                                stepSize: 1,
+                                labelStepSize: 1,
+                                width: 150
                             })
                         }),
                         wrapperOption({

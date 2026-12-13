@@ -26,10 +26,11 @@
   }
 
   &__repo {
+    // Set the label type's vars, not its properties, to give the pill white text.
+    --xh-text-label-text-color: var(--xh-white);
+
     padding: 2px 10px;
     border-radius: 4px;
-    color: var(--xh-white);
-    font-weight: 600;
 
     &--hoist-react {
       background-color: var(--xh-orange-muted);
@@ -48,18 +49,11 @@
     }
   }
 
-  &__tag {
-    font-family: var(--xh-font-family-mono);
-    font-weight: 600;
-  }
-
   &__card-body {
     margin-top: var(--xh-spacing-half);
     max-height: 80px;
     overflow: hidden;
     position: relative;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
 
     // Fade out clamped content, tracking the card's hover background.
     &::after {

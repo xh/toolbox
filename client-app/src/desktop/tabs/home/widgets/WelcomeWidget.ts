@@ -1,4 +1,5 @@
 import {a, div, hbox, hframe, img, p} from '@xh/hoist/cmp/layout';
+import {heading} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -21,10 +22,7 @@ export const welcomeWidget = hoistCmp.factory({
                 div({
                     className: 'tb-welcome-widget__content',
                     children: [
-                        div({
-                            className: 'tb-welcome-widget__headline',
-                            children: 'Build serious web apps.'
-                        }),
+                        heading({level: 2, children: 'Build serious web apps.'}),
                         p(
                             'Hoist is ',
                             link("Extremely Heavy's", 'https://xh.io'),

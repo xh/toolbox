@@ -1,4 +1,4 @@
-import {code, div, hframe, separator, span, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {div, hframe, separator, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import {heading, text} from '@xh/hoist/cmp/text';
 import type {HoistProps, Intent} from '@xh/hoist/core';
@@ -222,16 +222,18 @@ export const [WrapperOption, wrapperOption] = hoistCmp.withFactory<WrapperOption
                             className: 'tbox-wrapper__option-label',
                             children: propName
                                 ? [
-                                      span({
+                                      text({
+                                          type: 'label',
                                           className: 'tbox-wrapper__option-label-text',
                                           children: label
                                       }),
-                                      code({
+                                      text({
+                                          type: 'code',
                                           className: 'tbox-wrapper__option-prop',
                                           children: propName
                                       })
                                   ]
-                                : label
+                                : text({type: 'label', children: label})
                         }),
                         div({className: 'tbox-wrapper__option-control', children: control})
                     ]
@@ -292,9 +294,12 @@ export const [WrapperOptionGroup, wrapperOptionGroup] =
                     intent && `tbox-wrapper__option-group--${intent}`
                 ),
                 children: [
-                    div({
+                    heading({
+                        level: 6,
                         className: 'tbox-wrapper__option-group-label',
-                        children: [icon, span(label)]
+                        intent,
+                        muted: !intent,
+                        children: [icon, label]
                     }),
                     text({
                         type: 'description',
