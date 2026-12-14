@@ -359,7 +359,8 @@ export const buttonsPanel = hoistCmp.factory({
                                             icon: Icon.info(),
                                             text: 'Hover me',
                                             tooltip: {
-                                                content: TOOLTIP_DETAIL,
+                                                content:
+                                                    'A read-only hint - it closes as soon as the pointer leaves the button.',
                                                 interactionKind: 'hover-target'
                                             }
                                         })
@@ -420,7 +421,8 @@ function styleSnippetProps(style: ButtonStyle): DemoConfigProps<ButtonProps> {
     };
 }
 
-const TOOLTIP_DETAIL = 'Trade ID 7F3A-92C1 - select or copy this text.';
+const TOOLTIP_DETAIL =
+    'An interactive hint - move the pointer onto it to select this text or click its button.';
 
 /** Tooltip content with a button, to show a tooltip the user can reach and click. */
 function interactiveTooltip() {
@@ -431,9 +433,8 @@ function interactiveTooltip() {
             span(TOOLTIP_DETAIL),
             button({
                 ...STYLE_PROPS.outlined,
-                icon: Icon.copy(),
-                text: 'Copy ID',
-                onClick: () => XH.toast({message: 'Copied 7F3A-92C1'})
+                text: 'Click me',
+                onClick: () => XH.toast({message: 'Clicked inside a tooltip.'})
             })
         ]
     });
