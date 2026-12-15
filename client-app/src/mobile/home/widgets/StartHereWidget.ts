@@ -1,4 +1,5 @@
-import {div} from '@xh/hoist/cmp/layout';
+import {div, vbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
@@ -13,25 +14,25 @@ interface StartHereItem {
 
 const ITEMS: StartHereItem[] = [
     {
-        icon: Icon.grid(),
+        icon: Icon.grid({size: 'lg'}),
         title: 'Tour the grids',
         blurb: 'Filtering, grouping, tree data',
         onClick: () => XH.navigate('default.grid')
     },
     {
-        icon: Icon.edit(),
+        icon: Icon.edit({size: 'lg'}),
         title: 'Explore the forms',
         blurb: 'Model-bound inputs + validation',
         onClick: () => XH.navigate('default.form')
     },
     {
-        icon: Icon.book(),
+        icon: Icon.book({size: 'lg'}),
         title: 'Read the docs',
         blurb: 'Hoist React, Core and Chat Kit',
         onClick: () => XH.navigate('default.docs')
     },
     {
-        icon: Icon.code(),
+        icon: Icon.code({size: 'lg'}),
         title: 'Read the source',
         blurb: 'hoist-react + hoist-core',
         onClick: () => XH.openWindow('https://github.com/xh', 'gitlink')
@@ -54,11 +55,11 @@ export const startHereWidget = hoistCmp.factory({
                     onClick: it.onClick,
                     children: [
                         div({className: 'tb-start-here__item-icon', children: it.icon}),
-                        div({
-                            className: 'tb-start-here__item-text',
+                        vbox({
+                            className: 'tb-start-here__item-content',
                             children: [
-                                div({className: 'tb-start-here__item-title', children: it.title}),
-                                div({className: 'tb-start-here__item-blurb', children: it.blurb})
+                                heading({level: 4, children: it.title}),
+                                text({type: 'description', children: it.blurb})
                             ]
                         }),
                         Icon.chevronRight({className: 'tb-start-here__item-caret'})

@@ -1,6 +1,7 @@
 import {div, filler, hbox, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {Icon} from '@xh/hoist/icon';
 import {
     DND_TRANSITION,
@@ -57,7 +58,7 @@ const header = hoistCmp.factory<HomeModel>(({model}) =>
     hbox({
         className: 'tb-manage-widgets__header',
         children: [
-            span({className: 'tb-manage-widgets__title', children: 'Manage widgets'}),
+            heading({level: 2, children: 'Manage widgets'}),
             filler(),
             button({
                 className: 'tb-manage-widgets__done',
@@ -131,12 +132,22 @@ const group = hoistCmp.factory<GroupProps>(({groupId, label, widgets, emptyText}
     return div({
         className: 'tb-manage-widgets__group',
         children: [
-            div({className: 'tb-manage-widgets__group-label', children: label}),
+            heading({
+                level: 3,
+                className: 'tb-manage-widgets__group-label',
+                caps: true,
+                muted: true,
+                children: label
+            }),
             div({
                 className: 'tb-manage-widgets__list',
                 ref,
                 children: isEmpty(widgets)
-                    ? div({className: 'tb-manage-widgets__empty', children: emptyText})
+                    ? text({
+                          type: 'description',
+                          className: 'tb-manage-widgets__empty',
+                          children: emptyText
+                      })
                     : widgets.map((w, idx) =>
                           widgetRow({key: w.id, w, idx, count: widgets.length, groupId})
                       )
@@ -179,7 +190,7 @@ const widgetRow = hoistCmp.factory<WidgetRowProps>(({model, w, idx, count, group
                 children: Icon.grip({prefix: 'fas'})
             }),
             div({className: 'tb-manage-widgets__row-icon', children: w.icon}),
-            span({className: 'tb-manage-widgets__row-title', children: w.title}),
+            text({type: 'label', children: w.title}),
             filler(),
             switchInput({
                 value: groupId === 'home',

@@ -1,4 +1,6 @@
-import {div, hbox, img, span, vbox} from '@xh/hoist/cmp/layout';
+import {chip} from '@xh/hoist/cmp/chip';
+import {div, hbox, img, vbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
@@ -40,12 +42,12 @@ export const meetXhWidget = hoistCmp.factory({
                         vbox({
                             className: 'tb-meet-xh__details',
                             children: [
-                                div({className: 'tb-meet-xh__name', children: c.name}),
-                                div({className: 'tb-meet-xh__location', children: c.location}),
+                                heading({level: 4, children: c.name}),
+                                text({type: 'caption', children: c.location}),
                                 hbox({
                                     className: 'tb-meet-xh__tags',
                                     children: (c.tags ?? []).map(t =>
-                                        span({className: 'tb-meet-xh__tag', children: t, key: t})
+                                        chip({minimal: true, size: 'compact', children: t, key: t})
                                     )
                                 })
                             ]
@@ -58,7 +60,7 @@ export const meetXhWidget = hoistCmp.factory({
                         })
                     ]
                 }),
-                div({className: 'tb-meet-xh__bio', children: c.bio?.split('\n')[0]}),
+                text({type: 'description', className: 'tb-meet-xh__bio', children: c.bio?.split('\n')[0]}),
                 hbox({
                     className: 'tb-meet-xh__ctas',
                     children: [

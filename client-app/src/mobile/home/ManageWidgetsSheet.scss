@@ -13,12 +13,6 @@
     width: 100%;
   }
 
-  &__title {
-    font-size: var(--xh-font-size-large);
-    font-weight: 600;
-    color: var(--xh-text-color);
-  }
-
   &__done {
     // Override the framework's minimal-button text color (higher specificity) to brand orange.
     color: var(--xh-text-color-accent) !important;
@@ -48,11 +42,6 @@
 
   &__group-label {
     padding: var(--xh-spacing) 0 var(--xh-spacing-half);
-    font-size: var(--xh-caps-font-size);
-    font-weight: var(--xh-caps-font-weight);
-    letter-spacing: var(--xh-caps-letter-spacing);
-    text-transform: var(--xh-caps-text-transform);
-    color: var(--xh-text-color-muted);
   }
 
   &__list {
@@ -64,9 +53,6 @@
 
   &__empty {
     padding: var(--xh-spacing) 0;
-    font-size: var(--xh-font-size-small);
-    font-style: italic;
-    color: var(--xh-text-color-muted);
   }
 
   //------------------------
@@ -97,10 +83,5 @@
     width: 20px;
     text-align: center;
     color: var(--xh-intent-primary);
-  }
-
-  &__row-title {
-    font-size: var(--xh-font-size);
-    color: var(--xh-text-color);
   }
 }
