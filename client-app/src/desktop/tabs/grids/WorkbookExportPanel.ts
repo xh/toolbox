@@ -28,9 +28,9 @@ export const workbookExportPanel = hoistCmp.factory({
                 "workbook, one sheet per grid. Each sheet matches that grid's own Excel export:",
                 'columns, formats, summary rows, tree outline, table style and widths.',
                 '',
-                'Each sheet names its grid, and may name the report it belongs to. Sheets of one',
-                'report share a tab colour. A workbook that merges several reports also starts',
-                'each sheet name with its report. Grids with no data are skipped.',
+                'Each sheet sets its own name and may set a tab colour. This example colours the',
+                'sheets of each report alike, and starts each sheet name with its report when it',
+                'merges several reports. Grids with no data are skipped.',
                 '',
                 'Use `getExportSheet()` to build a sheet without exporting it, for example to send',
                 'it to a server-side job that emails the workbook.'
@@ -71,7 +71,7 @@ export const workbookExportPanel = hoistCmp.factory({
                                             outlined: true,
                                             onClick: () =>
                                                 model.exportAsync(
-                                                    model.portfolioSheets,
+                                                    model.portfolioSheets(),
                                                     'Portfolio'
                                                 )
                                         }),
@@ -80,7 +80,7 @@ export const workbookExportPanel = hoistCmp.factory({
                                             text: 'Trading',
                                             outlined: true,
                                             onClick: () =>
-                                                model.exportAsync(model.tradingSheets, 'Trading')
+                                                model.exportAsync(model.tradingSheets(), 'Trading')
                                         })
                                     ]
                                 })
@@ -97,7 +97,10 @@ export const workbookExportPanel = hoistCmp.factory({
                                         outlined: true,
                                         onClick: () =>
                                             model.exportAsync(
-                                                [...model.portfolioSheets, ...model.tradingSheets],
+                                                [
+                                                    ...model.portfolioSheets(true),
+                                                    ...model.tradingSheets(true)
+                                                ],
                                                 'All Reports'
                                             )
                                     })
@@ -137,20 +140,36 @@ export const workbookExportPanel = hoistCmp.factory({
     }
 });
 
+const REPORT_TAB_COLORS = {Portfolio: '#4472C4', Trading: '#ED7D31'};
+
 class WorkbookExportPanelModel extends HoistModel {
     @managed positionsGridModel: GridModel = createPositionsTreeGridModel({enableExport: true});
     @managed winnersGridModel: GridModel = createTradesGridModel({enableExport: true});
     @managed losersGridModel: GridModel = createTradesGridModel({enableExport: true});
 
-    get portfolioSheets(): ExportSheetSpec[] {
-        return [{gridModel: this.positionsGridModel, name: 'Positions', report: 'Portfolio'}];
+    portfolioSheets(prefixed = false): ExportSheetSpec[] {
+        return [this.reportSheet('Portfolio', this.positionsGridModel, 'Positions', prefixed)];
     }
 
-    get tradingSheets(): ExportSheetSpec[] {
+    tradingSheets(prefixed = false): ExportSheetSpec[] {
         return [
-            {gridModel: this.winnersGridModel, name: 'Winners', report: 'Trading'},
-            {gridModel: this.losersGridModel, name: 'Losers', report: 'Trading'}
+            this.reportSheet('Trading', this.winnersGridModel, 'Winners', prefixed),
+            this.reportSheet('Trading', this.losersGridModel, 'Losers', prefixed)
         ];
+    }
+
+    // A report's sheets share its tab colour. When reports are merged, its name starts each sheet's.
+    private reportSheet(
+        report: string,
+        gridModel: GridModel,
+        name: string,
+        prefixed: boolean
+    ): ExportSheetSpec {
+        return {
+            gridModel,
+            name: prefixed ? `${report} - ${name}` : name,
+            tabColor: REPORT_TAB_COLORS[report]
+        };
     }
 
     async exportAsync(sheets: ExportSheetSpec[], filename: string) {
