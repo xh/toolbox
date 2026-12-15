@@ -1,7 +1,8 @@
 import {markdown} from '@xh/hoist/cmp/markdown';
-import {div, filler, hbox, placeholder} from '@xh/hoist/cmp/layout';
+import {a, div, filler, hbox, placeholder} from '@xh/hoist/cmp/layout';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {text} from '@xh/hoist/cmp/text';
+import {tooltip} from '@xh/hoist/cmp/tooltip';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -58,29 +59,59 @@ const releaseCard = hoistCmp.factory<HoistProps & ReleaseCardProps>(({release}) 
     // pure noise when every card would repeat it, so strip before rendering.
     const notes = description?.replace(/^#{1,6}\s*What's Changed\s*/i, '').trim();
 
-    return div({
-        className: 'tb-releases__card',
-        onClick: () => XH.openWindow(url, 'gitlink'),
+    const header = hbox({
+        className: 'tb-releases__card-header',
         children: [
-            hbox({
-                className: 'tb-releases__card-header',
-                children: [
-                    text({
-                        type: 'label',
-                        className: `tb-releases__repo tb-releases__repo--${repo}`,
-                        children: repo
-                    }),
-                    text({type: 'code', children: tagName}),
-                    filler(),
-                    relativeTimestamp({timestamp: publishedAt})
-                ]
+            text({
+                type: 'label',
+                className: `tb-releases__repo tb-releases__repo--${repo}`,
+                children: repo
             }),
-            notes
-                ? div({
-                      className: 'tb-releases__card-body xh-text--description',
-                      children: markdown({content: notes})
-                  })
-                : null
+            text({type: 'code', children: tagName}),
+            filler(),
+            relativeTimestamp({timestamp: publishedAt})
         ]
     });
+
+    // The card clips its notes, so a tooltip shows them in full. Users can move onto it to scroll
+    // or follow its links.
+    return tooltip({
+        targetTagName: 'div',
+        position: 'right',
+        popoverClassName: 'tb-releases__tip-popover',
+        disabled: !notes,
+        content: [header, releaseNotes(notes)],
+        children: div({
+            className: 'tb-releases__card',
+            onClick: () => XH.openWindow(url, 'gitlink'),
+            children: [
+                header,
+                notes
+                    ? div({
+                          className: 'tb-releases__card-body xh-text--description',
+                          children: releaseNotes(notes)
+                      })
+                    : null
+            ]
+        })
+    });
 });
+
+/** Release notes, with links that open in a new tab, not in place of Toolbox. */
+function releaseNotes(notes: string) {
+    return markdown({
+        content: notes,
+        reactMarkdownOptions: {
+            components: {
+                a: ({node, ...props}) =>
+                    a({
+                        ...props,
+                        target: '_blank',
+                        rel: 'noopener noreferrer',
+                        // Keep a link click from also opening the card's release page.
+                        onClick: e => e.stopPropagation()
+                    })
+            }
+        }
+    });
+}
