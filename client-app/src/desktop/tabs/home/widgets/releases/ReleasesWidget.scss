@@ -50,6 +50,8 @@
   }
 
   &__card-body {
+    // Tighter spacing around release notes' section headings, to fit the short card.
+    --xh-heading-margin: 0 0 var(--xh-spacing-half);
     margin-top: var(--xh-spacing-half);
     max-height: 80px;
     overflow: hidden;
@@ -62,12 +64,6 @@
       inset: auto 0 0 0;
       height: 24px;
       background: linear-gradient(transparent, var(--tb-release-card-bg));
-    }
-
-    h2,
-    h3 {
-      font-size: 1em;
-      margin: 0 0 var(--xh-spacing-half);
     }
 
     ul {
