@@ -5,6 +5,7 @@ import {chip} from '@xh/hoist/cmp/chip';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {div, hbox, span} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {ColorName, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {iconPicker, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
@@ -171,18 +172,10 @@ export const chipPanel = hoistCmp.factory({
                                 children: [
                                     span(),
                                     ...[...INTENTS.map(it => it ?? 'none'), 'color'].map(h =>
-                                        span({
-                                            key: h,
-                                            className: 'tb-chip-panel__head',
-                                            children: h
-                                        })
+                                        text({key: h, type: 'caption', children: h})
                                     ),
                                     ...STYLES.flatMap(style => [
-                                        span({
-                                            key: style,
-                                            className: 'tb-chip-panel__head',
-                                            children: style
-                                        }),
+                                        text({key: style, type: 'caption', children: style}),
                                         ...INTENTS.map(intent =>
                                             chip({
                                                 key: `${style}-${intent}`,
@@ -367,7 +360,7 @@ const statusGrid = hoistCmp.factory<ChipPanelModel>({
                 children: [
                     toolbar({
                         children: [
-                            span({className: 'tb-chip-panel__label', children: 'Show'}),
+                            text({type: 'caption', children: 'Show'}),
                             ...['Equities', 'Rates', 'FX', 'Credit'].map(desk =>
                                 chip({
                                     key: desk,

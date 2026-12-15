@@ -21,8 +21,6 @@
 
   &__note {
     flex: none;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
   }
 
   &--primary &__header {
@@ -40,15 +38,8 @@
   flex-shrink: 0;
   min-width: 0;
 
-  &__label {
-    font-weight: 500;
-  }
-
   &__info {
     margin-top: 2px;
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
-    line-height: 1.35;
   }
 
   &__control {
@@ -83,11 +74,6 @@
     min-width: 0;
   }
 
-  &__caption {
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
-  }
-
   &__config {
     flex: 1;
     // Never collapse: `overflow-wrap: anywhere` on the code block below would otherwise let this
@@ -106,14 +92,8 @@
     gap: var(--xh-spacing-half);
   }
 
-  &__config-label {
-    color: var(--xh-text-color-muted);
-  }
-
   &__code {
     margin: 0;
-    font-family: var(--xh-font-family-mono);
-    font-size: var(--xh-font-size-small);
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -139,15 +119,9 @@
     padding: var(--xh-spacing-half) var(--xh-spacing);
   }
 
-  &__label {
-    font-weight: 500;
-  }
-
   &__info {
     flex: 1;
     min-width: 0;
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
   }
 
   &__chip {
@@ -155,9 +129,6 @@
     padding: 1px 6px;
     border-radius: var(--xh-border-radius);
     background: var(--xh-bg-alt);
-    color: var(--xh-text-color-muted);
-    font-family: var(--xh-font-family-mono);
-    font-size: var(--xh-font-size-small);
   }
 
   &__body {
@@ -217,9 +188,6 @@
 
   &__description {
     min-height: 30px;
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
-    line-height: 1.35;
   }
 
   &__instance {

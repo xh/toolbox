@@ -22,26 +22,15 @@
 
   &__item-icon {
     flex: none;
-    width: 20px;
+    width: 24px;
     text-align: center;
     color: var(--xh-intent-primary);
   }
 
-  &__item-text {
+  &__item-content {
     flex: 1;
     min-width: 0;
-  }
-
-  &__item-title {
-    font-size: var(--xh-font-size);
-    color: var(--xh-text-color);
-  }
-
-  &__item-blurb {
-    margin-top: 2px;
-    font-size: var(--xh-font-size-small);
-    line-height: 1.4;
-    color: var(--xh-text-color-muted);
+    gap: 2px;
   }
 
   &__item-caret {

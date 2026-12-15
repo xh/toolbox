@@ -93,6 +93,7 @@ import {toastPanel} from './tabs/system/dialogs/ToastPanel';
 import {buttonsPanel} from './tabs/components/general/ButtonsPanel';
 import {calloutPanel} from './tabs/components/general/CalloutPanel';
 import {chipPanel} from './tabs/components/general/ChipPanel';
+import {textPanel} from './tabs/components/general/TextPanel';
 import {clockPanel} from './tabs/components/general/ClockPanel';
 import {customPackagePanel} from './tabs/system/CustomPackagePanel';
 import {dateFormatsPanel} from './tabs/system/formats/DateFormatsPanel';
@@ -384,6 +385,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'sparkline', path: '/sparkline'},
                             {name: 'callout', path: '/callout'},
                             {name: 'chip', path: '/chip'},
+                            {name: 'text', path: '/text'},
                             {name: 'viewManager', path: '/viewManager'}
                         ]
                     },
@@ -698,6 +700,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'separator', content: separatorPanel},
                             {id: 'sparkline', content: sparklinePanel},
                             {id: 'statCard', title: 'StatCard', content: statCardPanel},
+                            {id: 'text', content: textPanel},
                             {id: 'timestamp', content: relativeTimestampPanel},
                             {id: 'viewManager', title: 'ViewManager', content: viewManagerPanel}
                         ].map(it => ({...it, group: 'general'})),

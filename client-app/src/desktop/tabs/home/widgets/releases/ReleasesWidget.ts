@@ -1,6 +1,7 @@
 import {markdown} from '@xh/hoist/cmp/markdown';
-import {a, div, filler, hbox, placeholder, span} from '@xh/hoist/cmp/layout';
+import {a, div, filler, hbox, placeholder} from '@xh/hoist/cmp/layout';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
+import {text} from '@xh/hoist/cmp/text';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
@@ -61,11 +62,12 @@ const releaseCard = hoistCmp.factory<HoistProps & ReleaseCardProps>(({release}) 
     const header = hbox({
         className: 'tb-releases__card-header',
         children: [
-            span({
+            text({
+                type: 'label',
                 className: `tb-releases__repo tb-releases__repo--${repo}`,
                 children: repo
             }),
-            span({className: 'tb-releases__tag', children: tagName}),
+            text({type: 'code', children: tagName}),
             filler(),
             relativeTimestamp({timestamp: publishedAt})
         ]
@@ -86,7 +88,7 @@ const releaseCard = hoistCmp.factory<HoistProps & ReleaseCardProps>(({release}) 
                 header,
                 notes
                     ? div({
-                          className: 'tb-releases__card-body',
+                          className: 'tb-releases__card-body xh-text--description',
                           children: releaseNotes(notes)
                       })
                     : null

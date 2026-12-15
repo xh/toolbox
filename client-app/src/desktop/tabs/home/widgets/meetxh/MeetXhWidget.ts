@@ -1,5 +1,6 @@
 import {chip} from '@xh/hoist/cmp/chip';
 import {div, filler, hbox, img, vbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {tooltip} from '@xh/hoist/cmp/tooltip';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
@@ -64,8 +65,8 @@ const spotlight = hoistCmp.factory<MeetXhWidgetModel>({
                 vbox({
                     className: 'tb-meet-xh__details',
                     children: [
-                        div({className: 'tb-meet-xh__name', children: c.name}),
-                        div({className: 'tb-meet-xh__location', children: c.location}),
+                        heading({level: 4, children: c.name}),
+                        text({type: 'caption', children: c.location}),
                         hbox({
                             className: 'tb-meet-xh__tags',
                             children: (c.tags ?? []).map(t =>

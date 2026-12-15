@@ -1,4 +1,5 @@
 import {div, hbox, pre, separator, span, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -74,7 +75,12 @@ export const [DemoSection, demoSection] = hoistCmp.withFactory<DemoSectionProps>
                     className: 'tbox-demo-section__header',
                     children: [
                         separator({label: title, labelPosition: 'start'}),
-                        span({className: 'tbox-demo-section__note', children: note, omit: !note})
+                        text({
+                            type: 'description',
+                            className: 'tbox-demo-section__note',
+                            children: note,
+                            omit: !note
+                        })
                     ]
                 }),
                 div({className: 'tbox-demo-section__body', children})
@@ -101,8 +107,13 @@ export const [DemoRow, demoRow] = hoistCmp.withFactory<DemoRowProps>({
         return vbox({
             className,
             children: [
-                span({className: 'tbox-demo-row__label', children: label}),
-                span({className: 'tbox-demo-row__info', children: info, omit: !info}),
+                text({type: 'label', children: label}),
+                text({
+                    type: 'description',
+                    className: 'tbox-demo-row__info',
+                    children: info,
+                    omit: !info
+                }),
                 div({className: 'tbox-demo-row__control', children})
             ]
         });
@@ -115,6 +126,8 @@ export const [DemoRow, demoRow] = hoistCmp.withFactory<DemoRowProps>({
 export interface DemoPlaygroundProps extends HoistProps {
     /** The generated factory call for the current rail settings - see `fmtDemoConfig`. */
     config: string;
+    /** A second snippet beside the config, such as the same result written another way. */
+    altConfig?: {label: string; code: string};
     /** The playground instance's current bound value, shown beside the config. */
     value?: unknown;
     /** False to omit the current-value readout. Default true. */
@@ -127,8 +140,8 @@ export interface DemoPlaygroundProps extends HoistProps {
 
 /**
  * The Playground band: a primary-accented frame holding the live instance driven by the rail's
- * Playground options (left), the literal config a developer would write to get it (center), and
- * the instance's current bound value (right).
+ * Playground options, the literal config a developer would write to get it, an optional second
+ * snippet, and the instance's current bound value.
  */
 export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygroundProps>({
     displayName: 'DemoPlayground',
@@ -136,6 +149,7 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
     render({
         className,
         config,
+        altConfig,
         value,
         showValue = true,
         caption = 'Combine the curated props in any permutation.',
@@ -150,37 +164,32 @@ export const [DemoPlayground, demoPlayground] = hoistCmp.withFactory<DemoPlaygro
                     width: instanceWidth,
                     children: [
                         div({className: 'tbox-demo-playground__instance-body', children}),
-                        span({className: 'tbox-demo-playground__caption', children: caption})
+                        text({type: 'description', children: caption})
                     ]
                 }),
-                vbox({
-                    className: 'tbox-demo-playground__config',
-                    children: [
-                        span({
-                            className: 'tbox-demo-playground__config-label xh-caps',
-                            children: 'Current config'
-                        }),
-                        pre({className: 'tbox-demo-playground__code', children: config})
-                    ]
-                }),
-                vbox({
-                    className: 'tbox-demo-playground__value',
-                    omit: !showValue,
-                    children: [
-                        span({
-                            className: 'tbox-demo-playground__config-label xh-caps',
-                            children: 'Current value'
-                        }),
-                        pre({
-                            className: 'tbox-demo-playground__code',
-                            children: fmtDemoValue(value)
-                        })
-                    ]
-                })
+                configBlock('Current config', config),
+                altConfig ? configBlock(altConfig.label, altConfig.code) : null,
+                showValue
+                    ? configBlock(
+                          'Current value',
+                          fmtDemoValue(value),
+                          'tbox-demo-playground__value'
+                      )
+                    : null
             ]
         });
     }
 });
+
+function configBlock(label: string, code: string, className = 'tbox-demo-playground__config') {
+    return vbox({
+        className,
+        children: [
+            text({caps: true, muted: true, children: label}),
+            pre({className: 'tbox-demo-playground__code xh-text--code', children: code})
+        ]
+    });
+}
 
 //------------------------------------------------------------------
 // Frame, Toolbar, Grid
@@ -207,17 +216,16 @@ export const [DemoFrame, demoFrame] = hoistCmp.withFactory<DemoFrameProps>({
                     className: 'tbox-demo-frame__caption',
                     omit: !hasCaption,
                     children: [
-                        span({
-                            className: 'tbox-demo-frame__label',
-                            children: label,
-                            omit: isNil(label)
-                        }),
-                        span({
+                        text({type: 'label', children: label, omit: isNil(label)}),
+                        text({
+                            type: 'description',
                             className: 'tbox-demo-frame__info',
                             children: info,
                             omit: isNil(info)
                         }),
-                        span({
+                        text({
+                            type: 'code',
+                            muted: true,
                             className: 'tbox-demo-frame__chip',
                             children: chip,
                             omit: isNil(chip)
@@ -249,7 +257,7 @@ export const [DemoToolbar, demoToolbar] = hoistCmp.withFactory<DemoToolbarProps>
             info: compact
                 ? "compact: true - provides size: 'compact' to its items"
                 : 'Default toolbar height, 30px controls',
-            chip: readCssVar(compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'),
+            chip: resolveCssLength(compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'),
             children: toolbar({compact, children})
         });
     }
@@ -334,7 +342,8 @@ export const [DemoGalleryTile, demoGalleryTile] = hoistCmp.withFactory<DemoGalle
                     className: 'tbox-demo-gallery-tile__name',
                     children: [span(title), Icon.arrowRight({omit: !onClick})]
                 }),
-                div({
+                text({
+                    type: 'description',
                     className: 'tbox-demo-gallery-tile__description',
                     children: description,
                     omit: !showInstance || !description
@@ -434,11 +443,20 @@ function fmtValue(v: DemoConfigValue): string {
  * Newlines are escaped by default, keeping a config snippet valid, copyable code. The value
  * readout passes `multiline` to keep them, so a TextArea's line breaks show as they are.
  */
-function quoteLiteral(v: string, multiline = false): string {
+export function quoteLiteral(v: string, multiline = false): string {
     const escaped = v.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     return `'${multiline ? escaped : escaped.replace(/\n/g, '\\n')}'`;
 }
 
-function readCssVar(name: string): string {
-    return window.getComputedStyle(document.body).getPropertyValue(name).trim();
+/**
+ * Resolve a length custom property to px. Reading the property returns its unevaluated value,
+ * such as `calc(24px + 4px)`, so apply it to a probe element's height and read that back.
+ */
+function resolveCssLength(name: string): string {
+    const probe = document.createElement('div');
+    probe.style.cssText = `position: absolute; visibility: hidden; height: var(${name})`;
+    document.body.appendChild(probe);
+    const ret = window.getComputedStyle(probe).height;
+    probe.remove();
+    return ret;
 }

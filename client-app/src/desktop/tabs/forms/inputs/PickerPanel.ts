@@ -1,6 +1,7 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
@@ -272,8 +273,8 @@ export const pickerPanel = hoistCmp.factory({
                                         flex: 1,
                                         children: [
                                             span(opt.label),
-                                            span({
-                                                className: 'xh-text-color-muted xh-font-size-small',
+                                            text({
+                                                type: 'caption',
                                                 children: (opt as any).description
                                             })
                                         ]

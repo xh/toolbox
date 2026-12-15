@@ -1,4 +1,5 @@
-import {div} from '@xh/hoist/cmp/layout';
+import {div, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
@@ -65,11 +66,11 @@ export const startHereWidget = hoistCmp.factory({
                     onClick: it.onClick,
                     children: [
                         div({className: 'tb-start-here__item-icon', children: it.icon}),
-                        div({
+                        vbox({
                             className: 'tb-start-here__item-text',
                             children: [
-                                div({className: 'tb-start-here__item-title', children: it.title}),
-                                div({className: 'tb-start-here__item-blurb', children: it.blurb})
+                                text({type: 'label', children: it.title}),
+                                text({type: 'description', children: it.blurb})
                             ]
                         }),
                         Icon.chevronRight({className: 'tb-start-here__item-caret'})

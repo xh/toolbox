@@ -6,12 +6,6 @@
   padding: var(--xh-spacing);
 }
 
-.tb-chip-panel__head,
-.tb-chip-panel__label {
-  font-size: var(--xh-font-size-small);
-  color: var(--xh-text-color-muted);
-}
-
 .tb-chip-panel__row {
   flex-wrap: wrap;
   align-items: center;

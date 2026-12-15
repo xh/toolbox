@@ -1,8 +1,6 @@
 .tb-meet-xh {
   &__fallback {
-    font-size: var(--xh-font-size);
     line-height: 1.5;
-    color: var(--xh-text-color);
   }
 
   &__spotlight {
@@ -24,29 +22,10 @@
     min-width: 0;
   }
 
-  &__name {
-    font-size: var(--xh-font-size-large);
-    font-weight: 600;
-    color: var(--xh-text-color);
-  }
-
-  &__location {
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
-  }
-
   &__tags {
     flex-wrap: wrap;
     gap: var(--xh-spacing-half);
     margin-top: var(--xh-spacing-half);
-  }
-
-  &__tag {
-    padding: 1px 8px;
-    border-radius: var(--xh-border-radius);
-    background: var(--xh-bg-highlight);
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
   }
 
   &__shuffle {
@@ -56,9 +35,6 @@
 
   &__bio {
     margin-top: var(--xh-spacing);
-    font-size: var(--xh-font-size);
-    line-height: 1.5;
-    color: var(--xh-text-color);
   }
 
   &__ctas {

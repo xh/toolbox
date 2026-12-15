@@ -1,5 +1,6 @@
 import {box, code, div} from '@xh/hoist/cmp/layout';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';
+import {text} from '@xh/hoist/cmp/text';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -25,7 +26,7 @@ export const positionColumnNotes = hoistCmp.factory<PositionColumnNotesProps>({
                         label,
                         value: div(
                             code(toolboxLink({url, text: aggregator})),
-                            div({className: 'xh-text-color-muted', children: notes})
+                            text({type: 'description', children: notes})
                         )
                     })),
                     columns: 2,

@@ -26,10 +26,11 @@
   }
 
   &__repo {
+    // Set the label type's vars, not its properties, to give the pill white text.
+    --xh-text-label-text-color: var(--xh-white);
+
     padding: 2px 10px;
     border-radius: 4px;
-    color: var(--xh-white);
-    font-weight: 600;
 
     &--hoist-react {
       background-color: var(--xh-orange-muted);
@@ -48,18 +49,13 @@
     }
   }
 
-  &__tag {
-    font-family: var(--xh-font-family-mono);
-    font-weight: 600;
-  }
-
   &__card-body {
+    // Tighter spacing around release notes' section headings, to fit the short card.
+    --xh-heading-margin: 0 0 var(--xh-spacing-half);
     margin-top: var(--xh-spacing-half);
     max-height: 80px;
     overflow: hidden;
     position: relative;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
 
     // Fade out clamped content, tracking the card's hover background.
     &::after {
@@ -68,12 +64,6 @@
       inset: auto 0 0 0;
       height: 24px;
       background: linear-gradient(transparent, var(--tb-release-card-bg));
-    }
-
-    h2,
-    h3 {
-      font-size: 1em;
-      margin: 0 0 var(--xh-spacing-half);
     }
 
     ul {
@@ -86,12 +76,7 @@
   &__tip-popover {
     --xh-tooltip-max-width: 480px;
     --xh-tooltip-max-height: 420px;
-
-    h2,
-    h3 {
-      font-size: 1em;
-      margin: var(--xh-spacing-half) 0;
-    }
+    --xh-heading-margin: var(--xh-spacing-half) 0;
 
     ul {
       margin: 0;
