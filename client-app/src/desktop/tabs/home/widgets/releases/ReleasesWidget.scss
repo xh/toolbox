@@ -81,4 +81,21 @@
       padding-left: var(--xh-spacing-double);
     }
   }
+
+  // Full release notes, in a tooltip on each card. Hoist scrolls a tooltip past its max height.
+  &__tip-popover {
+    --xh-tooltip-max-width: 480px;
+    --xh-tooltip-max-height: 420px;
+
+    h2,
+    h3 {
+      font-size: 1em;
+      margin: var(--xh-spacing-half) 0;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: var(--xh-spacing-double);
+    }
+  }
 }

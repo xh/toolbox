@@ -40,19 +40,9 @@
   padding: var(--xh-spacing);
 }
 
-// Tags draw their own frame, so the items take no padding.
+// Tag-like items, with room around their text.
 .tb-sortable-list-panel__tags {
-  --xh-sortable-list-item-padding: 0;
-}
-
-.tb-sortable-list-panel__tag {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 var(--xh-spacing);
-  background-color: var(--xh-bg);
-  border: var(--xh-border-solid);
-  border-radius: var(--xh-border-radius);
+  --xh-sortable-list-item-padding: 0 var(--xh-spacing);
 }
 
 .tb-sortable-list-panel__row {

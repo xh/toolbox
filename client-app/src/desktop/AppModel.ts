@@ -39,6 +39,7 @@ import {formPanel} from './tabs/forms/FormPanel';
 import {inputsIndexPanel} from './tabs/forms/inputs/InputsIndexPanel';
 import {iconPickerPanel} from './tabs/forms/inputs/IconPickerPanel';
 import {intentInputPanel} from './tabs/forms/inputs/IntentInputPanel';
+import {colorInputPanel} from './tabs/forms/inputs/ColorInputPanel';
 import {leftRightChooserPanel} from './tabs/components/choosers/LeftRightChooserPanel';
 import {numberInputPanel} from './tabs/forms/inputs/NumberInputPanel';
 import {pickerPanel} from './tabs/forms/inputs/PickerPanel';
@@ -113,6 +114,7 @@ import {statCardPanel} from './tabs/components/general/StatCardPanel';
 import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
 import {relativeTimestampPanel} from './tabs/components/general/relativetimestamp/RelativeTimestampPanel';
 import {simpleRoutingPanel} from './tabs/system/routing/SimpleRoutingPanel';
+import {colorsPanel} from './tabs/system/colors/ColorsPanel';
 import {themePanel} from './tabs/system/theme/ThemePanel';
 import {ThemeTintModel} from './tabs/system/theme/ThemeTintModel';
 import {bannerPanel} from './tabs/layout/panels/BannerPanel';
@@ -346,6 +348,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'toggles', path: '/toggles'},
                             {name: 'slider', path: '/slider'},
                             {name: 'intentInput', path: '/intentInput'},
+                            {name: 'colorInput', path: '/colorInput'},
                             {name: 'iconPicker', path: '/iconPicker'},
                             {name: 'codeInputs', path: '/codeInputs'}
                         ]
@@ -408,6 +411,7 @@ export class AppModel extends BaseAppModel {
                                 children: [{name: 'recordId', path: '/:recordId'}]
                             },
                             {name: 'theme', path: '/theme'},
+                            {name: 'colors', path: '/colors'},
                             {name: 'toast', path: '/toast'}
                         ]
                     },
@@ -654,6 +658,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'toggles', title: 'Checkbox & Switch', content: togglesPanel},
                             {id: 'slider', title: 'Slider', content: sliderPanel},
                             {id: 'intentInput', title: 'IntentInput', content: intentInputPanel},
+                            {id: 'colorInput', title: 'ColorInput', content: colorInputPanel},
                             {id: 'iconPicker', title: 'IconPicker', content: iconPickerPanel},
                             {id: 'codeInputs', title: 'JsonInput & Code', content: codeInputsPanel}
                         ].map(it => ({...it, group: 'inputs'}))
@@ -748,6 +753,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'inspector', content: inspectorPanel},
                             {id: 'simpleRouting', content: simpleRoutingPanel},
                             {id: 'theme', content: themePanel},
+                            {id: 'colors', content: colorsPanel},
                             {
                                 id: 'updatesIdle',
                                 title: 'Updates & Idle',

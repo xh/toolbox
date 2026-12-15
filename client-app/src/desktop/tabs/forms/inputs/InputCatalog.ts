@@ -1,6 +1,6 @@
 import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
-import {iconsIcon} from '../../../../core/Icons';
+import {iconsIcon, paletteIcon} from '../../../../core/Icons';
 
 export type InputCategory = 'Text & Code' | 'Numeric' | 'Date & Time' | 'Choice' | 'Boolean';
 
@@ -132,6 +132,13 @@ export const INPUT_CATALOG: InputCatalogEntry[] = [
         description: 'Swatch picker for the four Hoist intents.',
         route: `${R}.intentInput`,
         icon: () => Icon.tags()
+    },
+    {
+        name: 'ColorInput',
+        category: 'Choice',
+        description: 'Swatch picker for registered colors, with custom colors.',
+        route: `${R}.colorInput`,
+        icon: () => paletteIcon()
     },
     {
         name: 'IconPicker',

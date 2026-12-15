@@ -19,7 +19,7 @@ export const tileFrameContainerPanel = hoistCmp.factory({
                     contentBoxProps: {
                         alignItems: 'center',
                         justifyContent: 'center',
-                        style: {backgroundColor: 'var(--xh-intent-primary-trans1)'}
+                        style: {backgroundColor: 'var(--xh-intent-primary-tint)'}
                     },
                     children: xhLogo({maxWidth: '60%', maxHeight: '80%'})
                 })
