@@ -1,4 +1,7 @@
 ### New Features
 
-* Added a Workbook Export example to the Grids tab. It exports several grids to one Excel
-  workbook, one sheet per grid, either one workbook per report or every report in one workbook, with a tab colour per report.
+* Added a Grid Export page to the Grids tab. A playground grid exports to Excel or CSV with the
+  type, columns and filename set in the rail, and its columns show `exportName`, `exportValue`,
+  `excelFormat`, `excelWidth` and `excludeFromExport`. A tree grid exports as an Excel outline,
+  and one button exports both grids to a single workbook, one named sheet per grid, each with its
+  own tab color.
