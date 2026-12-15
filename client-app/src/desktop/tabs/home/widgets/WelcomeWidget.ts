@@ -1,6 +1,7 @@
 import {a, div, hbox, hframe, img, p} from '@xh/hoist/cmp/layout';
+import {heading} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 // @ts-ignore
@@ -10,21 +11,18 @@ import './WelcomeWidget.scss';
 export const welcomeWidget = hoistCmp.factory({
     displayName: 'WelcomeWidget',
     render() {
-        const link = (txt: string, url: string) => a({href: url, target: '_blank', item: txt});
+        const link = (txt: string, url: string) => a({href: url, target: '_blank', children: txt});
         return panel({
             className: 'tb-welcome-widget',
-            item: hframe(
+            children: hframe(
                 div({
                     className: 'tb-welcome-widget__logo',
-                    item: img({src: xhHoist, alt: 'XH + Hoist'})
+                    children: img({src: xhHoist, alt: 'XH + Hoist'})
                 }),
                 div({
                     className: 'tb-welcome-widget__content',
-                    items: [
-                        div({
-                            className: 'tb-welcome-widget__headline',
-                            item: 'Build serious web apps.'
-                        }),
+                    children: [
+                        heading({level: 2, children: 'Build serious web apps.'}),
                         p(
                             'Hoist is ',
                             link("Extremely Heavy's", 'https://xh.io'),
@@ -37,7 +35,7 @@ export const welcomeWidget = hoistCmp.factory({
                         ),
                         hbox({
                             className: 'tb-welcome-widget__ctas',
-                            items: [
+                            children: [
                                 button({
                                     text: 'Read the Docs',
                                     icon: Icon.book(),

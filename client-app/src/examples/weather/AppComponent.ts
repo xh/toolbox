@@ -1,7 +1,7 @@
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {appBar, appBarSeparator} from '@xh/hoist/desktop/cmp/appbar';
-import {select} from '@xh/hoist/desktop/cmp/input';
+import {appBar} from '@xh/hoist/desktop/cmp/appbar';
+import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {dashCanvas} from '@xh/hoist/desktop/cmp/dash';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
@@ -26,10 +26,9 @@ export const AppComponent = hoistCmp({
                         model: weatherDashModel,
                         bind: 'selectedCity',
                         options: CITIES,
-                        enableFilter: true,
-                        width: 200
+                        enableFilter: true
                     }),
-                    appBarSeparator(),
+                    '-',
                     viewManager({model: viewManagers.weatherDashboard})
                 ],
                 rightItems: [
@@ -38,11 +37,11 @@ export const AppComponent = hoistCmp({
                         bind: 'lastLoadCompleted',
                         prefix: 'Updated:'
                     }),
-                    appBarSeparator()
+                    '-'
                 ],
                 appMenuButtonProps: {hideLogoutItem: false}
             }),
-            item: dashCanvas({model: weatherDashModel.dashCanvasModel}),
+            children: dashCanvas({model: weatherDashModel.dashCanvasModel}),
             className: 'weather-app'
         });
     }

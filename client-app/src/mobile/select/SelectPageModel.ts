@@ -1,5 +1,5 @@
 import {HoistModel, XH} from '@xh/hoist/core';
-import {bindable} from '@xh/hoist/mobx';
+import {bindable, bindableRef} from '@xh/hoist/mobx';
 import {usStates} from '../../core/data/USStates';
 
 export class SelectPageModel extends HoistModel {
@@ -10,6 +10,8 @@ export class SelectPageModel extends HoistModel {
     @bindable accessor state: string = null;
     @bindable accessor customer: number = null;
     @bindable accessor tag: string = null;
+    @bindableRef accessor states: string[] = ['New York', 'Texas'];
+    @bindable accessor city: string = null;
 
     readonly regionOptions = ['California', 'London', 'Montreal', 'New York'];
     readonly stateOptions = usStates;

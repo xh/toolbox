@@ -1,4 +1,4 @@
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {Icon} from '@xh/hoist/icon';
@@ -10,6 +10,7 @@ import {errorWidget} from '../widgets/ErrorWidget';
 import {gridWidget} from '../widgets/GridWidget';
 import {optionsWidget} from '../widgets/OptionsWidget';
 import {panelWidget} from '../widgets/PanelWidget';
+import {sampleViewSpecs} from '../widgets/SampleWidget';
 import {treeGridWidget} from '../widgets/TreeGridWidget';
 import {wrapper, wrapperAction, wrapperOption} from '../../../common/Wrapper';
 
@@ -60,13 +61,14 @@ export const dashContainerPanel = hoistCmp.factory({
                     onClick: () => model.resetState()
                 })
             ],
-            item: panel({
+            children: panel({
                 width: '100%',
                 height: '100%',
-                item: model.renderDashboard
+                children: model.renderDashboard
                     ? dashContainer()
                     : frame({
-                          item: 'The Dashboard is not rendered now and has been unmounted. When rendered again, its previous state will be restored.',
+                          children:
+                              'The Dashboard is not rendered now and has been unmounted. When rendered again, its previous state will be restored.',
                           padding: 10
                       })
             }),
@@ -179,7 +181,8 @@ class DashContainerPanelModel extends HoistModel {
                 title: 'Error Example',
                 icon: Icon.skull(),
                 content: errorWidget({componentName: 'DashContainer'})
-            }
+            },
+            ...sampleViewSpecs()
         ]
     });
 

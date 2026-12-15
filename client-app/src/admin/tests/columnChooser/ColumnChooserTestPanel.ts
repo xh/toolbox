@@ -4,8 +4,10 @@ import {filler, hframe, span} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import type {PlainObject} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {button, colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
-import {buttonGroupInput, jsonInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
+import {jsonInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -28,21 +30,21 @@ export const columnChooserTestPanel = hoistCmp.factory({
             icon: Icon.gridPanel(),
             tbar: [
                 span('Columns'),
-                buttonGroupInput({
+                segmentedControl({
                     bind: 'size',
-                    items: [
-                        button({text: 'Small', value: 'small'}),
-                        button({text: 'Medium', value: 'medium'}),
-                        button({text: 'Large', value: 'large'})
+                    options: [
+                        {value: 'small', label: 'Small'},
+                        {value: 'medium', label: 'Medium'},
+                        {value: 'large', label: 'Large'}
                     ]
                 }),
                 toolbarSep(),
                 span('Chooser'),
-                buttonGroupInput({
+                segmentedControl({
                     bind: 'chooserMode',
-                    items: [
-                        button({text: 'Modal', value: 'modal'}),
-                        button({text: 'Docked', value: 'docked'})
+                    options: [
+                        {value: 'modal', label: 'Modal'},
+                        {value: 'docked', label: 'Docked'}
                     ]
                 }),
                 toolbarSep(),
@@ -59,10 +61,10 @@ export const columnChooserTestPanel = hoistCmp.factory({
                 colChooserButton({gridModel: model.gridModel, text: 'Choose Columns'}),
                 exportButton({gridModel: model.gridModel})
             ],
-            items: [
+            children: [
                 hframe(
                     // With `mode: 'docked'`, Grid renders the chooser to the right of the grid.
-                    panel({flex: 1, item: grid({model: model.gridModel})}),
+                    panel({flex: 1, children: grid({model: model.gridModel})}),
                     panel({
                         title: 'Column State',
                         icon: Icon.json(),
@@ -72,12 +74,11 @@ export const columnChooserTestPanel = hoistCmp.factory({
                             collapsible: true,
                             resizable: true
                         },
-                        item: jsonInput({
+                        children: jsonInput({
                             value: model.columnStateJson,
                             readonly: true,
                             language: 'json',
-                            flex: 1,
-                            width: '100%'
+                            flex: 1
                         })
                     })
                 ),

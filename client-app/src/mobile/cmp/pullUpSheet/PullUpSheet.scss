@@ -14,7 +14,7 @@
   &__scrim {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.45);
+    background: var(--xh-backdrop-bg);
     opacity: 0;
     pointer-events: none;
     transition: opacity 200ms ease;
@@ -34,25 +34,22 @@
     height: var(--tb-sheet-expanded-h);
     // Collapsed: only the peek bar shows above the bottom edge; the rest sits below it. The slide is
     // animated via `bottom`, NOT `transform` - a CSS transform would make this panel the containing
-    // block for any position:fixed descendant, which offsets react-beautiful-dnd's drag clone in the
-    // Manage widgets sheet (the floating row would appear well below the finger).
+    // block for any position:fixed descendant.
     bottom: calc(var(--tb-sheet-peek-h) - var(--tb-sheet-expanded-h));
     // Use the standard app background (rather than the lighter --xh-bg-alt) in both themes - it
     // reads as a recessed drawer surface and interacts better with the controls inside the sheet.
     background: var(--xh-bg);
     border-top: var(--xh-border-solid);
     border-radius: 16px 16px 0 0;
-    // Light mode: a soft lift. (Dark mode overridden below - a black shadow is invisible there.)
-    box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.12);
+    // Light mode: a soft lift in Hoist's shadow tone. Dark mode is overridden below.
+    box-shadow: 0 -3px 14px rgb(17 20 24 / 0.12);
     pointer-events: auto;
     transition: bottom 200ms ease;
 
-    // A black drop shadow is invisible on the dark drawer surface; use a faint light top-edge
-    // highlight (with a soft ambient) so the drawer still reads as separated from the content behind.
+    // A soft lift is invisible on the dark drawer surface. Use the Hoist popover shadow, as dark
+    // dialogs and toasts do, so the drawer still reads as separated from the content behind.
     body.xh-dark & {
-      box-shadow:
-        0 -1px 0 rgba(255, 255, 255, 0.08),
-        0 -8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: var(--xh-popover-box-shadow);
     }
   }
 
@@ -81,14 +78,14 @@
     display: flex;
     align-items: center;
     height: calc(var(--tb-sheet-peek-h) - 12px);
-    padding: 0 var(--xh-pad-px);
+    padding: 0 var(--xh-spacing);
   }
 
   &__body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 0 var(--xh-pad-px) var(--xh-pad-px);
+    padding: 0 var(--xh-spacing) var(--xh-spacing);
   }
 
   // Pinned footer below the scrolling body (e.g. a reset action).

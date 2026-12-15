@@ -2,8 +2,8 @@ import {p, vframe} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import {switchInput} from '@xh/hoist/mobile/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
@@ -40,11 +40,11 @@ export const maskPage = hoistCmp.factory({
                 {url: '$TB/client-app/src/mobile/mask/MaskPage.ts', notes: 'This example.'},
                 {url: '$HR/cmp/mask/Mask.ts', text: 'Mask source'}
             ],
-            item: panel({
+            children: panel({
                 className: 'tb-page',
-                item: vframe({
+                children: vframe({
                     className: 'tb-mask-page__stage',
-                    items: [
+                    children: [
                         p(
                             'This content sits behind the mask. While masked, it is dimmed and cannot be interacted with.'
                         ),

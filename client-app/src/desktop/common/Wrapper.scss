@@ -3,13 +3,7 @@
   gap: 12px;
   padding: 16px;
 
-  // "Floating card" drop shadow shared by the rail, demo frame, and collapsed rail. Kept very
-  // faint in light theme; dark theme needs a deeper shadow to read against the dark patterned
-  // backdrop, where a near-transparent black shadow would otherwise be invisible.
-  --tbox-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-  .xh-dark & {
-    --tbox-card-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
-  }
+  // The rail, demo frame and collapsed rail read `--tbox-card-shadow` from core/Toolbox.scss.
 
   // Texture layer behind the rail and demo, so both read as cards floating over a patterned
   // surface. The XH monogram tile is painted here by the shared tile system (see
@@ -30,8 +24,10 @@
     z-index: 1;
   }
 
-  // Fixed-width info rail: constant silhouette across tabs.
+  // Fixed-width info rail: constant silhouette across tabs. The alt background sets it apart from
+  // the demo card beside it.
   &__rail {
+    --xh-panel-bg: var(--xh-bg-alt);
     flex: none;
     border: var(--xh-border-solid);
     border-radius: 8px;
@@ -41,16 +37,16 @@
 
   &__rail-body {
     overflow: auto;
-    padding: var(--xh-pad-px);
+    padding: var(--xh-spacing);
     display: flex;
     flex-direction: column;
-    gap: var(--xh-pad-px);
+    gap: var(--xh-spacing);
     line-height: 1.5;
   }
 
   &__intro {
     p {
-      margin: 0 0 var(--xh-pad-half-px);
+      margin: 0 0 var(--xh-spacing-half);
       &:last-child {
         margin: 0;
       }
@@ -60,14 +56,29 @@
       font-family: var(--xh-font-family-mono);
       font-size: 0.85em;
       color: var(--xh-text-color);
+    }
+
+    // Inline code only - code inside a block takes the block's styling below.
+    :not(pre) > code {
       background-color: var(--xh-bg-alt);
       padding: 1px 3px;
       border-radius: 3px;
     }
 
+    // Code blocks, matching the doc viewer's framed style at a size suited to the rail.
+    pre {
+      background-color: var(--xh-bg-alt);
+      border: 1px solid var(--xh-border-color);
+      border-radius: 4px;
+      padding: var(--xh-spacing-half) var(--xh-spacing);
+      margin: 0 0 var(--xh-spacing-half);
+      overflow-x: auto;
+      line-height: 1.4;
+    }
+
     ul,
     ol {
-      margin: var(--xh-pad-half-px) 0;
+      margin: var(--xh-spacing-half) 0;
       padding-left: 1.4em;
     }
 
@@ -76,26 +87,15 @@
     }
   }
 
-  &__divider {
-    flex: none;
-    height: 1px;
-    background: var(--xh-border-color);
-  }
-
   &__resources {
     display: flex;
     flex-direction: column;
-    gap: var(--xh-pad-half-px);
+    gap: var(--xh-spacing-half);
   }
 
   &__resources-label,
   &__options-label {
-    margin-bottom: var(--xh-pad-half-px);
-    text-transform: uppercase;
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--xh-text-color-muted);
+    margin-bottom: var(--xh-spacing-half);
   }
 
   // Consolidated demo display-options, between the description and the resource links.
@@ -107,7 +107,14 @@
   &__options-body {
     display: flex;
     flex-direction: column;
-    gap: var(--xh-pad-half-px);
+    gap: var(--xh-spacing-half);
+  }
+
+  // Tabbed sets of option rows - a segmented switcher above the active tab's rows.
+  &__option-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--xh-spacing);
   }
 
   // Labeled sub-group of option rows, for options sections long enough to need scan structure.
@@ -116,44 +123,33 @@
     flex-direction: column;
 
     & + & {
-      margin-top: var(--xh-pad-px);
+      margin-top: var(--xh-spacing);
     }
   }
 
   &__option-group-label {
     display: flex;
     align-items: center;
-    gap: var(--xh-pad-half-px);
-    margin-bottom: var(--xh-pad-half-px);
+    gap: var(--xh-spacing-half);
+    margin-bottom: var(--xh-spacing-half);
     padding-bottom: 2px;
     border-bottom: 1px solid var(--xh-border-color);
-    font-size: 0.8em;
-    font-weight: 600;
-    color: var(--xh-text-color-muted);
-
-    .xh-icon {
-      font-size: 0.9em;
-    }
   }
 
   // Scope note under the group label - which of the two option scopes this group is.
   &__option-group-info {
-    margin: -3px 0 var(--xh-pad-half-px);
-    color: var(--xh-text-color-muted);
-    font-size: 0.85em;
-    line-height: 1.35;
+    margin: -3px 0 var(--xh-spacing-half);
   }
 
-  // Intent-colored group (the Playground group) - label and underline follow the intent.
+  // Intent-colored group (the Playground group) - the underline follows the label's intent color.
   &__option-group--primary &__option-group-label {
-    color: var(--xh-intent-primary-text-color);
     border-bottom-color: var(--xh-intent-primary-text-color);
   }
 
   &__option-group-body {
     display: flex;
     flex-direction: column;
-    gap: var(--xh-pad-half-px);
+    gap: var(--xh-spacing-half);
   }
 
   &__option {
@@ -165,7 +161,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--xh-pad-px);
+    gap: var(--xh-spacing);
     min-height: 26px;
   }
 
@@ -180,10 +176,20 @@
     }
   }
 
+  // Label above a full-width control.
+  &__option-row--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--xh-spacing-half);
+
+    .tbox-wrapper__option-control {
+      display: block;
+    }
+  }
+
   &__option-label {
     flex: 1;
     min-width: 0;
-    font-size: 0.9em;
   }
 
   // When an option declares a `propName`, the human label and the literal property name are
@@ -203,10 +209,8 @@
   &__option-prop {
     justify-self: start;
     max-width: 100%;
-    font-family: var(--xh-font-family-mono);
-    // Sized to fit the qualified `Interface.property` names within the rail; the longest still
-    // ellipsize with the full name available via the element's title tooltip.
-    font-size: 0.8em;
+    // The longest qualified `Interface.property` names ellipsize, with the full name available
+    // via the element's title tooltip.
     color: var(--xh-text-color);
     background-color: var(--xh-bg-alt);
     padding: 1px 4px;
@@ -233,17 +237,14 @@
     align-items: center;
   }
 
-  // Optional explanatory text below an option row (label/control), muted and smaller.
+  // Optional explanatory text below an option row.
   &__option-info {
     margin-top: 2px;
-    color: var(--xh-text-color-muted);
-    font-size: 0.85em;
-    line-height: 1.35;
   }
 
   &__resource {
     display: flex;
-    gap: var(--xh-pad-half-px);
+    gap: var(--xh-spacing-half);
     align-items: baseline;
 
     .xh-icon {
@@ -251,12 +252,6 @@
       font-size: 0.85em;
       color: var(--xh-text-color-muted);
     }
-  }
-
-  &__resource-note {
-    color: var(--xh-text-color-muted);
-    font-size: 0.9em;
-    line-height: 1.35;
   }
 
   // Flexible demo region. Fills with space-filling demos (aligning to the rail) and centers
@@ -281,9 +276,10 @@
   // Slim bordered card shown when the rail is collapsed (matches the rail/demo card style).
   &__rail-collapsed {
     flex: none;
+    background-color: var(--xh-bg-alt);
     width: 36px;
     align-items: center;
-    padding-top: var(--xh-pad-half-px);
+    padding-top: var(--xh-spacing-half);
     border: var(--xh-border-solid);
     border-radius: 8px;
     box-shadow: var(--tbox-card-shadow);
@@ -291,7 +287,13 @@
   }
 
   &__rail-collapsed-hint {
-    margin-top: var(--xh-pad-half-px);
+    margin-top: var(--xh-spacing-half);
     color: var(--xh-text-color-muted);
   }
+}
+
+// The shared Size option (see SizeOption.ts). Its options are literal prop values, so show them in
+// mono, like the prop names in the rail.
+.tbox-size-option {
+  font-family: var(--xh-font-family-mono);
 }

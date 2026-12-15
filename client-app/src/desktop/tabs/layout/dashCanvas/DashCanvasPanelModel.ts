@@ -2,11 +2,13 @@ import {HoistModel, managed, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import {Icon} from '@xh/hoist/icon';
 import {DashCanvasModel} from '@xh/hoist/desktop/cmp/dash';
+import {autoHeightWidget} from '../widgets/AutoHeightWidget';
 import {chartWidget} from '../widgets/ChartWidget';
 import {errorWidget} from '../widgets/ErrorWidget';
 import {gridWidget} from '../widgets/GridWidget';
 import {optionsWidget} from '../widgets/OptionsWidget';
 import {panelWidget} from '../widgets/PanelWidget';
+import {sampleViewSpecs} from '../widgets/SampleWidget';
 import {treeGridWidget} from '../widgets/TreeGridWidget';
 
 export class DashCanvasPanelModel extends HoistModel {
@@ -28,7 +30,7 @@ export class DashCanvasPanelModel extends HoistModel {
 
     private createDashCanvasModel() {
         return new DashCanvasModel({
-            persistWith: {localStorageKey: 'dashCanvasExampleStateV2'},
+            persistWith: {localStorageKey: 'dashCanvasExampleStateV3'},
             allowsDrop: true,
             initialState,
             viewSpecDefaults: {
@@ -79,12 +81,21 @@ export class DashCanvasPanelModel extends HoistModel {
                     content: panelWidget
                 },
                 {
+                    id: 'autoHeight',
+                    title: 'Auto Height',
+                    icon: Icon.arrowsUpDown(),
+                    content: autoHeightWidget,
+                    autoHeight: true,
+                    width: 3
+                },
+                {
                     id: 'error',
                     title: 'Error Example',
                     icon: Icon.skull(),
                     unique: true,
                     content: errorWidget({componentName: 'DashCanvas'})
-                }
+                },
+                ...sampleViewSpecs()
             ]
         });
     }
@@ -134,6 +145,15 @@ const initialState = [
             h: 4
         },
         viewSpecId: 'panel'
+    },
+    {
+        layout: {
+            x: 9,
+            y: 12,
+            w: 3,
+            h: 4
+        },
+        viewSpecId: 'autoHeight'
     },
     {
         layout: {

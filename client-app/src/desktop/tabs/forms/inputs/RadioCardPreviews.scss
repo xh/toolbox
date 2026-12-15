@@ -13,21 +13,21 @@
   }
 
   &__line {
-    stroke: var(--xh-blue);
+    stroke: var(--xh-chart-color-1);
     stroke-width: 2;
   }
 
   &__fill {
-    fill: var(--xh-blue);
+    fill: var(--xh-chart-color-1);
     opacity: 0.25;
   }
 
   &__bar {
-    fill: var(--xh-blue);
+    fill: var(--xh-chart-color-1);
   }
 
   &__slice {
-    fill: var(--xh-blue);
+    fill: var(--xh-chart-color-1);
   }
 }
 

@@ -5,8 +5,8 @@
   &__item {
     display: flex;
     align-items: center;
-    gap: var(--xh-pad-px);
-    padding: var(--xh-pad-px) 0;
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing) 0;
     border-bottom: var(--xh-border-solid);
     cursor: pointer;
 
@@ -22,26 +22,15 @@
 
   &__item-icon {
     flex: none;
-    width: 20px;
+    width: 24px;
     text-align: center;
     color: var(--xh-intent-primary);
   }
 
-  &__item-text {
+  &__item-content {
     flex: 1;
     min-width: 0;
-  }
-
-  &__item-title {
-    font-size: var(--xh-font-size-px);
-    color: var(--xh-text-color);
-  }
-
-  &__item-blurb {
-    margin-top: 2px;
-    font-size: var(--xh-font-size-small-px);
-    line-height: 1.4;
-    color: var(--xh-text-color-muted);
+    gap: 2px;
   }
 
   &__item-caret {

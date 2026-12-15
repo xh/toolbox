@@ -1,6 +1,9 @@
-import {FormModel} from '@xh/hoist/cmp/form';
+import type {BaseFieldModel} from '@xh/hoist/cmp/form';
+import {FormModel, SubformsFieldModel} from '@xh/hoist/cmp/form';
 import {pre, vbox} from '@xh/hoist/cmp/layout';
+import type {ComponentSize} from '@xh/hoist/core';
 import {HoistModel, managed, TaskObserver, XH} from '@xh/hoist/core';
+import type {ValidationResult} from '@xh/hoist/data';
 import {
     constrainAll,
     dateIs,
@@ -11,15 +14,26 @@ import {
     validEmail
 } from '@xh/hoist/data';
 import {Icon} from '@xh/hoist/icon';
-import {bindable} from '@xh/hoist/mobx';
+import {bindable, computed} from '@xh/hoist/mobx';
+import {wait} from '@xh/hoist/promise';
 import {LocalDate} from '@xh/hoist/utils/datetime';
-import {filter, isEmpty} from 'lodash';
+import {isEmpty, isNil} from 'lodash';
+
+/** Addresses the async email rule treats as taken, to simulate a server-side uniqueness check. */
+const TAKEN_EMAILS = ['support@xh.io', 'info@xh.io', 'jane.doe@xh.io'];
+
+/** A displayed validation error or warning, for the issues summary in the bottom toolbar. */
+export interface FormIssue extends ValidationResult {
+    field: BaseFieldModel;
+}
 
 export class FormPanelModel extends HoistModel {
     validateTask = TaskObserver.trackLast();
+    saveTask = TaskObserver.trackLast({message: 'Saving...'});
 
-    // For meta controls below example.
-    @bindable accessor inline: boolean = false;
+    // For meta controls beside the example.
+    @bindable accessor size: ComponentSize = 'standard';
+    @bindable accessor labelSide: 'top' | 'left' = 'top';
     @bindable accessor minimal: boolean = false;
     @bindable accessor commitOnChange: boolean = true;
     @bindable accessor usDateFormat: boolean = false;
@@ -27,6 +41,7 @@ export class FormPanelModel extends HoistModel {
     @managed
     formModel = new FormModel({
         fields: [
+            // Personal
             {
                 name: 'firstName',
                 rules: [required, lengthIs({max: 20})]
@@ -41,12 +56,58 @@ export class FormPanelModel extends HoistModel {
             },
             {
                 name: 'email',
-                initialValue: 'support@xh.io',
-                rules: [required, validEmail]
+                rules: [
+                    required,
+                    validEmail,
+                    // Async rule - simulates a round-trip to check the address is not in use.
+                    {
+                        when: ({value}) => !isEmpty(value),
+                        check: async ({value}) => {
+                            await wait(600);
+                            return TAKEN_EMAILS.includes(value?.toLowerCase())
+                                ? 'Email is already in use by another employee.'
+                                : null;
+                        }
+                    }
+                ]
             },
             {
-                name: 'notes',
-                rules: [required, lengthIs({max: 300, min: 10})]
+                name: 'phone',
+                rules: [
+                    ({value}) =>
+                        value && !/^\+?[\d\s().-]{7,}$/.test(value)
+                            ? 'Enter a valid phone number.'
+                            : null
+                ]
+            },
+            {
+                name: 'region',
+                rules: [
+                    required,
+                    ({value}) =>
+                        ['London', 'Montreal'].includes(value)
+                            ? {
+                                  severity: 'warning',
+                                  message: 'Region is outside primary operating areas.'
+                              }
+                            : null
+                ]
+            },
+
+            // Role
+            {
+                name: 'department',
+                rules: [required]
+            },
+            {
+                name: 'title',
+                displayName: 'Job Title',
+                rules: [required, lengthIs({max: 40})]
+            },
+            {
+                name: 'employmentType',
+                initialValue: 'fullTime',
+                rules: [required]
             },
             {
                 name: 'isManager',
@@ -96,35 +157,84 @@ export class FormPanelModel extends HoistModel {
                 name: 'endDate',
                 rules: [
                     {
-                        when: ({value, formModel}, {startDate}) => startDate && value,
-                        check: ({value, displayName}, {startDate}) => {
-                            return value < startDate
-                                ? `${displayName} must be after start date.`
-                                : null;
-                        }
+                        when: (f, {employmentType}) => employmentType === 'contractor',
+                        check: required
+                    },
+                    {
+                        when: ({value}, {startDate}) => startDate && value,
+                        check: ({value, displayName}, {startDate}) =>
+                            value < startDate ? `${displayName} must be after hire date.` : null
                     }
                 ]
             },
             {
                 name: 'reasonForLeaving'
             },
+
+            // Compensation - salaried staff and contractors are paid differently.
             {
-                name: 'region',
+                name: 'baseSalary',
                 rules: [
-                    required,
-                    ({value}) =>
-                        ['London', 'Montreal'].includes(value)
-                            ? {
-                                  severity: 'warning',
-                                  message: 'Region is outside primary operating areas.'
-                              }
-                            : null
+                    {
+                        when: (f, {employmentType}) => employmentType !== 'contractor',
+                        check: [
+                            required,
+                            numberIs({min: 20000}),
+                            ({value}) =>
+                                value > 300000
+                                    ? {
+                                          severity: 'warning',
+                                          message: 'Above the top of the band - needs VP sign-off.'
+                                      }
+                                    : null
+                        ]
+                    }
                 ]
             },
             {
-                name: 'tags',
+                name: 'bonusPct',
+                displayName: 'Bonus Target',
+                initialValue: 0.1,
+                rules: [
+                    ({value}) => {
+                        if (value < 0) return 'Bonus target cannot be negative.';
+                        if (value > 0.5) return 'Bonus target cannot exceed 50%.';
+                        if (value > 0.3) {
+                            return {
+                                severity: 'warning',
+                                message: 'Targets above 30% need comp committee approval.'
+                            };
+                        }
+                    }
+                ]
+            },
+            {
+                name: 'totalComp',
+                displayName: 'Target Total Comp',
+                readonly: true
+            },
+            {
+                name: 'hourlyRate',
+                rules: [
+                    {
+                        when: (f, {employmentType}) => employmentType === 'contractor',
+                        check: [required, numberIs({min: 15, max: 500})]
+                    }
+                ]
+            },
+
+            // Skills and notes
+            {
+                name: 'skills',
                 rules: [required, constrainAll(stringExcludes('/', '.', '\\', 'tag'))]
             },
+            {
+                name: 'notes',
+                displayName: 'Onboarding Notes',
+                rules: [required, lengthIs({max: 300, min: 10})]
+            },
+
+            // References
             {
                 name: 'references',
                 subforms: {
@@ -135,10 +245,42 @@ export class FormPanelModel extends HoistModel {
                     ],
                     initialValues: {relationship: 'professional'}
                 },
-                rules: [ref => (isEmpty(ref) ? 'At least one reference is required.' : null)]
+                rules: [
+                    ({value}) => (isEmpty(value) ? 'At least one reference is required.' : null)
+                ]
             }
         ]
     });
+
+    /** Panel title - names the new hire once a name is entered. */
+    get panelTitle(): string {
+        const {firstName, lastName} = this.formModel.values,
+            name = [firstName, lastName].filter(Boolean).join(' ');
+        return name ? `New Hire: ${name}` : 'New Hire';
+    }
+
+    get isContractor(): boolean {
+        return this.formModel.values.employmentType === 'contractor';
+    }
+
+    /** Errors and warnings currently shown on fields, in field order. */
+    @computed
+    get issues(): FormIssue[] {
+        const ret: FormIssue[] = [],
+            collect = (formModel: FormModel) => {
+                formModel.fieldList.forEach(field => {
+                    if (field.validationDisplayed) {
+                        field.validationResults.forEach(result => {
+                            if (result.severity !== 'info') ret.push({...result, field});
+                        });
+                    }
+                    // Sub-form fields show their own messages, once each is touched.
+                    if (field instanceof SubformsFieldModel) field.value.forEach(collect);
+                });
+            };
+        collect(this.formModel);
+        return ret;
+    }
 
     constructor() {
         super();
@@ -165,8 +307,21 @@ export class FormPanelModel extends HoistModel {
                         fullName: `${firstName ?? '[???]'} ${lastName ?? '[???]'}`
                     });
                 }
+            },
+            {
+                track: () => [formModel.values.baseSalary, formModel.values.bonusPct],
+                run: ([baseSalary, bonusPct]) => {
+                    formModel.setValues({
+                        totalComp: isNil(baseSalary) ? null : baseSalary * (1 + (bonusPct ?? 0))
+                    });
+                },
+                fireImmediately: true
             }
         );
+    }
+
+    focusIssue(issue: FormIssue) {
+        issue.field.focus();
     }
 
     async reset() {
@@ -177,16 +332,18 @@ export class FormPanelModel extends HoistModel {
         const {formModel} = this;
         const isValid = await formModel.validateAsync().linkTo(this.validateTask);
         if (isValid) {
+            // Simulate a round-trip to the server.
+            await wait(800).linkTo(this.saveTask);
             XH.alert({
                 message: vbox('Submitted: ', pre(JSON.stringify(formModel.getData(), undefined, 2)))
             });
             this.reset();
         } else {
-            const errCount = filter(formModel.fields, f => f.isNotValid).length;
+            const errCount = this.issues.filter(it => it.severity === 'error').length;
             XH.toast({
                 icon: Icon.warning(),
                 intent: 'danger',
-                message: `Cannot submit your form - ${errCount} fields failed to pass validation.`
+                message: `Cannot submit - ${errCount} ${errCount === 1 ? 'error needs' : 'errors need'} attention.`
             });
         }
     }

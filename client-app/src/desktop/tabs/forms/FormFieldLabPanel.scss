@@ -1,0 +1,39 @@
+// Scratch lab page for FormField-in-Toolbar design work. Not for commit.
+.ffl-body {
+  padding: 10px;
+  gap: 10px;
+  align-items: flex-start;
+
+  .xh-toolbar {
+    border: var(--xh-border-solid);
+  }
+
+  .ffl-row {
+    gap: 4px;
+  }
+
+  .ffl-header {
+    font-size: var(--xh-font-size-small-px);
+    font-weight: bold;
+    color: var(--xh-text-color-muted);
+  }
+
+  .ffl-sizes {
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .ffl-size-compact,
+  .ffl-size-standard,
+  .ffl-size-large {
+    width: 260px;
+    padding: var(--xh-pad-px);
+    border: var(--xh-border-solid);
+  }
+
+  .ffl-inline {
+    width: 400px;
+    padding: var(--xh-pad-px);
+    border: var(--xh-border-solid);
+  }
+}

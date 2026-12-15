@@ -14,23 +14,23 @@ export const dataViewItem = hoistCmp.factory({
         return vbox(
             div({
                 className: 'dataview-item--name',
-                item: name
+                children: name
             }),
             div({
                 className: 'dataview-item--city',
-                item: city
+                children: city
             }),
             div({
                 className: 'dataview-item--value',
-                item: fmtNumber(value, {
+                children: fmtNumber(value, {
                     withSignGlyph: true,
                     colorSpec: true,
                     precision: 2
                 })
             }),
             loser
-                ? Icon.skull({size: '3x', className: 'xh-red', prefix: 'fal'})
-                : Icon.rocket({size: '3x', className: 'xh-green', prefix: 'fal'})
+                ? Icon.skull({size: '3x', intent: 'danger', prefix: 'fal'})
+                : Icon.rocket({size: '3x', intent: 'success', prefix: 'fal'})
         );
     }
 });

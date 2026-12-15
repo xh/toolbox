@@ -1,4 +1,5 @@
-import {div} from '@xh/hoist/cmp/layout';
+import {div, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
@@ -28,7 +29,7 @@ const ITEMS: StartHereItem[] = [
     {
         icon: Icon.rocket(),
         title: 'Browse the example apps',
-        blurb: 'Complete mini-apps - portfolio, weather, contacts, news, and more.',
+        blurb: 'Complete mini-apps - portfolio, weather, contacts, a favicon designer, and more.',
         onClick: () => XH.navigate('default.examples')
     },
     {
@@ -58,18 +59,18 @@ export const startHereWidget = hoistCmp.factory({
             // Make the panel's own (scrolling) content box the flex column for our items,
             // avoiding an extra wrapper layer.
             contentBoxProps: {display: 'flex', className: 'tb-start-here__items'},
-            items: ITEMS.map(it =>
+            children: ITEMS.map(it =>
                 div({
                     className: 'tb-start-here__item',
                     key: it.title,
                     onClick: it.onClick,
-                    items: [
-                        div({className: 'tb-start-here__item-icon', item: it.icon}),
-                        div({
+                    children: [
+                        div({className: 'tb-start-here__item-icon', children: it.icon}),
+                        vbox({
                             className: 'tb-start-here__item-text',
-                            items: [
-                                div({className: 'tb-start-here__item-title', item: it.title}),
-                                div({className: 'tb-start-here__item-blurb', item: it.blurb})
+                            children: [
+                                text({type: 'label', children: it.title}),
+                                text({type: 'description', children: it.blurb})
                             ]
                         }),
                         Icon.chevronRight({className: 'tb-start-here__item-caret'})

@@ -1,0 +1,33 @@
+.tb-page .tb-dialog-card {
+  text-align: center;
+
+  &__subtitle {
+    padding-bottom: var(--xh-spacing);
+    color: var(--xh-text-color-muted);
+    font-size: var(--xh-font-size-small);
+  }
+
+  // Tuck the title tight over its subtitle. Extra `.tb-page` lifts specificity above the shared
+  // `.tb-page .tb-card__title` padding.
+  .tb-card__title {
+    padding-bottom: 2px;
+  }
+}
+
+// A panel as dialog content has no natural height, so give it one that yields to a short window.
+.tb-dialog-page {
+  &__inner {
+    flex: 1 1 auto;
+    height: 320px;
+    min-height: 0;
+  }
+
+  &__row {
+    padding: var(--xh-spacing) var(--xh-spacing-double);
+    border-bottom: var(--xh-border-solid);
+  }
+
+  &__form {
+    padding: var(--xh-spacing-double);
+  }
+}

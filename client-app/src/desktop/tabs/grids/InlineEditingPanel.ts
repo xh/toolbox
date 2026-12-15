@@ -2,8 +2,9 @@ import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
 import {filler, hbox, hspacer, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {ValidationState} from '@xh/hoist/data';
-import {button, buttonGroup} from '@xh/hoist/desktop/cmp/button';
-import {segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {button, buttonGroup} from '@xh/hoist/cmp/button';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -73,6 +74,12 @@ export const inlineEditingPanel = hoistCmp.factory({
                     info: 'Edit a whole row, not one cell.'
                 }),
                 wrapperOption({
+                    label: 'Cell selection',
+                    propName: 'GridConfig.cellSelectionModel',
+                    control: switchInput({model, bind: 'cellSelection'}),
+                    info: 'Select ranges of cells, as in Excel. Delete clears the editable cells in a range.'
+                }),
+                wrapperOption({
                     label: 'Async validation',
                     control: switchInput({model, bind: 'asyncValidation'})
                 }),
@@ -82,7 +89,6 @@ export const inlineEditingPanel = hoistCmp.factory({
                     control: segmentedControl({
                         model,
                         bind: 'clicksToEdit',
-                        compact: true,
                         options: [
                             {value: 2, label: '2 clicks'},
                             {value: 1, label: '1 click'},
@@ -91,7 +97,7 @@ export const inlineEditingPanel = hoistCmp.factory({
                     })
                 })
             ],
-            item: panel({
+            children: panel({
                 className: classNames(
                     model.isModal ? '' : 'tb-grid-wrapper-panel',
                     'tb-inline-editing-panel',
@@ -103,7 +109,7 @@ export const inlineEditingPanel = hoistCmp.factory({
                  * with showIsPopup=true when opened from within a GridModel in dialog.
                  * {@see https://github.com/xh/hoist-react/issues/4061}
                  */
-                item: grid({agOptions: {popupParent: null}}),
+                children: grid({agOptions: {popupParent: null}}),
                 bbar: bbar(),
                 model: model.panelModel
             })
@@ -145,9 +151,13 @@ const tbar = hoistCmp.factory<InlineEditingPanelModel>(({model}) => {
 const storeDirtyIndicator = hoistCmp.factory<InlineEditingPanelModel>(({model}) => {
     const {isModified} = model.store;
     return hbox({
-        className: isModified ? 'xh-intent-warning' : 'xh-intent-success',
+        style: {
+            color: isModified
+                ? 'var(--xh-intent-warning-text-color)'
+                : 'var(--xh-intent-success-text-color)'
+        },
         alignItems: 'center',
-        items: [
+        children: [
             isModified ? Icon.circle() : Icon.checkCircle(),
             hspacer(5),
             'Store ' + (isModified ? 'Dirty' : 'Clean')
@@ -157,35 +167,35 @@ const storeDirtyIndicator = hoistCmp.factory<InlineEditingPanelModel>(({model}) 
 
 const storeValidIndicator = hoistCmp.factory<InlineEditingPanelModel>(({model}) => {
     const {isPending, validationState, errorCount} = model.store.validator;
-    let icon, label, className;
+    let icon, label, color;
     if (isPending) {
         icon = Icon.questionCircle();
         label = 'Validation pending';
-        className = 'xh-text-color-muted';
+        color = 'var(--xh-text-color-muted)';
     } else {
         switch (validationState) {
             case ValidationState.Valid:
                 icon = Icon.checkCircle();
                 label = 'Valid';
-                className = 'xh-intent-success';
+                color = 'var(--xh-intent-success-text-color)';
                 break;
             case ValidationState.NotValid:
                 icon = Icon.xCircle();
                 label = `Not Valid (${errorCount} errors)`;
-                className = 'xh-intent-danger';
+                color = 'var(--xh-intent-danger-text-color)';
                 break;
             default:
                 icon = Icon.questionCircle();
                 label = 'Validation state unknown';
-                className = 'xh-text-color-muted';
+                color = 'var(--xh-text-color-muted)';
                 break;
         }
     }
 
     return hbox({
-        className,
+        style: {color},
         alignItems: 'center',
-        items: [icon, hspacer(5), label]
+        children: [icon, hspacer(5), label]
     });
 });
 

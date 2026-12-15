@@ -2,10 +2,10 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import {span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required, validEmail} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {TextInputProps} from '@xh/hoist/desktop/cmp/input';
-import {switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import type {TextInputProps} from '@xh/hoist/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -29,15 +29,17 @@ export const textInputPanel = hoistCmp.factory({
     model: creates(() => TextInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, formFieldProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, formFieldProps} =
+            model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
                 'Single-line text entry. Supports left icons, an inline clear button, password',
                 'masking, and select-on-focus.',
                 '',
-                "Renders 200px wide by default - set `width`, or `flex: 1` / `width: '100%'` to",
-                'fill a flex or grid parent.'
+                'Fills a parent that stacks it, such as a form or a vbox. In a row, such as a',
+                'toolbar or an hbox, it takes its natural width: 160px, or 140px when compact. Set',
+                '`width` to size it, or `flex: 1` to fill a row.'
             ],
             links: [
                 {
@@ -88,7 +90,7 @@ export const textInputPanel = hoistCmp.factory({
                     width: '100%'
                 }),
                 value: model.playground,
-                item: textInput({
+                children: textInput({
                     bind: 'playground',
                     ...ambientProps,
                     leftIcon: model.pgLeftIcon ? Icon.mail() : null,
@@ -102,7 +104,7 @@ export const textInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Default',
                     info: 'No props beyond bind',
-                    item: textInput({
+                    children: textInput({
                         bind: 'plain',
                         ...ambientProps,
                         placeholder: 'Enter text...',
@@ -112,7 +114,7 @@ export const textInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Password',
                     info: 'type: password, selectOnFocus',
-                    item: textInput({
+                    children: textInput({
                         bind: 'password',
                         ...ambientProps,
                         type: 'password',
@@ -123,17 +125,19 @@ export const textInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Left element',
                     info: 'leftElement - wider than an icon, the padding tracks its width',
-                    item: textInput({
+                    children: textInput({
                         bind: 'url',
                         ...ambientProps,
-                        leftElement: span({className: 'tbox-demo-affix', item: 'https://'}),
+                        inputMode: 'url',
+                        autoCapitalize: 'none',
+                        leftElement: span({className: 'tbox-demo-affix', children: 'https://'}),
                         width: '100%'
                     })
                 }),
                 demoRow({
                     label: 'Right element',
                     info: 'rightElement - an action button inside the input',
-                    item: textInput({
+                    children: textInput({
                         bind: 'search',
                         ...ambientProps,
                         placeholder: 'Search...',
@@ -142,9 +146,21 @@ export const textInputPanel = hoistCmp.factory({
                     })
                 }),
                 demoRow({
+                    label: 'Email keyboard',
+                    info: "inputMode: 'email', autoCapitalize: 'none' - an email keyboard with no auto-capitals on touch devices",
+                    children: textInput({
+                        bind: 'email',
+                        ...ambientProps,
+                        placeholder: 'user@company.com',
+                        inputMode: 'email',
+                        autoCapitalize: 'none',
+                        width: '100%'
+                    })
+                }),
+                demoRow({
                     label: 'Disabled',
                     info: 'disabled: true',
-                    item: textInput({
+                    children: textInput({
                         bind: 'email',
                         ...ambientProps,
                         disabled: true,
@@ -154,14 +170,14 @@ export const textInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Invalid',
                     info: 'Bound to a failing FormField rule',
-                    item: form({
+                    children: form({
                         model: model.formModel,
-                        item: formField({
+                        children: formField({
                             field: 'invalidEmail',
                             label: null,
                             minimal: true,
                             ...formFieldProps,
-                            item: textInput()
+                            children: textInput()
                         })
                     })
                 })
@@ -169,42 +185,47 @@ export const textInputPanel = hoistCmp.factory({
             toolbarItems: () => [
                 textInput({
                     bind: 'tbarSearch',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     placeholder: 'Search...',
-                    leftIcon: Icon.search(),
-                    width: 200
+                    leftIcon: Icon.search()
                 }),
                 toolbarSep(),
                 textInput({
                     bind: 'tbarFlex',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     placeholder: 'Flexes to fill remaining space...',
                     flex: 1
                 })
             ],
             form: demoGrid({
                 columns: 2,
-                items: [
+                children: [
                     demoFrame({
                         info: 'FormField, label above, required rule satisfied',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'email',
                                 ...formFieldProps,
-                                item: textInput({leftIcon: Icon.mail(), enableClear: true})
+                                children: textInput({
+                                    ...formInputProps,
+                                    leftIcon: Icon.mail(),
+                                    enableClear: true,
+                                    inputMode: 'email',
+                                    autoCapitalize: 'none'
+                                })
                             })
                         })
                     }),
                     demoFrame({
                         info: 'Inline label, validation message below the field',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'inlineEmail',
                                 inline: true,
                                 ...formFieldProps,
-                                item: textInput()
+                                children: textInput(formInputProps)
                             })
                         })
                     })
@@ -266,7 +287,7 @@ class TextInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super();
+        super({supportsSize: true});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

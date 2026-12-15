@@ -1,9 +1,11 @@
-import {code, div, hframe, span, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {div, hframe, separator, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
+import {heading, text} from '@xh/hoist/cmp/text';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
-import type {ButtonProps} from '@xh/hoist/desktop/cmp/button';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -42,6 +44,10 @@ export interface WrapperProps extends HoistProps {
      * *trigger* that re-runs the example to reflect changed options (e.g. a "Load Now" button) also
      * belongs here - render it as a full-width `button` after the option rows. Controls intrinsic to
      * the thing being demonstrated should stay in the demo content.
+     *
+     * Match the control to the prop type. Use `intentInput` (with `enableClear` when null is
+     * valid) for any intent prop, `colorInput` for any color prop, and `iconPicker` for any icon
+     * prop - not a generic `select`.
      */
     options?: ReactNode;
 
@@ -67,13 +73,13 @@ export const [Wrapper, wrapper] = hoistCmp.withFactory<WrapperProps>({
             // Scroll rather than clip when the rail plus the demo region's floor exceed the
             // viewport - hframe clips by default, which would hide the demo entirely.
             overflowX: 'auto',
-            items: [
+            children: [
                 hasRailContent
                     ? railModel.collapsed
                         ? collapsedRail({railModel})
                         : infoRail({title, icon, intro, options, links, railModel})
                     : null,
-                vframe({className: 'tbox-wrapper__demo', items: children})
+                vframe({className: 'tbox-wrapper__demo', children})
             ]
         });
     }
@@ -104,27 +110,21 @@ const infoRail = hoistCmp.factory<InfoRailProps>({
             headerItems: [
                 button({
                     icon: Icon.chevronLeft(),
-                    title: 'Collapse info panel',
+                    tooltip: 'Collapse info panel',
                     onClick: () => (railModel.collapsed = true)
                 })
             ],
-            item: div({
+            children: div({
                 className: 'tbox-wrapper__rail-body',
-                items: [
+                children: [
                     div({
                         className: 'tbox-wrapper__intro',
-                        item: markdown({content: intro, lineBreaks: false}),
+                        children: markdown({content: intro, lineBreaks: false}),
                         omit: !hasIntro
                     }),
-                    div({
-                        className: 'tbox-wrapper__divider',
-                        omit: !(hasIntro && hasOptions)
-                    }),
+                    separator({omit: !(hasIntro && hasOptions)}),
                     optionsSection({options}),
-                    div({
-                        className: 'tbox-wrapper__divider',
-                        omit: !((hasIntro || hasOptions) && hasLinks)
-                    }),
+                    separator({omit: !((hasIntro || hasOptions) && hasLinks)}),
                     resources({links})
                 ]
             })
@@ -144,9 +144,14 @@ const optionsSection = hoistCmp.factory<OptionsSectionProps>({
         if (isEmpty(options)) return null;
         return div({
             className: 'tbox-wrapper__options',
-            items: [
-                div({className: 'tbox-wrapper__options-label', item: 'Options'}),
-                div({className: 'tbox-wrapper__options-body', item: options})
+            children: [
+                heading({
+                    className: 'tbox-wrapper__options-label',
+                    caps: true,
+                    muted: true,
+                    children: 'Options'
+                }),
+                div({className: 'tbox-wrapper__options-body', children: options})
             ]
         });
     }
@@ -155,7 +160,16 @@ const optionsSection = hoistCmp.factory<OptionsSectionProps>({
 interface WrapperOptionProps extends HoistProps {
     /** Short, human-friendly label shown at the left of the row. */
     label: ReactNode;
-    /** The control element (e.g. `switchInput`, `select`, `numberInput`) shown at the right. */
+    /**
+     * The control element shown at the right. Match the control to the type of the prop it sets,
+     * and use Hoist's purpose-built inputs over a generic `select`:
+     * - An `Intent` - `intentInput`, with `enableClear` when no intent is a valid setting.
+     * - A color - `colorInput`, with `enableClear` when no color is a valid setting.
+     * - An icon - `iconPicker` with `valueField: 'name'`. Render the picked name with `Icon.get()`
+     *   and show it in a Playground snippet with `raw()`, as a call such as `Icon.clock()`.
+     * - A boolean - `switchInput`. A few fixed values - `segmentedControl`. More - `select`.
+     * - A number - `numberInput`, or a `slider` for a bounded range.
+     */
     control: ReactElement;
     /**
      * The qualified name of the Hoist API this option controls, when it maps 1:1 onto a single
@@ -179,6 +193,8 @@ interface WrapperOptionProps extends HoistProps {
      * control that stacks several inputs, so the label sits beside the first of them.
      */
     alignTop?: boolean;
+    /** True to put the label above the control, which then spans the full width - for a textArea. */
+    stacked?: boolean;
 }
 
 /**
@@ -189,37 +205,45 @@ interface WrapperOptionProps extends HoistProps {
  */
 export const [WrapperOption, wrapperOption] = hoistCmp.withFactory<WrapperOptionProps>({
     displayName: 'WrapperOption',
-    render({label, control, propName, info, alignTop}) {
+    render({label, control, propName, info, alignTop, stacked}) {
         return div({
             className: 'tbox-wrapper__option',
             // Native tooltip with the full property name - useful when the revealed pill ellipsizes.
             title: propName,
-            items: [
+            children: [
                 div({
                     className: classNames(
                         'tbox-wrapper__option-row',
-                        alignTop && 'tbox-wrapper__option-row--top'
+                        alignTop && 'tbox-wrapper__option-row--top',
+                        stacked && 'tbox-wrapper__option-row--stacked'
                     ),
-                    items: [
+                    children: [
                         div({
                             className: 'tbox-wrapper__option-label',
-                            items: propName
+                            children: propName
                                 ? [
-                                      span({
+                                      text({
+                                          type: 'label',
                                           className: 'tbox-wrapper__option-label-text',
-                                          item: label
+                                          children: label
                                       }),
-                                      code({
+                                      text({
+                                          type: 'code',
                                           className: 'tbox-wrapper__option-prop',
-                                          item: propName
+                                          children: propName
                                       })
                                   ]
-                                : label
+                                : text({type: 'label', children: label})
                         }),
-                        div({className: 'tbox-wrapper__option-control', item: control})
+                        div({className: 'tbox-wrapper__option-control', children: control})
                     ]
                 }),
-                div({className: 'tbox-wrapper__option-info', item: info, omit: !info})
+                text({
+                    type: 'description',
+                    className: 'tbox-wrapper__option-info',
+                    children: info,
+                    omit: !info
+                })
             ]
         });
     }
@@ -246,7 +270,7 @@ interface WrapperOptionGroupProps extends HoistProps {
 /**
  * A labeled sub-group of rows within a Wrapper `options` section, for examples with enough
  * options that a flat list would be hard to scan. Pass the option rows (typically `wrapperOption`
- * elements) via `item`/`items`, which render as the group's children.
+ * elements) as `children`.
  *
  * Every rail option belongs to one of two scopes, which the group's `label` names:
  * - *Ambient* options are orthogonal to what any single instance demonstrates (compact, disabled,
@@ -269,21 +293,66 @@ export const [WrapperOptionGroup, wrapperOptionGroup] =
                     'tbox-wrapper__option-group',
                     intent && `tbox-wrapper__option-group--${intent}`
                 ),
-                items: [
-                    div({
+                children: [
+                    heading({
+                        level: 6,
                         className: 'tbox-wrapper__option-group-label',
-                        items: [icon, span(label)]
+                        intent,
+                        muted: !intent,
+                        children: [icon, label]
                     }),
-                    div({
+                    text({
+                        type: 'description',
                         className: 'tbox-wrapper__option-group-info',
-                        item: info,
+                        children: info,
                         omit: !info
                     }),
-                    div({className: 'tbox-wrapper__option-group-body', item: children})
+                    div({className: 'tbox-wrapper__option-group-body', children})
                 ]
             });
         }
     });
+
+export interface WrapperOptionTab {
+    id: string;
+    title: string;
+    /** The tab's option rows - typically `wrapperOption` or `wrapperOptionGroup` elements. */
+    items: ReactNode;
+}
+
+interface WrapperOptionTabsProps extends HoistProps {
+    tabs: WrapperOptionTab[];
+}
+
+/**
+ * Tabbed sets of rows within a Wrapper `options` section, for examples with more options than one
+ * list holds comfortably. A segmented control switches between them, and the rail sizes to the
+ * active tab. The selected tab is local, in-memory state.
+ */
+export const [WrapperOptionTabs, wrapperOptionTabs] = hoistCmp.withFactory<WrapperOptionTabsProps>({
+    displayName: 'WrapperOptionTabs',
+    render({tabs}) {
+        const tabsModel = useLocalModel(WrapperOptionTabsModel),
+            active = tabs.find(it => it.id === tabsModel.activeId) ?? tabs[0];
+        return div({
+            className: 'tbox-wrapper__option-tabs',
+            children: [
+                segmentedControl({
+                    value: active.id,
+                    onChange: v => (tabsModel.activeId = v),
+                    options: tabs.map(it => ({value: it.id, label: it.title})),
+                    compact: true,
+                    fill: true
+                }),
+                div({className: 'tbox-wrapper__options-body', children: active.items})
+            ]
+        });
+    }
+});
+
+class WrapperOptionTabsModel extends HoistModel {
+    @bindable accessor activeId: string = null;
+}
 
 /**
  * A full-width, non-minimal action button for a Wrapper `options` section - i.e. a demo *trigger*
@@ -312,20 +381,25 @@ const resources = hoistCmp.factory<ResourcesProps>({
         );
         return div({
             className: 'tbox-wrapper__resources',
-            items: [
-                div({className: 'tbox-wrapper__resources-label', item: 'Resources'}),
+            children: [
+                heading({
+                    className: 'tbox-wrapper__resources-label',
+                    caps: true,
+                    muted: true,
+                    children: 'Resources'
+                }),
                 ...sortedLinks.map(link =>
                     div({
                         className: 'tbox-wrapper__resource',
-                        items: [
+                        children: [
                             linkIcon(link.url),
                             div({
                                 className: 'tbox-wrapper__resource-text',
-                                items: [
+                                children: [
                                     toolboxLink(link),
-                                    div({
-                                        className: 'tbox-wrapper__resource-note',
-                                        item: link.notes,
+                                    text({
+                                        type: 'description',
+                                        children: link.notes,
                                         omit: !link.notes
                                     })
                                 ]
@@ -345,7 +419,7 @@ const collapsedRail = hoistCmp.factory<{railModel: WrapperRailModel} & HoistProp
             className: 'tbox-wrapper__rail-collapsed',
             title: 'Show info panel',
             onClick: expand,
-            items: [
+            children: [
                 button({icon: Icon.chevronRight(), title: 'Show info panel', onClick: expand}),
                 Icon.info({className: 'tbox-wrapper__rail-collapsed-hint'})
             ]

@@ -1,5 +1,5 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {
@@ -62,9 +62,9 @@ export const columnGroupsGridPanel = hoistCmp.factory({
                 label: 'Sales in millions',
                 control: switchInput({model, bind: 'inMillions'})
             }),
-            item: panel({
+            children: panel({
                 className: 'tb-grid-wrapper-panel',
-                item: sampleColumnGroupsGrid()
+                children: sampleColumnGroupsGrid()
             })
         });
     }

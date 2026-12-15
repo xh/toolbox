@@ -1,20 +1,20 @@
-import {div, h2, span, table, tbody, td, th, tr} from '@xh/hoist/cmp/layout';
+import {div, vbox} from '@xh/hoist/cmp/layout';
+import type {PropertyTableEntry} from '@xh/hoist/cmp/propertytable';
+import {propertyTable} from '@xh/hoist/cmp/propertytable';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {fmtDateTime} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
+import type {ReactElement} from 'react';
 import './UnderTheHoodWidget.scss';
 
 export const underTheHoodWidget = hoistCmp.factory({
     displayName: 'UnderTheHoodWidget',
     render() {
         const get = (str: string) => XH.environmentService.get(str),
-            startupTime = get('startupTime'),
-            row = (label: string, data) => {
-                data = data || span({item: 'Not available', className: 'xh-text-color-muted'});
-                return tr(th(label), td(data));
-            };
+            startupTime = get('startupTime');
 
         // Snapshot versions are tagged with a timestamp - show that in local time here
         // to aid in identifying when/if a snapshot has been updated.
@@ -26,42 +26,56 @@ export const underTheHoodWidget = hoistCmp.factory({
 
         return panel({
             className: 'tb-under-the-hood',
-            item: div({
+            children: div({
                 className: 'tb-under-the-hood__inner',
-                items: [
-                    h2(Icon.info(), 'Deployment'),
-                    table({
-                        item: tbody(
-                            row('Version', `${get('appVersion')} (build ${get('appBuild')})`),
-                            row('Environment', get('appEnvironment')),
-                            startupTime
-                                ? row(
-                                      'Server Uptime',
-                                      relativeTimestamp({timestamp: startupTime, pastSuffix: ''})
-                                  )
-                                : null
-                        )
-                    }),
-                    h2(Icon.server(), 'Server Stack'),
-                    table({
-                        item: tbody(
-                            row('Hoist Core', get('hoistCoreVersion')),
-                            row('Grails', get('grailsVersion')),
-                            row('Java', get('javaVersion'))
-                        )
-                    }),
-                    h2(Icon.window(), 'Client Stack'),
-                    table({
-                        item: tbody(
-                            row('Hoist React', hrVersion),
-                            row('React', get('reactVersion')),
-                            row('AG Grid', get('agGridVersion')),
-                            row('Blueprint Core', get('blueprintCoreVersion')),
-                            row('MobX', get('mobxVersion'))
-                        )
-                    })
+                children: [
+                    section(Icon.info(), 'Deployment', [
+                        {
+                            label: 'Version',
+                            value: `${get('appVersion')} (build ${get('appBuild')})`
+                        },
+                        {label: 'Environment', value: get('appEnvironment')},
+                        {
+                            label: 'Server Uptime',
+                            value: relativeTimestamp({timestamp: startupTime, pastSuffix: ''}),
+                            omit: !startupTime
+                        }
+                    ]),
+                    section(Icon.server(), 'Server Stack', [
+                        {label: 'Hoist Core', value: get('hoistCoreVersion')},
+                        {label: 'Grails', value: get('grailsVersion')},
+                        {label: 'Java', value: get('javaVersion')}
+                    ]),
+                    section(Icon.window(), 'Client Stack', [
+                        {label: 'Hoist React', value: hrVersion},
+                        {label: 'React', value: get('reactVersion')},
+                        {label: 'AG Grid', value: get('agGridVersion')},
+                        {label: 'MobX', value: get('mobxVersion')}
+                    ])
                 ]
             })
         });
     }
 });
+
+function section(icon: ReactElement, title: string, entries: PropertyTableEntry[]) {
+    return vbox({
+        className: 'tb-under-the-hood__section',
+        children: [
+            heading({
+                level: 4,
+                className: 'tb-under-the-hood__header',
+                children: [icon, title]
+            }),
+            propertyTable({
+                columns: 1,
+                labelAlign: 'right',
+                // One width for every section, so the value columns line up across the tables.
+                labelWidth: 110,
+                dividers: true,
+                nullDisplay: text({muted: true, children: 'Not available'}),
+                entries: entries.map(it => ({...it, value: it.value || null}))
+            })
+        ]
+    });
+}

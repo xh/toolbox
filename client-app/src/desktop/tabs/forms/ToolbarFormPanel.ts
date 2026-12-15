@@ -1,23 +1,25 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {filler, span, vbox} from '@xh/hoist/cmp/layout';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {form} from '@xh/hoist/cmp/form';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {
     buttonGroupInput,
-    checkbox,
     checkboxButton,
     dateInput,
-    numberInput,
     picker,
+    segmentedControl
+} from '@xh/hoist/desktop/cmp/input';
+import {
+    checkbox,
+    numberInput,
     radioInput,
-    segmentedControl,
     select,
     switchInput,
     textInput
-} from '@xh/hoist/desktop/cmp/input';
+} from '@xh/hoist/cmp/input';
 import {usStates} from '../../../core/data/USStates';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 import {ToolbarFormPanelModel} from './ToolbarFormPanelModel';
@@ -27,23 +29,24 @@ export const toolbarFormPanel = hoistCmp.factory({
     model: creates(ToolbarFormPanelModel),
 
     render({model}) {
-        const {topFormModel, bottomFormModel} = model;
+        const {orderFormModel, topFormModel, bottomFormModel} = model;
 
         return wrapper({
             title: 'Forms in Toolbars',
             icon: Icon.edit(),
             description: [
-                'Forms and `FormField`s can also be used inside Toolbars.',
+                'Forms and `FormField`s also work inside Toolbars.',
                 '',
-                'When using a `FormField` within a Toolbar, it is not necessary to set the',
-                '`inline` prop. `FormField`s within Toolbars are always displayed as if',
-                '`inline: true`. For validation, it is recommended to set `minimal: true` on',
-                'your `FormField`s or via `Form.fieldDefaults`. When not using minimal',
-                'validation, validation messages will be shown to the right of the',
-                '`FormField`.',
+                'In a toolbar, a `FormField` puts its label on the left and sizes the label to',
+                'fit its text. It also defaults to `minimal: true`, so validation messages show',
+                'in a tooltip. Set `minimal: false` to show the message beside the input, as',
+                'the Quantity field does here. Fields take the size of their toolbar. Use the',
+                'Compact toolbars option to see this.',
                 '',
-                'Using `TextArea`, `JSONInput` or `Slider` inputs within Toolbars is not',
-                'currently supported, and may lead to unwanted sizing side effects.'
+                "Set `labelSide: 'top'` on the fields in a toolbar to make a ribbon. The toolbar",
+                'grows to fit the labels. Its buttons and bare inputs line up with the inputs.',
+                '',
+                '`TextArea`, `JSONInput` and `Slider` inputs are not supported in Toolbars.'
             ],
             links: [
                 {
@@ -58,7 +61,7 @@ export const toolbarFormPanel = hoistCmp.factory({
                 {url: '$HR/cmp/form/Form.ts', notes: 'Hoist component.'},
                 {
                     url: '$HR/desktop/cmp/form/FormField.ts',
-                    notes: 'Renders inline automatically when placed within a Toolbar.'
+                    notes: 'Puts its label on the left and shows validation in a tooltip in a Toolbar.'
                 },
                 {url: '$HR/desktop/cmp/toolbar/Toolbar.ts', notes: 'Hoist component.'}
             ],
@@ -68,55 +71,47 @@ export const toolbarFormPanel = hoistCmp.factory({
                 info: 'Toolbars and the FormFields inside them shrink together.',
                 control: switchInput({model, bind: 'compact'})
             }),
-            item: vbox({
+            children: vbox({
                 className: 'tb-toolbar-form',
-                items: [
+                children: [
                     form({
-                        model: topFormModel,
-                        fieldDefaults: {minimal: true, label: null},
+                        model: orderFormModel,
+                        item: toolbar({
+                            compact: model.compact,
+                            items: orderFields()
+                        })
+                    }),
+                    form({
+                        model: orderFormModel,
+                        fieldDefaults: {labelSide: 'top'},
                         item: toolbar({
                             compact: model.compact,
                             items: [
-                                groupLabel('Text, Number & Date'),
+                                ...orderFields(),
                                 '-',
-                                formField({
-                                    field: 'text1',
-                                    flex: 1,
-                                    commitOnChange: true,
-                                    item: textInput({placeholder: 'Enter text...'})
-                                }),
-                                formField({
-                                    field: 'number1',
-                                    width: 120,
-                                    item: numberInput({
-                                        enableShorthandUnits: true,
-                                        displayWithCommas: true,
-                                        selectOnFocus: true
-                                    })
-                                }),
-                                formField({
-                                    field: 'date1',
-                                    width: 140,
-                                    item: dateInput({
-                                        valueType: 'localDate',
-                                        placeholder: 'YYYY-MM-DD',
-                                        enableClear: true
-                                    })
+                                switchInput({model, bind: 'liveUpdates', label: 'Live'}),
+                                filler(),
+                                button({
+                                    text: 'Submit',
+                                    icon: Icon.check(),
+                                    intent: 'primary',
+                                    outlined: true,
+                                    onClick: () => model.submitOrderAsync()
                                 })
                             ]
                         })
                     }),
                     form({
                         model: topFormModel,
-                        fieldDefaults: {minimal: true, label: null},
-                        item: toolbar({
+                        fieldDefaults: {label: null},
+                        children: toolbar({
                             compact: model.compact,
-                            items: [
+                            children: [
                                 groupLabel('Buttons & Toggles'),
                                 '-',
                                 formField({
                                     field: 'buttonGroup1',
-                                    item: buttonGroupInput(
+                                    children: buttonGroupInput(
                                         button({
                                             icon: Icon.gear(),
                                             text: 'Option 1',
@@ -131,8 +126,7 @@ export const toolbarFormPanel = hoistCmp.factory({
                                 }),
                                 formField({
                                     field: 'buttonGroup1',
-                                    item: segmentedControl({
-                                        compact: model.compact,
+                                    children: segmentedControl({
                                         options: [
                                             {
                                                 value: 'button1',
@@ -148,24 +142,30 @@ export const toolbarFormPanel = hoistCmp.factory({
                                     })
                                 }),
                                 '-',
-                                formField({field: 'bool1', item: checkbox({label: 'enabled'})}),
-                                formField({field: 'bool1', item: switchInput({label: 'enabled'})}),
-                                formField({field: 'bool1', item: checkboxButton({text: 'Active'})})
+                                formField({field: 'bool1', children: checkbox({label: 'enabled'})}),
+                                formField({
+                                    field: 'bool1',
+                                    children: switchInput({label: 'enabled'})
+                                }),
+                                formField({
+                                    field: 'bool1',
+                                    children: checkboxButton({text: 'Active'})
+                                })
                             ]
                         })
                     }),
                     form({
                         model: bottomFormModel,
-                        fieldDefaults: {minimal: true, label: null},
-                        item: toolbar({
+                        fieldDefaults: {label: null},
+                        children: toolbar({
                             compact: model.compact,
-                            items: [
+                            children: [
                                 groupLabel('Selection'),
                                 '-',
                                 formField({
                                     field: 'option1',
                                     width: 150,
-                                    item: select({
+                                    children: select({
                                         options: usStates,
                                         enableFilter: false,
                                         placeholder: 'Select a state...'
@@ -174,7 +174,7 @@ export const toolbarFormPanel = hoistCmp.factory({
                                 formField({
                                     field: 'option2',
                                     flex: 1,
-                                    item: select({
+                                    children: select({
                                         options: usStates,
                                         enableClear: false,
                                         enableMulti: true,
@@ -183,13 +183,14 @@ export const toolbarFormPanel = hoistCmp.factory({
                                 }),
                                 formField({
                                     field: 'option2',
-                                    item: picker({
-                                        compact: model.compact,
+                                    children: picker({
                                         options: usStates,
                                         enableMulti: true,
                                         enableClear: true,
                                         displayNoun: 'state',
                                         buttonProps: {icon: Icon.globe()},
+                                        // A fixed width, as the summary text changes with the
+                                        // selection.
                                         width: 180
                                     })
                                 })
@@ -198,15 +199,15 @@ export const toolbarFormPanel = hoistCmp.factory({
                     }),
                     form({
                         model: bottomFormModel,
-                        fieldDefaults: {minimal: true, label: null},
-                        item: toolbar({
+                        fieldDefaults: {label: null},
+                        children: toolbar({
                             compact: model.compact,
-                            items: [
+                            children: [
                                 groupLabel('Side'),
                                 '-',
                                 formField({
                                     field: 'option3',
-                                    item: radioInput({
+                                    children: radioInput({
                                         inline: true,
                                         options: [
                                             'Buy',
@@ -220,22 +221,27 @@ export const toolbarFormPanel = hoistCmp.factory({
                     }),
                     toolbar({
                         compact: model.compact,
-                        items: [
+                        children: [
                             filler(),
                             button({
                                 text: 'Reset',
                                 icon: Icon.undo(),
                                 onClick: () => {
+                                    orderFormModel.reset();
                                     topFormModel.reset();
                                     bottomFormModel.reset();
                                 },
-                                disabled: !topFormModel.isDirty && !bottomFormModel.isDirty
+                                disabled:
+                                    !orderFormModel.isDirty &&
+                                    !topFormModel.isDirty &&
+                                    !bottomFormModel.isDirty
                             }),
                             button({
                                 text: 'Validate',
                                 icon: Icon.check(),
                                 intent: 'success',
                                 onClick: () => {
+                                    orderFormModel.validateAsync();
                                     topFormModel.validateAsync();
                                     bottomFormModel.validateAsync();
                                 }
@@ -249,3 +255,34 @@ export const toolbarFormPanel = hoistCmp.factory({
 });
 
 const groupLabel = (text: string) => span(text);
+
+// Fields shown twice: once with side labels and once as a ribbon. Widths go on the inputs, so
+// that a side label adds to the field's width rather than taking from the input.
+function orderFields() {
+    return [
+        formField({
+            field: 'symbol',
+            flex: 1,
+            commitOnChange: true,
+            item: textInput({placeholder: 'e.g. AAPL'})
+        }),
+        formField({
+            field: 'quantity',
+            minimal: false,
+            item: numberInput({
+                width: 110,
+                enableShorthandUnits: true,
+                displayWithCommas: true,
+                selectOnFocus: true
+            })
+        }),
+        formField({
+            field: 'tradeDate',
+            item: dateInput({valueType: 'localDate', enableClear: true, width: 140})
+        }),
+        formField({
+            field: 'side',
+            item: select({options: ['Buy', 'Sell'], enableFilter: false, width: 90})
+        })
+    ];
+}

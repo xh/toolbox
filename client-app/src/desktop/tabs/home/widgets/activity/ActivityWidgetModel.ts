@@ -11,6 +11,7 @@ import {LocalDate} from '@xh/hoist/utils/datetime';
 import {head, uniq} from 'lodash';
 import type {Commit} from '../../../../../core/svc/GitHubService';
 import type {RepoFilterModel} from '../RepoFilterPicker';
+import {githubIcon} from '../../../../../core/Icons';
 
 export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
     @lookup(DashViewModel)
@@ -52,7 +53,7 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
         const openUrlAction = {
             text: 'Open on Github',
             tooltip: 'Open on Github',
-            icon: Icon.icon({iconName: 'github', prefix: 'fab'}),
+            icon: githubIcon(),
             displayFn: ({record}) => ({disabled: !record?.data?.url}),
             actionFn: ({record}) => XH.openWindow(record.data.url, 'gitlink')
         };
@@ -99,7 +100,7 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
                     pinned: true,
                     align: 'right',
                     renderer: v =>
-                        span({className: `tb-activity-repo tb-activity-repo--${v}`, item: v})
+                        span({className: `tb-activity-repo tb-activity-repo--${v}`, children: v})
                 },
                 {
                     field: 'messageHeadline',
@@ -130,15 +131,15 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
                         const {additions, deletions} = record.data;
                         return div({
                             className: 'tb-activity-deltas',
-                            items: [
+                            children: [
                                 div({
                                     className: 'tb-activity-deltas--additions',
-                                    item: `+${additions}`
+                                    children: `+${additions}`
                                 }),
-                                div({className: 'tb-activity-deltas--sep', item: '|'}),
+                                div({className: 'tb-activity-deltas--sep', children: '|'}),
                                 div({
                                     className: 'tb-activity-deltas--deletions',
-                                    item: `-${deletions}`
+                                    children: `-${deletions}`
                                 })
                             ]
                         });

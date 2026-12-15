@@ -1,6 +1,6 @@
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {isEmpty} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
@@ -9,6 +9,7 @@ import {demoGrid, demoPanel, demoSection, demoToolbar} from '../../../common/Dem
 import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {InputCatalogEntry} from './InputCatalog';
 import {InputDemoModel} from './InputDemoModel';
+import {sizeOption} from '../../../common/SizeOption';
 
 export interface InputDemoPageProps extends HoistProps<InputDemoModel> {
     /** Catalog entry - supplies the rail title and icon. */
@@ -25,10 +26,11 @@ export interface InputDemoPageProps extends HoistProps<InputDemoModel> {
     /** Variant cards (`demoRow` elements), laid out three across. */
     variants?: ReactElement[];
     /**
-     * Items for the two demo toolbars, built per density. Omit entirely for inputs that are not
-     * supported in toolbars (TextArea, JsonInput, CodeInput, Slider).
+     * Items for the standard and compact demo toolbars. Inputs follow the toolbar's size, so build
+     * them with `rowAmbientProps`. Omit entirely for inputs that are not supported in toolbars
+     * (TextArea, JsonInput, CodeInput).
      */
-    toolbarItems?: (compact: boolean) => ReactNode[];
+    toolbarItems?: () => ReactNode[];
     /** In a Form section body - typically two `demoFrame` cards in a `demoGrid({columns: 2})`. */
     form?: ReactElement;
 }
@@ -53,7 +55,7 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
         toolbarItems,
         form
     }) {
-        const {supportsCompact, commitOnChangeDefault} = model;
+        const {supportsSize, commitOnChangeDefault} = model;
         return wrapper({
             title,
             icon: entry.icon(),
@@ -66,17 +68,12 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                     icon: Icon.experiment(),
                     intent: 'primary',
                     info: 'Drives the Playground instance.',
-                    items: playgroundOptions
+                    children: playgroundOptions
                 }),
                 wrapperOptionGroup({
                     label: 'All inputs on the page',
-                    items: [
-                        wrapperOption({
-                            omit: !supportsCompact,
-                            label: 'Compact',
-                            propName: `${entry.name}Props.compact`,
-                            control: switchInput({bind: 'compact'})
-                        }),
+                    children: [
+                        sizeOption({omit: !supportsSize, propName: `${entry.name}Props.size`}),
                         wrapperOption({
                             label: 'Disabled',
                             propName: 'HoistInputProps.disabled',
@@ -96,33 +93,33 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                     onClick: () => model.resetInputs()
                 })
             ],
-            item: demoPanel({
+            children: demoPanel({
                 className: 'tb-input-demo',
-                items: [
+                children: [
                     demoSection({
                         omit: !playground,
                         title: 'Playground',
                         intent: 'primary',
-                        item: playground
+                        children: playground
                     }),
                     demoSection({
                         omit: isEmpty(variants),
                         title: 'Variants',
                         note: 'Each sets its own props.',
-                        item: demoGrid({columns: 3, items: variants})
+                        children: demoGrid({columns: 3, children: variants})
                     }),
                     demoSection({
                         omit: !toolbarItems,
                         title: 'In a Toolbar',
-                        note: 'Alongside the controls it usually sits with.',
-                        items: toolbarItems
+                        note: 'Each toolbar provides its size. Inputs in the compact one are compact unless they set `size`.',
+                        children: toolbarItems
                             ? [
-                                  demoToolbar({items: toolbarItems(false)}),
-                                  demoToolbar({compact: true, items: toolbarItems(true)})
+                                  demoToolbar({children: toolbarItems()}),
+                                  demoToolbar({compact: true, children: toolbarItems()})
                               ]
                             : null
                     }),
-                    demoSection({omit: !form, title: 'In a Form', item: form})
+                    demoSection({omit: !form, title: 'In a Form', children: form})
                 ]
             })
         });

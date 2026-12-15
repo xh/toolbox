@@ -1,8 +1,8 @@
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/mobile/cmp/toolbar';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import {select} from '@xh/hoist/mobile/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {select} from '@xh/hoist/cmp/input';
 import {filler, frame, hframe} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
 import {exampleScreen} from '../cmp/example/ExampleScreen';
@@ -27,9 +27,9 @@ export const toolbarPage = hoistCmp.factory({
                 },
                 {url: '$HR/mobile/cmp/toolbar/Toolbar.ts', text: 'Toolbar source'}
             ],
-            item: panel({
+            children: panel({
                 className: 'tb-toolbar-page',
-                items: [
+                children: [
                     toolbar(
                         button({
                             icon: Icon.add(),
@@ -51,7 +51,7 @@ export const toolbarPage = hoistCmp.factory({
                     hframe(
                         toolbar({
                             vertical: true,
-                            items: [
+                            children: [
                                 filler(),
                                 button({icon: Icon.contact(), minimal: true}),
                                 button({icon: Icon.comment(), minimal: true}),
@@ -65,17 +65,16 @@ export const toolbarPage = hoistCmp.factory({
                         }),
                         frame({
                             padding: 10,
-                            item: 'Help, I am surrounded by toolbars!'
+                            children: 'Help, I am surrounded by toolbars!'
                         }),
                         toolbar({
                             vertical: true,
-                            items: [button({icon: Icon.contact()})]
+                            children: [button({icon: Icon.contact()})]
                         })
                     ),
                     toolbar(
                         filler(),
                         select({
-                            width: 200,
                             placeholder: 'Select a State...',
                             options: model.options,
                             bind: 'state'

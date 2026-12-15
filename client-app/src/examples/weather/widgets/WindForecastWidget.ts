@@ -10,7 +10,7 @@ export const windForecastWidget = hoistCmp.factory({
 
     render() {
         return panel({
-            item: chart()
+            children: chart()
         });
     }
 });
@@ -79,14 +79,14 @@ class WindForecastModel extends HoistModel {
             {
                 name: 'Wind Speed',
                 data: speedData,
-                color: '#7cb5ec',
+                color: 'var(--xh-chart-color-1)',
                 lineWidth: 2,
                 marker: {enabled: false}
             },
             {
                 name: 'Gusts',
                 data: gustData,
-                color: '#f45b5b',
+                color: 'var(--xh-chart-color-2)',
                 lineWidth: 1,
                 dashStyle: 'ShortDash',
                 marker: {enabled: false}

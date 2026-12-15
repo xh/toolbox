@@ -1,10 +1,11 @@
 import {XH} from '@xh/hoist/core';
 import type {DocEntry, DocSection} from './types';
 
-// --- Source repo tokens (matching `$HR`/`$HC` url prefixes) -> doc viewer source names. ---
+// --- Source repo tokens (matching `$HR`/`$HC`/`$CK` url prefixes) -> doc viewer source names. ---
 const DOC_SOURCE_TOKENS: Record<string, string> = {
     $HR: 'hoist-react',
-    $HC: 'hoist-core'
+    $HC: 'hoist-core',
+    $CK: 'hoist-chat-kit'
 };
 
 /**
@@ -116,13 +117,22 @@ export function extractSections(content: string): DocSection[] {
     let match: RegExpExecArray;
     while ((match = regex.exec(content)) !== null) {
         const title = stripInlineMarkdown(match[1].trim());
-        let id = slugify(title);
-        const count = slugCounts.get(id) || 0;
-        if (count > 0) id += `-${count}`;
-        slugCounts.set(id, count + 1);
-        sections.push({id, title});
+        const slug = slugify(title),
+            count = slugCounts.get(slug) || 0;
+        slugCounts.set(slug, count + 1);
+        sections.push({id: count > 0 ? `${slug}-${count}` : slug, title});
     }
     return sections;
+}
+
+/**
+ * The reader's section id for a Hoist Docs section ref (`Heading` or `Heading > Subheading`): the
+ * slug of its H2. A doc's intro has its title as ref, which matches no H2, so the reader stays at
+ * the top. Duplicate H2 titles resolve to the first.
+ */
+export function sectionIdForRef(ref: string): string | null {
+    const h2 = ref?.split(' > ')[0];
+    return h2 ? slugify(stripInlineMarkdown(h2)) || null : null;
 }
 
 /** Remove inline markdown formatting (code, bold, italic, links) to get plain text. */

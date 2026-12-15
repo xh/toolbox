@@ -3,11 +3,14 @@ import {div, filler, hbox, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {textInput} from '@xh/hoist/mobile/cmp/input';
+import {textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import type {ReactNode} from 'react';
+import {useLayoutEffect, useRef} from 'react';
 import type {DocSearchResult} from '../../../core/svc/DocService';
+import {SEARCH_UNAVAILABLE_MSG} from '../../../core/docs/DocsUnavailable';
+import {docsUnavailable} from '../cmp/DocsUnavailable';
 import {DocsSearchModel} from './DocsSearchModel';
 import './DocsSearchPage.scss';
 
@@ -22,21 +25,34 @@ export const docsSearchPage = hoistCmp.factory({
     model: creates(DocsSearchModel),
 
     render({model}) {
+        // Opened from the landing page's search box, so the input arrives ready to type. A layout
+        // effect focuses it in the same commit as the tap, so iOS still raises the keyboard, and
+        // preventScroll stops iOS scrolling it into view while the page is still sliding in.
+        const inputRef = useRef<HTMLInputElement>(null);
+        useLayoutEffect(() => inputRef.current?.focus({preventScroll: true}), []);
+
         return panel({
             className: 'tb-docs-search',
             tbar: toolbar({
                 className: 'tb-docs-search__bar',
-                item: textInput({
+                children: textInput({
                     className: 'tb-docs-search__input',
                     bind: 'query',
                     commitOnChange: true,
                     enableClear: true,
                     leftIcon: Icon.search(),
-                    placeholder: 'Search the docs'
+                    placeholder: 'Search the docs',
+                    inputRef,
+                    inputMode: 'search',
+                    autoCapitalize: 'none'
                 })
             }),
             scrollable: true,
-            item: model.hasQuery ? results() : recents()
+            children: XH.docService.unavailable
+                ? docsUnavailable()
+                : model.hasQuery
+                  ? results()
+                  : recents()
         });
     }
 });
@@ -50,21 +66,24 @@ const recents = hoistCmp.factory<DocsSearchModel>({
         if (!recentSearches.length) {
             return div({
                 className: 'tb-docs-search__empty',
-                items: [Icon.search({size: '2x'}), span('Search across both libraries.')]
+                children: [Icon.search({size: '2x'}), span('Search across both libraries.')]
             });
         }
         return div({
             className: 'tb-docs-search__recents',
-            items: [
-                div({className: 'tb-docs-search__group-header', item: 'Recent searches'}),
+            children: [
+                div({
+                    className: 'tb-docs-search__group-header xh-caps',
+                    children: 'Recent searches'
+                }),
                 ...recentSearches.map(term =>
                     hbox({
                         key: term,
                         className: 'tb-docs-search__recent-row',
                         onClick: () => model.runRecent(term),
-                        items: [
+                        children: [
                             Icon.clock({className: 'tb-docs-search__recent-icon'}),
-                            span({className: 'tb-docs-search__recent-term', item: term}),
+                            span({className: 'tb-docs-search__recent-term', children: term}),
                             filler(),
                             div({
                                 className: 'tb-docs-search__recent-remove',
@@ -72,7 +91,7 @@ const recents = hoistCmp.factory<DocsSearchModel>({
                                     e.stopPropagation();
                                     model.removeRecent(term);
                                 },
-                                item: Icon.x()
+                                children: Icon.x()
                             })
                         ]
                     })
@@ -88,22 +107,28 @@ const recents = hoistCmp.factory<DocsSearchModel>({
 const results = hoistCmp.factory<DocsSearchModel>({
     render({model}) {
         const {groupedResults} = model;
+        if (model.failed) {
+            return div({
+                className: 'tb-docs-search__empty',
+                children: [Icon.warning({size: '2x'}), span(SEARCH_UNAVAILABLE_MSG)]
+            });
+        }
         if (!groupedResults.length) {
             return div({
                 className: 'tb-docs-search__empty',
-                items: [Icon.search({size: '2x'}), span('No matching docs.')]
+                children: [Icon.search({size: '2x'}), span('No matching docs.')]
             });
         }
         return div({
             className: 'tb-docs-search__results',
-            items: groupedResults.map(g =>
+            children: groupedResults.map(g =>
                 div({
                     key: g.source,
                     className: 'tb-docs-search__group',
-                    items: [
+                    children: [
                         div({
-                            className: 'tb-docs-search__group-header',
-                            items: [span(g.label), badge({item: g.results.length})]
+                            className: 'tb-docs-search__group-header xh-caps',
+                            children: [span(g.label), badge({children: g.results.length})]
                         }),
                         ...g.results.map(r =>
                             resultRow({key: `${r.entry.source}:${r.entry.id}`, result: r})
@@ -121,22 +146,22 @@ interface ResultRowProps extends HoistProps<DocsSearchModel> {
 
 const resultRow = hoistCmp.factory<ResultRowProps>({
     render({model, result}) {
-        const {entry, snippet, matchedTerms = []} = result,
+        const {entry, section, snippet, matchedTerms = []} = result,
             categoryTitle =
                 XH.docService.getCategories(entry.source).find(c => c.id === entry.category)
                     ?.title ?? entry.category;
 
         return div({
             className: 'tb-docs-search__hit',
-            onClick: () => model.selectResult(entry),
-            items: [
+            onClick: () => model.selectResult(entry, section),
+            children: [
                 div({
                     className: 'tb-docs-search__hit-title',
-                    items: highlight(entry.title, matchedTerms)
+                    children: highlight(entry.title, matchedTerms)
                 }),
                 hbox({
                     className: 'tb-docs-search__hit-crumb',
-                    items: [
+                    children: [
                         span(categoryTitle),
                         Icon.chevronRight({className: 'tb-docs-search__hit-crumb-sep'}),
                         span(entry.title)
@@ -145,7 +170,7 @@ const resultRow = hoistCmp.factory<ResultRowProps>({
                 snippet
                     ? div({
                           className: 'tb-docs-search__hit-snippet',
-                          items: highlight(snippet, matchedTerms)
+                          children: highlight(snippet, matchedTerms)
                       })
                     : null
             ]
@@ -165,6 +190,6 @@ function highlight(text: string, terms: string[]): ReactNode[] {
     return text
         .split(re)
         .map((part, i) =>
-            i % 2 === 1 ? span({key: i, className: 'tb-docs-search__hl', item: part}) : part
+            i % 2 === 1 ? span({key: i, className: 'tb-docs-search__hl', children: part}) : part
         );
 }

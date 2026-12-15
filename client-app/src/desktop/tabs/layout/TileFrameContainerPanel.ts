@@ -1,6 +1,6 @@
 import {tileFrame} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
-import {numberInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon, xhLogo} from '@xh/hoist/icon';
 import {action, bindable} from '@xh/hoist/mobx';
@@ -19,9 +19,9 @@ export const tileFrameContainerPanel = hoistCmp.factory({
                     contentBoxProps: {
                         alignItems: 'center',
                         justifyContent: 'center',
-                        style: {backgroundColor: 'var(--xh-intent-primary-trans1)'}
+                        style: {backgroundColor: 'var(--xh-intent-primary-tint)'}
                     },
-                    item: xhLogo({maxWidth: '60%', maxHeight: '80%'})
+                    children: xhLogo({maxWidth: '60%', maxHeight: '80%'})
                 })
             );
         }
@@ -111,18 +111,18 @@ export const tileFrameContainerPanel = hoistCmp.factory({
                     onClick: () => model.reset()
                 })
             ],
-            item: panel({
+            children: panel({
                 className: 'tb-tileframe',
                 height: '60vh',
                 width: '90%',
-                item: tileFrame({
+                children: tileFrame({
                     desiredRatio: model.desiredRatio,
                     spacing: model.spacing,
                     minTileWidth: model.minTileWidth,
                     maxTileWidth: model.maxTileWidth,
                     minTileHeight: model.minTileHeight,
                     maxTileHeight: model.maxTileHeight,
-                    items: tiles
+                    children: tiles
                 })
             })
         });

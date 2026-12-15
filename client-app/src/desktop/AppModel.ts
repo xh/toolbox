@@ -8,7 +8,8 @@ import {
     sizingModeAppOption,
     themeAppOption
 } from '@xh/hoist/desktop/cmp/appOption';
-import {radioCardInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {radioCardInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {fmtDateTimeSec} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {runInAction} from '@xh/hoist/mobx';
@@ -18,24 +19,29 @@ import {BaseAppModel} from '../BaseAppModel';
 import {DocService} from '../core/svc/DocService';
 import {GitHubService} from '../core/svc/GitHubService';
 import {PortfolioService} from '../core/svc/PortfolioService';
-import {gridTreeMapPanel} from './tabs/charts/GridTreeMapPanel';
-import {lineChartPanel} from './tabs/charts/LineChartPanel';
-import {ohlcChartPanel} from './tabs/charts/OHLCChartPanel';
-import {simpleTreeMapPanel} from './tabs/charts/SimpleTreeMapPanel';
-import {splitTreeMapPanel} from './tabs/charts/SplitTreeMapPanel';
+import {categoryChartPanel} from './tabs/components/charts/CategoryChartPanel';
+import {gridTreeMapPanel} from './tabs/components/charts/GridTreeMapPanel';
+import {lineChartPanel} from './tabs/components/charts/LineChartPanel';
+import {ohlcChartPanel} from './tabs/components/charts/OHLCChartPanel';
+import {simpleTreeMapPanel} from './tabs/components/charts/SimpleTreeMapPanel';
+import {splitTreeMapPanel} from './tabs/components/charts/SplitTreeMapPanel';
+import {timeSeriesChartPanel} from './tabs/components/charts/TimeSeriesChartPanel';
+import {xyChartPanel} from './tabs/components/charts/XYChartPanel';
+import {chatKitRoutes, chatKitTab} from './tabs/chatkit/ChatKitTab';
 import {docsTab} from './tabs/docs/DocsTab';
 import {examplesTab} from './tabs/examples/ExamplesTab';
 import {buttonGroupInputPanel} from './tabs/forms/inputs/ButtonGroupInputPanel';
 import {codeInputsPanel} from './tabs/forms/inputs/CodeInputsPanel';
 import {dateInputPanel} from './tabs/forms/inputs/DateInputPanel';
-import {dateRangePickerPanel} from './tabs/forms/DateRangePickerPanel';
-import {fileChooserPanel} from './tabs/forms/FileChooserPanel';
+import {dateRangePickerPanel} from './tabs/components/choosers/DateRangePickerPanel';
+import {fileChooserPanel} from './tabs/components/choosers/FileChooserPanel';
 import {formPanel} from './tabs/forms/FormPanel';
 import {inputsIndexPanel} from './tabs/forms/inputs/InputsIndexPanel';
+import {iconPickerPanel} from './tabs/forms/inputs/IconPickerPanel';
 import {intentInputPanel} from './tabs/forms/inputs/IntentInputPanel';
-import {leftRightChooserPanel} from './tabs/forms/LeftRightChooserPanel';
+import {colorInputPanel} from './tabs/forms/inputs/ColorInputPanel';
+import {leftRightChooserPanel} from './tabs/components/choosers/LeftRightChooserPanel';
 import {numberInputPanel} from './tabs/forms/inputs/NumberInputPanel';
-import {otherControlsPanel} from './tabs/forms/inputs/OtherControlsPanel';
 import {pickerPanel} from './tabs/forms/inputs/PickerPanel';
 import {radioCardInputPanel} from './tabs/forms/inputs/RadioCardInputPanel';
 import {radioInputPanel} from './tabs/forms/inputs/RadioInputPanel';
@@ -46,64 +52,93 @@ import {textAreaPanel} from './tabs/forms/inputs/TextAreaPanel';
 import {textInputPanel} from './tabs/forms/inputs/TextInputPanel';
 import {togglesPanel} from './tabs/forms/inputs/TogglesPanel';
 import {toolbarFormPanel} from './tabs/forms/ToolbarFormPanel';
+import {formFieldLabPanel} from './tabs/forms/FormFieldLabPanel';
 import {agGridView} from './tabs/grids/AgGridView';
 import {columnChooserPanel} from './tabs/grids/ColumnChooserPanel';
 import {columnFilteringPanel} from './tabs/grids/ColumnFilteringPanel';
+import {filterChooserPanel} from './tabs/grids/FilterChooserPanel';
+import {gridFindFieldPanel} from './tabs/grids/GridFindFieldPanel';
+import {groupingChooserPanel} from './tabs/grids/GroupingChooserPanel';
+import {storeFilterFieldPanel} from './tabs/grids/StoreFilterFieldPanel';
 import {columnGroupsGridPanel} from './tabs/grids/ColumnGroupsGridPanel';
 import {dataViewPanel} from './tabs/grids/DataViewPanel';
-import {externalSortGridPanel} from './tabs/grids/ExternalSortGridPanel';
 import {inlineEditingPanel} from './tabs/grids/InlineEditingPanel';
 import {restGridPanel} from './tabs/grids/RestGridPanel';
 import {standardGridPanel} from './tabs/grids/StandardGridPanel';
 import {treeGridPanel} from './tabs/grids/TreeGridPanel';
+import {selectionPanel} from './tabs/grids/SelectionPanel';
 import {treeGridWithCheckboxPanel} from './tabs/grids/TreeGridWithCheckboxPanel';
+import {gridExportPanel} from './tabs/grids/GridExportPanel';
+import {cubeAggregatorsPanel} from './tabs/grids/CubeAggregatorsPanel';
+import {cubeGridPanel} from './tabs/grids/CubeGridPanel';
+import {cubePerformancePanel} from './tabs/grids/CubePerformancePanel';
 import {zoneGridPanel} from './tabs/grids/ZoneGridPanel';
 import {homeTab} from './tabs/home/HomeTab';
 import {cardPanel} from './tabs/layout/CardPanel';
 import {dashCanvasPanel} from './tabs/layout/dashCanvas/DashCanvasPanel';
+import {boxContainerPanel} from './tabs/layout/BoxContainerPanel';
+import {sortableListPanel} from './tabs/layout/SortableListPanel';
 import {dashContainerPanel} from './tabs/layout/dashContainer/DashContainerPanel';
 import {dockContainerPanel} from './tabs/layout/DockContainerPanel';
-import {hboxContainerPanel} from './tabs/layout/HBoxContainerPanel';
+import {dialogPanel} from './tabs/layout/DialogPanel';
+import {drawerPanel} from './tabs/layout/DrawerPanel';
 import {tabPanelContainerPanel} from './tabs/layout/tabContainer/TabPanelContainerPanel';
 import {tileFrameContainerPanel} from './tabs/layout/TileFrameContainerPanel';
-import {vboxContainerPanel} from './tabs/layout/VBoxContainerPanel';
 import {mobileTab} from './tabs/mobile/MobileTab';
-import {appNotificationsPanel} from './tabs/other/AppNotificationsPanel';
-import {appOptionsPanel} from './tabs/other/AppOptionsPanel';
-import {bannersPanel} from './tabs/other/popups/BannersPanel';
-import {messagesPanel} from './tabs/other/popups/MessagesPanel';
-import {toastPanel} from './tabs/other/popups/ToastPanel';
-import {buttonsPanel} from './tabs/other/Buttons';
-import {clockPanel} from './tabs/other/ClockPanel';
-import {customPackagePanel} from './tabs/other/CustomPackagePanel';
-import {dateFormatsPanel} from './tabs/other/formats/DateFormatsPanel';
-import {errorMessagePanel} from './tabs/other/ErrorMessagePanel';
-import {exceptionHandlerPanel} from './tabs/other/exceptions/ExceptionHandlerPanel';
-import {iconsPanel} from './tabs/other/IconsPanel';
-import {inspectorPanel} from './tabs/other/InspectorPanel';
-import {jsxPanel} from './tabs/other/JsxPanel';
-import {markdownPanel} from './tabs/other/MarkdownPanel';
-import {numberFormatsPanel} from './tabs/other/formats/NumberFormatsPanel';
-import {pinPadPanel} from './tabs/other/PinPadPanel';
-import {placeholderPanel} from './tabs/other/PlaceholderPanel';
-import {relativeTimestampPanel} from './tabs/other/relativetimestamp/RelativeTimestampPanel';
-import {simpleRoutingPanel} from './tabs/other/routing/SimpleRoutingPanel';
-import {bannerPanel} from './tabs/panels/BannerPanel';
-import {basicPanel} from './tabs/panels/BasicPanel';
-import {loadingIndicatorPanel} from './tabs/panels/LoadingIndicatorPanel';
-import {maskPanel} from './tabs/panels/MaskPanel';
-import {panelSizingPanel} from './tabs/panels/PanelSizingPanel';
-import {toolbarPanel} from './tabs/panels/ToolbarPanel';
+import {appNotificationsPanel} from './tabs/system/UpdatesIdlePanel';
+import {appOptionsPanel} from './tabs/system/AppOptionsPanel';
+import {bannersPanel} from './tabs/system/dialogs/BannersPanel';
+import {messagesPanel} from './tabs/system/dialogs/MessagesPanel';
+import {toastPanel} from './tabs/system/dialogs/ToastPanel';
+import {buttonsPanel} from './tabs/components/general/ButtonsPanel';
+import {calloutPanel} from './tabs/components/general/CalloutPanel';
+import {chipPanel} from './tabs/components/general/ChipPanel';
+import {textPanel} from './tabs/components/general/TextPanel';
+import {clockPanel} from './tabs/components/general/ClockPanel';
+import {customPackagePanel} from './tabs/system/CustomPackagePanel';
+import {dateFormatsPanel} from './tabs/system/formats/DateFormatsPanel';
+import {errorMessagePanel} from './tabs/components/general/ErrorMessagePanel';
+import {exceptionHandlerPanel} from './tabs/system/exceptions/ExceptionHandlerPanel';
+import {iconsPanel} from './tabs/components/general/IconsPanel';
+import {inspectorPanel} from './tabs/system/InspectorPanel';
+import {jsxPanel} from './tabs/system/JsxPanel';
+import {markdownPanel} from './tabs/components/general/MarkdownPanel';
+import {numberFormatsPanel} from './tabs/system/formats/NumberFormatsPanel';
+import {pdfViewerPanel} from './tabs/components/general/PdfViewerPanel';
+import {pinPadPanel} from './tabs/components/general/PinPadPanel';
+import {placeholderPanel} from './tabs/components/general/PlaceholderPanel';
+import {progressBarPanel} from './tabs/components/general/ProgressBarPanel';
+import {propertyTablePanel} from './tabs/components/general/PropertyTablePanel';
+import {separatorPanel} from './tabs/components/general/SeparatorPanel';
+import {sparklinePanel} from './tabs/components/general/SparklinePanel';
+import {statCardPanel} from './tabs/components/general/StatCardPanel';
+import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
+import {relativeTimestampPanel} from './tabs/components/general/relativetimestamp/RelativeTimestampPanel';
+import {simpleRoutingPanel} from './tabs/system/routing/SimpleRoutingPanel';
+import {colorsPanel} from './tabs/system/colors/ColorsPanel';
+import {themePanel} from './tabs/system/theme/ThemePanel';
+import {ThemeTintModel} from './tabs/system/theme/ThemeTintModel';
+import {bannerPanel} from './tabs/layout/panels/BannerPanel';
+import {basicPanel} from './tabs/layout/panels/BasicPanel';
+import {loadingIndicatorPanel} from './tabs/layout/panels/LoadingIndicatorPanel';
+import {maskPanel} from './tabs/layout/panels/MaskPanel';
+import {panelSizingPanel} from './tabs/layout/panels/PanelSizingPanel';
+import {toolbarPanel} from './tabs/layout/panels/ToolbarPanel';
 
 // Tab-level stylesheets, previously carried as side-effect imports by the `tabs/grids`
 // and `tabs/layout` barrels. This file was those barrels' only consumer, so importing
 // them here preserves the prior load behavior exactly.
 import './tabs/grids/GridsTab.scss';
 import './tabs/layout/LayoutTab.scss';
+import {githubIcon} from '../core/Icons';
 
 export class AppModel extends BaseAppModel {
     /** Singleton instance reference - installed by XH upon init. */
     static instance: AppModel;
+
+    /** Theme seed adjustments from the System > Theme demo, applied app-wide. */
+    @managed
+    themeTintModel = new ThemeTintModel();
 
     @managed
     tabModel: TabContainerModel = this.createTabContainerModel();
@@ -146,7 +181,7 @@ export class AppModel extends BaseAppModel {
                 },
                 formField: {
                     label: 'Font',
-                    item: radioCardInput({
+                    children: radioCardInput({
                         options: [
                             {
                                 value: 'IBM Plex Sans',
@@ -170,7 +205,7 @@ export class AppModel extends BaseAppModel {
                 formField: {
                     label: 'Profile pic menu',
                     info: 'Render the App Menu button using your profile pic',
-                    item: switchInput()
+                    children: switchInput()
                 }
             }
         ];
@@ -192,12 +227,12 @@ export class AppModel extends BaseAppModel {
             style: {
                 fontFamily: isPlex
                     ? "'IBM Plex Sans', system-ui, sans-serif"
-                    : 'Inter, system-ui, sans-serif',
+                    : 'InterVariable, system-ui, sans-serif',
                 fontFeatureSettings: isPlex ? "'zero', 'ss01'" : 'normal'
             },
-            items: [
-                box({className: 'tbox-font-swatch__big', item: 'Aa'}),
-                box({className: 'tbox-font-swatch__small', item: '0123'})
+            children: [
+                box({className: 'tbox-font-swatch__big', children: 'Aa'}),
+                box({className: 'tbox-font-swatch__small', children: '0123'})
             ]
         });
     }
@@ -205,7 +240,14 @@ export class AppModel extends BaseAppModel {
     override getRoutes() {
         // Child routes for the TabContainer example's nested people/places/things containers.
         const simpleTabRoutes = () =>
-            ['people', 'places', 'things'].map(name => ({name, path: `/${name}`}));
+                ['people', 'places', 'things'].map(name => ({name, path: `/${name}`})),
+            groupedTabRoutes = () =>
+                ['overview', 'staff', 'customers', 'offices', 'warehouses', 'settings'].map(
+                    name => ({
+                        name,
+                        path: `/${name}`
+                    })
+                );
 
         return [
             {
@@ -226,8 +268,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'mask', path: '/mask'},
                             {name: 'loadingIndicator', path: '/loadingIndicator'},
                             {name: 'banner', path: '/banner'},
-                            {name: 'hbox', path: '/hbox'},
-                            {name: 'vbox', path: '/vbox'},
+                            {name: 'box', path: '/box'},
                             {name: 'card', path: '/card'},
                             {
                                 name: 'tabPanel',
@@ -235,9 +276,8 @@ export class AppModel extends BaseAppModel {
                                 children: [
                                     {name: 'top', path: '/top'},
                                     {name: 'bottom', path: '/bottom', children: simpleTabRoutes()},
-                                    {name: 'left', path: '/left', children: simpleTabRoutes()},
-                                    {name: 'right', path: '/right', children: simpleTabRoutes()},
-                                    {name: 'groups', path: '/groups'},
+                                    {name: 'left', path: '/left', children: groupedTabRoutes()},
+                                    {name: 'right', path: '/right', children: groupedTabRoutes()},
                                     {name: 'custom', path: '/custom', children: simpleTabRoutes()},
                                     {name: 'state', path: '/state', children: simpleTabRoutes()},
                                     {name: 'dynamic', path: '/dynamic'},
@@ -253,6 +293,9 @@ export class AppModel extends BaseAppModel {
                                 ]
                             },
                             {name: 'dock', path: '/dock'},
+                            {name: 'dialog', path: '/dialog'},
+                            {name: 'drawer', path: '/drawer'},
+                            {name: 'sortableList', path: '/sortableList'},
                             {name: 'tileFrame', path: '/tileFrame'},
                             {name: 'dashContainer', path: '/dashContainer'},
                             {name: 'dashCanvas', path: '/dashCanvas'}
@@ -265,16 +308,24 @@ export class AppModel extends BaseAppModel {
                             {name: 'standard', path: '/standard'},
                             {name: 'tree', path: '/tree?dims'},
                             {name: 'treeWithCheckBox', path: '/treeWithCheckBox'},
+                            {name: 'selection', path: '/selection'},
                             {name: 'groupedRows', path: '/groupedRows'},
                             {name: 'groupedCols', path: '/groupedCols'},
                             {name: 'rest', path: '/rest'},
                             {name: 'inlineEditing', path: '/inlineEditing'},
                             {name: 'columnFiltering', path: '/columnFiltering'},
-                            {name: 'externalSort', path: '/externalSort'},
+                            {name: 'gridExport', path: '/gridExport'},
+                            {name: 'cubeGrid', path: '/cubeGrid'},
+                            {name: 'cubeAggregators', path: '/cubeAggregators'},
+                            {name: 'cubePerformance', path: '/cubePerformance'},
                             {name: 'zoneGrid', path: '/zoneGrid'},
                             {name: 'dataview', path: '/dataview'},
                             {name: 'agGrid', path: '/agGrid'},
-                            {name: 'columnChooser', path: '/columnChooser'}
+                            {name: 'columnChooser', path: '/columnChooser'},
+                            {name: 'filterChooser', path: '/filterChooser'},
+                            {name: 'gridFindField', path: '/gridFindField'},
+                            {name: 'groupingChooser', path: '/groupingChooser'},
+                            {name: 'storeFilterField', path: '/storeFilterField'}
                         ]
                     },
                     {
@@ -283,6 +334,7 @@ export class AppModel extends BaseAppModel {
                         children: [
                             {name: 'form', path: '/form'},
                             {name: 'toolbarForms', path: '/toolbarForms'},
+                            {name: 'formFieldLab', path: '/formFieldLab'},
                             {name: 'inputs', path: '/inputs'},
                             {name: 'textInput', path: '/textInput'},
                             {name: 'textArea', path: '/textArea'},
@@ -297,22 +349,44 @@ export class AppModel extends BaseAppModel {
                             {name: 'toggles', path: '/toggles'},
                             {name: 'slider', path: '/slider'},
                             {name: 'intentInput', path: '/intentInput'},
-                            {name: 'codeInputs', path: '/codeInputs'},
-                            {name: 'otherControls', path: '/otherControls'},
-                            {name: 'dateRangePicker', path: '/dateRangePicker'},
-                            {name: 'leftRightChooser', path: '/leftRightChooser'},
-                            {name: 'fileChooser', path: '/fileChooser'}
+                            {name: 'colorInput', path: '/colorInput'},
+                            {name: 'iconPicker', path: '/iconPicker'},
+                            {name: 'codeInputs', path: '/codeInputs'}
                         ]
                     },
                     {
-                        name: 'charts',
-                        path: '/charts',
+                        name: 'components',
+                        path: '/components',
                         children: [
                             {name: 'ohlc', path: '/ohlc'},
                             {name: 'line', path: '/line'},
+                            {name: 'timeSeries', path: '/timeSeries'},
+                            {name: 'categoryChart', path: '/categoryChart'},
+                            {name: 'xyChart', path: '/xyChart'},
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
-                            {name: 'splitTreeMap', path: '/splitTreeMap'}
+                            {name: 'splitTreeMap', path: '/splitTreeMap'},
+                            {name: 'buttons', path: '/buttons'},
+                            {name: 'errorMessage', path: '/errorMessage'},
+                            {name: 'icons', path: '/icons'},
+                            {name: 'markdown', path: '/markdown'},
+                            {name: 'pdfViewer', path: '/pdfViewer'},
+                            {name: 'dateRangePicker', path: '/dateRangePicker'},
+                            {name: 'leftRightChooser', path: '/leftRightChooser'},
+                            {name: 'fileChooser', path: '/fileChooser'},
+                            {name: 'clock', path: '/clock'},
+                            {name: 'pinPad', path: '/pinPad'},
+                            {name: 'timestamp', path: '/timestamp'},
+                            {name: 'placeholder', path: '/placeholder'},
+                            {name: 'statCard', path: '/statCard'},
+                            {name: 'progressBar', path: '/progressBar'},
+                            {name: 'propertyTable', path: '/propertyTable'},
+                            {name: 'separator', path: '/separator'},
+                            {name: 'sparkline', path: '/sparkline'},
+                            {name: 'callout', path: '/callout'},
+                            {name: 'chip', path: '/chip'},
+                            {name: 'text', path: '/text'},
+                            {name: 'viewManager', path: '/viewManager'}
                         ]
                     },
                     {
@@ -320,35 +394,30 @@ export class AppModel extends BaseAppModel {
                         path: '/mobile'
                     },
                     {
-                        name: 'other',
-                        path: '/other',
+                        name: 'system',
+                        path: '/system',
                         children: [
                             {name: 'banners', path: '/banners'},
-                            {name: 'appNotifications', path: '/appNotifications'},
+                            {name: 'updatesIdle', path: '/updatesIdle'},
                             {name: 'appOptions', path: '/appOptions'},
-                            {name: 'buttons', path: '/buttons'},
-                            {name: 'clock', path: '/clock'},
                             {name: 'customPackage', path: '/customPackage'},
-                            {name: 'errorMessage', path: '/errorMessage'},
                             {name: 'exceptionHandler', path: '/exceptionHandler'},
                             {name: 'formatDates', path: '/formatDates'},
                             {name: 'formatNumbers', path: '/formatNumbers'},
-                            {name: 'icons', path: '/icons'},
                             {name: 'inspector', path: '/inspector'},
                             {name: 'jsx', path: '/jsx'},
-                            {name: 'markdown', path: '/markdown'},
                             {name: 'messages', path: '/messages'},
-                            {name: 'pinPad', path: '/pinPad'},
-                            {name: 'placeholder', path: '/placeholder'},
                             {
                                 name: 'simpleRouting',
                                 path: '/simpleRouting',
                                 children: [{name: 'recordId', path: '/:recordId'}]
                             },
-                            {name: 'timestamp', path: '/timestamp'},
+                            {name: 'theme', path: '/theme'},
+                            {name: 'colors', path: '/colors'},
                             {name: 'toast', path: '/toast'}
                         ]
                     },
+                    chatKitRoutes(),
                     {
                         name: 'docs',
                         path: '/docs',
@@ -370,7 +439,10 @@ export class AppModel extends BaseAppModel {
         return [
             ...super.getAboutDialogItems(),
             {
-                label: span(Icon.icon({iconName: 'github', prefix: 'fab'}), 'Last Commit'),
+                label: span({
+                    style: {display: 'inline-flex', alignItems: 'center', gap: 6},
+                    children: [githubIcon(), 'Last Commit']
+                }),
                 value: lastGitHubCommit,
                 omit: !lastGitHubCommit
             }
@@ -407,7 +479,9 @@ export class AppModel extends BaseAppModel {
                         ...switcher,
                         groups: [
                             {key: 'grid', title: 'Grid'},
-                            {key: 'variants', title: 'Grid Variants'}
+                            {key: 'cube', title: 'Cube Grid'},
+                            {key: 'variants', title: 'Other Variants'},
+                            {key: 'helpers', title: 'Grid Helpers'}
                         ]
                     },
                     tabs: [
@@ -419,6 +493,7 @@ export class AppModel extends BaseAppModel {
                                 title: 'Tree w/CheckBox',
                                 content: treeGridWithCheckboxPanel
                             },
+                            {id: 'selection', content: selectionPanel},
                             {
                                 id: 'groupedCols',
                                 title: 'Grouped Columns',
@@ -431,15 +506,52 @@ export class AppModel extends BaseAppModel {
                             },
                             {id: 'columnFiltering', content: columnFilteringPanel},
                             {id: 'inlineEditing', content: inlineEditingPanel},
-                            {id: 'externalSort', content: externalSortGridPanel}
+                            {id: 'gridExport', content: gridExportPanel}
                         ].map(it => ({...it, group: 'grid'})),
+                        // CubeGrid over a Cube View - querying, aggregation and streaming updates.
+                        ...[
+                            {id: 'cubeGrid', title: 'Views', content: cubeGridPanel},
+                            {
+                                id: 'cubeAggregators',
+                                title: 'Aggregators',
+                                content: cubeAggregatorsPanel
+                            },
+                            {
+                                id: 'cubePerformance',
+                                title: 'Performance',
+                                content: cubePerformancePanel
+                            }
+                        ].map(it => ({...it, group: 'cube'})),
                         // Components built on or around GridModel, each with its own API.
                         ...[
                             {id: 'zoneGrid', title: 'Zone Grid', content: zoneGridPanel},
                             {id: 'dataview', title: 'DataView', content: dataViewPanel},
                             {id: 'rest', title: 'REST Editor', content: restGridPanel},
                             {id: 'agGrid', title: 'AG Grid Wrapper', content: agGridView}
-                        ].map(it => ({...it, group: 'variants'}))
+                        ].map(it => ({...it, group: 'variants'})),
+                        // Controls that sit beside a grid to filter, group, or search its data.
+                        ...[
+                            {
+                                id: 'filterChooser',
+                                title: 'FilterChooser',
+                                content: filterChooserPanel
+                            },
+                            {
+                                id: 'gridFindField',
+                                title: 'GridFindField',
+                                content: gridFindFieldPanel
+                            },
+                            {
+                                id: 'groupingChooser',
+                                title: 'GroupingChooser',
+                                content: groupingChooserPanel
+                            },
+                            {
+                                id: 'storeFilterField',
+                                title: 'StoreFilterField',
+                                content: storeFilterFieldPanel
+                            }
+                        ].map(it => ({...it, group: 'helpers'}))
                     ]
                 }
             },
@@ -465,15 +577,17 @@ export class AppModel extends BaseAppModel {
                             {id: 'banner', content: bannerPanel}
                         ].map(it => ({...it, group: 'panels'})),
                         ...[
-                            {id: 'hbox', title: 'HBox', content: hboxContainerPanel},
-                            {id: 'vbox', title: 'VBox', content: vboxContainerPanel},
+                            {id: 'box', title: 'Box', content: boxContainerPanel},
                             {id: 'card', title: 'Card', content: cardPanel},
+                            {id: 'dialog', title: 'Dialog', content: dialogPanel},
+                            {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
+                            {id: 'drawer', title: 'Drawer', content: drawerPanel},
+                            {id: 'sortableList', title: 'SortableList', content: sortableListPanel},
                             {
                                 id: 'tabPanel',
                                 title: 'TabContainer',
                                 content: tabPanelContainerPanel
                             },
-                            {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
                             {id: 'tileFrame', title: 'TileFrame', content: tileFrameContainerPanel}
                         ].map(it => ({...it, group: 'containers'})),
                         ...[
@@ -496,11 +610,10 @@ export class AppModel extends BaseAppModel {
                         ...switcher,
                         groups: [
                             {key: 'forms', title: 'Forms'},
-                            {key: 'inputs', title: 'All Inputs'},
-                            {key: 'otherControls', title: 'Other Controls'}
+                            {key: 'inputs', title: 'Inputs'}
                         ]
                     },
-                    // Concepts first, then the All Inputs index and one page per input.
+                    // Concepts first, then the Inputs index and one page per input.
                     tabs: [
                         {id: 'form', title: 'FormModel', group: 'forms', content: formPanel},
                         {
@@ -508,6 +621,13 @@ export class AppModel extends BaseAppModel {
                             title: 'Forms in Toolbars',
                             group: 'forms',
                             content: toolbarFormPanel
+                        },
+                        {
+                            id: 'formFieldLab',
+                            title: 'FormField Lab',
+                            group: 'forms',
+                            excludeFromSwitcher: true,
+                            content: formFieldLabPanel
                         },
                         ...[
                             {
@@ -540,63 +660,91 @@ export class AppModel extends BaseAppModel {
                             {id: 'toggles', title: 'Checkbox & Switch', content: togglesPanel},
                             {id: 'slider', title: 'Slider', content: sliderPanel},
                             {id: 'intentInput', title: 'IntentInput', content: intentInputPanel},
+                            {id: 'colorInput', title: 'ColorInput', content: colorInputPanel},
+                            {id: 'iconPicker', title: 'IconPicker', content: iconPickerPanel},
                             {id: 'codeInputs', title: 'JsonInput & Code', content: codeInputsPanel}
-                        ].map(it => ({...it, group: 'inputs'})),
-                        // Controls that take their own model rather than a `bind`, so they are
-                        // not `HoistInput`s and cannot sit inside a FormField. Their own gallery
-                        // leads them, keeping All Inputs an exact list of the HoistInput set.
+                        ].map(it => ({...it, group: 'inputs'}))
+                    ]
+                }
+            },
+            {
+                id: 'components',
+                icon: Icon.cube(),
+                content: {
+                    switcher: {
+                        ...switcher,
+                        groups: [
+                            {key: 'general', title: 'General'},
+                            {key: 'charts', title: 'Charts'},
+                            {key: 'choosers', title: 'Choosers & Pickers'}
+                        ]
+                    },
+                    tabs: [
                         ...[
+                            {id: 'buttons', content: buttonsPanel},
+                            {id: 'callout', content: calloutPanel},
+                            {id: 'chip', content: chipPanel},
+                            {id: 'clock', content: clockPanel},
+                            {id: 'errorMessage', title: 'ErrorMessage', content: errorMessagePanel},
+                            {id: 'icons', content: iconsPanel},
+                            {id: 'markdown', content: markdownPanel},
+                            {id: 'pdfViewer', title: 'PdfViewer', content: pdfViewerPanel},
+                            {id: 'pinPad', title: 'PIN Pad', content: pinPadPanel},
+                            {id: 'placeholder', title: 'Placeholder', content: placeholderPanel},
+                            {id: 'progressBar', title: 'ProgressBar', content: progressBarPanel},
                             {
-                                id: 'otherControls',
-                                title: 'Overview',
-                                content: otherControlsPanel
+                                id: 'propertyTable',
+                                title: 'PropertyTable',
+                                content: propertyTablePanel
                             },
+                            {id: 'separator', content: separatorPanel},
+                            {id: 'sparkline', content: sparklinePanel},
+                            {id: 'statCard', title: 'StatCard', content: statCardPanel},
+                            {id: 'text', content: textPanel},
+                            {id: 'timestamp', content: relativeTimestampPanel},
+                            {id: 'viewManager', title: 'ViewManager', content: viewManagerPanel}
+                        ].map(it => ({...it, group: 'general'})),
+                        ...[
+                            {id: 'line', content: lineChartPanel},
+                            {id: 'ohlc', title: 'OHLC', content: ohlcChartPanel},
+                            {id: 'timeSeries', title: 'Time Series', content: timeSeriesChartPanel},
+                            {id: 'categoryChart', title: 'Category', content: categoryChartPanel},
+                            {id: 'xyChart', title: 'XY (Scatter)', content: xyChartPanel},
+                            {id: 'simpleTreeMap', title: 'TreeMap', content: simpleTreeMapPanel},
+                            {id: 'gridTreeMap', title: 'Grid TreeMap', content: gridTreeMapPanel},
+                            {id: 'splitTreeMap', title: 'Split TreeMap', content: splitTreeMapPanel}
+                        ].map(it => ({...it, group: 'charts'})),
+                        ...[
                             {
                                 id: 'dateRangePicker',
                                 title: 'DateRangePicker',
                                 content: dateRangePickerPanel
                             },
+                            {id: 'fileChooser', title: 'FileChooser', content: fileChooserPanel},
                             {
                                 id: 'leftRightChooser',
                                 title: 'LeftRightChooser',
                                 content: leftRightChooserPanel
-                            },
-                            {id: 'fileChooser', title: 'FileChooser', content: fileChooserPanel}
-                        ].map(it => ({...it, group: 'otherControls'}))
-                    ]
-                }
-            },
-            {
-                id: 'charts',
-                icon: Icon.chartLine(),
-                content: {
-                    switcher,
-                    tabs: [
-                        {id: 'line', content: lineChartPanel},
-                        {id: 'ohlc', title: 'OHLC', content: ohlcChartPanel},
-                        {id: 'simpleTreeMap', title: 'TreeMap', content: simpleTreeMapPanel},
-                        {id: 'gridTreeMap', title: 'Grid TreeMap', content: gridTreeMapPanel},
-                        {id: 'splitTreeMap', title: 'Split TreeMap', content: splitTreeMapPanel}
+                            }
+                        ].map(it => ({...it, group: 'choosers'}))
                     ]
                 }
             },
             {id: 'mobile', icon: Icon.mobile(), content: mobileTab},
             {
-                id: 'other',
+                id: 'system',
                 icon: Icon.boxFull(),
                 content: {
                     switcher: {
                         ...switcher,
                         groups: [
-                            {key: 'system', title: 'System'},
-                            {key: 'format', title: 'Formatting'},
-                            {key: 'components', title: 'Other Components'}
+                            {key: 'concepts', title: 'Concepts'},
+                            {key: 'dialogs', title: 'Dialogs & Alerts'},
+                            {key: 'format', title: 'Formatting'}
                         ]
                     },
                     tabs: [
                         ...[
-                            {id: 'banners', title: 'App Banners', content: bannersPanel},
-                            {id: 'appNotifications', content: appNotificationsPanel},
                             {id: 'appOptions', title: 'App Options', content: appOptionsPanel},
                             {id: 'customPackage', content: customPackagePanel},
                             {
@@ -606,27 +754,28 @@ export class AppModel extends BaseAppModel {
                             },
                             {id: 'jsx', title: 'Factories vs. JSX', content: jsxPanel},
                             {id: 'inspector', content: inspectorPanel},
-                            {id: 'simpleRouting', content: simpleRoutingPanel}
-                        ].map(it => ({...it, group: 'system'})),
+                            {id: 'simpleRouting', content: simpleRoutingPanel},
+                            {id: 'theme', content: themePanel},
+                            {id: 'colors', content: colorsPanel},
+                            {
+                                id: 'updatesIdle',
+                                title: 'Updates & Idle',
+                                content: appNotificationsPanel
+                            }
+                        ].map(it => ({...it, group: 'concepts'})),
+                        ...[
+                            {id: 'banners', content: bannersPanel},
+                            {id: 'messages', content: messagesPanel},
+                            {id: 'toast', content: toastPanel}
+                        ].map(it => ({...it, group: 'dialogs'})),
                         ...[
                             {id: 'formatDates', content: dateFormatsPanel},
                             {id: 'formatNumbers', content: numberFormatsPanel}
-                        ].map(it => ({...it, group: 'format'})),
-                        ...[
-                            {id: 'buttons', content: buttonsPanel},
-                            {id: 'clock', content: clockPanel},
-                            {id: 'errorMessage', title: 'ErrorMessage', content: errorMessagePanel},
-                            {id: 'icons', content: iconsPanel},
-                            {id: 'markdown', content: markdownPanel},
-                            {id: 'messages', content: messagesPanel},
-                            {id: 'pinPad', title: 'PIN Pad', content: pinPadPanel},
-                            {id: 'placeholder', title: 'Placeholder', content: placeholderPanel},
-                            {id: 'timestamp', content: relativeTimestampPanel},
-                            {id: 'toast', content: toastPanel}
-                        ].map(it => ({...it, group: 'components'}))
+                        ].map(it => ({...it, group: 'format'}))
                     ]
                 }
             },
+            chatKitTab(switcher),
             {id: 'docs', icon: Icon.book(), content: docsTab},
             {id: 'examples', title: 'Example Apps', icon: Icon.boxFull(), content: examplesTab}
         ];
@@ -634,7 +783,7 @@ export class AppModel extends BaseAppModel {
         const defaultFavoriteTabIds = tabs.map(it => it.id);
 
         return new TabContainerModel({
-            persistWith: {localStorageKey: 'tabState'},
+            persistWith: {localStorageKey: 'tabStateV2'},
             route: 'default',
             track: true,
             tabs,

@@ -1,0 +1,5 @@
+// A Hoist slider keeps a track of 150px or more. The sizing mode slider sits beside its option
+// label, so it goes narrower.
+.tbox-sizing-mode-slider .xh-slider__body {
+  min-width: 0;
+}

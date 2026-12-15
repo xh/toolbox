@@ -1,6 +1,6 @@
 ---
 name: release-toolbox
-description: Cut a versioned production release of Toolbox - swap Hoist libraries from their working SNAPSHOTs to the latest official releases (hoist-core + @xh/hoist), finalize the CHANGELOG, commit on develop, ff-merge develop into master, trigger and watch the Build Release + Deploy Release GitHub Actions through to a successful prod deploy, then restore develop to its working-SNAPSHOT state. Use this skill whenever the developer wants to release Toolbox, cut a new Toolbox version, do a Toolbox prod release, ship a versioned build, or asks "let's release" / "release a new version" in this repo - even if they don't name every step. This is the authoritative runbook for the Toolbox release process; do not improvise the steps from memory.
+description: Cut a versioned production release of Toolbox - swap Hoist libraries from their working SNAPSHOTs to the latest official releases (hoist-core, @xh/hoist, @xh/hoist-dev-utils, @xh/hoist-chat-kit), finalize the CHANGELOG, commit on develop, ff-merge develop into master, trigger and watch the Build Release + Deploy Release GitHub Actions through to a successful prod deploy, then restore develop to its working-SNAPSHOT state. Use this skill whenever the developer wants to release Toolbox, cut a new Toolbox version, do a Toolbox prod release, ship a versioned build, or asks "let's release" / "release a new version" in this repo - even if they don't name every step. This is the authoritative runbook for the Toolbox release process; do not improvise the steps from memory.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, mcp__hoist-react__hoist-search-docs, mcp__hoist-react__hoist-read-doc
 ---
 
@@ -13,16 +13,17 @@ confirmation gate - **never push, merge, or trigger a build without the develope
 ## Mental model - read this first
 
 Toolbox is XH's canary app: `develop` is kept on **working SNAPSHOT** versions of the Hoist
-libraries so we dogfood unreleased framework changes. For hoist-react that is expressed as the bare
-npm dist-tag `"@xh/hoist": "next"` rather than a pinned version or range (see Phase 9 for why); for
-hoist-core, as an explicit `x.y-SNAPSHOT` in `gradle.properties`. But we **ship** Toolbox against
+libraries so we dogfood unreleased framework changes. For the npm packages (hoist-react,
+hoist-dev-utils and hoist-chat-kit) that is expressed as the bare npm dist-tag `"next"` rather than
+a pinned version or range (see Phase 9 for why); for hoist-core, as an explicit `x.y-SNAPSHOT` in
+`gradle.properties`. But we **ship** Toolbox against
 the latest **official, versioned** Hoist releases. A release is therefore a brief, deliberate excursion from
 SNAPSHOTs to releases and back:
 
 ```
-develop (snaps) --[swap to releases + finalize CHANGELOG, commit]--> develop (release-pinned)
+develop (snaps) --[swap to releases + assemble CHANGELOG, commit]--> develop (release-pinned)
                 --[ff-merge develop -> master]--> master  ──[Build Release from master]──> prod
-                --[back on develop: restore snaps + new CHANGELOG header, commit]--> develop (snaps)
+                --[back on develop: restore snaps + app version, commit]--> develop (snaps)
 ```
 
 Three invariants that drive the whole process - keep them in mind:
@@ -66,11 +67,13 @@ Three invariants that drive the whole process - keep them in mind:
    until a major moves the number. Release builds are unaffected either way - `buildRelease.yml`
    passes `XH_APP_VERSION`, which overrides whatever the config resolves.
 
-3. **Three libraries swap, not two.** `@xh/hoist` (hoist-react) and `@xh/hoist-dev-utils` both sit
-   on the npm dist-tag `next` between releases; `hoistCoreVersion` (hoist-core) sits on an explicit
-   `x.y-SNAPSHOT` in `gradle.properties`. All three pin to a release for the release commit and are
-   restored afterward. (dev-utils moved onto `next` alongside hoist-react - earlier revisions of this
-   runbook said it stays on a caret range and never swaps, which is no longer true.)
+3. **Four libraries swap.** `@xh/hoist` (hoist-react), `@xh/hoist-dev-utils` and
+   `@xh/hoist-chat-kit` all sit on the npm dist-tag `next` between releases; `hoistCoreVersion`
+   (hoist-core) sits on an explicit `x.y-SNAPSHOT` in `gradle.properties`. All four pin to a release
+   for the release commit and are restored afterward. Each swap also moves **two lockfiles**:
+   `client-app/pnpm-lock.yaml` for the npm packages and `gradle.lockfile` for hoist-core. A stale `gradle.lockfile` is dangerous. If the lock holds a higher hoist-core
+   than `hoistCoreVersion`, Gradle silently resolves the locked version. A release that pins
+   `45.0-SNAPSHOT` down to `44.0.0` without `--write-locks` builds clean and ships the snapshot.
 
 ## gh is a core tool
 
@@ -140,9 +143,16 @@ classify the situation, and confirm with the developer before changing anything.
   the `version:` field (e.g. `87.0.0-SNAPSHOT.1786485357526` -> snap major 87). Equivalently,
   `npm view @xh/hoist dist-tags --json` and read the `next` tag. See "Why `next`, not a caret
   range" in Phase 9 for the background.
-- `@xh/hoist-dev-utils`: same story - the spec is the `next` dist-tag, so read the resolved version
-  from `pnpm-lock.yaml` or `npm view @xh/hoist-dev-utils dist-tags --json`.
+- `@xh/hoist-dev-utils` and `@xh/hoist-chat-kit`: same story - each spec is the `next` dist-tag,
+  so read the resolved version from `pnpm-lock.yaml` or `npm view <pkg> dist-tags --json`.
 - `hoistCoreVersion`: `gradle.properties` (e.g. `41.0-SNAPSHOT` -> snap major 41).
+
+**Read both the lockfile and the `next` tag, because they can differ.** The lockfile records the
+snapshot that Toolbox builds and tests against today. The `next` tag points at the newest snapshot.
+The lockfile moves only when someone runs `pnpm update`, so it can fall a major or more behind
+`next`. For example, the lockfile can resolve `89.0.0-SNAPSHOT` while `next` is at
+`91.0.0-SNAPSHOT` and `90.0.0` is already out. Classify against the **lockfile** version, because
+that is the code Toolbox runs on. Note the gap if `next` is ahead.
 
 ### 2. Discover the latest published releases
 
@@ -152,14 +162,17 @@ classify the situation, and confirm with the developer before changing anything.
   Phase 9; the two uses are unrelated - here you want `latest`.)
 - **hoist-dev-utils** (npm): `npm view @xh/hoist-dev-utils dist-tags --json`, again reading
   `latest`. It versions on its own line, independent of hoist-react.
+- **hoist-chat-kit** (npm): `npm view @xh/hoist-chat-kit dist-tags --json`, again reading
+  `latest`. It also versions on its own line, but it declares a peer range on `@xh/hoist`. See the
+  chat-kit check in step 4.
 - **hoist-core** (Maven Central): `curl -s https://repo1.maven.org/maven2/io/xh/hoist-core/maven-metadata.xml`
   and read the `<release>` element - the newest non-SNAPSHOT version. (SNAPSHOTs live in a separate
   repo and won't appear here.)
 
 ### 3. Classify each library against its snap major
 
-Classify the two libraries **independently**: hoist-react and hoist-core version separately, on
-their own release schedules, and can land in different cases in the same release. For each,
+Classify hoist-react, hoist-core and hoist-chat-kit **independently**: each versions separately,
+on its own release schedule, and can land in a different case in the same release. For each,
 compare that library's latest release to that library's current snap major (snap = next-major).
 The examples below are hoist-react's; substitute hoist-core's own numbers when classifying it.
 
@@ -171,6 +184,13 @@ The examples below are hoist-react's; substitute hoist-core's own numbers when c
   `87-SNAP` but latest release is `86.1.0`). Toolbox is dogfooding an unreleased major.
   **Take the latest release of the prior line** (e.g. `86.1.0`) - **but only after confirming
   Toolbox actually runs on it** (next step). Never silently downgrade.
+- **"Locked snapshot is behind the latest release" case** - the lockfile resolves a snapshot
+  *older* than the latest release, for example `89.0.0-SNAPSHOT` against `90.0.0`. **Take the
+  latest release**, but treat it as a **forward upgrade**, not a pin-back. Toolbox gets every
+  breaking change in the releases between, and it has not run on any of them. Read the
+  `Breaking Changes` and upgrade notes for those releases, and grep Toolbox for the affected APIs.
+  Tell the developer that the Phase 3 gates are the first run on this code. Suggest a local smoke
+  test of desktop and mobile.
 
 ### 4. Confirm Toolbox runs on the chosen release (critical in the "still developing" case)
 
@@ -191,13 +211,29 @@ way, two possibilities when it's incompatible:
 - This should wait for the matching Hoist release, or
 - Ship the release directly from `master` instead of `develop` (see the note in Phase 3).
 
+**Chat-kit must match the chosen hoist-react release.** Each kit release declares a peer range on
+`@xh/hoist`. Check that the kit release you plan to take accepts the hoist-react release you plan
+to take:
+
+```bash
+npm view @xh/hoist-chat-kit@<kit-ver> peerDependencies
+```
+
+If it does not, look for an older kit release whose peer range does, and confirm Toolbox runs on
+it. A kit major often moves with a Hoist major (for example, the v91 CSS variable renames). In the
+"still developing" case, `latest` can be a kit line built for the prior Hoist major, while Toolbox
+on `develop` uses kit APIs from the newer snapshot. Phase 3's typecheck and a look at the Chat Kit
+tab are the real test. If no kit release fits, the release should wait for one, as with
+hoist-react.
+
 In the clean cases (matching release exists, or no breaking-change adaptation), proceed.
 
 ### 5. Propose and confirm
 
 State the proposed target versions plainly and **always confirm with the developer** before
-applying - e.g. "Proposing hoist-core `40.1.0` and @xh/hoist `86.1.0` (both 'still developing the
-next major' - latest releases of the current lines; Toolbox looks compatible). OK?" Wait for go.
+applying - e.g. "Proposing hoist-core `40.1.0`, @xh/hoist `86.1.0`, @xh/hoist-dev-utils `15.0.0` and
+@xh/hoist-chat-kit `2.1.0` (core and react 'still developing the next major'; the kit release peers on
+`@xh/hoist` 86; Toolbox looks compatible). OK?" Wait for go.
 
 ---
 
@@ -211,8 +247,9 @@ Once the developer confirms the targets, edit the two files:
   version alone - the spec-rewriting described in Phase 9 only affects prerelease versions.)
 - **`gradle.properties`**: set `hoistCoreVersion` to the **full semver** release (e.g.
   `hoistCoreVersion=40.1.0`).
-- **`client-app/package.json`**: pin `@xh/hoist-dev-utils` the same way - it is also on the `next`
-  dist-tag, so replace it with its **exact** latest release (e.g. `"@xh/hoist-dev-utils": "15.0.0"`).
+- **`client-app/package.json`**: pin `@xh/hoist-dev-utils` and `@xh/hoist-chat-kit` the same way.
+  Both are also on the `next` dist-tag, so replace each with its **exact** release (e.g.
+  `"@xh/hoist-dev-utils": "15.0.0"`, `"@xh/hoist-chat-kit": "2.1.0"`).
 
 Then refresh the client lockfile so the build is reproducible:
 
@@ -224,8 +261,45 @@ Both CI and the release build install with `pnpm install --frozen-lockfile`, so 
 must be committed alongside the `package.json` change**. A lockfile out of sync with the manifest
 fails the release build at the install step, before lint, typecheck, or the build itself run.
 
-(Do not run `startWithHoist` / `runHoistInline` - the release must build against the published
-libraries, not local sibling checkouts.)
+Then check for duplicate transitive packages that the swap left behind:
+
+```bash
+cd client-app && pnpm dedupe --check
+```
+
+A move of `@xh/hoist` can leave two copies of a shared dependency, for example `@codemirror/view`
+6.43.14 and 6.43.15. Hoist ships TypeScript sources, so `tsc` then reports type errors *inside
+`node_modules/@xh/hoist`*, such as "Types have separate declarations of a private property". This
+is a lockfile problem, not a Toolbox incompatibility. If `--check` reports changes, review the list
+and run `pnpm dedupe`. The list should be short.
+
+**Then regenerate the Gradle dependency lockfile.** Toolbox locks all Gradle configurations in
+`STRICT` mode (see `build.gradle`). `gradle.lockfile` records the exact hoist-core version and its
+transitive graph. Gradle treats each locked version as a `strictly` constraint. If
+`hoistCoreVersion` moves up without new locks, the build fails. If it moves down, as it does in the
+usual release swap, the build does not fail. Gradle keeps the locked snapshot, and Build Release
+ships it. So never skip this step:
+
+```bash
+XH_CHECKOUTS=off ./gradlew dependencies --write-locks
+```
+
+Always set `XH_CHECKOUTS=off`. A build with a hoist-core checkout in `xh-checkouts.local.json` takes
+its graph from that checkout, and locking cannot track that graph.
+
+Make sure the lockfile names the release. `grep '^io.xh:hoist-core:' gradle.lockfile` must show
+the release version, not a snapshot. A passing build does not prove this. Build Release's
+`validate` job fails on a mismatch as a backstop, but check here so the release commit is right
+the first time.
+
+Review the `gradle.lockfile` diff. Expect the hoist-core lines to change, and expect transitive
+libraries to move to the versions that the released hoist-core declares. For example, POI and the
+OTel exporter stepped back when 12.0.0 pinned to a prior-line release. Look twice at any change
+that hoist-core does not explain. Then run `XH_CHECKOUTS=off ./gradlew test` to make sure the
+server builds and tests clean against the release.
+
+Run every release check with `XH_CHECKOUTS=off`, or with no `xh-checkouts.local.json`. The release
+must build against the published libraries, not local checkouts.
 
 ### Verify compatibility against the installed release (the real gate)
 
@@ -235,6 +309,11 @@ This is the authoritative confirmation of the Phase 2.4 assessment - run it, don
 cd client-app && pnpm lint && pnpm typecheck
 ```
 
+Also open the Chat Kit tab in a local build against the pinned packages, started with
+`XH_CHECKOUTS=off pnpm start`.
+Kit styling breaks silently when the kit and Hoist disagree on CSS variables, and typecheck cannot
+see that.
+
 `pnpm typecheck` (`tsc --noEmit`) **type-checks Toolbox against the `@xh/hoist` you just
 installed** - the same check CI and the release build run, and a gate distinct from `pnpm lint`
 (linting never reports compiler errors). A type error here almost
@@ -242,22 +321,20 @@ certainly means Toolbox uses an API that exists on the SNAPSHOT line but **not**
 If so, **stop**: this should wait for the matching Hoist release, or be shipped directly from
 `master` instead (see the note below). Do not proceed to commit a release that fails this check.
 
-**Caveat - make sure the check is honest.** Type-checking is only truthful when `tsc` resolves
-`@xh/hoist` from `node_modules` (the installed release), which is the default. If the developer has
-**uncommented the `paths` mapping in `client-app/tsconfig.json`** for local hoist-react development,
-`tsc` resolves against their local sibling checkout instead and will **false-pass**. Before trusting
-this gate, confirm that `paths` block is still commented out (its default state); if it's enabled,
-have the developer re-comment it, then re-run.
+Use `pnpm typecheck`, never `pnpm typecheck:local`. The plain script always resolves `@xh/hoist`
+from `node_modules`, the installed release. `typecheck:local` resolves it from a local checkout
+listed in `xh-checkouts.local.json`, and can **false-pass**.
 
 > **Note - releasing directly from `master` when `develop` is mid-major (supported, and NOT a
 > "hotfix").** When Toolbox on `develop` has adopted breaking changes for an unreleased Hoist
 > snapshot, `develop` *cannot* take a versioned Hoist release - but you can still ship the next
 > patch/minor on the current released line directly from `master`, which already sits on the last
 > release with its release-pinned libraries. Adapt the flow: **skip the develop-side library swap
-> (Phases 3 and 5)**, commit the fix(es) and a finalized CHANGELOG section straight onto `master`
-> (Phase 4), trigger Build Release from `master` (Phase 8), then - in place of the Phase 9 restore -
-> **merge `master` back into `develop`**, resolving the CHANGELOG so the unreleased `x.y-SNAPSHOT`
-> header stays on top with the newly released section below it. This is still an ordinary sequential
+> (Phases 3 and 5)**, commit the fix(es), each with its changelog fragment, straight onto
+> `master`, assemble the release there (Phase 4), trigger Build Release from `master` (Phase 8),
+> then - in place of the Phase 9 restore - **merge `master` back into `develop`**. The release already deleted the fragments it shipped, and
+> `release` inserted the new block below the unreleased `x.y-SNAPSHOT` header, so the merge needs no
+> CHANGELOG resolution beyond keeping that header on top. This is still an ordinary sequential
 > release (the version is just the next increment from the latest tag). The library "hotfix" concept
 > - shipping an *older* line after a newer major has already released - does **not** apply to an app
 > with a single production line, which only ever moves forward. When Phase 2.4 or the Phase 3
@@ -286,14 +363,28 @@ Validate the choice: the Build Release action requires the version be **exactly 
 proposed version is a valid single increment (e.g. latest `9.0.0` -> valid: `10.0.0`, `9.1.0`,
 `9.0.1`). **Confirm the final version with the developer.**
 
-### 2. Finalize the entries
+### 2. Assemble and curate the release
 
-- Change the top header from `## x.y...-SNAPSHOT - unreleased` to `## <chosen-version> - <today>`
-  using the **full 3-part semver** for the released version and today's date (`YYYY-MM-DD`).
-- Review the accumulated entries for completeness - scan commits since the last release tag
+New entries live as fragments in `changelog.d/` until release (see `CLAUDE.md`, "Changelog"). From
+`client-app/`, after the Phase 3 install:
+
+```bash
+pnpm changelog preview                      # the entries that will ship
+pnpm changelog release <chosen-version>     # writes `## <version> - <today>`, deletes the fragments
+```
+
+`release` inserts the new block below the bare `## x.y-SNAPSHOT - unreleased` heading, which stays
+on top. On a **major** release it also rolls that heading forward (e.g. `14.0-SNAPSHOT` ->
+`15.0-SNAPSHOT`) and says to bump the project version to match. **Do not bump it now** - per
+invariant #1 the app version stays put until the Phase 9 restore, which brings `gradle.properties`
+and `package.json` up to the rolled heading.
+
+Then review and edit the new block in `CHANGELOG.md`:
+
+- Review the entries for completeness - scan commits since the last release tag
   (`git log <last-tag>..HEAD --oneline`) for material features, bug fixes, or technical changes not
-  yet captured. Add what's missing under the right category (`New Features`, `Bug Fixes`,
-  `Technical`, `Breaking Changes`).
+  yet captured. Add what's missing directly to the new block under the right category
+  (`New Features`, `Bug Fixes`, `Technical`, `Breaking Changes`).
 - Add/confirm a **`Libraries`** entry for each library whose **released version** actually moved,
   e.g. `* @xh/hoist \`87.0 → 87.1\``. Use the two-part `major.minor` form with the `→` separator -
   **not** the 3-part `87.0.0 → 87.1.0` and **not** the retired `ZZ.x` shorthand (`14.x → 15.x`).
@@ -305,21 +396,23 @@ proposed version is a valid single increment (e.g. latest `9.0.0` -> valid: `10.
   `15.0.0 → 15.0.1` renders as `15.0 → 15.0` - a line that says nothing. Omit it; do **not** reach
   for the 3-part form to make it legible. The two-part convention is deliberate, and patch-level
   library churn is not release-note material.
-- **Formatting is critical and fails silently** - a malformed entry is dropped from the parsed
-  output while the build still succeeds. Every bullet must be a **single line** however long, and
-  every bullet and `###` header must start at **column 0** - one leading space drops it. See the
-  header comment at the top of `CHANGELOG.md`.
+- **Formatting**: bullets and `###` headers start at **column 0**; wrapped bullets continue with a
+  two-space indent. See `CLAUDE.md` ("Wrapping and sub-bullets").
 - **No em dashes** anywhere in the copy (per user/global style) - use a plain hyphen. The `→` in
   Libraries entries is the one exception.
+
+Finally, run `pnpm changelog check --release <chosen-version>`. Build Release runs the same check
+and fails if `CHANGELOG.md` lacks the version or any fragment is left.
 
 ---
 
 ## Phase 5: Commit on develop
 
-Stage the library swaps, the lockfile, and the finalized CHANGELOG, and commit on `develop`:
+Stage the library swaps, both lockfiles, the assembled CHANGELOG and the deleted fragments, and
+commit on `develop`:
 
 ```bash
-git add gradle.properties client-app/package.json client-app/pnpm-lock.yaml CHANGELOG.md
+git add gradle.properties gradle.lockfile client-app/package.json client-app/pnpm-lock.yaml CHANGELOG.md changelog.d
 git commit -m "Toolbox <version> - release against Hoist <core-ver> / hoist-react <hr-ver>"
 ```
 
@@ -438,7 +531,11 @@ Build Release validates the version, builds the tomcat (WAR via `-PxhAppVersion`
 (client) images in parallel, pushes them to ECR with `:<version>` and `:latest` tags, then creates
 the `v<version>` git tag and a GitHub Release. If `validate` fails, read the logs
 (`gh run view <run-id> --log-failed`) - the most common cause is a version that isn't a valid
-single increment, or running from the wrong branch.
+single increment, or running from the wrong branch. `validate` also fails if a Hoist library on
+`master` (`@xh/hoist`, `@xh/hoist-dev-utils` or `@xh/hoist-chat-kit`) is not an exact release, or
+if `gradle.lockfile` does not lock the declared
+`hoistCoreVersion`. The error names the file. Fix it on `develop` (Phases 3 and 5), ff-merge to
+`master` again, and rerun.
 
 ### 3. Watch Deploy Release (auto-triggered)
 
@@ -449,15 +546,27 @@ gh run list --workflow deployRelease.yml --limit 1
 gh run watch <run-id> --exit-status
 ```
 
-It forces a new ECS deployment of `toolbox-prod`. Confirm it completes successfully. (The ECS
-rollout itself - tasks turning healthy - happens on AWS after the action's `update-service` call
-returns; if the developer wants to verify the live app, point them at the prod URL or the AWS
-runbook in `docs/aws-access.md`.)
+It forces a new ECS deployment of `toolbox-prod`. Confirm it completes successfully.
+
+The action finishes when its `update-service` call returns. The ECS rollout comes after that. New
+tasks must pass health checks before the old ones drain, so the old version keeps serving for a
+while. For 12.0.0, the new version went live about six minutes after Deploy Release finished.
+
+Poll the public version endpoint until it reports the released version. This needs no AWS access:
+
+```bash
+curl -s https://toolbox.xh.io/api/xh/version   # want "appVersion":"<version>", appBuild "<sha>_master_..."
+```
+
+Server endpoints sit under `/api/` behind nginx, so `https://toolbox.xh.io/xh/version` returns a
+404. If the endpoint still reports the old version after a long wait, stop and tell the developer.
+A look at the ECS service is a prod read, and it needs their per-command confirmation (see
+`docs/aws-access.md`).
 
 ### 4. Confirm success
 
-Report: Build Release succeeded, the `v<version>` tag + GitHub Release exist, and Deploy Release
-succeeded. **Only proceed to restore once the release is confirmed successful.** If anything
+Report: Build Release succeeded, the `v<version>` tag + GitHub Release exist, Deploy Release
+succeeded, and prod serves the new version. **Only proceed to restore once the release is confirmed successful.** If anything
 failed, stop and work the failure with the developer - do not restore develop over a broken
 release.
 
@@ -476,15 +585,15 @@ git checkout develop
 
 ### 1. Restore the Hoist libraries to SNAPSHOTs
 
-Reset all three libraries. They restore differently - hoist-react and hoist-dev-utils by dist-tag,
-hoist-core by explicit version:
+Reset all four libraries. They restore differently - the npm packages by dist-tag, hoist-core by
+explicit version:
 
-**hoist-react + hoist-dev-utils** - always restore both `client-app/package.json` specs to the bare
-dist-tag, in every case:
+**hoist-react, hoist-dev-utils and hoist-chat-kit** - always restore all three
+`client-app/package.json` specs to the bare dist-tag, in every case:
 
 ```json
 {
-  "dependencies": {"@xh/hoist": "next"},
+  "dependencies": {"@xh/hoist": "next", "@xh/hoist-chat-kit": "next"},
   "devDependencies": {"@xh/hoist-dev-utils": "next"}
 }
 ```
@@ -508,11 +617,24 @@ advances independently of hoist-react's; the examples below are all hoist-core v
 
 Then `cd client-app && pnpm install` to update the lockfile. It prints a version delta for each
 package that moved, but read the resolved versions back before committing - `pnpm hoistVer` covers
-`@xh/hoist` only, so check dev-utils explicitly:
+`@xh/hoist` only, so check dev-utils and chat-kit explicitly:
 
 ```bash
-cd client-app && pnpm hoistVer && node -p "require('@xh/hoist-dev-utils/package.json').version"
+cd client-app && pnpm hoistVer && for p in @xh/hoist-dev-utils @xh/hoist-chat-kit; do node -p "require('$p/package.json').version"; done
 ```
+
+Then regenerate the Gradle lockfile for the restored hoist-core snap, as in Phase 3:
+
+```bash
+XH_CHECKOUTS=off ./gradlew dependencies --write-locks
+```
+
+To check the result, run `git diff <release-commit>~1 -- gradle.lockfile`. The lockfile should
+match its state before the release, apart from any bumps in hoist-core's own snapshot since then.
+
+Run the Phase 3 gates against the snapshots: `pnpm lint`, `pnpm typecheck`,
+`XH_CHECKOUTS=off pnpm test` and `XH_CHECKOUTS=off ./gradlew test`. The `next` tag can point at a newer major than the old
+lockfile did. Anything that fails here also fails CI on `develop` as soon as you push.
 
 #### Why `next`, not a caret range
 
@@ -552,7 +674,8 @@ Write that 2-part value to **all three** locations so they stay in sync:
 
 - `gradle.properties` -> `xhAppVersion=<SNAP>.0-SNAPSHOT`
 - `client-app/package.json` -> `"version": "<SNAP>.0-SNAPSHOT"`
-- `CHANGELOG.md` -> a fresh top header `## <SNAP>.0-SNAPSHOT - unreleased`
+- `CHANGELOG.md` -> top header `## <SNAP>.0-SNAPSHOT - unreleased`. On a major release,
+  `pnpm changelog release` already rolled it forward in Phase 4, so it should already read this.
 
 **A major release advances the snap; a minor or patch release does not.** Releasing off the prior
 line reproduces the snap already in the files, so the version files should come out unchanged:
@@ -564,8 +687,8 @@ line reproduces the snap already in the files, so the version files should come 
 | `9.5.0` | `10.0-SNAPSHOT` | `(9+1)` = 10 | stays `10.0-SNAPSHOT` |
 
 **Self-check before committing:** on a minor or patch release, `git diff` should show **no change**
-to `gradle.properties` `xhAppVersion` or to `package.json` `version` - only the CHANGELOG header and
-the library specs move. If either version file changed, you derived SNAP from the snap instead of
+to `gradle.properties` `xhAppVersion`, `package.json` `version` or the CHANGELOG header - only the
+library specs move. If either version file changed, you derived SNAP from the snap instead of
 the release. Writing all three unconditionally also self-heals any prior drift found in Phase 1.6.
 
 **Then verify the three actually agree - do not trust the edits.** Per invariant #2 a client/server
@@ -586,13 +709,12 @@ read from `package.json` rather than hand-editing a fifth copy of the number.
 doesn't move, so a decoupled client stays accidentally correct and the check passes for the wrong
 reason.
 
-Leave the new CHANGELOG section empty (no category sub-headers) - entries accumulate as new work
-lands.
+Never write entries under the SNAPSHOT header - new work adds fragments in `changelog.d/`.
 
 ### 3. Commit and push (ask first)
 
 ```bash
-git add gradle.properties client-app/package.json client-app/pnpm-lock.yaml CHANGELOG.md
+git add gradle.properties gradle.lockfile client-app/package.json client-app/pnpm-lock.yaml CHANGELOG.md
 git commit -m "Restore Hoist SNAPSHOTs and open <next-major>.0-SNAPSHOT for development"
 ```
 
@@ -614,7 +736,18 @@ gh run list --workflow buildSnapshot.yml --limit 1
 ```
 
 Watch it to success, then confirm the dev app actually loads and reports the new snap for **both**
-client and server. If the developer pushed themselves and you're wrapping up, call this out as an
+client and server. You can check both over public HTTP:
+
+```bash
+curl -s https://toolbox-dev.xh.io/api/xh/version          # server - want "appVersion":"<SNAP>.0-SNAPSHOT"
+for f in $(curl -s https://toolbox-dev.xh.io/app/ | grep -oE 'src="[^"]*\.js"' | sed 's/src="//;s/"//'); do
+  curl -s "https://toolbox-dev.xh.io$f" | grep -oE 'appVersion="[^"]*"'
+done | sort -u                                             # client - want appVersion="<SNAP>.0-SNAPSHOT"
+```
+
+As with prod, the server endpoint reports the old build until the ECS rollout finishes.
+
+If the developer pushed themselves and you're wrapping up, call this out as an
 explicit follow-up rather than declaring the release done.
 
 ---

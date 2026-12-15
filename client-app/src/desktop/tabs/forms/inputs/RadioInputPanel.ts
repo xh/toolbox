@@ -3,8 +3,9 @@ import type {HSide} from '@xh/hoist/core';
 import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {RadioInputProps} from '@xh/hoist/desktop/cmp/input';
-import {radioInput, segmentedControl, switchInput} from '@xh/hoist/desktop/cmp/input';
+import type {RadioInputProps} from '@xh/hoist/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {radioInput, switchInput} from '@xh/hoist/cmp/input';
 import {bindable} from '@xh/hoist/mobx';
 import {
     demoFrame,
@@ -40,7 +41,7 @@ export const radioInputPanel = hoistCmp.factory({
     model: creates(() => RadioInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -78,7 +79,6 @@ export const radioInputPanel = hoistCmp.factory({
                     control: segmentedControl({
                         bind: 'pgLabelSide',
                         fill: false,
-                        compact: true,
                         options: ['left', 'right']
                     })
                 })
@@ -92,7 +92,7 @@ export const radioInputPanel = hoistCmp.factory({
                     ...ambientSnippetProps
                 }),
                 value: model.playground,
-                item: radioInput({
+                children: radioInput({
                     bind: 'playground',
                     ...ambientProps,
                     inline: model.pgInline,
@@ -104,17 +104,17 @@ export const radioInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Stacked with a disabled option',
                     info: 'options include {disabled: true}',
-                    item: radioInput({bind: 'stacked', ...ambientProps, options: ASSET_CLASSES})
+                    children: radioInput({bind: 'stacked', ...ambientProps, options: ASSET_CLASSES})
                 }),
                 demoRow({
                     label: 'Object options',
                     info: '{label, value} objects',
-                    item: radioInput({bind: 'orderType', ...ambientProps, options: ORDER_TYPES})
+                    children: radioInput({bind: 'orderType', ...ambientProps, options: ORDER_TYPES})
                 }),
                 demoRow({
                     label: 'Disabled',
                     info: 'disabled: true',
-                    item: radioInput({
+                    children: radioInput({
                         bind: 'disabledClass',
                         ...ambientProps,
                         disabled: true,
@@ -124,13 +124,13 @@ export const radioInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Invalid',
                     info: 'Bound to a failing FormField rule',
-                    item: form({
+                    children: form({
                         model: model.formModel,
-                        item: formField({
+                        children: formField({
                             field: 'invalidSide',
                             label: null,
                             minimal: true,
-                            item: radioInput({inline: true, options: SIDES})
+                            children: radioInput({inline: true, options: SIDES})
                         })
                     })
                 })
@@ -138,32 +138,36 @@ export const radioInputPanel = hoistCmp.factory({
             toolbarItems: () => [
                 radioInput({
                     bind: 'tbarClass',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     inline: true,
                     options: ASSET_CLASSES
                 })
             ],
             form: demoGrid({
                 columns: 2,
-                items: [
+                children: [
                     demoFrame({
                         info: 'FormField, label above, required rule satisfied',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'assetClass',
-                                item: radioInput({options: ASSET_CLASSES})
+                                children: radioInput({...formInputProps, options: ASSET_CLASSES})
                             })
                         })
                     }),
                     demoFrame({
                         info: 'Inline label, validation message below the field',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'side',
                                 inline: true,
-                                item: radioInput({inline: true, options: SIDES})
+                                children: radioInput({
+                                    ...formInputProps,
+                                    inline: true,
+                                    options: SIDES
+                                })
                             })
                         })
                     })
@@ -212,7 +216,7 @@ class RadioInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }
