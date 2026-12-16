@@ -16,5 +16,5 @@
       "@xh/hoist/*": ["../client-app/node_modules/@xh/hoist/*"]
     }
   },
-  "include": ["hoist", "toolbox", "tests", "playwright.config.ts"]
+  "include": ["hoist", "toolbox", "tests", "playwright.config.ts", "scratch.config.ts"]
 }

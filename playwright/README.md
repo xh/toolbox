@@ -90,6 +90,41 @@ repeated after a dev-server rebuild, and known issues that never matched. Entrie
 goes to `playwright-report/` and never opens on its own. Playwright keeps traces for failed tests
 in `test-results/`.
 
+## Scratch checks
+
+Use a scratch spec to check a change while you work on it. Put it in `scratch/`, which is gitignored,
+and run it with `pnpm scratch`. The full suite never runs it. It gets the same fixtures, login and
+error monitor as any other spec, so a console error or failed request fails it.
+
+```ts
+// scratch/trades.spec.ts
+import {expect, test} from '../hoist/test';
+
+test('trades sort by company', async ({hoist}) => {
+    await hoist.openRouteAsync('app', 'default.grids.standard');
+    const grid = hoist.grid('standard-grid');
+    await grid.clickHeaderAsync('company');
+    await expect(grid).toHaveSortBy('company|asc');
+
+    const {recordCount, sortBy} = await grid.getStateAsync();
+    console.log({recordCount, sortBy});
+});
+```
+
+```bash
+pnpm scratch                    # all scratch specs
+pnpm scratch trades             # files whose path contains "trades"
+```
+
+- Open a page with `hoist.openRouteAsync(app, route)`, not `openAsync()`. It tells the error monitor
+  which app and route it is on, so the known issues for them apply.
+- Print the few values you need from the component helpers. For a model with no helper, use
+  `page.evaluate(() => XH.getModelByTestId('my-id').someValue)`.
+- For a look at the page, add `await page.screenshot({path: 'scratch/page.png'})`.
+- End the name of a spec for the mobile app with `.mobile.spec.ts`, to run it on the phone profile.
+- Delete the spec when you are done, or move it to `tests/` if the behavior is worth keeping. See
+  [Behavior specs](#behavior-specs) for the rules there.
+
 ## How the crawl works
 
 Each test loads the app once, then visits its routes in-app with `XH.router`. On each route it

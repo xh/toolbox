@@ -444,6 +444,25 @@ errors, page errors, failed requests, HTTP errors, exception dialogs and rendere
 
 See `playwright/README.md` for the full guide.
 
+### Checking Your Work in the Browser
+
+When you change UI code, check it in a running app before you call it done. Start with Playwright,
+not a Chrome tool. The toolkit logs in, waits for the page to settle and fails on any error. It
+reads state from Hoist models, so a check prints the few values you need, not a page snapshot.
+
+1. Write a throwaway spec in `playwright/scratch/`, which is gitignored, and run `pnpm scratch` from
+   `playwright/`. See "Scratch checks" in `playwright/README.md`.
+2. Assert what you can: a page loads with no errors, a grid sorts, a form validates, a model holds
+   the right state. Take a screenshot only to judge how something looks.
+3. Before you finish, run the specs for the area you changed, such as `pnpm test --grep @grids`.
+4. If the check covers behavior worth keeping, make it a behavior spec in `playwright/tests/`.
+
+Use a Chrome tool to explore when you do not yet know what to check, to iterate on visual design, or
+when the task needs the developer's own session, data or OAuth login.
+
+Playwright needs a server with password login. If the running server does not have it, do not restart
+a server that you did not start. Ask the developer, or use your own worktree.
+
 ### Pre-commit Hooks
 Husky runs automatically on commit: `lint-staged` (prettier + eslint on staged files) and conditionally the TypeScript compiler (`pnpm typecheck`) if TS/JS/package files are staged. Note that `tsc` type-checks against the installed `@xh/hoist` in `node_modules`, never a local checkout. Use `pnpm typecheck:local` to check against the checkouts.
 

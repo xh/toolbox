@@ -47,7 +47,8 @@ Thumbs.db
 # Docs for the docs viewers, written by `pnpm docs` (scripts/export-docs.mjs)
 /client-app/public/hoist-docs/
 
-# Playwright end-to-end suite - dependencies and run output
+# Playwright end-to-end suite - dependencies, run output and throwaway checks
 /playwright/node_modules/
 /playwright/playwright-report/
+/playwright/scratch/
 /playwright/test-results/
