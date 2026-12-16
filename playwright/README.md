@@ -52,6 +52,12 @@ password login, with the throwaway admin `agent@xh.io` / `localDevOnly`.
 
 Pre-flight checks the target before any test runs and names what to start if it is wrong.
 
+Set `APP_TOOLBOX_JS_LICENSES` in `.env` to run with an AG Grid license, as in `.env.template`. A key
+in the config database has no effect here, because `--agent-login` uses a throwaway database. The
+suite also passes without a license. AG Grid then logs a banner, which `knownIssues.ts` allows. On
+any host other than `localhost` it also shows a watermark over each grid for 5 seconds, so set a
+license there.
+
 | Variable                              | Default                                   | Purpose                  |
 | ------------------------------------- | ----------------------------------------- | ------------------------ |
 | `XH_E2E_BASE_URL`                     | `http://localhost:${XH_DEV_PORT ?? 3000}` | Client dev server origin |

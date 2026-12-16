@@ -31,10 +31,12 @@ export const KNOWN_ISSUES: KnownIssue[] = [
     {
         reason:
             'Env: no AG Grid license. `jsLicenses` defaults to `{agGrid: null}` on a fresh ' +
-            'database, so AG Grid Enterprise logs its trial-license banner.',
+            'database, so AG Grid Enterprise logs its trial-license banner. It does not show ' +
+            'when `APP_TOOLBOX_JS_LICENSES` sets a key.',
         type: 'console-error',
         url: /ag-grid-enterprise/,
-        text: AG_GRID_BANNER
+        text: AG_GRID_BANNER,
+        intermittent: true
     },
     {
         reason:
