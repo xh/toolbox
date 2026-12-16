@@ -15,10 +15,10 @@
     "install:browser": "playwright install chromium"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^24.0.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
     "prettier": "~3.9.10",
     "typescript": "~7.0.2"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.26.0"
 }
