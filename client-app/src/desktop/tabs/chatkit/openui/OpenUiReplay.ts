@@ -75,10 +75,10 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 fence(
                     'root = Stack([lead, totals, charts, table], "column", "medium", "Portfolio by sector")',
                     `lead = Markdown("P&L and market value, totaled over **${summary.positions} positions**.")`,
-                    `totals = StatCardStrip([{label: "P&L", value: ${summary.pnl}, format: "currency", decimals: 0}, {label: "Market value", value: ${summary.mktVal}, format: "currency", decimals: 0}, {label: "Sectors", value: ${summary.groups}}])`,
+                    `totals = StatCardStrip([{label: "P&L", value: ${summary.pnl}, format: {name: "millions", prefix: "$", precision: 1, label: true}}, {label: "Market value", value: ${summary.mktVal}, format: {name: "millions", prefix: "$", precision: 1, label: true}}, {label: "Sectors", value: ${summary.groups}}])`,
                     'charts = Stack([pnlChart, valueChart], "row")',
-                    `pnlChart = CategoryChart("${artifact}", "sector", [{field: "pnl", name: "P&L", colorBy: "sign"}], "P&L by sector", "column", null, [{id: "main", format: "currency", decimals: 0, units: "millions"}])`,
-                    `valueChart = CategoryChart("${artifact}", "sector", [{field: "mktVal", name: "Market value"}], "Market value by sector", "bar", null, [{id: "main", format: "currency", decimals: 0, units: "millions"}])`,
+                    `pnlChart = CategoryChart("${artifact}", "sector", [{field: "pnl", name: "P&L", colorBy: "sign"}], "P&L by sector", "column", null, [{id: "main", format: {name: "millions", prefix: "$", precision: 1, label: true}}])`,
+                    `valueChart = CategoryChart("${artifact}", "sector", [{field: "mktVal", name: "Market value"}], "Market value by sector", "bar", null, [{id: "main", format: {name: "millions", prefix: "$", precision: 1, label: true}}])`,
                     `table = DataGrid("Sectors", "${artifact}", ["sector", "pnl", "mktVal", "positions"], "pnl|desc")`
                 ),
                 '',
@@ -97,7 +97,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 `cards = Stack([${names.join(', ')}], "row", "small")`,
                 ...firstRows.map(
                     ({fund, pnl, mktVal, positions}, idx) =>
-                        `${names[idx]} = RecordCard("${fund}", "Fund", [{label: "P&L", value: ${pnl}, format: "currency", decimals: 0}, {label: "Market value", value: ${mktVal}, format: "currency", decimals: 0}, {label: "Positions", value: ${positions}}], [@ToAssistant("Show the worst symbols of ${fund}.", {fund: "${fund}"})])`
+                        `${names[idx]} = RecordCard("${fund}", "Fund", [{label: "P&L", value: ${pnl}, format: "pnl"}, {label: "Market value", value: ${mktVal}, format: {name: "millions", prefix: "$", precision: 1, label: true}}, {label: "Positions", value: ${positions}}], [@ToAssistant("Show the worst symbols of ${fund}.", {fund: "${fund}"})])`
                 )
             );
         }
@@ -117,8 +117,8 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 '',
                 fence(
                     `root = Stack([stats, chart], "column", "medium", "${symbol}: ${from} to ${to}")`,
-                    `stats = StatCardStrip([{label: "Last close", value: ${lastClose}, format: "currency", delta: ${change}, deltaFormat: "percent", deltaLabel: "over the period"}, {label: "High", value: ${high}, format: "currency"}, {label: "Low", value: ${low}, format: "currency"}])`,
-                    `chart = TimeSeriesChart("${artifact}", "day", [{field: "close", name: "Close", pane: "price"}, {field: "change", name: "Daily change", type: "column", pane: "change", colorBy: "sign", excludeFromRebase: true}, {field: "volume", name: "Volume", type: "column", pane: "volume", color: "neutral", excludeFromRebase: true}], "${symbol} close, daily change and volume", "1y", null, [{id: "price", size: 3}, {id: "change", size: 1}, {id: "volume", size: 1}], [{id: "price", pane: "price", format: "currency"}, {id: "change", pane: "change", format: "currency"}, {id: "volume", pane: "volume", units: "thousands"}], [{value: ${high}, axis: "price", label: "Period high", color: "positive", dashStyle: "dash"}, {value: ${low}, axis: "price", label: "Period low", color: "negative", dashStyle: "dash"}], null, [{date: "${year}-01-01", label: "Start of ${year}"}])`
+                    `stats = StatCardStrip([{label: "Last close", value: ${lastClose}, format: {name: "price", prefix: "$"}, delta: ${change}, deltaFormat: {name: "percent", precision: 1, withPlusSign: true}, deltaLabel: "over the period"}, {label: "High", value: ${high}, format: {name: "price", prefix: "$"}}, {label: "Low", value: ${low}, format: {name: "price", prefix: "$"}}])`,
+                    `chart = TimeSeriesChart("${artifact}", "day", [{field: "close", name: "Close", pane: "price"}, {field: "change", name: "Daily change", type: "column", pane: "change", colorBy: "sign", excludeFromRebase: true}, {field: "volume", name: "Volume", type: "column", pane: "volume", color: "neutral", excludeFromRebase: true}], "${symbol} close, daily change and volume", "1y", null, [{id: "price", size: 3}, {id: "change", size: 1}, {id: "volume", size: 1}], [{id: "price", pane: "price", format: {name: "price", prefix: "$"}}, {id: "change", pane: "change", format: {name: "number", precision: 2, withPlusSign: true}}, {id: "volume", pane: "volume", format: {name: "thousands", precision: 0, label: true}}], [{value: ${high}, axis: "price", label: "Period high", color: "positive", dashStyle: "dash"}, {value: ${low}, axis: "price", label: "Period low", color: "negative", dashStyle: "dash"}], null, [{date: "${year}-01-01", label: "Start of ${year}"}])`
                 )
             ].join('\n');
         }
@@ -140,7 +140,7 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                     'controls = Stack([pick, span], "row")',
                     `pick = Select("symbol", [${symbols.map(it => `"${it}"`).join(', ')}], "Symbol", null, null, null, $symbol)`,
                     'span = SegmentedControl("range", [{value: "1m", label: "1M"}, {value: "3m", label: "3M"}, {value: "6m", label: "6M"}, {value: "all", label: "All"}], "Range", null, $range)',
-                    'kpis = StatCardStrip([{label: "Last close", value: prices.summary.lastClose, format: "currency", delta: prices.summary.change, deltaFormat: "percent", deltaLabel: "250 days"}, {label: "High", value: prices.summary.high, format: "currency"}, {label: "Low", value: prices.summary.low, format: "currency"}])',
+                    'kpis = StatCardStrip([{label: "Last close", value: prices.summary.lastClose, format: {name: "price", prefix: "$"}, delta: prices.summary.change, deltaFormat: {name: "percent", precision: 1, withPlusSign: true}, deltaLabel: "250 days"}, {label: "High", value: prices.summary.high, format: {name: "price", prefix: "$"}}, {label: "Low", value: prices.summary.low, format: {name: "price", prefix: "$"}}])',
                     'chart = TimeSeriesChart(prices.firstRows, "day", [{field: "close", name: "Close"}], $symbol + ": daily close", $range)'
                 )
             ].join('\n');
@@ -157,8 +157,8 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 '',
                 fence(
                     'root = Stack([bridge, mix], "row")',
-                    `bridge = CategoryChart([${rows.join(', ')}], "step", [{field: "pnl", name: "P&L", colorBy: "sign", intermediateSumField: "isSubtotal", sumField: "isTotal"}], "P&L attribution by sector", "waterfall", null, [{id: "main", format: "currency", decimals: 0, units: "millions"}])`,
-                    `mix = CategoryChart("${artifact}", "sector", [{field: "grossMktVal", name: "Gross value"}], "Gross exposure by sector", "pie", null, [{id: "main", format: "currency", decimals: 0, units: "millions"}])`
+                    `bridge = CategoryChart([${rows.join(', ')}], "step", [{field: "pnl", name: "P&L", colorBy: "sign", intermediateSumField: "isSubtotal", sumField: "isTotal"}], "P&L attribution by sector", "waterfall", null, [{id: "main", format: {name: "millions", prefix: "$", precision: 1, label: true}}])`,
+                    `mix = CategoryChart("${artifact}", "sector", [{field: "grossMktVal", name: "Gross value"}], "Gross exposure by sector", "pie", null, [{id: "main", format: {name: "millions", prefix: "$", precision: 1, label: true}}])`
                 )
             ].join('\n');
         }
@@ -196,13 +196,16 @@ export const OPEN_UI_REPLAY_SCENARIOS: OpenUiReplayScenario[] = [
                 'Exposure by sector against one limit, with the warning level marked on each bar.',
                 '',
                 fence(
-                    'root = Stack([kpis, split, bars], "column", "medium", "Risk view")',
-                    `kpis = StatCardStrip([{label: "Gross exposure", value: ${Math.round(Math.abs(sectors.summary.mktVal))}, format: "currency", decimals: 0}, {label: "P&L", value: ${sectors.summary.pnl}, format: "currency", decimals: 0, intent: "${intentOf(sectors.summary.pnl)}"}, {label: "${symbol} close", value: ${prices.summary.lastClose}, format: "currency", delta: ${prices.summary.change}, deltaFormat: "percent", deltaLabel: "30 days", trend: [${closes.join(', ')}]}])`,
-                    `split = Separator("Exposure against a limit of ${(limit / 1e6).toFixed(1)}M")`,
+                    'root = Stack([kpis, breach, split, bars], "column", "medium", "Risk view")',
+                    `kpis = StatCardStrip([{label: "Gross exposure", value: ${Math.round(Math.abs(sectors.summary.mktVal))}, format: {name: "millions", prefix: "$", precision: 1, label: true}}, {label: "P&L", value: ${sectors.summary.pnl}, format: "pnl", intent: "${intentOf(sectors.summary.pnl)}"}, {label: "${symbol} close", value: ${prices.summary.lastClose}, format: {name: "price", prefix: "$"}, delta: ${prices.summary.change}, deltaFormat: {name: "percent", precision: 1, withPlusSign: true}, deltaLabel: "30 days", trend: [${closes.join(', ')}]}])`,
+                    'breach = Stack([breachIcon, breachText], "row", "small")',
+                    'breachIcon = Icon("warning", "danger", null, "Over the limit")',
+                    `breachText = Markdown("**${rows[0].sector}** is over the limit.")`,
+                    `split = Separator("Exposure against a limit of $${(limit / 1e6).toFixed(1)}m")`,
                     `bars = Stack([${rows.map((_, idx) => `bar${idx + 1}`).join(', ')}])`,
                     ...rows.map(
                         ({sector, exposure}, idx) =>
-                            `bar${idx + 1} = ProgressBar("${sector}", ${exposure}, ${limit}, "currency", "${exposure > limit ? 'danger' : exposure > warnAt ? 'warning' : 'success'}", ${warnAt})`
+                            `bar${idx + 1} = ProgressBar("${sector}", ${exposure}, ${limit}, {name: "millions", prefix: "$", precision: 1, label: true}, "${exposure > limit ? 'danger' : exposure > warnAt ? 'warning' : 'success'}", ${warnAt})`
                     )
                 )
             ].join('\n');

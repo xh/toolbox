@@ -1,72 +1,101 @@
 import {button} from '@xh/hoist/cmp/button';
 import {timeSeriesChart} from '@xh/hoist/cmp/chart';
-import {filler, span} from '@xh/hoist/cmp/layout';
+import {filler} from '@xh/hoist/cmp/layout';
 import {select, switchInput} from '@xh/hoist/cmp/input';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {picker, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {picker} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {wrapper, wrapperOption} from '../../../common/Wrapper';
+import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import {TimeSeriesChartPanelModel} from './TimeSeriesChartPanelModel';
 
 export const timeSeriesChartPanel = hoistCmp.factory({
     model: creates(TimeSeriesChartPanelModel),
 
     render({model}) {
+        const {chartModel} = model;
         return wrapper({
             title: 'Time Series Chart',
             icon: Icon.chartArea(),
             description: [
                 '`TimeSeriesChartModel` draws values over time from a `Store`, using Highcharts',
-                'Stock. Its config is a short block that names panes, axes, series and',
-                'annotations. The model turns it into Highcharts options, so an app writes no',
-                'Highcharts config.',
+                'Stock. Its config names panes, axes, series and annotations, and the model turns',
+                'it into Highcharts options.',
                 '',
                 'This example loads daily prices for the chosen symbols. One series spec with',
                 '`splitBy: "symbol"` draws a line per symbol, and a second draws stacked volume in',
                 'its own pane.',
                 '',
-                "The toolbar and the range buttons set the user's *state*: rebase, navigator,",
-                'range and series visibility. These apply in place, without rebuilding the chart.',
-                'Range, rebase and visibility persist across reloads, and "Restore defaults"',
-                'clears them all. The options at left change the *config*. Config keys other than',
-                'series are fixed once the model is built, so each change builds a new',
-                '`TimeSeriesChartModel`, which restores the persisted state. Click a point for a',
-                'toast.'
+                "Rebase, the navigator, the range buttons and the legend set the user's *state*,",
+                'which applies in place. Range, rebase and visibility persist across reloads, and',
+                '"Restore defaults" clears them all. The other Playground options change the',
+                '*config*, so each builds a new `TimeSeriesChartModel`, which restores the',
+                'persisted state. Click a point for a toast.'
             ],
-            options: [
-                wrapperOption({
-                    label: 'Collapse gaps',
-                    propName: 'TimeSeriesChartConfig.collapseGaps',
-                    control: switchInput({bind: 'collapseGaps'}),
-                    info: 'Close weekend gaps, so trading days sit evenly.'
-                }),
-                wrapperOption({
-                    label: 'Rebase from',
-                    propName: 'TimeSeriesChartConfig.rebaseFrom',
-                    control: select({
-                        bind: 'rebaseFrom',
-                        width: 150,
-                        enableFilter: false,
-                        options: [
-                            {label: 'Visible start', value: 'visibleStart'},
-                            {label: 'Start of year', value: `${new Date().getFullYear()}-01-01`}
-                        ]
+            options: wrapperOptionGroup({
+                label: 'Playground',
+                info: 'Drives the chart. State applies in place, config builds a new model.',
+                icon: Icon.experiment(),
+                intent: 'primary',
+                children: [
+                    wrapperOption({
+                        label: 'Rebase',
+                        propName: 'TimeSeriesChartModel.rebase',
+                        control: select({
+                            model: chartModel,
+                            bind: 'rebase',
+                            width: 150,
+                            enableFilter: false,
+                            options: [
+                                {label: 'Off', value: null},
+                                {label: '%', value: 'percent'},
+                                {label: 'Index 100', value: 'index100'}
+                            ]
+                        }),
+                        info: 'User state. Applies in place, and persists.'
                     }),
-                    info: 'The base point of a rebase, when one is on.'
-                }),
-                wrapperOption({
-                    label: 'Legend',
-                    propName: 'TimeSeriesChartConfig.legend',
-                    control: select({
-                        bind: 'legendPosition',
-                        width: 150,
-                        enableFilter: false,
-                        options: ['top', 'bottom', 'left', 'right']
+                    wrapperOption({
+                        label: 'Navigator',
+                        propName: 'TimeSeriesChartModel.showNavigator',
+                        control: switchInput({model: chartModel, bind: 'showNavigator'}),
+                        info: 'User state. Applies in place, and persists.'
+                    }),
+                    wrapperOption({
+                        label: 'Collapse gaps',
+                        propName: 'TimeSeriesChartConfig.collapseGaps',
+                        control: switchInput({bind: 'collapseGaps'}),
+                        info: 'Close weekend gaps, so trading days sit evenly.'
+                    }),
+                    wrapperOption({
+                        label: 'Rebase from',
+                        propName: 'TimeSeriesChartConfig.rebaseFrom',
+                        control: select({
+                            bind: 'rebaseFrom',
+                            width: 150,
+                            enableFilter: false,
+                            options: [
+                                {label: 'Visible start', value: 'visibleStart'},
+                                {
+                                    label: 'Start of year',
+                                    value: `${new Date().getFullYear()}-01-01`
+                                }
+                            ]
+                        }),
+                        info: 'The base point of a rebase, when one is on.'
+                    }),
+                    wrapperOption({
+                        label: 'Legend',
+                        propName: 'TimeSeriesChartConfig.legend',
+                        control: select({
+                            bind: 'legendPosition',
+                            width: 150,
+                            enableFilter: false,
+                            options: ['top', 'bottom', 'left', 'right']
+                        })
                     })
-                })
-            ],
+                ]
+            }),
             children: panel({
                 height: '70vh',
                 width: '90%',
@@ -100,7 +129,6 @@ export const timeSeriesChartPanel = hoistCmp.factory({
 const tbar = hoistCmp.factory<TimeSeriesChartPanelModel>(({model}) => {
     const {chartModel} = model;
     return toolbar({
-        enableOverflowMenu: true,
         children: [
             picker({
                 bind: 'currentSymbols',
@@ -112,20 +140,6 @@ const tbar = hoistCmp.factory<TimeSeriesChartPanelModel>(({model}) => {
                 placeholder: 'Symbols...',
                 width: 200
             }),
-            toolbarSep(),
-            span('Rebase'),
-            segmentedControl({
-                model: chartModel,
-                bind: 'rebase',
-                size: 'compact',
-                options: [
-                    {label: 'Off', value: null},
-                    {label: '%', value: 'percent'},
-                    {label: 'Index 100', value: 'index100'}
-                ]
-            }),
-            toolbarSep(),
-            switchInput({model: chartModel, bind: 'showNavigator', label: 'Navigator'}),
             filler(),
             button({
                 text: 'Restore defaults',

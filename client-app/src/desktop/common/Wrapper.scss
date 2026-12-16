@@ -96,7 +96,6 @@
   &__resources-label,
   &__options-label {
     margin-bottom: var(--xh-spacing-half);
-    color: var(--xh-text-color-muted);
   }
 
   // Consolidated demo display-options, between the description and the resource links.
@@ -135,26 +134,15 @@
     margin-bottom: var(--xh-spacing-half);
     padding-bottom: 2px;
     border-bottom: 1px solid var(--xh-border-color);
-    font-size: 0.8em;
-    font-weight: 600;
-    color: var(--xh-text-color-muted);
-
-    .xh-icon {
-      font-size: 0.9em;
-    }
   }
 
   // Scope note under the group label - which of the two option scopes this group is.
   &__option-group-info {
     margin: -3px 0 var(--xh-spacing-half);
-    color: var(--xh-text-color-muted);
-    font-size: 0.85em;
-    line-height: 1.35;
   }
 
-  // Intent-colored group (the Playground group) - label and underline follow the intent.
+  // Intent-colored group (the Playground group) - the underline follows the label's intent color.
   &__option-group--primary &__option-group-label {
-    color: var(--xh-intent-primary-text-color);
     border-bottom-color: var(--xh-intent-primary-text-color);
   }
 
@@ -188,10 +176,20 @@
     }
   }
 
+  // Label above a full-width control.
+  &__option-row--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--xh-spacing-half);
+
+    .tbox-wrapper__option-control {
+      display: block;
+    }
+  }
+
   &__option-label {
     flex: 1;
     min-width: 0;
-    font-size: 0.9em;
   }
 
   // When an option declares a `propName`, the human label and the literal property name are
@@ -211,10 +209,8 @@
   &__option-prop {
     justify-self: start;
     max-width: 100%;
-    font-family: var(--xh-font-family-mono);
-    // Sized to fit the qualified `Interface.property` names within the rail; the longest still
-    // ellipsize with the full name available via the element's title tooltip.
-    font-size: 0.8em;
+    // The longest qualified `Interface.property` names ellipsize, with the full name available
+    // via the element's title tooltip.
     color: var(--xh-text-color);
     background-color: var(--xh-bg-alt);
     padding: 1px 4px;
@@ -241,12 +237,9 @@
     align-items: center;
   }
 
-  // Optional explanatory text below an option row (label/control), muted and smaller.
+  // Optional explanatory text below an option row.
   &__option-info {
     margin-top: 2px;
-    color: var(--xh-text-color-muted);
-    font-size: 0.85em;
-    line-height: 1.35;
   }
 
   &__resource {
@@ -259,12 +252,6 @@
       font-size: 0.85em;
       color: var(--xh-text-color-muted);
     }
-  }
-
-  &__resource-note {
-    color: var(--xh-text-color-muted);
-    font-size: 0.9em;
-    line-height: 1.35;
   }
 
   // Flexible demo region. Fills with space-filling demos (aligning to the rail) and centers

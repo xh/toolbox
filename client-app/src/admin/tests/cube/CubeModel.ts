@@ -11,6 +11,7 @@ import {fmtThousands} from '@xh/hoist/format';
 import {observableRef} from '@xh/hoist/mobx';
 import {map, sortBy, times, uniq} from 'lodash';
 import {SECONDS} from '@xh/hoist/utils/datetime';
+import {ytdReturns} from '../../../desktop/tabs/grids/PositionCube';
 import {PctTotalAggregator} from './PctTotalAggregator';
 import type {CubeTestModel} from './CubeTestModel';
 
@@ -60,7 +61,7 @@ export class CubeModel extends HoistModel {
                     const fundValues = this.createFundValues(orders);
                     orders.forEach(it => {
                         Object.assign(it, fundValues.get(it.fund));
-                        it.pctCommission = it.commission;
+                        it.pctCommission = it.avgCommission = it.commission;
                         it.maxConfidence = it.minConfidence = it.confidence;
                         it.maxCommSymbol = it.minCommSymbol = it.symbol;
                         // Reuse digest - order times are stable within a server-side portfolio
@@ -78,6 +79,7 @@ export class CubeModel extends HoistModel {
                 }
 
                 await this.cube.loadDataAsync(orders, {asOf: Date.now()});
+                await this.cube.loadExternalAggregatesAsync(ytdReturns(orders));
             }
         );
 
@@ -133,7 +135,9 @@ export class CubeModel extends HoistModel {
                 },
 
                 {name: 'commission', aggregator: 'SUM'},
+                {name: 'avgCommission', displayName: 'Avg Comm', aggregator: 'AVG'},
                 {name: 'pctCommission', aggregator: new PctTotalAggregator()},
+                {name: 'orderCount', displayName: '# Orders', aggregator: 'LEAF_COUNT'},
 
                 {name: 'maxConfidence', aggregator: 'MAX'},
                 {name: 'minConfidence', aggregator: 'MIN'},
@@ -176,7 +180,11 @@ export class CubeModel extends HoistModel {
                         keyFields: ['fund'],
                         useNonStructuralKey: true
                     })
-                }
+                },
+
+                // Reported for the firm, each fund, trader and fund's trader sleeve, keyed by
+                // those dimension values - null on any other group.
+                {name: 'ytdReturn', displayName: 'YTD RoR', aggregator: 'EXTERNAL'}
             ]
         });
     }
@@ -193,7 +201,7 @@ export class CubeModel extends HoistModel {
             const newCom = order.commission * (1 + (0.5 - Math.random()) * 0.5);
 
             order.commission = newCom;
-            order.pctCommission = newCom;
+            order.pctCommission = order.avgCommission = newCom;
             order.rev++;
 
             return order;

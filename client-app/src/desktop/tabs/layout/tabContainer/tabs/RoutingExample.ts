@@ -1,7 +1,7 @@
 import {code, div, filler, p, vframe} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import {select} from '@xh/hoist/cmp/input';
+import {radioCardInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -15,12 +15,13 @@ const BASE_ROUTE = `${EXAMPLE_ROUTE}.routing`;
  * Routed TabContainer, nested within the (also routed) outer example container. Each tab owns an
  * `?item` route param - see the matching route definitions in the desktop AppModel.
  */
-export const routingExample = hoistCmp.factory(({testId}) =>
+export const routingExample = hoistCmp.factory(({animate, testId}) =>
     panel({
         className: 'tb-layout-tabs__child',
         testId,
         children: tabContainer({
             testId: getTestId(testId, 'tabs'),
+            switcher: {animate},
             modelConfig: {
                 route: BASE_ROUTE,
                 tabs: [
@@ -31,6 +32,7 @@ export const routingExample = hoistCmp.factory(({testId}) =>
                             routedItemPanel({
                                 tabId: 'people',
                                 options: ['Ann', 'Bob', 'Cat'],
+                                preview: () => Icon.user({size: '2x'}),
                                 testId: getTestId(testId, 'people')
                             })
                     },
@@ -41,6 +43,7 @@ export const routingExample = hoistCmp.factory(({testId}) =>
                             routedItemPanel({
                                 tabId: 'places',
                                 options: ['Paris', 'Oslo', 'Rome'],
+                                preview: () => Icon.location({size: '2x'}),
                                 testId: getTestId(testId, 'places')
                             })
                     }
@@ -79,12 +82,14 @@ const routedItemPanel = hoistCmp.factory({
                         )
                     ]
                 }),
-                select({
-                    testId: getTestId(testId, 'select'),
+                radioCardInput({
+                    testId: getTestId(testId, 'cards'),
                     bind: 'item',
-                    options: model.options,
-                    placeholder: 'Select...',
-                    width: 150
+                    options: model.options.map(value => ({
+                        value,
+                        label: value,
+                        preview: model.componentProps.preview()
+                    }))
                 })
             ]
         });

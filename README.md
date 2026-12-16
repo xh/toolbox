@@ -110,11 +110,12 @@ Auth0 config accordingly.
 ### Running Locally Without OAuth (Form-Based Login)
 
 OAuth is convenient in deployed environments but can be inconvenient for local development - for
-example when working offline, or when loading the client on a private network IP (e.g. for on-device
-mobile testing) that is not a registered Auth0 redirect URL. For these cases, Toolbox supports
-disabling OAuth entirely and falling back to a simple username/password login form. This is atypical
-of most Hoist apps and is implemented specifically as a development/testing convenience - see
-`AuthenticationService.groovy` (server) and `AuthModel.ts` (client) for how the fallback is wired.
+example when working offline, or when [testing on a
+phone](docs/running-locally.md#testing-on-a-phone) at a network URL that is not a registered Auth0
+redirect URL. For these cases, Toolbox supports disabling OAuth entirely and falling back to a
+simple username/password login form. This is atypical of most Hoist apps and is implemented
+specifically as a development/testing convenience - see `AuthenticationService.groovy` (server) and
+`AuthModel.ts` (client) for how the fallback is wired.
 
 Two instance configs (set as environment variables in your local `.env` file) control this:
 
@@ -142,7 +143,7 @@ To run Toolbox locally, start the Grails server and the Rsbuild dev server in se
 Then open `http://localhost:3000/app` (desktop app), `/admin` (admin console), or `/mobile`.
 
 For the complete guide - running against local Hoist framework checkouts, running multiple
-instances, on-device mobile testing over a network IP, HTTPS setup, and troubleshooting - see
+instances, testing on a phone, HTTPS setup, and troubleshooting - see
 [**Running Toolbox Locally**](docs/running-locally.md).
 
 ------------------------------------------

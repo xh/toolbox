@@ -1,5 +1,6 @@
-import {code, div, hframe, separator, span, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {div, hframe, separator, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
+import {heading, text} from '@xh/hoist/cmp/text';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
@@ -45,7 +46,8 @@ export interface WrapperProps extends HoistProps {
      * the thing being demonstrated should stay in the demo content.
      *
      * Match the control to the prop type. Use `intentInput` (with `enableClear` when null is
-     * valid) for any intent prop, and `iconPicker` for any icon prop - not a generic `select`.
+     * valid) for any intent prop, `colorInput` for any color prop, and `iconPicker` for any icon
+     * prop - not a generic `select`.
      */
     options?: ReactNode;
 
@@ -143,7 +145,12 @@ const optionsSection = hoistCmp.factory<OptionsSectionProps>({
         return div({
             className: 'tbox-wrapper__options',
             children: [
-                div({className: 'tbox-wrapper__options-label xh-caps', children: 'Options'}),
+                heading({
+                    className: 'tbox-wrapper__options-label',
+                    caps: true,
+                    muted: true,
+                    children: 'Options'
+                }),
                 div({className: 'tbox-wrapper__options-body', children: options})
             ]
         });
@@ -157,6 +164,7 @@ interface WrapperOptionProps extends HoistProps {
      * The control element shown at the right. Match the control to the type of the prop it sets,
      * and use Hoist's purpose-built inputs over a generic `select`:
      * - An `Intent` - `intentInput`, with `enableClear` when no intent is a valid setting.
+     * - A color - `colorInput`, with `enableClear` when no color is a valid setting.
      * - An icon - `iconPicker` with `valueField: 'name'`. Render the picked name with `Icon.get()`
      *   and show it in a Playground snippet with `raw()`, as a call such as `Icon.clock()`.
      * - A boolean - `switchInput`. A few fixed values - `segmentedControl`. More - `select`.
@@ -185,6 +193,8 @@ interface WrapperOptionProps extends HoistProps {
      * control that stacks several inputs, so the label sits beside the first of them.
      */
     alignTop?: boolean;
+    /** True to put the label above the control, which then spans the full width - for a textArea. */
+    stacked?: boolean;
 }
 
 /**
@@ -195,7 +205,7 @@ interface WrapperOptionProps extends HoistProps {
  */
 export const [WrapperOption, wrapperOption] = hoistCmp.withFactory<WrapperOptionProps>({
     displayName: 'WrapperOption',
-    render({label, control, propName, info, alignTop}) {
+    render({label, control, propName, info, alignTop, stacked}) {
         return div({
             className: 'tbox-wrapper__option',
             // Native tooltip with the full property name - useful when the revealed pill ellipsizes.
@@ -204,28 +214,36 @@ export const [WrapperOption, wrapperOption] = hoistCmp.withFactory<WrapperOption
                 div({
                     className: classNames(
                         'tbox-wrapper__option-row',
-                        alignTop && 'tbox-wrapper__option-row--top'
+                        alignTop && 'tbox-wrapper__option-row--top',
+                        stacked && 'tbox-wrapper__option-row--stacked'
                     ),
                     children: [
                         div({
                             className: 'tbox-wrapper__option-label',
                             children: propName
                                 ? [
-                                      span({
+                                      text({
+                                          type: 'label',
                                           className: 'tbox-wrapper__option-label-text',
                                           children: label
                                       }),
-                                      code({
+                                      text({
+                                          type: 'code',
                                           className: 'tbox-wrapper__option-prop',
                                           children: propName
                                       })
                                   ]
-                                : label
+                                : text({type: 'label', children: label})
                         }),
                         div({className: 'tbox-wrapper__option-control', children: control})
                     ]
                 }),
-                div({className: 'tbox-wrapper__option-info', children: info, omit: !info})
+                text({
+                    type: 'description',
+                    className: 'tbox-wrapper__option-info',
+                    children: info,
+                    omit: !info
+                })
             ]
         });
     }
@@ -276,11 +294,15 @@ export const [WrapperOptionGroup, wrapperOptionGroup] =
                     intent && `tbox-wrapper__option-group--${intent}`
                 ),
                 children: [
-                    div({
+                    heading({
+                        level: 6,
                         className: 'tbox-wrapper__option-group-label',
-                        children: [icon, span(label)]
+                        intent,
+                        muted: !intent,
+                        children: [icon, label]
                     }),
-                    div({
+                    text({
+                        type: 'description',
                         className: 'tbox-wrapper__option-group-info',
                         children: info,
                         omit: !info
@@ -360,7 +382,12 @@ const resources = hoistCmp.factory<ResourcesProps>({
         return div({
             className: 'tbox-wrapper__resources',
             children: [
-                div({className: 'tbox-wrapper__resources-label xh-caps', children: 'Resources'}),
+                heading({
+                    className: 'tbox-wrapper__resources-label',
+                    caps: true,
+                    muted: true,
+                    children: 'Resources'
+                }),
                 ...sortedLinks.map(link =>
                     div({
                         className: 'tbox-wrapper__resource',
@@ -370,8 +397,8 @@ const resources = hoistCmp.factory<ResourcesProps>({
                                 className: 'tbox-wrapper__resource-text',
                                 children: [
                                     toolboxLink(link),
-                                    div({
-                                        className: 'tbox-wrapper__resource-note',
+                                    text({
+                                        type: 'description',
                                         children: link.notes,
                                         omit: !link.notes
                                     })

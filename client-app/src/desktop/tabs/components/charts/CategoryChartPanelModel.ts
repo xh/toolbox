@@ -6,6 +6,7 @@ import type {FormatRef} from '@xh/hoist/format';
 import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, observableRef} from '@xh/hoist/mobx';
+import {isFinite, uniq} from 'lodash';
 import {loadSectorRowsAsync, SECTOR_FIELDS} from './CategoryChartData';
 
 export type CategoryView = 'columns' | 'bars' | 'pie' | 'waterfall';
@@ -18,6 +19,7 @@ export class CategoryChartPanelModel extends HoistModel {
     @bindable accessor splitByFund: boolean = true;
     @bindable accessor colorBySign: boolean = false;
     @bindable accessor legendPosition: ChartLegendSpec['position'] = 'bottom';
+    @bindable accessor useCategoryColors: boolean = false;
 
     /** Rows for the chart. Shared by each chart model this panel builds, so a rebuild keeps them. */
     @managed store = new Store({fields: SECTOR_FIELDS, idSpec: () => XH.genId()});
@@ -47,7 +49,13 @@ export class CategoryChartPanelModel extends HoistModel {
             {
                 // Config keys other than series are fixed once a chart model is built. Build a
                 // new one - the user's state comes back from persistence.
-                track: () => [this.view, this.stacking, this.splitByFund, this.legendPosition],
+                track: () => [
+                    this.view,
+                    this.stacking,
+                    this.splitByFund,
+                    this.legendPosition,
+                    this.useCategoryColors
+                ],
                 run: () => {
                     XH.safeDestroy(this.chartModel);
                     this.chartModel = this.createChartModel();
@@ -96,9 +104,28 @@ export class CategoryChartPanelModel extends HoistModel {
         });
     }
 
+    /**
+     * Shades of one blue for the pie, from full strength to pale, by sector in store order. Set
+     * with `categoryColors`, which takes any CSS color, keyed by category label.
+     */
+    private sectorShades(): Record<string, string> {
+        const sectors = uniq(
+                this.store.records
+                    .filter(it => isFinite(it.data.grossMktVal))
+                    .map(it => it.data.sector)
+            ),
+            step = sectors.length > 1 ? 65 / (sectors.length - 1) : 0;
+        return Object.fromEntries(
+            sectors.map((sector, idx) => [
+                sector,
+                `color-mix(in oklch, var(--xh-blue) ${Math.round(100 - idx * step)}%, var(--xh-bg))`
+            ])
+        );
+    }
+
     /** The chart's config, from the shared store and the controls. */
     private buildConfig(): CategoryChartConfig {
-        const {store, view, splitByFund, colorBySign, legendPosition} = this,
+        const {store, view, splitByFund, colorBySign, legendPosition, useCategoryColors} = this,
             legend = {position: legendPosition},
             pnlFormat: FormatRef = {name: 'millions', precision: 1, label: true};
 
@@ -109,7 +136,8 @@ export class CategoryChartPanelModel extends HoistModel {
                 categoryField: 'sector',
                 type: 'pie',
                 legend,
-                series: [{id: 'exposure', field: 'grossMktVal', format: pnlFormat}]
+                series: [{id: 'exposure', field: 'grossMktVal', format: pnlFormat}],
+                ...(useCategoryColors ? {categoryColors: this.sectorShades()} : {})
             };
         }
 

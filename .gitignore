@@ -9,6 +9,9 @@
 .vscode/tasks.json
 .claude/scheduled_tasks.lock
 
+# Per-developer Claude Code notes
+CLAUDE.local.md
+
 # Local instance configs w/secrets
 toolbox.yml
 .env

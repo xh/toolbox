@@ -131,13 +131,20 @@ function resolveTicket(state: TicketState): ChatUiDocument {
                 component: 'propertyTable',
                 props: {
                     entries: [
-                        {label: 'Notional', value: qty * price, format: 'currency', decimals: 0},
-                        {label: 'Shares after', value: position + signed, decimals: 0},
+                        {
+                            label: 'Notional',
+                            value: qty * price,
+                            format: {name: 'number', prefix: '$', precision: 0}
+                        },
+                        {
+                            label: 'Shares after',
+                            value: position + signed,
+                            format: {name: 'number', precision: 0}
+                        },
                         {
                             label: `${sector} after`,
                             value: weightAfter,
-                            format: 'percent',
-                            decimals: 1,
+                            format: {name: 'percent', precision: 1},
                             intent: weightAfter > limit ? 'danger' : 'success'
                         }
                     ]

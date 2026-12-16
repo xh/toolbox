@@ -1,13 +1,15 @@
-import {div} from '@xh/hoist/cmp/layout';
+import {placeholder} from '@xh/hoist/cmp/layout';
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
+import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {bindable} from '@xh/hoist/mobx';
 import {Icon} from '@xh/hoist/icon';
-import {wrapper} from '../../../common/Wrapper';
+import {wrapper, wrapperOption} from '../../../common/Wrapper';
 import {customExample} from './tabs/CustomExample';
 import {dynamicExample} from './tabs/DynamicExample';
 import {errorExample} from './tabs/ErrorExample';
-import {groupsExample} from './tabs/GroupsExample';
 import {routingExample} from './tabs/RoutingExample';
 import {EXAMPLE_ROUTE, simpleExample} from './tabs/SimpleExample';
 import {tabStateExample} from './tabs/TabStateExample';
@@ -15,7 +17,7 @@ import {tabStateExample} from './tabs/TabStateExample';
 export const tabPanelContainerPanel = hoistCmp.factory({
     model: creates(() => TabPanelContainerPanelModel),
 
-    render() {
+    render({model}) {
         return wrapper({
             title: 'Tabs',
             icon: Icon.tab(),
@@ -27,7 +29,8 @@ export const tabPanelContainerPanel = hoistCmp.factory({
                 'entire app.',
                 '',
                 'The controls for switching tabs can be placed on any side of the container,',
-                "or omitted, via the model's switcher config."
+                "or omitted, via the model's switcher config. Vertical switchers can also group",
+                'tabs under headers - see the Left and Right examples.'
             ],
             links: [
                 {
@@ -54,19 +57,29 @@ export const tabPanelContainerPanel = hoistCmp.factory({
                 }
             ],
             children: panel({
+                title: 'TabContainer',
+                icon: Icon.tab(),
                 className: 'tb-layout-tabs',
                 height: '60vh',
                 width: '90%',
                 children: tabContainer({
                     testId: 'tabs-demo',
-                    switcher: {orientation: 'top', enableOverflow: true}
+                    switcher: {orientation: 'top', enableOverflow: true, animate: model.animate}
                 })
+            }),
+            options: wrapperOption({
+                label: 'Animate',
+                propName: 'TabSwitcherProps.animate',
+                info: 'Slide the active tab indicator between tabs, in every switcher here.',
+                control: switchInput({bind: 'animate'})
             })
         });
     }
 });
 
 class TabPanelContainerPanelModel extends HoistModel {
+    @bindable accessor animate = false;
+
     @managed
     tabModel = new TabContainerModel({
         route: EXAMPLE_ROUTE,
@@ -74,60 +87,129 @@ class TabPanelContainerPanelModel extends HoistModel {
             {
                 id: 'top',
                 title: 'Top',
-                content: topExample()
+                content: () =>
+                    exampleTab({
+                        summary:
+                            'The outer container is a standard TabContainer, with its switcher in ' +
+                            'the default top position.',
+                        children: placeholder(
+                            Icon.arrowUp(),
+                            'Select a tab above to see another configuration.'
+                        )
+                    })
             },
             {
                 id: 'bottom',
                 title: 'Bottom',
-                content: simpleExample({orientation: 'bottom', testId: 'bottom-example'})
+                content: () =>
+                    exampleTab({
+                        summary:
+                            "Set the switcher's orientation to 'bottom' to place the tabs below their content.",
+                        children: simpleExample({
+                            orientation: 'bottom',
+                            animate: this.animate,
+                            testId: 'bottom-example'
+                        })
+                    })
             },
             {
                 id: 'left',
                 title: 'Left',
-                content: simpleExample({orientation: 'left', testId: 'left-example'})
+                content: () =>
+                    exampleTab({
+                        summary:
+                            'A vertical switcher. Tabs that share a group sit together under a header.',
+                        children: simpleExample({
+                            orientation: 'left',
+                            animate: this.animate,
+                            testId: 'left-example'
+                        })
+                    })
             },
             {
                 id: 'right',
                 title: 'Right',
-                content: simpleExample({orientation: 'right', testId: 'right-example'})
-            },
-            {
-                id: 'groups',
-                title: 'Tab Groups',
-                content: groupsExample({testId: 'groups-example'})
+                content: () =>
+                    exampleTab({
+                        summary: 'The same grouped tabs, with the switcher on the right.',
+                        children: simpleExample({
+                            orientation: 'right',
+                            animate: this.animate,
+                            testId: 'right-example'
+                        })
+                    })
             },
             {
                 id: 'custom',
                 title: 'Custom Switchers',
-                content: customExample({testId: 'custom-example'})
+                content: () =>
+                    exampleTab({
+                        summary:
+                            'A segmented control bound to activeTabId replaces the switcher. The ' +
+                            'arrows call activatePrevTab() and activateNextTab().',
+                        children: customExample({testId: 'custom-example'})
+                    })
             },
             {
                 id: 'state',
                 title: 'State',
-                content: tabStateExample({testId: 'state-example'})
+                content: () =>
+                    exampleTab({
+                        summary:
+                            'Disable, hide or retitle tabs at runtime with the controls below.',
+                        children: tabStateExample({animate: this.animate, testId: 'state-example'})
+                    })
             },
             {
                 id: 'dynamic',
                 title: 'Dynamic',
-                content: dynamicExample({testId: 'dynamic-example'})
+                content: () =>
+                    exampleTab({
+                        summary:
+                            'Add and remove tabs at runtime with the buttons below, or with the ' +
+                            'close button on each tab.',
+                        children: dynamicExample({animate: this.animate, testId: 'dynamic-example'})
+                    })
             },
             {
                 id: 'routing',
                 title: 'Routing',
-                content: routingExample({testId: 'routing-example'})
+                content: () =>
+                    exampleTab({
+                        summary:
+                            'This nested container routes each tab, and each tab keeps its own ' +
+                            'route params.',
+                        children: routingExample({animate: this.animate, testId: 'routing-example'})
+                    })
             },
             {
                 id: 'error',
                 title: 'Error Boundary',
-                content: errorExample({testId: 'error-example'})
+                content: () =>
+                    exampleTab({
+                        summary:
+                            'Hoist wraps each tab in an ErrorBoundary, so an error while rendering ' +
+                            'replaces only that tab.',
+                        children: errorExample({testId: 'error-example'})
+                    })
             }
         ]
     });
 }
 
-const topExample = hoistCmp.factory(() =>
-    div(
-        `This overall example is a standard TabContainer with its switcher located in the default, top position. Change
-        the tabs above to see examples of other TabContainer configurations.`
-    )
+interface ExampleTabProps extends HoistProps {
+    /** One-sentence summary of the example, shown in a banner above it. */
+    summary: string;
+}
+
+/**
+ * One tab of the outer example container - a banner summarizing the example, over a shaded tray
+ * that holds the example itself.
+ */
+const exampleTab = hoistCmp.factory<ExampleTabProps>(({summary, children}) =>
+    panel({
+        banner: {message: summary, intent: 'primary'},
+        contentBoxProps: {className: 'tb-layout-tabs__tray'},
+        children
+    })
 );

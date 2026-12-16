@@ -1,9 +1,7 @@
-import {span} from '@xh/hoist/cmp/layout';
+import {button, buttonGroup} from '@xh/hoist/cmp/button';
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {button} from '@xh/hoist/cmp/button';
-import {select} from '@xh/hoist/cmp/input';
-import {buttonGroupInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {getTestId} from '@xh/hoist/utils/js';
@@ -13,12 +11,7 @@ export const customExample = hoistCmp.factory({
     model: creates(() => CustomExampleModel),
 
     render({model, testId}) {
-        const {detachedTabModel} = model,
-            tabOptions = detachedTabModel.tabs.map(t => ({
-                value: t.id,
-                label: t.title as string,
-                icon: t.icon
-            }));
+        const {detachedTabModel} = model;
 
         return panel({
             className: 'tb-layout-tabs__child',
@@ -29,44 +22,36 @@ export const customExample = hoistCmp.factory({
                     model: detachedTabModel,
                     bind: 'activeTabId',
                     intent: 'primary',
-                    options: tabOptions
+                    options: detachedTabModel.tabs.map(t => ({
+                        value: t.id,
+                        label: t.title as string,
+                        icon: t.icon
+                    }))
                 }),
                 '-',
-                buttonGroupInput({
-                    testId: getTestId(testId, 'button-group'),
-                    model: detachedTabModel,
-                    bind: 'activeTabId',
+                buttonGroup({
                     outlined: true,
-                    intent: 'primary',
-                    children: tabOptions.map(o =>
+                    children: [
                         button({
-                            testId: getTestId(testId, `button-group-${o.value}`),
-                            value: o.value,
-                            icon: o.icon,
-                            text: o.label
+                            testId: getTestId(testId, 'prev-btn'),
+                            icon: Icon.angleLeft(),
+                            tooltip: 'Previous tab',
+                            onClick: () => detachedTabModel.activatePrevTab(true)
+                        }),
+                        button({
+                            testId: getTestId(testId, 'next-btn'),
+                            icon: Icon.angleRight(),
+                            tooltip: 'Next tab',
+                            onClick: () => detachedTabModel.activateNextTab(true)
                         })
-                    )
-                }),
-                '-',
-                select({
-                    testId: getTestId(testId, 'select'),
-                    model: detachedTabModel,
-                    bind: 'activeTabId',
-                    options: tabOptions,
-                    width: 140
+                    ]
                 })
             ],
             children: tabContainer({
                 testId: getTestId(testId, 'tabs'),
                 model: detachedTabModel,
                 switcher: false
-            }),
-            bbar: [
-                Icon.infoCircle(),
-                span(
-                    'The top toolbar demonstrates three possible approaches to custom switchers via bound HoistInputs.'
-                )
-            ]
+            })
         });
     }
 });

@@ -4,6 +4,7 @@ import type {SubformsFieldModel} from '@xh/hoist/cmp/form';
 import {form, formFieldSet} from '@xh/hoist/cmp/form';
 import {numberInput, select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {box, div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {popover} from '@xh/hoist/cmp/popover';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
@@ -168,9 +169,7 @@ const formContent = hoistCmp.factory<FormPanelModel>(({model}) => {
                 minimal: model.minimal,
                 commitOnChange: model.commitOnChange,
                 readonlyRenderer: v =>
-                    isNil(v) || v === ''
-                        ? span({children: 'N/A', className: 'xh-text-color-muted'})
-                        : `${v}`
+                    isNil(v) || v === '' ? text({muted: true, children: 'N/A'}) : `${v}`
             },
             children: [
                 box({
@@ -413,9 +412,7 @@ const compensation = hoistCmp.factory<FormPanelModel>(({model}) => {
 });
 
 function fmtMoney(v: number, precision: 0 | 2 = 0) {
-    return isNil(v)
-        ? span({children: 'N/A', className: 'xh-text-color-muted'})
-        : fmtNumber(v, {prefix: '$', precision});
+    return isNil(v) ? text({muted: true, children: 'N/A'}) : fmtNumber(v, {prefix: '$', precision});
 }
 
 const skills = hoistCmp.factory(() =>

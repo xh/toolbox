@@ -1,6 +1,7 @@
 import {div, filler, hbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {text} from '@xh/hoist/cmp/text';
 import {Icon} from '@xh/hoist/icon';
 import classNames from 'classnames';
 import type {ReactElement, ReactNode} from 'react';
@@ -41,7 +42,7 @@ export const widgetCard = hoistCmp.factory<WidgetCardProps>({
                     onClick: onToggleCollapsed,
                     children: [
                         div({className: 'tb-widget-card__header-icon', children: icon}),
-                        div({className: 'tb-widget-card__header-title xh-caps', children: title}),
+                        text({caps: true, muted: true, children: title}),
                         filler(),
                         div({
                             className: 'tb-widget-card__header-chevron',

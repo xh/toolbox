@@ -1,4 +1,4 @@
-import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import {clipboardMenuItem} from '@xh/hoist/cmp/clipboard';
 import {grid} from '@xh/hoist/cmp/grid';
 import {div, filler, hbox, hframe, hspacer, placeholder, span} from '@xh/hoist/cmp/layout';
@@ -161,8 +161,14 @@ const searchResultsBody = hoistCmp.factory<DocsPanelModel>({
                                     className: 'tb-docs__search-result-title',
                                     children: r.entry.title
                                 }),
-                                badge({children: docService.getSourceLabel(r.entry.source)}),
-                                badge({
+                                chip({
+                                    minimal: true,
+                                    size: 'compact',
+                                    children: docService.getSourceLabel(r.entry.source)
+                                }),
+                                chip({
+                                    minimal: true,
+                                    size: 'compact',
                                     children:
                                         docService
                                             .getCategories(r.entry.source)

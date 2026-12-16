@@ -1,20 +1,19 @@
 import {button} from '@xh/hoist/cmp/button';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
-import {box, div, filler, hbox, pre, span} from '@xh/hoist/cmp/layout';
+import {box, div, hbox, pre, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, lookup, managed, XH} from '@xh/hoist/core';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {slider} from '@xh/hoist/desktop/cmp/input';
 import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {numberTextRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {range, startCase} from 'lodash';
 import {paletteIcon} from '../../../../core/Icons';
 import {demoFrame, demoGrid, demoPanel, demoSection} from '../../../common/Demo';
-import {wrapper} from '../../../common/Wrapper';
+import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {ThemeSeed} from './ThemeTintModel';
 import {ThemeTintModel} from './ThemeTintModel';
 import './ThemePanel.scss';
@@ -24,7 +23,8 @@ export const themePanel = hoistCmp.factory({
     model: creates(() => ThemePanelModel),
 
     render({model}) {
-        const {tintModel} = model;
+        const {tintModel} = model,
+            adjusted = tintModel.adjustedThemes.length > 0;
         return wrapper({
             title: 'Theme',
             icon: paletteIcon(),
@@ -57,23 +57,34 @@ export const themePanel = hoistCmp.factory({
                     notes: 'Where Hoist declares the ramp and derives the intent shades.'
                 }
             ],
+            options: [
+                wrapperOptionGroup({
+                    label: `Seeds - ${tintModel.theme} theme`,
+                    intent: 'primary',
+                    info: seedsNote({model: tintModel}),
+                    children: tintModel.seeds.map(seed =>
+                        seedOption({key: seed.name, model: tintModel, seed})
+                    )
+                }),
+                wrapperAction({
+                    icon: XH.darkTheme ? Icon.sun() : Icon.moon(),
+                    text: XH.darkTheme ? 'Switch to light theme' : 'Switch to dark theme',
+                    onClick: () => XH.toggleTheme()
+                }),
+                wrapperAction({
+                    icon: Icon.reset(),
+                    text: 'Reset',
+                    intent: 'danger',
+                    disabled: !adjusted,
+                    tooltip: 'Restore the defaults in both themes',
+                    onClick: () => tintModel.reset()
+                })
+            ],
             children: demoPanel({
-                tbar: themeToolbar({model: tintModel}),
                 children: [
                     demoSection({
-                        title: `Seeds - ${tintModel.theme} theme`,
-                        note: 'Applies to the whole app.',
-                        intent: 'primary',
-                        children: demoGrid({
-                            columns: 2,
-                            children: tintModel.seeds.map(seed =>
-                                seedControl({key: seed.name, model: tintModel, seed})
-                            )
-                        })
-                    }),
-                    demoSection({
                         title: 'Preview',
-                        note: 'Real Hoist styles, re-colored by the seeds above.',
+                        note: 'Real Hoist styles, re-colored by the seeds in the rail.',
                         children: [
                             rampFrame(),
                             demoGrid({columns: 2, children: [surfacesFrame(), intentsFrame()]}),
@@ -94,79 +105,62 @@ export const themePanel = hoistCmp.factory({
 //------------------
 // Controls
 //------------------
-const themeToolbar = hoistCmp.factory<ThemeTintModel>(({model}) => {
-    const {theme, adjustedThemes} = model,
-        isDark = theme === 'dark',
+/** Says whether the seeds are Hoist's defaults, and which themes the user has adjusted. */
+const seedsNote = hoistCmp.factory<ThemeTintModel>(({model}) => {
+    const {adjustedThemes} = model,
         adjusted = adjustedThemes.length > 0;
-    return toolbar(
-        span({
-            className: 'tb-theme__theme',
-            children: [isDark ? Icon.moon() : Icon.sun(), `${startCase(theme)} theme`]
-        }),
-        button({
-            text: `Switch to ${isDark ? 'light' : 'dark'}`,
-            onClick: () => XH.toggleTheme()
-        }),
-        filler(),
-        span({
-            className: adjusted ? 'tb-theme__cue tb-theme__cue--active' : 'tb-theme__cue',
-            children: adjusted
-                ? [Icon.edit(), `Adjusted: ${adjustedThemes.join(' and ')}`]
-                : 'Hoist defaults'
-        }),
-        button({
-            icon: Icon.reset(),
-            text: 'Reset',
-            intent: 'danger',
-            minimal: false,
-            disabled: !adjusted,
-            tooltip: 'Restore the defaults in both themes',
-            onClick: () => model.reset()
-        })
-    );
+    return span({
+        className: adjusted ? 'tb-theme__cue tb-theme__cue--active' : 'tb-theme__cue',
+        children: adjusted
+            ? [Icon.edit(), `Adjusted: ${adjustedThemes.join(' and ')}. Applies to the whole app.`]
+            : 'Hoist defaults. Applies to the whole app.'
+    });
 });
 
-interface SeedControlProps extends HoistProps<ThemeTintModel> {
+interface SeedOptionProps extends HoistProps<ThemeTintModel> {
     seed: ThemeSeed;
 }
 
-const seedControl = hoistCmp.factory<SeedControlProps>(({model, seed}) => {
+/** A rail row for one seed: its value, a slider and a reset to the default. */
+const seedOption = hoistCmp.factory<SeedOptionProps>(({model, seed}) => {
     const value = model.getValue(seed),
         adjusted = model.isAdjusted(seed);
-    return div({
-        className: 'tb-theme__seed',
-        children: [
-            hbox({
-                className: 'tb-theme__seed-header',
-                children: [
-                    span({className: 'tb-theme__seed-label', children: seed.label}),
-                    span({
-                        className: adjusted
-                            ? 'tb-theme__seed-value tb-theme__seed-value--adjusted'
-                            : 'tb-theme__seed-value',
-                        children: `${value}`
-                    }),
-                    filler(),
-                    button({
-                        icon: Icon.reset(),
-                        tooltip: `Reset to ${seed.defaults[model.theme]}`,
-                        disabled: !adjusted,
-                        onClick: () => model.resetSeed(seed)
-                    })
-                ]
-            }),
-            slider({
-                value,
-                min: seed.min,
-                max: seed.max,
-                stepSize: seed.stepSize,
-                labelStepSize: seed.labelStepSize,
-                width: '100%',
-                domAttrs: {'aria-label': seed.label},
-                onChange: v => model.setValue(seed, v)
-            }),
-            span({className: 'tb-theme__seed-info', children: seed.info})
-        ]
+    return wrapperOption({
+        label: [
+            seed.label,
+            span({
+                className: adjusted
+                    ? 'tb-theme__seed-value tb-theme__seed-value--adjusted'
+                    : 'tb-theme__seed-value',
+                children: ` ${value}`
+            })
+        ],
+        control: hbox({
+            className: 'tb-theme__seed-control',
+            children: [
+                slider({
+                    value,
+                    min: seed.min,
+                    max: seed.max,
+                    stepSize: seed.stepSize,
+                    labelRenderer: false,
+                    // Half a handle at each end, plus 2px for its ring and shadow. The default
+                    // padding also makes room for tick labels.
+                    width: 152,
+                    paddingLeft: 10,
+                    paddingRight: 10,
+                    domAttrs: {'aria-label': seed.label},
+                    onChange: v => model.setValue(seed, v)
+                }),
+                button({
+                    icon: Icon.reset(),
+                    tooltip: `Reset to ${seed.defaults[model.theme]}`,
+                    disabled: !adjusted,
+                    onClick: () => model.resetSeed(seed)
+                })
+            ]
+        }),
+        info: seed.info
     });
 });
 
@@ -336,7 +330,7 @@ const cssFrame = hoistCmp.factory<ThemeTintModel>(({model}) =>
 );
 
 const INTENTS = ['primary', 'success', 'warning', 'danger'] as const;
-const SHADES = ['darkest', 'darker', 'lighter', 'lightest', 'trans1'];
+const SHADES = ['darkest', 'darker', 'lighter', 'lightest', 'tint'];
 
 class ThemePanelModel extends HoistModel {
     @lookup(ThemeTintModel) tintModel: ThemeTintModel;

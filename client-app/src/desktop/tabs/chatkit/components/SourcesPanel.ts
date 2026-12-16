@@ -55,8 +55,10 @@ export const sourcesPanel = hoistCmp.factory({
                 '`onSourceClick`. A `url` shows a globe and its host, and opens a new tab.',
                 '`metadata.meta` replaces either meta line.',
                 '',
-                'With `citationMarkers` on, `[1]` and `[2, 3]` in the text render as markers for',
-                'the sources they cite. Hover one for its card, or click it to open the source.',
+                'With `citationMarkers` on, `[1]`, `[2, 3]` and a range such as `[5-8]` in the text',
+                'render as markers for the sources they cite. Hover one for its card, or click it',
+                'to open the source. While a reply streams, a marker whose source has not arrived',
+                'yet shows as a muted chip.',
                 '',
                 '**Kit API:** `chatSources`, `ChatSourcePart`, `chatMarkdown` `citations`,',
                 '`ChatMessageList.citationMarkers`, `ChatSources.defaults`'
@@ -183,7 +185,7 @@ export const sourcesPanel = hoistCmp.factory({
                         note: 'chatMarkdown with citations - the same seven sources.',
                         children: demoFrame({
                             label: 'citations: {sources, onClick}',
-                            info: 'Four or more numbers collapse to one marker. [4] cites no source, so it stays as written.',
+                            info: 'A range such as [5-8] cites each number in it. Four or more numbers collapse to one marker. [4] cites no source, so it stays as written.',
                             children: chatMarkdown({
                                 content: CITED_TEXT,
                                 citations: model.citations
@@ -378,6 +380,6 @@ const CITED_TEXT = markdown(`
     until December [8].
 
     Outside views expect rates to stay on hold into next year [2, 7]. All four rate inputs agree
-    on the direction of a 100 bp shock [5, 6, 7, 8], and a mixed set of them [1, 3, 6, 8] shows
+    on the direction of a 100 bp shock [5-8], and a mixed set of them [1, 3, 6, 8] shows
     the same loss within a point. There is no fourth source, so [4] stays as written.
 `);

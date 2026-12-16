@@ -6,6 +6,7 @@ import {
     chatUiCategoryChartSpec,
     chatUiChartSpec,
     chatUiGridSpec,
+    chatUiIconSpec,
     chatUiInputSpecs,
     chatUiMarkdownSpec,
     chatUiProgressBarSpec,
@@ -25,7 +26,7 @@ import {
  *
  * Standalone components each have a tool: `show_stat_card_strip`, `show_grid`, `show_chart`,
  * `show_time_series_chart`, `show_category_chart`, `show_record_card`, `show_callout` and
- * `show_tree_map`. The rest - the stack, tab container, card, separator, markdown, badge,
+ * `show_tree_map`. The rest - the stack, tab container, card, separator, markdown, badge, icon,
  * property table, progress bar, and the form with its inputs and buttons - show only nested in a
  * `show_ui` document.
  */
@@ -48,6 +49,7 @@ export function createCatalog(): ChatUiCatalog {
             chatUiSeparatorSpec(),
             chatUiMarkdownSpec(),
             chatUiBadgeSpec(),
+            chatUiIconSpec(),
             chatUiProgressBarSpec(),
             chatUiPropertyTableSpec(),
             // A form, a button and an input of each kind.
@@ -62,7 +64,8 @@ export function createCatalog(): ChatUiCatalog {
                 'and a record card for the details of a single security.',
             '- Flag a breach or a risk with a callout, before the detail.',
             '- In a show_ui document, show weights or usage against a limit as progress bars, ' +
-                'facts that need no record card as a property table, and labels as badges. Group ' +
+                'facts that need no record card as a property table, labels as badges, and a ' +
+                'status beside a line of text as an icon. Group ' +
                 'detail by item in a tab container or in cards.',
             '- To ask the user for values, put inputs and a button in a form in a show_ui ' +
                 'document. The button sends the values with its message.'

@@ -153,31 +153,30 @@ function createStatCards(): ChatUiStatCardStripSpecProps {
             {
                 label: 'Net asset value',
                 value: nav,
-                format: 'currency',
-                decimals: 0,
+                format: {name: 'millions', prefix: '$', precision: 1, label: true},
                 delta: dayPnl / (nav - dayPnl),
-                deltaFormat: 'percent',
+                deltaFormat: {name: 'percent', withPlusSign: true},
                 deltaLabel: 'today',
                 // The book's last 20 closes, scaled to today's value.
                 trend: takeRight(book, 20).map(level => round((nav * level) / lastLevel))
             },
-            {label: 'Day P&L', value: dayPnl, format: 'currency', decimals: 0, intent: 'danger'},
+            // `pnl` is a preset that Toolbox registers at startup, in `core/Formats.ts`.
+            {label: 'Day P&L', value: dayPnl, format: 'pnl', intent: 'danger'},
             {
                 label: 'YTD return',
                 value: 0.146,
-                format: 'percent',
+                format: {name: 'percent', precision: 1},
                 delta: 0.021,
-                deltaFormat: 'percent',
+                deltaFormat: {name: 'percent', precision: 1, withPlusSign: true},
                 deltaLabel: 'vs benchmark',
                 intent: 'success'
             },
             {
                 label: 'VaR (95%, 1-day)',
                 value: 724000,
-                format: 'currency',
-                decimals: 0,
+                format: {name: 'number', prefix: '$', precision: 0},
                 delta: 0.06,
-                deltaFormat: 'percent',
+                deltaFormat: {name: 'percent', precision: 1, withPlusSign: true},
                 deltaLabel: 'vs last week',
                 trend: [612000, 598000, 640000, 655000, 683000, 724000],
                 intent: 'warning'
@@ -193,23 +192,26 @@ function createPositionsGrid(): ChatUiGridSpecProps {
             {field: 'symbol', headerName: 'Symbol'},
             {field: 'name', headerName: 'Name'},
             {field: 'sector', headerName: 'Sector'},
-            {field: 'quantity', headerName: 'Qty', type: 'number', decimals: 0},
-            {field: 'price', headerName: 'Price', type: 'number', format: 'currency'},
+            {
+                field: 'quantity',
+                headerName: 'Qty',
+                type: 'number',
+                format: {name: 'number', precision: 0}
+            },
+            {field: 'price', headerName: 'Price', type: 'number', format: 'price'},
             {
                 field: 'marketValue',
                 headerName: 'Mkt value',
                 type: 'number',
-                format: 'currency',
-                decimals: 0
+                format: {name: 'millions', prefix: '$', precision: 2, label: true}
             },
+            {field: 'dayPnl', headerName: 'Day P&L', type: 'number', format: 'pnl'},
             {
-                field: 'dayPnl',
-                headerName: 'Day P&L',
+                field: 'change',
+                headerName: 'Chg',
                 type: 'number',
-                format: 'currency',
-                decimals: 0
-            },
-            {field: 'change', headerName: 'Chg', type: 'number', format: 'percent'}
+                format: {name: 'percent', withPlusSign: true, colorSpec: true}
+            }
         ],
         sortBy: 'marketValue|desc',
         rows: getPositions()
@@ -264,12 +266,12 @@ function createNvdaCard(): ChatUiRecordCardSpecProps {
         title: 'NVIDIA Corp (NVDA)',
         subtitle: 'Semiconductors - largest detractor today',
         fields: [
-            {label: 'Position', value: nvda.quantity, decimals: 0},
-            {label: 'Last price', value: nvda.price, format: 'currency'},
-            {label: 'Day move', value: nvda.change, format: 'percent'},
-            {label: 'Day P&L', value: nvda.dayPnl, format: 'currency', decimals: 0},
+            {label: 'Position', value: nvda.quantity, format: {name: 'number', precision: 0}},
+            {label: 'Last price', value: nvda.price, format: {name: 'price', prefix: '$'}},
+            {label: 'Day move', value: nvda.change, format: {name: 'percent', withPlusSign: true}},
+            {label: 'Day P&L', value: nvda.dayPnl, format: 'pnl'},
             {label: 'Weight in book', value: nvda.marketValue / getNav(), format: 'percent'},
-            {label: 'Average cost', value: 104.18, format: 'currency'},
+            {label: 'Average cost', value: 104.18, format: {name: 'price', prefix: '$'}},
             {label: 'Analyst rating', value: 'Buy (38 of 45)'},
             {label: 'Next earnings', value: 'Nov 19, 2026'}
         ],
@@ -309,8 +311,13 @@ function createTradesGrid(): ChatUiGridSpecProps {
         columns: [
             {field: 'tradeDate', headerName: 'Date', type: 'date'},
             {field: 'side', headerName: 'Side'},
-            {field: 'quantity', headerName: 'Qty', type: 'number', decimals: 0},
-            {field: 'price', headerName: 'Price', type: 'number', format: 'currency'},
+            {
+                field: 'quantity',
+                headerName: 'Qty',
+                type: 'number',
+                format: {name: 'number', precision: 0}
+            },
+            {field: 'price', headerName: 'Price', type: 'number', format: 'price'},
             {field: 'trader', headerName: 'Trader'},
             {field: 'settled', headerName: 'Settled', type: 'boolean'}
         ],

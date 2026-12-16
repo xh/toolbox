@@ -17,3 +17,8 @@
   --xh-stat-card-accent-top: 0;
   --xh-stat-card-accent-left: 4px;
 }
+
+// Centers each title over its value, as in the fund panel's header.
+.tb-stat-card-panel__centered {
+  --xh-stat-card-text-align: center;
+}

@@ -23,7 +23,7 @@ describe('inspectOpenUiMessage', () => {
         const program = [
                 'root = Stack([lead, kpis])',
                 'lead = Markdown("Q3 at a glance.")',
-                'kpis = StatCardStrip([{label: "Revenue", value: 1250000, format: "currency"}])'
+                'kpis = StatCardStrip([{label: "Revenue", value: 1250000, format: {name: "number", prefix: "$"}}])'
             ].join('\n'),
             [report] = inspect(reply(`Here it is.\n\n${fenced(program)}`));
 

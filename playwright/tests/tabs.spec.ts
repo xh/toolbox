@@ -6,6 +6,9 @@ import {KNOWN_ISSUES} from '../toolbox/knownIssues';
 
 const ROUTE = 'default.layout.tabPanel';
 
+/** Message of the error the Error Boundary example throws. */
+const ERROR_TEXT = 'Example error thrown while rendering.';
+
 /**
  * Behavior of the TabContainer demo. Its outer container is routed, and each of its tabs holds
  * one example. Nothing here writes server state: no container in the demo persists its state.
@@ -82,18 +85,23 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         expect(await isRendered('error')).toBe(false);
     });
 
-    for (const side of ['bottom', 'left', 'right'] as const) {
+    // The vertical examples group their tabs, so their tab ids differ from the bottom example's.
+    for (const [side, first, next] of [
+        ['bottom', 'people', 'places'],
+        ['left', 'overview', 'staff'],
+        ['right', 'overview', 'staff']
+    ] as const) {
         test(`a switcher on the ${side} switches tabs`, async ({hoist}) => {
             await outer.activateAsync(side);
             const inner = hoist.tabContainer(`${side}-example-tabs`);
-            await expectActiveTab(inner, 'people');
+            await expectActiveTab(inner, first);
 
-            await inner.activateAsync('places');
-            await expectActiveTab(inner, 'places');
-            await expectRoute(hoist, `${ROUTE}.${side}.places`);
+            await inner.activateAsync(next);
+            await expectActiveTab(inner, next);
+            await expectRoute(hoist, `${ROUTE}.${side}.${next}`);
 
             const s = await boxOf(inner.switcher()),
-                c = await boxOf(inner.tab('places'));
+                c = await boxOf(inner.tab(next));
             if (side === 'bottom') expect(s.y).toBeGreaterThanOrEqual(c.y + c.height - 1);
             if (side === 'left') expect(s.x + s.width).toBeLessThanOrEqual(c.x + 1);
             if (side === 'right') expect(s.x).toBeGreaterThanOrEqual(c.x + c.width - 1);
@@ -101,8 +109,8 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
     }
 
     test('a vertical switcher shows group headers above their tabs', async ({hoist}) => {
-        await outer.activateAsync('groups');
-        const groups = hoist.tabContainer('groups-example-tabs'),
+        await outer.activateAsync('left');
+        const groups = hoist.tabContainer('left-example-tabs'),
             header = groups.sub('switcher-group-places');
 
         await expectActiveTab(groups, 'overview');
@@ -116,29 +124,26 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         await expectActiveTab(groups, 'offices');
     });
 
-    test('custom switchers bound to the model all drive and show the active tab', async ({
+    test('custom switcher controls drive the model and show the active tab', async ({
         hoist,
         page
     }) => {
         await outer.activateAsync('custom');
         const custom = hoist.tabContainer('custom-example-tabs'),
             {tabs} = await custom.getStateAsync(),
-            title = (id: string) => tabs.find(it => it.id === id).title,
             segment = (id: string) => page.getByTestId(`custom-example-segmented-control-${id}`),
-            groupButton = (id: string) => page.getByTestId(`custom-example-button-group-${id}`),
-            select = page.getByTestId('custom-example-select');
+            prevBtn = page.getByTestId('custom-example-prev-btn'),
+            nextBtn = page.getByTestId('custom-example-next-btn');
 
         const expectShown = async (id: string) => {
             await expectActiveTab(custom, id);
             await expectRoute(hoist, `${ROUTE}.custom.${id}`);
             for (const tab of tabs) {
-                const on = tab.id === id;
-                await expect(segment(tab.id)).toHaveAttribute('aria-checked', String(on));
-                await expect(groupButton(tab.id)).toHaveClass(
-                    on ? /xh-button--active/ : /^(?!.*xh-button--active)/
+                await expect(segment(tab.id)).toHaveAttribute(
+                    'aria-checked',
+                    String(tab.id === id)
                 );
             }
-            await expect(select).toContainText(title(id));
         };
 
         await expect(custom.switcher()).toHaveCount(0);
@@ -147,12 +152,14 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         await segment('places').click();
         await expectShown('places');
 
-        await groupButton('things').click();
+        await nextBtn.click();
         await expectShown('things');
 
-        await select.getByRole('combobox').click();
-        await page.getByRole('option', {name: title('people'), exact: true}).click();
+        // Both buttons cycle past the ends.
+        await nextBtn.click();
         await expectShown('people');
+        await prevBtn.click();
+        await expectShown('things');
     });
 
     test('a disabled tab cannot be activated, and enabling it restores it', async ({
@@ -278,11 +285,11 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
     test('a routed tab restores its own route params on return', async ({hoist, page}) => {
         await outer.activateAsync('routing');
         const routing = hoist.tabContainer('routing-example-tabs'),
-            select = page.getByTestId('routing-example-people-select');
+            bob = page.getByTestId('routing-example-people-cards-Bob');
         await expectActiveTab(routing, 'people');
 
-        await select.getByRole('combobox').click();
-        await page.getByRole('option', {name: 'Bob', exact: true}).click();
+        await bob.click();
+        await expect(bob).toHaveAttribute('aria-checked', 'true');
         await expect(page).toHaveURL(/\/routing\/people\?item=Bob$/);
 
         await routing.activateAsync('places');
@@ -292,7 +299,7 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         await routing.activateAsync('people');
         await expectActiveTab(routing, 'people');
         await expect(page).toHaveURL(/\/routing\/people\?item=Bob$/);
-        await expect(select).toContainText('Bob');
+        await expect(bob).toHaveAttribute('aria-checked', 'true');
     });
 });
 
@@ -305,12 +312,12 @@ test.describe('tab container error boundary', {tag: ['@behavior', '@tabs', '@des
                 ...KNOWN_ISSUES,
                 {
                     reason:
-                        'Demo: the Error Boundary tab throws during render on the third click, and ' +
-                        'the error boundary logs the error.',
+                        'Demo: the Error Boundary tab throws during render on a click, and React logs ' +
+                        'the error its boundary caught.',
                     type: 'console-error',
                     app: 'app',
                     route: `${ROUTE}.error`,
-                    text: 'Too many clicks!'
+                    text: ERROR_TEXT
                 }
             ],
             {scope: 'test'}
@@ -323,14 +330,14 @@ test.describe('tab container error boundary', {tag: ['@behavior', '@tabs', '@des
     }) => {
         await hoist.openRouteAsync('app', `${ROUTE}.error`);
         const outer = hoist.tabContainer('tabs-demo'),
-            button = page.getByTestId('error-example-click-btn'),
+            button = page.getByTestId('error-example-throw-btn'),
             // The tab's error boundary renders the message with no testId of its own.
             error = outer.tab('error').locator('.xh-error-message');
         await expectActiveTab(outer, 'error');
 
-        for (let i = 1; i <= 3; i++) await button.click();
+        await button.click();
         await expect(error).toBeVisible();
-        await expect(error).toContainText('Too many clicks!');
+        await expect(error).toContainText(ERROR_TEXT);
         await expect(button).toHaveCount(0);
 
         await outer.activateAsync('top');
@@ -343,7 +350,6 @@ test.describe('tab container error boundary', {tag: ['@behavior', '@tabs', '@des
         await error.getByRole('button', {name: 'Retry'}).click();
         await expect(error).toHaveCount(0);
         await expect(button).toBeVisible();
-        await expect(outer.tab('error')).toContainText('You have clicked me 0 times');
     });
 });
 

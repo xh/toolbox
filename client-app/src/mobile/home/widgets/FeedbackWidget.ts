@@ -2,6 +2,7 @@ import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {textArea} from '@xh/hoist/cmp/input';
+import {text} from '@xh/hoist/cmp/text';
 import {Icon} from '@xh/hoist/icon';
 import {FeedbackWidgetModel} from '../../../desktop/tabs/home/widgets/feedback/FeedbackWidgetModel';
 import './FeedbackWidget.scss';
@@ -26,10 +27,7 @@ const ratingPrompt = hoistCmp.factory<FeedbackWidgetModel>({
         return vbox({
             className: 'tb-feedback__inner',
             children: [
-                div({
-                    className: 'tb-feedback__sub',
-                    children: 'One tap - painless, and read by the team.'
-                }),
+                text({children: 'One tap - painless, and read by the team.'}),
                 hbox({
                     className: 'tb-feedback__ratings',
                     children: [
@@ -61,8 +59,8 @@ const commentPrompt = hoistCmp.factory<FeedbackWidgetModel>({
         return vbox({
             className: 'tb-feedback__inner',
             children: [
-                div({
-                    className: 'tb-feedback__question',
+                text({
+                    type: 'label',
                     children: negative
                         ? 'Sorry to hear it - what could be better?'
                         : 'Thanks! Anything to add?'
@@ -101,7 +99,7 @@ const thanks = hoistCmp.factory<FeedbackWidgetModel>({
             className: 'tb-feedback__inner tb-feedback__inner--thanks',
             children: [
                 Icon.checkCircle({size: '2x', intent: 'success'}),
-                div({className: 'tb-feedback__question', children: 'Thank you for your feedback.'}),
+                text({type: 'label', children: 'Thank you for your feedback.'}),
                 button({text: 'Update your rating', minimal: true, onClick: () => model.reset()})
             ]
         });

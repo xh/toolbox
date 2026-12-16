@@ -15,6 +15,7 @@ import {themingPanel} from './components/ThemingPanel';
 import {appComponentsPanel} from './conversations/appComponentsDemo';
 import {approvalPanel} from './conversations/approvalDemo';
 import {attachmentsPanel} from './conversations/attachmentsDemo';
+import {dataByReferencePanel} from './conversations/dataByReferenceDemo';
 import {documentStatePanel} from './conversations/documentStateDemo';
 import {errorsPanel} from './conversations/errorsDemo';
 import {genUiPanel} from './conversations/genUiDemo';
@@ -52,6 +53,7 @@ const PAGE_CONTENT: Record<string, ElementFactory> = {
     appComponents: appComponentsPanel,
     documentState: documentStatePanel,
     uiFormats: uiFormatsPanel,
+    dataByReference: dataByReferencePanel,
     sharedState: sharedStatePanel,
     workspace: workspacePanel,
     liveModel: liveModelPanel,
