@@ -2,7 +2,6 @@ import type {Locator} from '@playwright/test';
 import type {FormModel} from '@xh/hoist/cmp/form';
 import {HoistComponent} from './HoistComponent';
 import type {SelectHelper} from './SelectHelper';
-import type {SwitchHelper} from './SwitchHelper';
 
 /** Validation state of one field, read from its model. */
 export interface FormFieldState {
@@ -66,7 +65,8 @@ export class FormHelper extends HoistComponent<FormModel> {
     /**
      * A field's input. Most inputs put the id on their native `input` or `textarea`. `Select` and
      * `SegmentedControl` put it on their outer element. Drive a `Select` with {@link select}. A
-     * `SegmentedControl` gives each option the sub-id `-input-${value}`.
+     * `SegmentedControl` gives each option the sub-id `-input-${value}`. A `Checkbox` or
+     * `SwitchInput` works with Playwright's `check()` and `toBeChecked()`.
      */
     input(name: string): Locator {
         return this.sub(`${name}-input`);
@@ -77,23 +77,17 @@ export class FormHelper extends HoistComponent<FormModel> {
         return this.app.select(`${this.testId}-${name}-input`);
     }
 
-    /** Helper for a field whose input is a `SwitchInput` or `Checkbox`. */
-    switchInput(name: string): SwitchHelper {
-        return this.app.switchInput(`${this.testId}-${name}-input`);
-    }
-
     /** What a field shows in place of its input when it is read-only. */
     readonlyDisplay(name: string): Locator {
         return this.sub(`${name}-readonly-display`);
     }
 
     /**
-     * The validation message shown below a field. Hoist gives it no testId, so this finds it by
-     * class inside the field. It shows the first message of the most severe results. A form with
-     * `minimal` fields shows messages in a tooltip instead, and this finds nothing.
+     * The validation message shown below a field. It shows the first message of the most severe
+     * results. A `minimal` field shows messages in a tooltip instead, and this finds nothing.
      */
     validationMessage(name: string): Locator {
-        return this.field(name).locator('.xh-form-field__inner__validation-msg');
+        return this.sub(`${name}-validation-msg`);
     }
 
     //------------------

@@ -235,7 +235,7 @@ test.describe('toolkit component helpers', {tag: '@toolkit'}, () => {
         }
     });
 
-    test('a tab container helper finds its own container, or fails readably', async ({
+    test('a tab container helper reads its own container, even with no tabs', async ({
         hoist,
         page
     }) => {
@@ -248,16 +248,9 @@ test.describe('toolkit component helpers', {tag: '@toolkit'}, () => {
         const innerIds = (await inner.getStateAsync()).tabs.map(it => it.id);
         expect(innerIds).not.toContain('dynamic');
 
-        // With no tabs there is no mounted tab to read the container from.
         await page.getByTestId('dynamic-example-clear-btn').click();
-        await expect
-            .poll(() =>
-                inner
-                    .getStateAsync()
-                    .then(() => 'read')
-                    .catch((e: Error) => e.message)
-            )
-            .toContain("found no TabContainerModel for testId 'dynamic-example-tabs'");
+        await expect.poll(async () => (await inner.getStateAsync()).tabs).toEqual([]);
+        expect((await outer.getStateAsync()).activeTabId).toBe('dynamic');
     });
 });
 

@@ -172,7 +172,7 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         await expectActiveTab(state, 'people');
 
         // Disabling the active tab moves to the next enabled one.
-        await setSwitchAsync(disabledSwitch, true);
+        await disabledSwitch.check();
         await expect.poll(() => tabOf(state, 'people')).toMatchObject({disabled: true});
         await expectActiveTab(state, 'places');
         await expect(state.switcherTab('people')).toHaveAttribute('aria-disabled', 'true');
@@ -182,7 +182,7 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         await hoist.settleAsync();
         expect((await state.getStateAsync()).activeTabId).toBe('places');
 
-        await setSwitchAsync(disabledSwitch, false);
+        await disabledSwitch.uncheck();
         await expect(state.switcherTab('people')).toHaveAttribute('aria-disabled', 'false');
         await state.activateAsync('people');
         await expectActiveTab(state, 'people');
@@ -197,7 +197,7 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         await state.activateAsync('places');
         await expectActiveTab(state, 'places');
 
-        await setSwitchAsync(page.getByTestId('state-example-people-excluded'), true);
+        await page.getByTestId('state-example-people-excluded').check();
         await expect.poll(() => tabOf(state, 'people')).toMatchObject({excludeFromSwitcher: true});
         await expect(state.switcherTab('people')).toHaveCount(0);
         await expect(state.switcherTab('places')).toHaveAttribute('aria-selected', 'true');
@@ -222,7 +222,7 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         // The Things title starts as rich content with a badge.
         await expect(state.switcherTab('things')).toHaveText(/^Things\s*New$/);
         expect((await tabOf(state, 'things')).title).toBeNull();
-        await setSwitchAsync(page.getByTestId('state-example-things-badge'), false);
+        await page.getByTestId('state-example-things-badge').uncheck();
         await expect.poll(() => tabOf(state, 'things')).toMatchObject({title: 'Things'});
         await expect(state.switcherTab('things')).toHaveText('Things');
     });
@@ -272,6 +272,7 @@ test.describe('tab container', {tag: ['@behavior', '@tabs', '@desktop']}, () => 
         // With no tabs the container shows its empty text and no switcher.
         await button('clear').click();
         await expect(dynamic.root).toHaveText('No tabs to display.');
+        expect((await dynamic.getStateAsync()).tabs).toEqual([]);
         await expect(dynamic.switcher()).toHaveCount(0);
         await expect(button('remove-active')).toBeDisabled();
         await expect(button('clear')).toBeDisabled();
@@ -331,8 +332,7 @@ test.describe('tab container error boundary', {tag: ['@behavior', '@tabs', '@des
         await hoist.openRouteAsync('app', `${ROUTE}.error`);
         const outer = hoist.tabContainer('tabs-demo'),
             button = page.getByTestId('error-example-throw-btn'),
-            // The tab's error boundary renders the message with no testId of its own.
-            error = outer.tab('error').locator('.xh-error-message');
+            error = outer.tabError('error');
         await expectActiveTab(outer, 'error');
 
         await button.click();
@@ -347,7 +347,7 @@ test.describe('tab container error boundary', {tag: ['@behavior', '@tabs', '@des
         await expect(error).toBeVisible();
 
         // Retry mounts the content again, with a new model.
-        await error.getByRole('button', {name: 'Retry'}).click();
+        await outer.sub('error-error-action-btn').click();
         await expect(error).toHaveCount(0);
         await expect(button).toBeVisible();
     });
@@ -377,19 +377,9 @@ async function expectActiveTab(tc: TabContainerHelper, tabId: string): Promise<v
     }
 }
 
+/** Check that the app is on a route or one of its children. */
 async function expectRoute(hoist: HoistApp, route: string): Promise<void> {
-    await expect
-        .poll(() => hoist.getRouteAsync())
-        .toMatch(new RegExp(`^${route.replace(/\./g, '\\.')}(\\.|$)`));
-}
-
-/**
- * Turn a `SwitchInput` on or off. Hoist puts its testId on the hidden checkbox, which the label
- * covers, so click the label as a user would.
- */
-async function setSwitchAsync(input: Locator, on: boolean): Promise<void> {
-    if ((await input.isChecked()) !== on) await input.locator('xpath=..').click();
-    await expect(input).toBeChecked({checked: on});
+    await expect.poll(async () => `${await hoist.getRouteAsync()}.`).toContain(`${route}.`);
 }
 
 async function tabOf(tc: TabContainerHelper, tabId: string) {

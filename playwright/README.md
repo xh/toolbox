@@ -17,7 +17,7 @@ Two layers, kept strictly apart:
     - `HoistApp.ts` - load an app and wait for `RUNNING`, settle, navigate, switch theme. Also
       the factories for component helpers, and the toast and message helpers.
     - `HoistComponent.ts`, `GridHelper.ts`, `TabContainerHelper.ts`, `FormHelper.ts`,
-      `SelectHelper.ts`, `SwitchHelper.ts` - component helpers for behavior specs.
+      `SelectHelper.ts` - component helpers for behavior specs.
     - `ErrorMonitor.ts`, `KnownIssues.ts` - record console errors, page errors, failed requests,
       HTTP errors, the exception dialog and rendered error messages. They match records to known
       issues. The monitor also records dev-server activity in the page.
@@ -164,7 +164,8 @@ Matchers on the extended `expect` poll the model until they pass or time out, an
 
 `TabContainerHelper`, from `hoist.tabContainer(testId)`:
 
-- Locators: `switcher()`, `switcherTab(tabId)`, `tab(tabId)` (the content), `removeButton(tabId)`.
+- Locators: `switcher()`, `switcherTab(tabId)`, `tab(tabId)` (the content), `tabError(tabId)` (the
+  error shown in place of failed content), `removeButton(tabId)`.
   `switcherTab()` is the element with the `tab` role, so check `aria-selected` and
   `aria-disabled` on it.
 - State, from the model and the DOM: `getStateAsync()` returns the active tab id and, for each
@@ -172,16 +173,13 @@ Matchers on the extended `expect` poll the model until they pass or time out, an
   is mounted, in one round trip.
 - Actions, through the DOM: `activateAsync(tabId)`, `removeAsync(tabId)`.
 
-Hoist registers no model for a `TabContainer`'s testId. It registers each `TabModel` under its
-content's sub-id, `${testId}-${tabId}`, and the helper reads the container from a mounted tab. So
-state reads fail for a container with no tabs. A routed container activates a tab once the router
-moves, so poll for the result of a click.
+A routed container activates a tab once the router moves, so poll for the result of a click.
 
 `FormHelper`, from `hoist.form(testId)`:
 
 - Locators: `field(name)`, `input(name)`, `readonlyDisplay(name)` and `validationMessage(name)`.
   They use the ids Hoist derives from the form's testId, e.g. `${testId}-${name}-input`.
-  `select(name)` and `switchInput(name)` return the helpers below for a field's input.
+  `select(name)` returns the helper below for a field's `Select`.
 - State, from the model: `getStateAsync()` returns the values as JSON, `isValid`, `isDirty`,
   `isValidationPending`, `readonly`, `disabled` and, for each field, the errors and warnings it
   shows, in one round trip.
@@ -203,11 +201,9 @@ change or a validate call, and shows only its most severe results, so errors hid
 - Actions: `openAsync()`, `selectAsync(...labels)`, `createAsync(text)`, `removeAsync(label)`
   and `clearAsync()`.
 
-`SwitchHelper`, from `hoist.switchInput(testId)`, drives a `SwitchInput` or `Checkbox`:
-`checkAsync()`, `uncheckAsync()` and `setCheckedAsync(checked)`. Their indicator covers the native
-checkbox, so Playwright's `check()` on it fails. The helper clicks the label instead. Other inputs
-need no helper: a `SegmentedControl` gives each option the sub-id `-input-${value}`, and a
-`DateInput` gives its buttons `-input-clear` and `-input-picker`.
+Other inputs need no helper. A `Checkbox` or `SwitchInput` works with Playwright's `check()`,
+`uncheck()` and `toBeChecked()` on its testId. A `SegmentedControl` gives each option the sub-id
+`-input-${value}`, and a `DateInput` gives its buttons `-input-clear` and `-input-picker`.
 
 Form matchers poll the model like the grid ones: `toHaveFieldValue(name, value)` (`null` for no
 value), `toHaveFieldErrors(name, messages)` and `toHaveFieldWarnings(name, messages)`.

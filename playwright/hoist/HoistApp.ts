@@ -6,7 +6,6 @@ import {NetworkTracker} from './NetworkTracker';
 import type {RouteParams} from './Routes';
 import {discoverRoutesAsync} from './Routes';
 import {SelectHelper} from './SelectHelper';
-import {SwitchHelper} from './SwitchHelper';
 import {TabContainerHelper} from './TabContainerHelper';
 import {
     APP_START_TIMEOUT,
@@ -330,11 +329,6 @@ export class HoistApp {
         return new SelectHelper(this, testId);
     }
 
-    /** Helper for the `SwitchInput` or `Checkbox` with this testId. */
-    switchInput(testId: string): SwitchHelper {
-        return new SwitchHelper(this, testId);
-    }
-
     /** Helper for the `TabContainer` with this testId. */
     tabContainer(testId: string): TabContainerHelper {
         return new TabContainerHelper(this, testId);
@@ -345,7 +339,7 @@ export class HoistApp {
     //------------------
     /** Open toasts, from `XH.toast()` and its variants. Pass text to match one by its content. */
     toast(text?: string | RegExp): Locator {
-        const toasts = this.page.locator('.xh-toast');
+        const toasts = this.page.getByTestId('xh-toast');
         return text ? toasts.filter({hasText: text}) : toasts;
     }
 
@@ -355,7 +349,7 @@ export class HoistApp {
      */
     async dismissToastAsync(text?: string | RegExp): Promise<void> {
         const toast = this.toast(text).first();
-        await toast.getByRole('button', {name: 'Close'}).click();
+        await toast.getByTestId('xh-toast-dismiss-btn').click();
         await toast.waitFor({state: 'hidden'});
     }
 
@@ -364,7 +358,7 @@ export class HoistApp {
      * `XH.prompt()`. Pass text to match it by its content.
      */
     message(text?: string | RegExp): Locator {
-        const messages = this.page.locator('.xh-message');
+        const messages = this.page.getByTestId('xh-message');
         return text ? messages.filter({hasText: text}) : messages;
     }
 

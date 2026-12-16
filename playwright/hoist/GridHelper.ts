@@ -79,9 +79,9 @@ export class GridHelper extends HoistComponent<GridModel> {
         return this.root.locator('.ag-row-group');
     }
 
-    /** The grid's context menu, while it is open. AG Grid renders it outside the grid. */
+    /** The grid's cell context menu, while it is open. AG Grid renders it outside the grid. */
     contextMenu(): Locator {
-        return this.page.getByRole('menu', {name: 'Context Menu'});
+        return this.sub('context-menu');
     }
 
     //------------------

@@ -27,17 +27,15 @@ export interface TabContainerState {
 /**
  * Drives a Hoist `TabContainer`, found by the `testId` given to the `tabContainer()` component.
  *
- * Actions go through the switcher in the DOM. State and setup go through the container's
- * `TabContainerModel`. Hoist does not register that model for a testId, only each `TabModel`,
- * under the sub-id of the tab's content, `${testId}-${tabId}`. The helper finds a mounted tab of
- * its own container and reads the container from it. The active tab is always mounted, so this
- * works whenever the container has a tab. A container with no tabs has no model to read.
+ * Actions go through the switcher in the DOM. State and setup go through the `TabContainerModel`
+ * Hoist registers for the testId.
  *
  * Hoist derives these sub-ids from the container's testId:
  * - `${testId}-switcher` - the switcher.
  * - `${testId}-switcher-${tabId}` - the title inside a switcher tab.
  * - `${testId}-switcher-${tabId}-remove-btn` - a tab's remove button.
  * - `${testId}-${tabId}` - a tab's content, while it is mounted.
+ * - `${testId}-${tabId}-error` - the error shown in place of a tab's content that failed to render.
  */
 export class TabContainerHelper extends HoistComponent<TabContainerModel> {
     //------------------
@@ -61,6 +59,14 @@ export class TabContainerHelper extends HoistComponent<TabContainerModel> {
     /** A tab's content. Finds nothing while the content is not mounted. */
     tab(tabId: string): Locator {
         return this.sub(tabId);
+    }
+
+    /**
+     * The error message a tab shows in place of content that failed to render. Its button to try
+     * again has the sub-id `${tabId}-error-action-btn`.
+     */
+    tabError(tabId: string): Locator {
+        return this.sub(`${tabId}-error`);
     }
 
     /** A tab's remove button in the switcher, for a tab with `showRemoveAction`. */
@@ -106,32 +112,5 @@ export class TabContainerHelper extends HoistComponent<TabContainerModel> {
     /** Click a tab's remove button in the switcher. */
     async removeAsync(tabId: string): Promise<void> {
         await this.removeButton(tabId).click();
-    }
-
-    //------------------
-    // Implementation
-    //------------------
-    protected override get findModelInPage(): (testId: string) => unknown {
-        return testId => {
-            const root = document.querySelector(`[data-testid="${CSS.escape(testId)}"]`);
-            if (!root) return null;
-            // The id check skips tabs of nested containers whose testIds share the prefix.
-            const prefix = `${testId}-`;
-            for (const el of Array.from(root.querySelectorAll('[data-testid]'))) {
-                const elId = el.getAttribute('data-testid');
-                if (!elId.startsWith(prefix)) continue;
-                const tab = window.XH.getModelByTestId<any>(elId);
-                if (tab?.isTabModel && elId === prefix + tab.id) return tab.containerModel;
-            }
-            return null;
-        };
-    }
-
-    protected override get noModelMessage(): string {
-        return (
-            `found no TabContainerModel for testId '${this.testId}'. The helper reads it from a ` +
-            `mounted tab, which Hoist registers under '${this.testId}-<tabId>'. Check the ` +
-            `testId, that the container is on screen, and that it has at least one tab.`
-        );
     }
 }

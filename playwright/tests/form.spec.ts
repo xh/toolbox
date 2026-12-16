@@ -1,4 +1,3 @@
-import type {Locator} from '@playwright/test';
 import type {FormHelper} from '../hoist/FormHelper';
 import type {HoistApp} from '../hoist/HoistApp';
 import {expect, test} from '../hoist/test';
@@ -17,7 +16,7 @@ test.describe('new-hire form', {tag: ['@behavior', '@forms', '@desktop']}, () =>
     });
 
     test('first and last name fill the full name and the panel title', async ({page}) => {
-        const title = panelTitle(page.getByTestId('new-hire-panel'));
+        const title = page.getByTestId('new-hire-panel-title');
         await expect(title).toHaveText('New Hire');
 
         await form.fillAsync('firstName', 'Ada');
@@ -92,7 +91,7 @@ test.describe('new-hire form', {tag: ['@behavior', '@forms', '@desktop']}, () =>
             isRequired = async () => (await form.getStateAsync()).fields.yearsExperience.isRequired;
 
         await expect.poll(isRequired).toBe(false);
-        await form.switchInput('isManager').checkAsync();
+        await form.input('isManager').check();
         await expect(form).toHaveFieldValue('isManager', true);
         await expect.poll(isRequired).toBe(true);
         await expect(years).toHaveClass(/xh-form-field--required/);
@@ -122,7 +121,7 @@ test.describe('new-hire form', {tag: ['@behavior', '@forms', '@desktop']}, () =>
         await expect(form).toHaveFieldErrors('yearsExperience', ['Years Experience is required.']);
 
         // The rule applies only to managers.
-        await form.switchInput('isManager').uncheckAsync();
+        await form.input('isManager').uncheck();
         await expect(form).toHaveFieldErrors('yearsExperience', []);
         await expect.poll(isRequired).toBe(false);
     });
@@ -344,11 +343,11 @@ test.describe('new-hire form', {tag: ['@behavior', '@forms', '@desktop']}, () =>
         await expect(form).toHaveFieldValue('references', []);
     });
 
-    test('read-only mode shows the values as text', async ({hoist}) => {
+    test('read-only mode shows the values as text', async ({hoist, page}) => {
         await fillValidFormViaModelAsync(hoist, form);
         const {values} = await form.getStateAsync<{startDate: string}>();
 
-        await hoist.switchInput('new-hire-readonly-switch').checkAsync();
+        await page.getByTestId('new-hire-readonly-switch').check();
         await expect.poll(async () => (await form.getStateAsync()).readonly).toBe(true);
 
         await expect(form.input('firstName')).toHaveCount(0);
@@ -366,13 +365,13 @@ test.describe('new-hire form', {tag: ['@behavior', '@forms', '@desktop']}, () =>
             'Grace Hopper'
         );
 
-        await hoist.switchInput('new-hire-readonly-switch').uncheckAsync();
+        await page.getByTestId('new-hire-readonly-switch').uncheck();
         await expect(form.input('firstName')).toHaveValue('Ada');
         await expect(form.readonlyDisplay('firstName')).toHaveCount(0);
     });
 
-    test('disabled mode disables every input', async ({hoist}) => {
-        await hoist.switchInput('new-hire-disabled-switch').checkAsync();
+    test('disabled mode disables every input', async ({page}) => {
+        await page.getByTestId('new-hire-disabled-switch').check();
         await expect.poll(async () => (await form.getStateAsync()).disabled).toBe(true);
 
         await expect(form.input('firstName')).toBeDisabled();
@@ -382,7 +381,7 @@ test.describe('new-hire form', {tag: ['@behavior', '@forms', '@desktop']}, () =>
         await expect(form.sub('employmentType-input-contractor')).toBeDisabled();
         await expect(form.sub('references-add-btn')).toBeDisabled();
 
-        await hoist.switchInput('new-hire-disabled-switch').uncheckAsync();
+        await page.getByTestId('new-hire-disabled-switch').uncheck();
         await expect(form.input('firstName')).toBeEnabled();
     });
 });
@@ -427,11 +426,6 @@ async function fillValidFormViaModelAsync(hoist: HoistApp, form: FormHelper): Pr
         name: 'Grace Hopper',
         email: 'grace@example.com'
     });
-}
-
-/** The title of a panel's own header. Hoist gives the title no testId. */
-function panelTitle(panel: Locator): Locator {
-    return panel.locator('.xh-panel-header__title').first();
 }
 
 /** Today in the browser's time zone, which the test shares, as `YYYY-MM-DD`. */
