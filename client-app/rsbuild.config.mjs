@@ -5,7 +5,8 @@
  * Rsbuild's CLI has no `--env key=value` flag, so build-time overrides arrive as `XH_*`
  * environment variables (e.g. `XH_APP_VERSION=1.2.3 rsbuild build --env-mode prod`) via the
  * `readCliEnv()` helper, or through Rsbuild's own `--env-mode` flag as mapped below. Per-developer
- * defaults such as `XH_DEV_HOST` belong in a gitignored `.env.local`, which Rsbuild loads on every run.
+ * defaults such as `XH_DEV_LIVE_RELOAD` belong in a gitignored `.env.local`, which Rsbuild loads on
+ * every run.
  *
  * The dev server builds each npm package listed in `xh-checkouts.local.json` at the repo root from
  * its local checkout. Production builds ignore that file. See "Local checkouts" in the

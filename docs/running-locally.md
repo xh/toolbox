@@ -2,8 +2,7 @@
 
 This guide covers running Toolbox on a development workstation. It describes the standard setup -
 the desktop browser talking to a local server over `localhost`, which is what you will use the
-majority of the time - and then the special case of binding the dev server to your machine's network
-IP so you can load the app on a physical phone or tablet for on-device testing.
+majority of the time - and then how to load the app on a phone or tablet.
 
 This document assumes you have already completed first-run setup. For the database, instance
 configuration (`.env`), and authentication prerequisites, see the [Database](../README.md#database),
@@ -149,7 +148,7 @@ mean the code works with the published library, so let `pnpm typecheck` decide b
 `configureRsbuild()`, configured by `rsbuild.config.mjs`. Rsbuild has no `--env key=value` flag.
 Build options arrive as `XH_*` environment variables (see `readCliEnv()` in hoist-dev-utils). You
 can also put them in a gitignored `client-app/.env.local`, which Rsbuild loads on every run, for
-example `XH_DEV_HOST=<your-ip>` or `XH_DEV_LIVE_RELOAD=false`.
+example `XH_DEV_LIVE_RELOAD=false`.
 
 **Dependency locks.** A build with a hoist-core checkout skips Gradle dependency locking, because
 the checkout decides the dependency graph. If you change a dependency, regenerate the lockfiles
@@ -222,76 +221,47 @@ local MySQL database untouched. The settings apply to that run only. `.env` is n
 The database starts empty and is discarded when the server stops. Bootstrap recreates required
 configs with defaults, so features that depend on stored data or configured secrets may not work.
 
-## On-device mobile testing over a LAN IP
+## Testing on a phone
 
-To load Toolbox on a physical device (e.g. to verify mobile-specific behavior, native inputs, or
-touch interactions that a desktop browser's device emulation cannot fully reproduce), the dev server
-must be reachable from that device. This means binding it to your workstation's network IP instead
-of `localhost`. There are several caveats - work through all of them or the device will fail to load
-the app or fail to log in.
+Use `--lan` to open Toolbox on a phone or tablet, for example to check native inputs or touch
+behavior that device emulation in a desktop browser cannot fully reproduce:
+
+```
+xh-server start --lan --agent-login
+xh-server wait
+# up: rsbuild 3000, grails 8080
+# LAN http://192.168.1.20:3000
+```
+
+1. Connect the phone to the same network as your workstation. Some guest and office networks block
+   traffic between devices.
+2. Open the LAN URL on the phone with the app's path, such as `http://192.168.1.20:3000/mobile`.
+   `wait` and `status` show one URL for each of your machine's addresses, such as Wi-Fi and a VPN.
+   Use the one on the phone's network.
+3. Log in with the agent login that `xh-server status` shows.
+
+If the servers already run, use `xh-server restart --lan --agent-login`. `localhost` still works
+with `--lan`, so you can keep your desktop browser open on the same servers.
+
+**Login.** Auth0 rejects a LAN URL, because it is not a registered callback. `--agent-login` turns
+OAuth off and runs the server on an empty in-memory database. To test with your own database
+instead, leave out `--agent-login` and set up
+[form-based login](../README.md#running-locally-without-oauth-form-based-login) in your `.env`.
+
+**Security.** Anyone on your network can reach the app, and the agent login is public. When you
+finish, run `xh-server restart rsbuild --no-lan`. This stops Rsbuild from listening on the network,
+but Grails always listens on every interface. Run `xh-server stop` before you join a network you do
+not trust.
 
 > [!TIP]
-> **Other options that keep you on `localhost`.** If you have the tooling, you can skip the
-> network-IP setup below entirely - and keep using Auth0, since `localhost:3000` is already a
-> registered callback (no need to switch to form-based login) - by reaching the standard
-> `pnpm start` dev server through `localhost`:
+> **Two options that stay on `localhost`.** Both keep Auth0 login, since `localhost:3000` is a
+> registered callback, and neither needs `--lan`:
 >
-> * **iOS Simulator** (requires Xcode) - Mobile Safari in the simulator shares the host's network
->   stack, so it loads `http://localhost:3000/mobile` directly.
-> * **Android via `adb reverse`** (requires Android platform-tools) - run
->   `adb reverse tcp:3000 tcp:3000` to map the device's `localhost:3000` onto the host, then open
->   `http://localhost:3000/mobile` in Chrome on the device. Works with a physical device over USB or
->   an emulator; only port 3000 needs forwarding, as the dev server proxies API calls host-side.
->
-> Reach for the network-IP method below when these don't fit - most notably physical iOS hardware,
-> or any device you want to test over Wi-Fi without a USB/Xcode toolchain.
-
-1. **Put both devices on the same network.** The phone and your workstation must be on the same
-   Wi-Fi / LAN, with no client isolation between them.
-
-2. **Find your workstation's LAN IP.** On macOS over Wi-Fi:
-   ```
-   ipconfig getifaddr en0
-   ```
-   `en0` is the typical Wi-Fi interface on a Mac; a wired connection or a different OS will use a
-   different interface. The result (e.g. `10.0.1.42`) is referred to as `<devHost>` below.
-
-3. **Start the client bound to that IP.** `pnpm startWithIp` resolves your Wi-Fi IP and runs
-   `pnpm start` with it, including any checkouts in `xh-checkouts.local.json`:
-   ```
-   pnpm startWithIp
-   ```
-   To target a specific address or a non-Wi-Fi interface, set it yourself:
-   `XH_DEV_HOST=<devHost> pnpm start`. With `xh-server`, run
-   `xh-server restart rsbuild --rsbuild-env XH_DEV_HOST=<devHost>`. Either way the dev server binds
-   **only to the LAN IP, not to `localhost`**. On the workstation itself, browse to
-   `http://<devHost>:3000`, not `http://localhost:3000`.
-
-4. **Make sure the backend is reachable at that IP.** The dev server proxies `/api/` to
-   `<devHost>:8080`, so the Grails server must be answering there. `bootRun` binds all interfaces
-   (`*:8080`) by default, so no extra flag is needed - just start it normally. If the client loads
-   but data/login calls hang or return a gateway timeout, the backend is not running or not
-   reachable - see [Troubleshooting](#troubleshooting).
-
-5. **Switch to form-based login.** Toolbox defaults to Auth0 (OAuth), which redirects to a callback
-   URL that must be pre-registered. A raw LAN IP is not a registered callback, so OAuth login cannot
-   complete on the device. Disable OAuth and use a local username/password instead by setting these
-   in your `.env`, then restarting the server:
-   ```
-   APP_TOOLBOX_OAUTH_PROVIDER=NONE
-   APP_TOOLBOX_BOOTSTRAP_ADMIN_USER=you@xh.io
-   APP_TOOLBOX_BOOTSTRAP_ADMIN_PASSWORD=<a-local-dev-password>
-   ```
-   See [Running Locally Without OAuth](../README.md#running-locally-without-oauth-form-based-login)
-   for what each property does and how they combine. Remember to revert this change when you return
-   to normal desktop development.
-
-6. **Open the app on the device** at `http://<devHost>:3000/mobile` (or `/app`, etc.).
-
-**Prefer plain HTTP for device checks.** Loading over `http://<devHost>:3000` is the simplest path
-and is fine for functional testing. The HTTPS setup described below requires a hostname, a
-certificate, and a `hosts`-file entry, none of which are practical to configure on a phone - only
-reach for it if you are specifically testing HTTPS/OAuth/cookie behavior.
+> * **iOS Simulator** (requires Xcode) - Safari in the simulator shares your workstation's network,
+>   so it loads `http://localhost:3000/mobile` directly.
+> * **Android over USB, or an emulator** (requires Android platform-tools) - run
+>   `adb reverse tcp:3000 tcp:3000`, then open `http://localhost:3000/mobile` in Chrome on the
+>   device. Only port 3000 needs forwarding, as the dev server proxies API calls.
 
 ## Developing with HTTPS on the `xh.io` domain
 
@@ -300,18 +270,11 @@ especially when testing OAuth, CORS, or cookie-dependent features. To run with H
 `toolbox-local.xh.io:3000` domain:
 
 1. Add this entry to your dev machine's `hosts` file: `127.0.0.1 toolbox-local.xh.io`
-2. Start the Grails server with the additional VM options below. The referenced files are
-   self-signed certs committed to the repo for local dev purposes.
-   ```
-   -Dserver.ssl.enabled=true
-   -Dserver.ssl.certificate=classpath:local-dev/toolbox-local.xh.io-self-signed.crt
-   -Dserver.ssl.certificate-private-key=classpath:local-dev/toolbox-local.xh.io-self-signed.key
-   -Dserver.ssl.trust-certificate=classpath:local-dev/toolbox-local.xh.io-self-signed.ca.crt
-   ```
-3. Visit `https://toolbox-local.xh.io:8080/ping` in your browser to proceed past the SSL warning
-   for API calls.
-4. Start the GUI with the `startSecure` pnpm script. Go to
-   `https://toolbox-local.xh.io:3000/app/` in your browser and proceed past the SSL warning.
+2. Start the Grails server as usual, on port `8080`. Do not enable SSL on it. The dev server handles
+   HTTPS and forwards API calls to Grails over plain HTTP.
+3. Start the client from `client-app/` with `pnpm startSecure`.
+4. Go to `https://toolbox-local.xh.io:3000/app/` in your browser and proceed past the warning about
+   the self-signed certificate.
 
 ## Troubleshooting
 
@@ -340,8 +303,8 @@ server is up but the backend it proxies to is not answering. Check that:
 
 * `bootRun` is actually running and has finished starting - hit `http://localhost:8080/ping`
   directly; a healthy server returns a small JSON payload with `"success":true`.
-* For the LAN-IP flow, the backend is reachable at the proxy target `<devHost>:8080` (it binds all
-  interfaces by default, so this normally just works once the server is up).
+* With `xh-server`, the Grails port can differ from `8080`. `xh-server status` shows it, and
+  `xh-server logs grails` shows why a server failed to start.
 
 ### Server timezone
 

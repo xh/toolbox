@@ -301,7 +301,6 @@ pnpm typecheck            # Type check against the installed @xh/hoist (tsc --no
 pnpm typecheck:local      # Type check against the local checkouts
 pnpm test                 # Unit tests (Vitest)
 pnpm test:watch           # Unit tests in watch mode
-pnpm startWithIp          # Dev server on the Wi-Fi IP, for on-device testing
 pnpm startSecure          # Dev server over HTTPS on toolbox-local.xh.io
 ```
 
@@ -343,6 +342,7 @@ gives each worktree its own port pair:
 xh-server status              # this stack; --all lists every stack on the machine
 xh-server start               # both servers; name rsbuild or grails for one
 xh-server restart
+xh-server start --lan         # let a phone on your network open the app; `status` shows the URLs
 xh-server logs grails -n 80
 xh-server stop
 ```
@@ -366,8 +366,8 @@ A path given to `set` is relative to the current folder, so the example above wo
 The dev server, `pnpm test`, `pnpm typecheck:local`, `pnpm run docs` and `settings.gradle` all read
 the file. Production builds ignore it. `XH_CHECKOUTS=off` ignores it for one run.
 
-For the full local-run guide - local Hoist checkouts, multiple instances, on-device mobile testing
-over a network IP, HTTPS, and troubleshooting (including the server timezone check) - see
+For the full local-run guide - local Hoist checkouts, multiple instances, testing on a phone, HTTPS,
+and troubleshooting (including the server timezone check) - see
 [`docs/running-locally.md`](docs/running-locally.md).
 
 When you drive Toolbox in a browser, the developer's normal setup is the default - they may already

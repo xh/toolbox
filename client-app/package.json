@@ -19,7 +19,6 @@
     "test:watch": "vitest",
     "prepare": "cd .. && husky client-app/.husky",
     "start": "pnpm install && xh-checkouts install && node scripts/export-docs.mjs && rsbuild dev",
-    "startWithIp": "XH_DEV_HOST=$(ipconfig getifaddr en0) pnpm start",
     "startSecure": "cross-env XH_DEV_HTTPS=true XH_DEV_HOST=toolbox-local.xh.io pnpm start"
   },
   "lint-staged": {
