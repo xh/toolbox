@@ -1,5 +1,6 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {div, filler, hbox, span} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
@@ -80,8 +81,10 @@ const recents = hoistCmp.factory<DocsSearchModel>({
         return div({
             className: 'tb-docs-search__recents',
             children: [
-                div({
-                    className: 'tb-docs-search__group-header xh-caps',
+                heading({
+                    className: 'tb-docs-search__group-header',
+                    caps: true,
+                    muted: true,
                     children: 'Recent searches'
                 }),
                 ...recentSearches.map(term =>
@@ -91,7 +94,7 @@ const recents = hoistCmp.factory<DocsSearchModel>({
                         onClick: () => model.runRecent(term),
                         children: [
                             Icon.clock({className: 'tb-docs-search__recent-icon'}),
-                            span({className: 'tb-docs-search__recent-term', children: term}),
+                            text({truncate: true, children: term}),
                             filler(),
                             div({
                                 className: 'tb-docs-search__recent-remove',
@@ -134,8 +137,10 @@ const results = hoistCmp.factory<DocsSearchModel>({
                     key: g.source,
                     className: 'tb-docs-search__group',
                     children: [
-                        div({
-                            className: 'tb-docs-search__group-header xh-caps',
+                        heading({
+                            className: 'tb-docs-search__group-header',
+                            caps: true,
+                            muted: true,
                             children: [span(g.label), badge({children: g.results.length})]
                         }),
                         ...g.results.map(r =>
@@ -163,20 +168,21 @@ const resultRow = hoistCmp.factory<ResultRowProps>({
             className: 'tb-docs-search__hit',
             onClick: () => model.selectResult(entry, section),
             children: [
-                div({
-                    className: 'tb-docs-search__hit-title',
+                heading({
+                    level: 5,
                     children: highlight(entry.title, matchedTerms)
                 }),
                 hbox({
                     className: 'tb-docs-search__hit-crumb',
                     children: [
-                        span(categoryTitle),
+                        text({type: 'caption', children: categoryTitle}),
                         Icon.chevronRight({className: 'tb-docs-search__hit-crumb-sep'}),
-                        span(entry.title)
+                        text({type: 'caption', truncate: true, children: entry.title})
                     ]
                 }),
                 snippet
-                    ? div({
+                    ? text({
+                          type: 'description',
                           className: 'tb-docs-search__hit-snippet',
                           children: highlight(snippet, matchedTerms)
                       })

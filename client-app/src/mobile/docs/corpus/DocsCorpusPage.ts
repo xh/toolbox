@@ -1,4 +1,5 @@
 import {div} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {pluralize} from '@xh/hoist/utils/js';
@@ -29,9 +30,9 @@ export const docsCorpusPage = hoistCmp.factory({
                     div({
                         className: 'tb-docs-list__header',
                         children: [
-                            div({className: 'tb-docs-list__header-title', children: label}),
-                            div({
-                                className: 'tb-docs-list__header-sub',
+                            heading({children: label}),
+                            text({
+                                type: 'caption',
                                 children: `${pluralize('doc', docCount, true)} · ${pluralize('category', categoryCount, true)}`
                             })
                         ]

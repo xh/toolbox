@@ -1,4 +1,5 @@
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
@@ -38,17 +39,26 @@ const searchTrigger = hoistCmp.factory<DocsLandingModel>({
             onClick: () => model.openSearch(),
             children: [
                 Icon.search({className: 'tb-docs-landing__search-icon'}),
-                span({className: 'tb-docs-landing__search-text', children: 'Search the docs'})
+                span('Search the docs')
             ]
         });
     }
 });
 
 const introBlurb = hoistCmp.factory(() =>
-    div({
-        className: 'tb-docs-landing__intro',
+    text({
+        muted: true,
         children:
             'Browse the Hoist documentation. Pick a library to start, or search across all of them.'
+    })
+);
+
+const sectionTitle = hoistCmp.factory(({title}) =>
+    heading({
+        className: 'tb-docs-landing__section-title',
+        caps: true,
+        muted: true,
+        children: title
     })
 );
 
@@ -57,7 +67,7 @@ const corpusCards = hoistCmp.factory<DocsLandingModel>({
         return div({
             className: 'tb-docs-landing__cards',
             children: [
-                div({className: 'tb-docs-landing__section-title', children: 'Choose a library'}),
+                sectionTitle({title: 'Choose a library'}),
                 ...model.corpora.map(c =>
                     hbox({
                         key: c.source,
@@ -68,16 +78,10 @@ const corpusCards = hoistCmp.factory<DocsLandingModel>({
                             vbox({
                                 className: 'tb-docs-landing__card-text',
                                 children: [
-                                    div({
-                                        className: 'tb-docs-landing__card-label',
-                                        children: c.label
-                                    }),
-                                    div({
-                                        className: 'tb-docs-landing__card-tagline',
-                                        children: c.tagline
-                                    }),
-                                    div({
-                                        className: 'tb-docs-landing__card-count',
+                                    heading({level: 4, children: c.label}),
+                                    text({type: 'description', children: c.tagline}),
+                                    text({
+                                        type: 'caption',
                                         children: pluralize('doc', c.docCount, true)
                                     })
                                 ]
@@ -99,7 +103,7 @@ const recentSection = hoistCmp.factory<DocsLandingModel>({
         return div({
             className: 'tb-docs-landing__recent',
             children: [
-                div({className: 'tb-docs-landing__section-title', children: 'Jump back in'}),
+                sectionTitle({title: 'Jump back in'}),
                 ...recentDocs.map(entry =>
                     hbox({
                         key: `${entry.source}:${entry.id}`,
@@ -110,12 +114,9 @@ const recentSection = hoistCmp.factory<DocsLandingModel>({
                             vbox({
                                 className: 'tb-docs-landing__recent-text',
                                 children: [
-                                    div({
-                                        className: 'tb-docs-landing__recent-title',
-                                        children: entry.title
-                                    }),
-                                    div({
-                                        className: 'tb-docs-landing__recent-src',
+                                    text({truncate: true, children: entry.title}),
+                                    text({
+                                        type: 'caption',
                                         children: model.getSourceLabel(entry.source)
                                     })
                                 ]

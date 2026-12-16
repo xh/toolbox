@@ -8,11 +8,8 @@
   }
 
   &__title-text {
-    font-size: var(--xh-font-size-large);
-    color: var(--xh-text-color);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    // Toolbars stop their items from shrinking. A long title must, to keep the menu button on screen.
+    flex-shrink: 1;
   }
 
   //------------------------
@@ -31,11 +28,5 @@
     align-items: center;
     gap: var(--xh-spacing-half);
     overflow: hidden;
-  }
-
-  &__pager-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }

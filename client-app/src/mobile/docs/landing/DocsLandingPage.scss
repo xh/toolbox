@@ -29,19 +29,6 @@
     color: var(--xh-text-color-muted);
   }
 
-  &__search-text {
-    font-size: var(--xh-font-size);
-  }
-
-  //------------------------
-  // Intro
-  //------------------------
-  &__intro {
-    font-size: var(--xh-font-size);
-    color: var(--xh-text-color-muted);
-    line-height: 1.4;
-  }
-
   //------------------------
   // Corpus cards
   //------------------------
@@ -82,23 +69,6 @@
     overflow: hidden;
   }
 
-  &__card-label {
-    font-size: var(--xh-font-size-large);
-    font-weight: 600;
-    color: var(--xh-text-color);
-  }
-
-  &__card-tagline {
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
-  }
-
-  &__card-count {
-    margin-top: 2px;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
-  }
-
   &__card-chevron {
     flex: none;
     color: var(--xh-text-color-muted);
@@ -109,11 +79,6 @@
   //------------------------
   &__section-title {
     margin: var(--xh-spacing-half) 0;
-    font-size: var(--xh-caps-font-size);
-    font-weight: var(--xh-caps-font-weight);
-    letter-spacing: var(--xh-caps-letter-spacing);
-    text-transform: var(--xh-caps-text-transform);
-    color: var(--xh-text-color-muted);
   }
 
   &__recent-row {
@@ -136,19 +101,6 @@
 
   &__recent-text {
     overflow: hidden;
-  }
-
-  &__recent-title {
-    font-size: var(--xh-font-size);
-    color: var(--xh-text-color);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__recent-src {
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
   }
 
   &__recent-chevron {

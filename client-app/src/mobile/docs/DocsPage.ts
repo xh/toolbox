@@ -1,5 +1,6 @@
 import {clipboardMenuItem} from '@xh/hoist/cmp/clipboard';
-import {filler, hbox, span} from '@xh/hoist/cmp/layout';
+import {filler, hbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp, type MenuItemLike} from '@xh/hoist/core';
 import {button, menuButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
@@ -50,7 +51,7 @@ const pagerBar = hoistCmp.factory<DocsPageModel>({
                         className: 'tb-docs-page__pager-label',
                         children: [
                             Icon.chevronLeft(),
-                            span({className: 'tb-docs-page__pager-title', children: prevDoc?.title})
+                            text({truncate: true, children: prevDoc?.title})
                         ]
                     })
                 }),
@@ -63,10 +64,7 @@ const pagerBar = hoistCmp.factory<DocsPageModel>({
                     text: hbox({
                         className: 'tb-docs-page__pager-label',
                         children: [
-                            span({
-                                className: 'tb-docs-page__pager-title',
-                                children: nextDoc?.title
-                            }),
+                            text({truncate: true, children: nextDoc?.title}),
                             Icon.chevronRight()
                         ]
                     })
@@ -83,7 +81,12 @@ const titleBar = hoistCmp.factory<DocsPageModel>({
         return toolbar({
             className: 'tb-docs-page__title-bar',
             children: [
-                span({className: 'tb-docs-page__title-text', children: activeDoc?.title ?? 'Docs'}),
+                heading({
+                    level: 4,
+                    className: 'tb-docs-page__title-text',
+                    truncate: true,
+                    children: activeDoc?.title ?? 'Docs'
+                }),
                 filler(),
                 onThisPageButton({omit: !sections.length})
             ]

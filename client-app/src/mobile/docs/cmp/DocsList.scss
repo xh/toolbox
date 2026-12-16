@@ -5,18 +5,6 @@
     border-bottom: var(--xh-border-solid);
   }
 
-  &__header-title {
-    font-size: var(--xh-font-size-large);
-    font-weight: 600;
-    color: var(--xh-text-color);
-  }
-
-  &__header-sub {
-    margin-top: 2px;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
-  }
-
   &__row {
     align-items: center;
     gap: var(--xh-spacing);
@@ -39,26 +27,6 @@
 
   &__row-text {
     overflow: hidden;
-  }
-
-  &__row-title {
-    font-size: var(--xh-font-size);
-    color: var(--xh-text-color);
-  }
-
-  &__row-subtitle {
-    margin-top: 1px;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__row-count {
-    flex: none;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
   }
 
   &__row-chevron {
