@@ -83,7 +83,7 @@ class UserListModel extends HoistModel {
     @managed detailModel = new UserDetailModel();
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const users = await XH.fetchJson({url: 'api/users', loadSpec});
+        const users = await XH.fetchJson({url: 'users'}, {loadSpec});
         runInAction(() => this.users = users);
     }
 }
@@ -125,7 +125,7 @@ Linked models with `doLoadAsync` are loaded automatically on mount.
 **HoistService** - singleton services installed during app init and accessed via `XH`:
 ```typescript
 XH.tradeService.submitTradeAsync(trade);  // Custom service
-XH.fetchJson({url: 'api/data'});          // FetchService alias
+XH.fetchJson({url: 'trades'});            // FetchService alias
 XH.getConf('featureFlag', false);         // ConfigService alias
 XH.getPref('pageSize', 50);              // PrefService alias
 ```

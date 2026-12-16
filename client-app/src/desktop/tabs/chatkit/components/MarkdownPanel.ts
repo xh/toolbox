@@ -389,7 +389,7 @@ const SAMPLE = `${markdown(`
     > The book stays inside its daily loss limit. No action is needed before the close.
 
     \`\`\`typescript
-    const pnl = await XH.fetchJson({url: 'api/pnl', params: {book: 'Rates'}});
+    const pnl = await XH.fetchJson({url: 'pnl', params: {book: 'Rates'}});
     console.log(fmtNumber(pnl.total, {ledger: true}));
     \`\`\`
 
