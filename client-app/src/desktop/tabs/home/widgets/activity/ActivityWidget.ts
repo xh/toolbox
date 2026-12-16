@@ -35,10 +35,10 @@ const bbar = hoistCmp.factory({
                 segmentedControl({
                     bind: 'groupBy',
                     options: [
-                        {value: 'committedDay', icon: Icon.calendar()},
-                        {value: 'repo', icon: Icon.code()},
-                        {value: 'authorName', icon: Icon.user()},
-                        {value: null, label: '', icon: Icon.list()}
+                        {value: 'committedDay', icon: Icon.calendar(), tooltip: 'Group by day'},
+                        {value: 'repo', icon: Icon.code(), tooltip: 'Group by repo'},
+                        {value: 'authorName', icon: Icon.user(), tooltip: 'Group by author'},
+                        {value: null, label: '', icon: Icon.list(), tooltip: 'No grouping'}
                     ]
                 }),
                 filler(),

@@ -172,7 +172,15 @@ class BootStrap implements LogSupport {
             new ConfigSpec(
                 name: 'gitHubRepos',
                 valueType: 'json',
-                defaultValue: ['hoist-react', 'hoist-core', 'toolbox', 'hoist-dev-utils'],
+                defaultValue: [
+                    'hoist-ai',
+                    'hoist-core',
+                    'hoist-chat-kit',
+                    'hoist-dev-utils',
+                    'hoist-docs',
+                    'hoist-react',
+                    'toolbox'
+                ],
                 clientVisible: true,
                 groupName: 'GitHub Integration',
                 note: 'List of repos from which Toolbox will pull commits and published releases to display on its home page.'

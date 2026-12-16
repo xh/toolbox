@@ -1,5 +1,5 @@
 import {div, vbox} from '@xh/hoist/cmp/layout';
-import {text} from '@xh/hoist/cmp/text';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
@@ -69,7 +69,7 @@ export const startHereWidget = hoistCmp.factory({
                         vbox({
                             className: 'tb-start-here__item-text',
                             children: [
-                                text({type: 'label', children: it.title}),
+                                heading({level: 4, children: it.title}),
                                 text({type: 'description', children: it.blurb})
                             ]
                         }),

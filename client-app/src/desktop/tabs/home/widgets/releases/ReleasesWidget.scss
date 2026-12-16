@@ -25,33 +25,12 @@
     gap: var(--xh-spacing);
   }
 
-  &__repo {
-    // Set the label type's vars, not its properties, to give the pill white text.
-    --xh-text-label-text-color: var(--xh-white);
-
-    padding: 2px 10px;
-    border-radius: 4px;
-
-    &--hoist-react {
-      background-color: var(--xh-orange-muted);
-    }
-
-    &--hoist-core {
-      background-color: var(--xh-blue-muted);
-    }
-
-    &--hoist-dev-utils {
-      background-color: var(--xh-red-muted);
-    }
-
-    &--toolbox {
-      background-color: var(--xh-green-muted);
-    }
-  }
-
   &__card-body {
-    // Tighter spacing around release notes' section headings, to fit the short card.
+    // Smaller, tighter section headings, to fit the short card and sit below its header.
     --xh-heading-margin: 0 0 var(--xh-spacing-half);
+    --xh-heading-2-font-size: var(--xh-font-size);
+    --xh-heading-3-font-size: var(--xh-font-size);
+
     margin-top: var(--xh-spacing-half);
     max-height: 80px;
     overflow: hidden;

@@ -1,3 +1,4 @@
+import {chip} from '@xh/hoist/cmp/chip';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import {a, div, filler, hbox, placeholder} from '@xh/hoist/cmp/layout';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
@@ -8,6 +9,7 @@ import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
+import {REPO_COLORS} from '../../../../../core/GitHubRepoColors';
 import type {Release} from '../../../../../core/svc/GitHubService';
 import {repoFilterPicker} from '../RepoFilterPicker';
 import './ReleasesWidget.scss';
@@ -62,14 +64,10 @@ const releaseCard = hoistCmp.factory<HoistProps & ReleaseCardProps>(({release}) 
     const header = hbox({
         className: 'tb-releases__card-header',
         children: [
-            text({
-                type: 'label',
-                className: `tb-releases__repo tb-releases__repo--${repo}`,
-                children: repo
-            }),
+            chip({color: REPO_COLORS[repo], minimal: true, children: repo}),
             text({type: 'code', children: tagName}),
             filler(),
-            relativeTimestamp({timestamp: publishedAt})
+            relativeTimestamp({className: 'xh-text--caption', timestamp: publishedAt})
         ]
     });
 

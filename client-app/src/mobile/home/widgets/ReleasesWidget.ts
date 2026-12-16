@@ -5,7 +5,7 @@ import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {text} from '@xh/hoist/cmp/text';
 import type {Release} from '../../../core/svc/GitHubService';
-import {REPO_COLORS} from './GitHubRepoColors';
+import {REPO_COLORS} from '../../../core/GitHubRepoColors';
 import './GitHubWidget.scss';
 
 /**
@@ -54,7 +54,7 @@ const releaseRow = hoistCmp.factory<HoistProps & {release: Release}>(({release})
         className: 'tb-github-widget__row tb-github-widget__row--inline',
         onClick: () => XH.openWindow(url, 'gitlink'),
         children: [
-            chip({color: REPO_COLORS[repo], children: repo}),
+            chip({color: REPO_COLORS[repo], minimal: true, children: repo}),
             text({type: 'code', children: tagName}),
             filler(),
             relativeTimestamp({

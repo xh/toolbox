@@ -22,7 +22,6 @@ export interface Commit {
     authorName: string;
     committedDate: Date;
     committedDay: LocalDate;
-    isRelease: boolean;
     messageHeadline: string;
     messageBody: string;
     changedFiles: number;
@@ -101,9 +100,6 @@ export class GitHubService extends HoistService {
                                 : it.authorEmail.split('@')[0].replace(/^\d+\+/, '');
                         it.committedDate = new Date(it.committedDate);
                         it.committedDay = LocalDate.from(it.committedDate);
-                        it.isRelease =
-                            it.authorEmail === 'techops@xh.io' &&
-                            it.messageHeadline.startsWith('v');
                     });
                 });
 

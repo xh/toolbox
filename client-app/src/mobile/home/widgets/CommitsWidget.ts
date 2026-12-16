@@ -5,7 +5,7 @@ import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {text} from '@xh/hoist/cmp/text';
 import type {Commit} from '../../../core/svc/GitHubService';
-import {REPO_COLORS} from './GitHubRepoColors';
+import {REPO_COLORS} from '../../../core/GitHubRepoColors';
 import './GitHubWidget.scss';
 
 // Cap the in-card list so a single widget stays a reasonable height; the full history lives on GitHub.
@@ -45,7 +45,12 @@ const commitRow = hoistCmp.factory<HoistProps & {commit: Commit}>(({commit}) => 
             hbox({
                 className: 'tb-github-widget__row-meta',
                 children: [
-                    chip({color: REPO_COLORS[repo], size: 'compact', children: repo}),
+                    chip({
+                        color: REPO_COLORS[repo],
+                        minimal: true,
+                        size: 'compact',
+                        children: repo
+                    }),
                     filler(),
                     text({type: 'caption', children: `${authorName} ·`}),
                     relativeTimestamp({
