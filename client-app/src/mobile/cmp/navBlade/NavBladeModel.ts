@@ -27,13 +27,6 @@ const HOME_ROUTE = 'default';
 const DOCS_ROUTE = 'default.docs';
 
 /**
- * App-bar center title for docs drill-down screens. The shell's `appBar` falls back to the app name
- * on an empty string, so we use a single space to leave it visually blank - the large in-body title
- * and the parent-named back chevron carry the context (iOS large-title style).
- */
-const BLANK_TITLE = ' ';
-
-/**
  * State + behavior for the mobile navigation blade (left drawer).
  *
  * Owns the open/closed state, the per-group expand/collapse state, and the static catalog of
@@ -59,15 +52,15 @@ export class NavBladeModel extends HoistModel {
     get groups(): NavBladeGroup[] {
         const testSpecs = mobileTests(),
             mobileTestNavBladeGroup = isEmpty(testSpecs)
-                ? [
+                ? []
+                : [
                       {
                           id: 'tests',
                           text: 'Tests',
                           icon: Icon.stopwatch(),
                           items: testSpecs.map(it => ({text: it.title, route: `default.${it.id}`}))
                       }
-                  ]
-                : [];
+                  ];
         return [
             {
                 id: 'gridsAndData',
@@ -164,63 +157,38 @@ export class NavBladeModel extends HoistModel {
     }
 
     /**
-     * True when the active route is a destination reachable directly from the blade - i.e. Home or
-     * one of the catalog's leaf items - as opposed to a deeper drilldown (e.g. a grid's single-record
-     * detail). Drives the app bar's left slot: top-level pages keep the hamburger (open the blade);
-     * drilldowns show the back affordance instead.
+     * True to show the app bar's menu button, or false for its back button. Pages reachable from the
+     * blade show the menu, and so do all docs screens: they can be several levels deep, and have a
+     * breadcrumb to go back up. Other drilldowns (e.g. a grid's single-record detail) show back.
      */
-    get isTopLevelRoute(): boolean {
+    get showMenuButton(): boolean {
         const {name} = XH.routerState;
         return (
             name === HOME_ROUTE ||
             name === DOCS_ROUTE ||
+            name.startsWith(DOCS_ROUTE + '.') ||
+            name.endsWith('.doc') ||
             this.groups.some(g => g.items.some(it => it.route === name))
         );
     }
 
-    /**
-     * Display title for the active section, shown in the app bar in place of the app name. Resolves
-     * the current route against the nav catalog, matching the nearest ancestor section - so a
-     * drilldown route (e.g. a grid's single-record detail) keeps its parent section's title. Docs
-     * drill-down screens (and the example doc reader) render their own large in-body title, so the
-     * bar is left blank there.
-     */
+    /** Title of the active section, shown in the app bar in place of the app name. */
     get activeTitle(): string {
-        const {name} = XH.routerState;
-        if (name === HOME_ROUTE) return 'Home';
-        if (name === DOCS_ROUTE) return 'Docs';
-        if (name.startsWith(DOCS_ROUTE + '.') || name.endsWith('.doc')) return BLANK_TITLE;
-        for (const group of this.groups) {
-            const item = group.items.find(it => this.isRouteActive(it.route));
-            if (item) return item.text;
-        }
-        return XH.clientAppName;
+        return this.getSectionTitle(XH.routerState.name);
     }
 
     /**
-     * Parent-screen name for the app-bar back chevron on the docs drill-down (iOS Settings style:
-     * "< Docs", "< Hoist React", "< Concepts"). Returns null elsewhere so non-docs back buttons stay
-     * icon-only, matching the rest of the app.
+     * Title of the section holding the given route. Matches the nearest entry in the nav catalog, so
+     * a drilldown route (e.g. a grid's single-record detail) takes its parent section's title.
      */
-    get backLabel(): string {
-        const {name, params} = XH.routerState,
-            docService = XH.docService;
-        switch (name) {
-            case 'default.docs.corpus':
-            case 'default.docs.search':
-                return 'Docs';
-            case 'default.docs.corpus.category':
-                return docService.getSourceLabel(params.source);
-            case 'default.docs.corpus.category.doc': {
-                const cat = docService
-                    .getCategories(params.source)
-                    .find(c => c.id === params.categoryId);
-                return cat?.title ?? docService.getSourceLabel(params.source);
-            }
-            case 'default.docs.search.doc':
-                return 'Search';
-            default:
-                return null;
+    getSectionTitle(route: string): string {
+        const isWithin = (parent: string) => route === parent || route.startsWith(parent + '.');
+        if (route === HOME_ROUTE) return 'Home';
+        if (isWithin(DOCS_ROUTE)) return 'Docs';
+        for (const group of this.groups) {
+            const item = group.items.find(it => isWithin(it.route));
+            if (item) return item.text;
         }
+        return XH.clientAppName;
     }
 }

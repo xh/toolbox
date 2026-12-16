@@ -1,20 +1,20 @@
 import {clipboardMenuItem} from '@xh/hoist/cmp/clipboard';
 import {filler, hbox, span} from '@xh/hoist/cmp/layout';
-import {creates, hoistCmp, type MenuItemLike, XH} from '@xh/hoist/core';
+import {creates, hoistCmp, type MenuItemLike} from '@xh/hoist/core';
 import {button, menuButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {toolbar} from '@xh/hoist/mobile/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {docContent} from '../../core/docs/DocContent';
+import {docsBreadcrumb} from './cmp/DocsBreadcrumb';
 import {DocsPageModel} from './DocsPageModel';
 import './DocsPage.scss';
 
 /**
  * Mobile Navigator page for the in-app documentation reader. Renders a single doc via the shared
- * `docContent` body component. Two stacked header rows sit below the app bar: the source > category
- * breadcrumb on top (the hierarchy "above" the page), then the doc title sharing a bar with the
- * "On this page" section-jump menu. A footer pager steps through the current category. Back
- * navigation is provided automatically by the Navigator for pushed pages.
+ * `docContent` body component. Two stacked header rows sit below the app bar: the breadcrumb on top,
+ * which leads back up the hierarchy, then the doc title sharing a bar with the "On this page"
+ * section-jump menu. A footer pager steps through the current category.
  */
 export const docsPage = hoistCmp.factory({
     displayName: 'DocsPage',
@@ -23,8 +23,8 @@ export const docsPage = hoistCmp.factory({
     render({model}) {
         return panel({
             className: 'tb-docs-page',
-            headerClassName: 'tb-docs-page__crumb-header',
-            title: breadcrumb(),
+            headerClassName: 'tb-docs-breadcrumb-header',
+            title: docsBreadcrumb({crumbs: model.crumbs}),
             mask: 'onLoad',
             tbar: titleBar(),
             children: docContent({model}),
@@ -71,27 +71,6 @@ const pagerBar = hoistCmp.factory<DocsPageModel>({
                         ]
                     })
                 })
-            ]
-        });
-    }
-});
-
-/** Top header line: the source > category breadcrumb (the hierarchy above the current doc). */
-const breadcrumb = hoistCmp.factory<DocsPageModel>({
-    render({model}) {
-        const {activeSource, activeCategory} = model;
-        if (!activeSource) return null;
-        const sourceLabel = XH.docService.getSourceLabel(activeSource);
-        return hbox({
-            className: 'tb-docs-page__crumb',
-            children: [
-                span({className: 'tb-docs-page__crumb-src', children: sourceLabel}),
-                activeCategory
-                    ? span({className: 'tb-docs-page__crumb-sep', children: Icon.chevronRight()})
-                    : null,
-                activeCategory
-                    ? span({className: 'tb-docs-page__crumb-cat', children: activeCategory.title})
-                    : null
             ]
         });
     }

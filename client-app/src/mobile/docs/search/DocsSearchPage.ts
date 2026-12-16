@@ -10,6 +10,7 @@ import type {ReactNode} from 'react';
 import {useLayoutEffect, useRef} from 'react';
 import type {DocSearchResult} from '../../../core/svc/DocService';
 import {SEARCH_UNAVAILABLE_MSG} from '../../../core/docs/DocsUnavailable';
+import {docsBreadcrumb} from '../cmp/DocsBreadcrumb';
 import {docsUnavailable} from '../cmp/DocsUnavailable';
 import {DocsSearchModel} from './DocsSearchModel';
 import './DocsSearchPage.scss';
@@ -18,7 +19,7 @@ import './DocsSearchPage.scss';
  * Dedicated docs search screen. The empty state lists recent searches; as the user types, live
  * results replace them - spanning both corpuses and grouped under their library. Each hit shows the
  * matched term highlighted, a category > doc breadcrumb, and the matched content line; tapping opens
- * the reader. The app-bar back chevron (from the shell) returns to the landing.
+ * the reader. The breadcrumb leads back to the landing.
  */
 export const docsSearchPage = hoistCmp.factory({
     displayName: 'DocsSearchPage',
@@ -33,6 +34,13 @@ export const docsSearchPage = hoistCmp.factory({
 
         return panel({
             className: 'tb-docs-search',
+            headerClassName: 'tb-docs-breadcrumb-header',
+            title: docsBreadcrumb({
+                crumbs: [
+                    {text: 'Docs', onClick: () => XH.navigate('default.docs')},
+                    {text: 'Search'}
+                ]
+            }),
             tbar: toolbar({
                 className: 'tb-docs-search__bar',
                 children: textInput({

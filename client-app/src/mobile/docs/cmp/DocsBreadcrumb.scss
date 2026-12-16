@@ -1,0 +1,40 @@
+// The panel header hosting the breadcrumb. The crumbs supply the padding, so that it is tappable.
+.xh-panel .xh-panel-header.tb-docs-breadcrumb-header {
+  padding: 0 var(--xh-spacing-half);
+
+  .xh-panel-header__title {
+    font-weight: normal;
+  }
+}
+
+.tb-docs-breadcrumb {
+  align-items: center;
+  font-size: var(--xh-font-size-small);
+
+  &__crumb {
+    // Long names share the width and truncate, so every level stays visible and tappable.
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 10px var(--xh-spacing-half);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    // Colors come from the panel header, which is dark in both themes. The current screen is dimmed.
+    opacity: 0.7;
+
+    &--link {
+      opacity: 1;
+      cursor: pointer;
+
+      &:active {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  &__separator {
+    flex: none;
+    font-size: 0.8em;
+    opacity: 0.7;
+  }
+}
