@@ -7,8 +7,7 @@
  * services against a fake hoist-core. Specs live beside their source as `*.spec.ts`. See the
  * "Unit Tests in an App" section of hoist-react's `docs/unit-testing.md`.
  *
- * `pnpm testWithHoist` runs the specs against a sibling hoist-react checkout, as `startWithHoist`
- * does for the dev server.
+ * Specs run against the local checkouts in `xh-checkouts.local.json`, as the dev server does.
  */
 import configureVitest from '@xh/hoist-dev-utils/configureVitest';
 import {createRequire} from 'node:module';

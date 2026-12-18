@@ -1,5 +1,6 @@
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {box, div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp, managed, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
@@ -246,8 +247,8 @@ export const selectPanel = hoistCmp.factory({
                                         flex: 1,
                                         children: [
                                             span(opt.label),
-                                            span({
-                                                className: 'xh-text-color-muted xh-font-size-small',
+                                            text({
+                                                type: 'caption',
                                                 children: opt.description
                                             })
                                         ]
@@ -435,11 +436,11 @@ const customerOption = hoistCmp.factory(({opt}) =>
                 width: 32,
                 justifyContent: 'center'
             }),
-            div(
-                opt.company || opt.label,
-                div({
+            vbox(
+                span(opt.company || opt.label),
+                text({
+                    type: 'caption',
                     omit: !opt.city || !opt.id,
-                    className: 'xh-text-color-muted xh-font-size-small',
                     children: `${opt.city} · ID: ${opt.id}`
                 })
             )

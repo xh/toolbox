@@ -38,10 +38,11 @@ configurations {
     }
 }
 
-// After changing a dependency, run: ./gradlew dependencies --write-locks -PrunHoistInline=false
-// Locking applies to packaged builds only. An inline build takes its transitive graph from the
-// local hoist-core checkout, which the lock state cannot track.
-if (!parseBoolean(runHoistInline)) {
+// After changing a dependency, run: XH_CHECKOUTS=off ./gradlew dependencies --write-locks
+// Locking applies to packaged builds only. A build with a local checkout of hoist-core, listed in
+// xh-checkouts.local.json, takes its transitive graph from that checkout, which the lock state
+// cannot track.
+if (!gradle.ext.has('xhCheckouts')) {
     dependencyLocking {
         lockAllConfigurations()
         lockMode = LockMode.STRICT
@@ -89,7 +90,7 @@ if (parseBoolean(enableHotSwap)) {
 }
 
 dependencies {
-    // If `runHoistInline` is true, `hoistCoreVersion` will be ignored and local hoist-core will be used instead.
+    // A hoist-core checkout in xh-checkouts.local.json replaces this version - see settings.gradle.
     implementation "io.xh:hoist-core:$hoistCoreVersion"
 
     // For server-side JWT validation.

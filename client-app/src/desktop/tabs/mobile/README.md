@@ -53,8 +53,10 @@ Any method that yields a clean, frameless PNG of the app screen works. Two easy 
 
 ### Option B - a real device
 
-Take a normal screenshot on a modern phone, then crop away the OS status bar / home indicator so
-the image is just the app screen content. Save at the names above.
+Open your local app on a modern phone, as described in
+[Testing on a phone](../../../../../docs/running-locally.md#testing-on-a-phone). Take a normal
+screenshot, then crop away the OS status bar / home indicator so the image is just the app screen
+content. Save at the names above.
 
 ## Adjusting the frame itself
 

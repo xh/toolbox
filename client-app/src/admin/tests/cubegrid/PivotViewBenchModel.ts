@@ -3,7 +3,7 @@ import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, XH} from '@xh/hoist/core';
 import type {CubeFieldSpec, View} from '@xh/hoist/data';
 import {Cube} from '@xh/hoist/data';
-import {numberRenderer} from '@xh/hoist/format';
+import {numberTextRenderer} from '@xh/hoist/format';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 import type {PivotProfile} from './CubeGridBenchData';
@@ -52,7 +52,7 @@ export class PivotViewBenchModel extends HoistModel {
                 headerName: 'Build ms',
                 width: 90,
                 align: 'right',
-                renderer: numberRenderer({precision: 0})
+                textRenderer: numberTextRenderer({precision: 0})
             },
             {
                 field: 'deltaTickMs',
@@ -62,7 +62,7 @@ export class PivotViewBenchModel extends HoistModel {
                 headerTooltip:
                     'Tick submitting ONLY the changed records, isolating pivot work from the ' +
                     'Cube-wide record diff that a full-array submit also pays.',
-                renderer: numberRenderer({precision: 1})
+                textRenderer: numberTextRenderer({precision: 1})
             },
             {
                 field: 'tickMs',
@@ -72,7 +72,7 @@ export class PivotViewBenchModel extends HoistModel {
                 headerTooltip:
                     'Tick resubmitting the full leaf array. Dominated by the Cube-wide record ' +
                     'diff, so reported rather than gated.',
-                renderer: numberRenderer({precision: 1})
+                textRenderer: numberTextRenderer({precision: 1})
             },
             {
                 field: 'gate',

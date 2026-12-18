@@ -9,7 +9,7 @@ import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {textArea} from '@xh/hoist/cmp/input';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {TaskDialogModel} from './TaskDialogModel';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 
 export const taskDialog = hoistCmp.factory({
     model: uses(TaskDialogModel),
@@ -20,7 +20,7 @@ export const taskDialog = hoistCmp.factory({
         return dialog({
             title: isAdd ? 'New Task' : 'Edit Task',
             icon: isAdd ? Icon.add() : Icon.edit(),
-            style: {width: 450},
+            width: 450,
             isOpen: model.isOpen,
             onClose: () => model.close(),
             children: formPanel()

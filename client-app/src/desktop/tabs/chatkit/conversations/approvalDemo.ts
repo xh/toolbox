@@ -71,8 +71,9 @@ const SUBMIT_ORDER: ChatToolSpec = {
     approvalPrompt: ({side, quantity, symbol, type}) =>
         `${capitalize(side)} ${fmtShares(quantity)} ${symbol} at ${lowerCase(type ?? 'market')}?`,
     renderer: part => orderTicket({part}),
-    execute: async ({symbol, side, quantity}) => {
+    execute: async ({symbol, side, quantity}, {signal}) => {
         await wait(800);
+        signal.throwIfAborted();
         return {
             orderId: 'ORD-48213',
             status: 'FILLED',

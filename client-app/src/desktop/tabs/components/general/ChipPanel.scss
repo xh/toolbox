@@ -1,0 +1,20 @@
+.tb-chip-panel__matrix {
+  display: grid;
+  grid-template-columns: 70px repeat(6, max-content);
+  gap: 6px 10px;
+  align-items: center;
+  padding: var(--xh-spacing);
+}
+
+.tb-chip-panel__row {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: var(--xh-spacing);
+}
+
+.tb-chip-panel__grid {
+  display: flex;
+  flex-direction: column;
+  height: 220px;
+}

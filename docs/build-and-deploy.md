@@ -40,8 +40,8 @@ writes a summary to the run page and annotates each failing assertion on the PR 
 ## Build Snapshot (`buildSnapshot.yml`)
 
 Builds snapshot Docker images on every push to `develop` and pushes them to Amazon ECR. Also
-triggered by `repository_dispatch` events from hoist-core and hoist-react when those libraries
-publish new snapshots (see [Picking up fresh framework
+triggered by `repository_dispatch` events from hoist-core, hoist-react and hoist-chat-kit when
+those libraries publish new snapshots (see [Picking up fresh framework
 snapshots](#picking-up-fresh-framework-snapshots)), and manually via `workflow_dispatch`.
 
 Uses `concurrency` with `cancel-in-progress: true` to avoid redundant builds when multiple pushes
@@ -71,11 +71,11 @@ The workflow runs in three stages:
 
 ### Picking up fresh framework snapshots
 
-A `hoist-core-snapshot` / `hoist-react-snapshot` dispatch only matters if the build resolves the
-newly published library. On the client that is what `pnpm update --no-save` does: `pnpm install`
-alone honors the committed `pnpm-lock.yaml` and would rebuild the same `@xh/hoist` as the previous
-run. `--no-save` keeps the refresh out of `package.json`, since this is a build, not a dependency
-bump.
+A `hoist-core-snapshot`, `hoist-react-snapshot` or `hoist-chat-kit-snapshot` dispatch only matters
+if the build resolves the newly published library. On the client that is what `pnpm update
+--no-save` does: `pnpm install` alone honors the committed `pnpm-lock.yaml` and would rebuild the
+same `@xh/hoist` and `@xh/hoist-chat-kit` as the previous run. `--no-save` keeps the refresh out of
+`package.json`, since this is a build, not a dependency bump.
 
 This depends on `@xh/hoist` being specified as the `next` dist-tag, which re-resolves on every
 update. A pinned version defeats it silently: `pnpm update` cannot move an exact pin, so the trigger
@@ -92,8 +92,8 @@ each new hoist-core snapshot. The lockfile also pins every transitive dependency
 `strictly` constraint. If a new snapshot bumps a transitive dependency, the build still passes, but
 it quietly keeps the older locked version. For example, the 45.0 snapshot moved json-path to 3.0.0
 while Toolbox builds kept 2.10.0. If the snapshot adds or removes a dependency, the build fails. In
-both cases, run `./gradlew dependencies --write-locks -PrunHoistInline=false` and commit the
-result.
+both cases, run `XH_CHECKOUTS=off ./gradlew dependencies --write-locks` and commit the result.
+`XH_CHECKOUTS=off` makes sure the locks come from the published hoist-core, not a local checkout.
 
 ### Image retention
 

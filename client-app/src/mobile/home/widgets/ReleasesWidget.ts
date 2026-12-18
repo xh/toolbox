@@ -1,8 +1,11 @@
-import {div, filler, hbox, span} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox} from '@xh/hoist/cmp/layout';
+import {chip} from '@xh/hoist/cmp/chip';
 import {relativeTimestamp} from '@xh/hoist/cmp/relativetimestamp';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
+import {text} from '@xh/hoist/cmp/text';
 import type {Release} from '../../../core/svc/GitHubService';
+import {REPO_COLORS} from '../../../core/GitHubRepoColors';
 import './GitHubWidget.scss';
 
 /**
@@ -17,8 +20,9 @@ export const releasesWidget = hoistCmp.factory({
         const latest = latestReleasePerRepo();
 
         if (!latest.length) {
-            return div({
+            return text({
                 className: 'tb-github-widget__empty',
+                muted: true,
                 children: 'GitHub release data unavailable.'
             });
         }
@@ -50,15 +54,13 @@ const releaseRow = hoistCmp.factory<HoistProps & {release: Release}>(({release})
         className: 'tb-github-widget__row tb-github-widget__row--inline',
         onClick: () => XH.openWindow(url, 'gitlink'),
         children: [
-            span({
-                className: `tb-github-widget__repo tb-github-widget__repo--${repo}`,
-                children: repo
-            }),
-            span({className: 'tb-github-widget__tag', children: tagName}),
+            chip({color: REPO_COLORS[repo], minimal: true, children: repo}),
+            text({type: 'code', children: tagName}),
             filler(),
-            span({
-                className: 'tb-github-widget__date',
-                children: relativeTimestamp({timestamp: publishedAt, short: false})
+            relativeTimestamp({
+                className: 'xh-text--caption',
+                timestamp: publishedAt,
+                short: false
             })
         ]
     });

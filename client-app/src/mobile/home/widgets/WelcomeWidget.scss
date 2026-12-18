@@ -1,22 +1,10 @@
 .tb-welcome-widget {
-  &__headline {
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 1.25;
-    color: var(--xh-text-color);
-    margin: var(--xh-spacing-half) 0;
-  }
-
-  p {
-    margin: 0 0 var(--xh-spacing);
-    font-size: var(--xh-font-size-small);
-    line-height: 1.5;
-    color: var(--xh-text-color-muted);
-  }
+  gap: var(--xh-spacing-half);
 
   &__ctas {
     gap: var(--xh-spacing);
     align-items: stretch;
+    margin-top: var(--xh-spacing-half);
   }
 
   // Let the primary CTA take the row; the code button stays square at the end.

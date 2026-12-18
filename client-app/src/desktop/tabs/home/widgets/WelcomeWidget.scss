@@ -22,16 +22,20 @@
     flex-direction: column;
     gap: var(--xh-spacing);
 
-    p {
-      margin: 0;
-      font-size: var(--xh-font-size-large);
-      line-height: 1.5;
+    // Center the content vertically. Auto margins, unlike `justify-content: center`, leave the top
+    // of the content in reach when it overflows and scrolls.
+    > :first-child {
+      margin-top: auto;
     }
-  }
 
-  &__headline {
-    font-size: 1.8em;
-    font-weight: 500;
+    > :last-child {
+      margin-bottom: auto;
+    }
+
+    p {
+      max-width: 75ch;
+      margin: 0;
+    }
   }
 
   &__ctas {

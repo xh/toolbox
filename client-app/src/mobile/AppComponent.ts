@@ -29,21 +29,18 @@ export const AppComponent = hoistCmp({
                 // Show the active section in place of the app name (parent section for drilldowns).
                 title: model.navBladeModel.activeTitle,
                 hideRefreshButton: false,
-                // The back affordance is for drilldowns only; top-level pages keep the hamburger.
-                hideBackButton: model.navBladeModel.isTopLevelRoute,
-                // On the docs drill-down the chevron carries the parent screen's name (iOS Settings
-                // style); elsewhere `backLabel` is null and the button stays icon-only.
-                backButtonProps: {text: model.navBladeModel.backLabel},
+                // The left slot holds either the hamburger or, on drilldowns, the back button.
+                hideBackButton: model.navBladeModel.showMenuButton,
                 // The hamburger glyph and the XH logo together form a single, generously sized button
                 // that opens the navigation blade. Shown on every blade-navigable page (Home and the
-                // top-level examples) so the menu is always one tap away - drilldown pages drop it and
-                // show the back button instead.
+                // top-level examples) and at every level of the docs, which have a breadcrumb to go back
+                // up. Other drilldown pages drop it and show the back button instead.
                 leftItems: [
                     button({
                         className: 'tb-appbar-hamburger',
                         icon: Icon.bars(),
                         text: img({className: 'tb-appbar-logo', src: xhLogo, alt: 'XH'}),
-                        omit: !model.navBladeModel.isTopLevelRoute,
+                        omit: !model.navBladeModel.showMenuButton,
                         onClick: () => model.navBladeModel.open()
                     })
                 ],

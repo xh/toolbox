@@ -42,34 +42,6 @@
     overflow: hidden;
   }
 
-  &__peek-title {
-    font-size: var(--xh-font-size);
-    font-weight: 600;
-    color: var(--xh-text-color);
-  }
-
-  &__peek-hint {
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
-  }
-
-  &__count {
-    flex: none;
-    align-items: center;
-    gap: var(--xh-spacing-half);
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--xh-bg);
-    border: var(--xh-border-solid);
-    font-size: var(--xh-font-size-small);
-    font-weight: 600;
-    color: var(--xh-text-color);
-  }
-
-  &__count-icon {
-    color: var(--xh-orange);
-  }
-
   //------------------------
   // Expanded sheet body
   //------------------------
@@ -87,9 +59,8 @@
   }
 
   &__empty {
+    display: block;
     padding: var(--xh-spacing) 0;
-    color: var(--xh-text-color-muted);
-    font-style: italic;
   }
 
   //------------------------
@@ -146,16 +117,6 @@
     flex: none;
     width: 18px;
     text-align: center;
-    color: var(--xh-text-color-muted);
-  }
-
-  &__resource-link {
-    font-size: var(--xh-font-size);
-    color: var(--xh-intent-primary-text-color);
-  }
-
-  &__resource-note {
-    font-size: var(--xh-font-size-small);
     color: var(--xh-text-color-muted);
   }
 

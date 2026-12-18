@@ -9,12 +9,20 @@
 .vscode/tasks.json
 .claude/scheduled_tasks.lock
 
+# Per-developer Claude Code notes
+CLAUDE.local.md
+
 # Local instance configs w/secrets
 toolbox.yml
 .env
 # Per-developer Rsbuild dotenv overrides (client-app)
 .env.local
 .env.*.local
+
+# Local library checkouts the dev servers build against, and the tsconfig `xh-checkouts typecheck`
+# writes for them
+/xh-checkouts.local.json
+/client-app/tsconfig.local.json
 
 # Compiled source
 .gradle/

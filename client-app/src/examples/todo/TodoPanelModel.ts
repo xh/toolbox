@@ -271,7 +271,7 @@ export class TodoPanelModel extends HoistModel {
             });
 
         return overdue
-            ? span({style: {color: 'var(--xh-intent-warning-text-color)'}, children: dateStr})
+            ? span({className: 'xh-intent-warning-text-color', children: dateStr})
             : dateStr;
     }
 }

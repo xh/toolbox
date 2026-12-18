@@ -1,14 +1,16 @@
 import {div} from '@xh/hoist/cmp/layout';
-import {creates, hoistCmp} from '@xh/hoist/core';
+import {heading, text} from '@xh/hoist/cmp/text';
+import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {pluralize} from '@xh/hoist/utils/js';
+import {docsBreadcrumb} from '../cmp/DocsBreadcrumb';
 import {docsListRow} from '../cmp/DocsListRow';
 import {DocsCorpusModel} from './DocsCorpusModel';
 
 /**
  * Corpus category-list screen - the first push from the landing. Shows the chosen library's
- * populated categories; tapping one drills into its document list. The app-bar back chevron
- * (provided by the shell) carries the parent name ("Docs").
+ * populated categories; tapping one drills into its document list. The breadcrumb leads back
+ * to the landing.
  */
 export const docsCorpusPage = hoistCmp.factory({
     displayName: 'DocsCorpusPage',
@@ -18,15 +20,19 @@ export const docsCorpusPage = hoistCmp.factory({
         const {label, docCount, categoryCount, categories} = model;
         return panel({
             className: 'tb-docs-list',
+            headerClassName: 'tb-docs-breadcrumb-header',
+            title: docsBreadcrumb({
+                crumbs: [{text: 'Docs', onClick: () => XH.navigate('default.docs')}, {text: label}]
+            }),
             scrollable: true,
             children: div({
                 children: [
                     div({
                         className: 'tb-docs-list__header',
                         children: [
-                            div({className: 'tb-docs-list__header-title', children: label}),
-                            div({
-                                className: 'tb-docs-list__header-sub',
+                            heading({children: label}),
+                            text({
+                                type: 'caption',
                                 children: `${pluralize('doc', docCount, true)} · ${pluralize('category', categoryCount, true)}`
                             })
                         ]

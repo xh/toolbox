@@ -1,3 +1,5 @@
+import {chip} from '@xh/hoist/cmp/chip';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {div, filler, hbox, span, vbox, vframe} from '@xh/hoist/cmp/layout';
 import {markdown} from '@xh/hoist/cmp/markdown';
 import type {HoistProps} from '@xh/hoist/core';
@@ -84,21 +86,17 @@ const peekBar = hoistCmp.factory({
                 vbox({
                     className: 'tb-example-screen__peek-text',
                     children: [
-                        div({className: 'tb-example-screen__peek-title', children: title}),
-                        div({
-                            className: 'tb-example-screen__peek-hint',
-                            children: 'Info, options & resources'
-                        })
+                        heading({level: 4, children: title}),
+                        text({type: 'caption', children: 'Info, options & resources'})
                     ]
                 }),
                 filler(),
-                hbox({
-                    className: 'tb-example-screen__count',
+                chip({
                     omit: !optionsCount,
-                    children: [
-                        Icon.options({className: 'tb-example-screen__count-icon'}),
-                        `${optionsCount}`
-                    ]
+                    outlined: true,
+                    round: true,
+                    icon: Icon.options({color: 'orange'}),
+                    children: optionsCount
                 })
             ]
         });
@@ -161,8 +159,9 @@ function segmentContent({model, description, options, links}: SegmentContentArgs
 const infoSegment = hoistCmp.factory({
     render({description}) {
         if (isEmpty(description)) {
-            return div({
+            return text({
                 className: 'tb-example-screen__empty',
+                muted: true,
                 children: 'No description for this example.'
             });
         }
@@ -218,8 +217,9 @@ export function exampleAction(props: ButtonProps): ReactElement {
 const resourcesSegment = hoistCmp.factory({
     render({links}) {
         if (isEmpty(links)) {
-            return div({
+            return text({
                 className: 'tb-example-screen__empty',
+                muted: true,
                 children: 'No resources for this example.'
             });
         }
@@ -238,14 +238,14 @@ const resourcesSegment = hoistCmp.factory({
                             children: linkIcon(link.url)
                         }),
                         vbox({
-                            className: 'tb-example-screen__resource-text',
+                            className: 'tb-example-screen__resource-content',
                             children: [
-                                div({
-                                    className: 'tb-example-screen__resource-link',
+                                text({
+                                    intent: 'primary',
                                     children: link.text || defaultLinkText(link.url)
                                 }),
-                                div({
-                                    className: 'tb-example-screen__resource-note',
+                                text({
+                                    type: 'description',
                                     children: link.notes,
                                     omit: !link.notes
                                 })

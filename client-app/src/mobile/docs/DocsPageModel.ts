@@ -1,17 +1,62 @@
-import {XH} from '@xh/hoist/core';
+import {lookup, XH} from '@xh/hoist/core';
 import {computed} from '@xh/hoist/mobx';
 import type {DocEntry} from '../../core/docs/types';
 import {DocViewModel} from '../../core/docs/DocViewModel';
+import {NavBladeModel} from '../cmp/navBlade/NavBladeModel';
+import type {DocsCrumb} from './cmp/DocsBreadcrumb';
 
 /**
  * Mobile Docs reader model. The reader mounts at a `doc` route segment that carries the doc params
  * directly (no `docRef` child as on desktop). That segment lives at three nodes - a browse drilldown
  * (`default.docs.corpus.category.doc`), a search result (`default.docs.search.doc`), and a deep-link
  * child of each example (`default.<example>.doc`) - so the reader always stacks on top of its origin
- * and the standard back / edge-swipe returns there. All three end in `.doc`, and route write-backs
+ * and the breadcrumb / edge-swipe returns there. All three end in `.doc`, and route write-backs
  * (e.g. following an in-content doc link) must stay on whichever one is current.
  */
 export class DocsPageModel extends DocViewModel {
+    @lookup(NavBladeModel) navBladeModel: NavBladeModel;
+
+    /** Route this reader opened from. Fixed, as the live route moves on before the page slides away. */
+    private readonly originRoute = XH.routerState.name.replace(/\.doc$/, '');
+
+    /**
+     * Breadcrumb: where the reader was opened from, then the doc's library and category. A browse
+     * reader starts at "Docs". A reader opened from search or an example starts there instead, so
+     * that its first crumb returns to the results or the example.
+     */
+    get crumbs(): DocsCrumb[] {
+        const {originRoute, activeSource: source, activeCategory} = this,
+            isBrowse = originRoute.startsWith('default.docs.corpus'),
+            rootRoute = isBrowse ? 'default.docs' : originRoute,
+            ret: DocsCrumb[] = [
+                {
+                    text:
+                        originRoute === 'default.docs.search'
+                            ? 'Search'
+                            : this.navBladeModel.getSectionTitle(rootRoute),
+                    onClick: () => XH.navigate(rootRoute)
+                }
+            ];
+
+        if (source) {
+            ret.push({
+                text: XH.docService.getSourceLabel(source),
+                onClick: () => XH.navigate('default.docs.corpus', {source})
+            });
+        }
+        if (activeCategory) {
+            ret.push({
+                text: activeCategory.title,
+                onClick: () =>
+                    XH.navigate('default.docs.corpus.category', {
+                        source,
+                        categoryId: activeCategory.id
+                    })
+            });
+        }
+        return ret;
+    }
+
     protected override isDocsRoute(name: string): boolean {
         return name.endsWith('.doc');
     }

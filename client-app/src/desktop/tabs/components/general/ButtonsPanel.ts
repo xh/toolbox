@@ -1,4 +1,4 @@
-import {hbox} from '@xh/hoist/cmp/layout';
+import {hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {ComponentSize, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, TaskObserver, XH} from '@xh/hoist/core';
 import type {ButtonGroupProps, ButtonProps} from '@xh/hoist/cmp/button';
@@ -21,6 +21,7 @@ import {
     fmtDemoConfig,
     raw
 } from '../../../common/Demo';
+import {sizeOption} from '../../../common/SizeOption';
 import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 
 /** The three Button looks. `minimal` is the Hoist default; the others are opt-in. */
@@ -79,6 +80,7 @@ export const buttonsPanel = hoistCmp.factory({
                     notes: 'This example.'
                 },
                 {url: '$HR/cmp/button/Button.ts', notes: 'Hoist component.'},
+                {url: '$HR/cmp/tooltip/Tooltip.ts', notes: "Shown by a button's tooltip."},
                 {url: '$HR/cmp/button/ButtonGroup.ts', notes: 'Joins adjacent buttons.'},
                 {
                     url: '$HR/cmp/button/SplitButton.ts',
@@ -111,19 +113,7 @@ export const buttonsPanel = hoistCmp.factory({
                             propName: 'ButtonProps.intent',
                             control: intentInput({bind: 'pgIntent', enableClear: true})
                         }),
-                        wrapperOption({
-                            label: 'Size',
-                            propName: 'ButtonProps.size',
-                            control: segmentedControl({
-                                bind: 'pgSize',
-                                fill: false,
-                                options: [
-                                    {value: 'compact', label: 'Compact'},
-                                    {value: 'standard', label: 'Standard'},
-                                    {value: 'large', label: 'Large'}
-                                ]
-                            })
-                        }),
+                        sizeOption({bind: 'pgSize', propName: 'ButtonProps.size'}),
                         wrapperOption({
                             label: 'Loading',
                             propName: 'ButtonProps.loading',
@@ -341,6 +331,45 @@ export const buttonsPanel = hoistCmp.factory({
                         ]
                     }),
                     demoSection({
+                        title: 'Tooltips',
+                        note: 'tooltip takes text, or a config with any Tooltip prop.',
+                        children: demoGrid({
+                            columns: 2,
+                            children: [
+                                demoRow({
+                                    label: 'Hover (default)',
+                                    info: "interactionKind: 'hover' - stays open while the pointer moves onto it, so its content can be selected or clicked. Closes as soon as the pointer heads elsewhere.",
+                                    children: buttonRow(
+                                        button({
+                                            ...ambientProps,
+                                            ...STYLE_PROPS.outlined,
+                                            icon: Icon.info(),
+                                            text: 'Hover me',
+                                            tooltip: {content: interactiveTooltip()}
+                                        })
+                                    )
+                                }),
+                                demoRow({
+                                    label: 'Hover target',
+                                    info: "interactionKind: 'hover-target' - closes as the pointer leaves the button, and lets the pointer pass through it",
+                                    children: buttonRow(
+                                        button({
+                                            ...ambientProps,
+                                            ...STYLE_PROPS.outlined,
+                                            icon: Icon.info(),
+                                            text: 'Hover me',
+                                            tooltip: {
+                                                content:
+                                                    'A read-only hint - it closes as soon as the pointer leaves the button.',
+                                                interactionKind: 'hover-target'
+                                            }
+                                        })
+                                    )
+                                })
+                            ]
+                        })
+                    }),
+                    demoSection({
                         title: 'In a Toolbar',
                         note: 'Alongside the controls they usually sit with.',
                         children: [
@@ -390,6 +419,25 @@ function styleSnippetProps(style: ButtonStyle): DemoConfigProps<ButtonProps> {
         minimal: style === 'standard' ? false : undefined,
         outlined: style === 'outlined' ? true : undefined
     };
+}
+
+const TOOLTIP_DETAIL =
+    'An interactive hint - move the pointer onto it to select this text or click its button.';
+
+/** Tooltip content with a button, to show a tooltip the user can reach and click. */
+function interactiveTooltip() {
+    return vbox({
+        gap: 6,
+        alignItems: 'flex-start',
+        children: [
+            span(TOOLTIP_DETAIL),
+            button({
+                ...STYLE_PROPS.outlined,
+                text: 'Click me',
+                onClick: () => XH.toast({message: 'Clicked inside a tooltip.'})
+            })
+        ]
+    });
 }
 
 function capitalize(s: string) {
@@ -472,7 +520,7 @@ class ButtonsModel extends HoistModel {
     /** `Icon` name for the Playground button's icon, or null for none. */
     @bindable accessor pgIcon: string = 'check';
     @bindable accessor pgIntent: Intent = 'primary';
-    @bindable accessor pgStyle: ButtonStyle = 'minimal';
+    @bindable accessor pgStyle: ButtonStyle = 'outlined';
     @bindable accessor pgSize: ComponentSize = 'standard';
     @bindable accessor pgLoading = false;
 

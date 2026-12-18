@@ -164,7 +164,7 @@ export const gridFindFieldPanel = hoistCmp.factory({
                             info:
                                 'A tree grid that starts collapsed. Find expands it to show ' +
                                 (model.mode === 'cells'
-                                    ? 'the active match, which is outlined, and selects its row.'
+                                    ? 'the active match, which is selected as a cell.'
                                     : 'each match, which is selected.'),
                             mask: [model.loadObserver]
                         })
@@ -205,7 +205,8 @@ function toolbarItems(gridModel: GridModel): ReactNode[] {
 }
 
 class GridFindFieldPanelModel extends HoistModel {
-    @managed gridModel: GridModel = createPositionsTreeGridModel();
+    // GridFindField mode `cells` selects each match as a cell range.
+    @managed gridModel: GridModel = createPositionsTreeGridModel({cellSelectionModel: true});
 
     @bindable accessor mode: GridFindFieldMode = 'rows';
     @bindable accessor includeHeaders = false;

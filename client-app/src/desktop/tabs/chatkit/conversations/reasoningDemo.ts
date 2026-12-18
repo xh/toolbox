@@ -59,8 +59,11 @@ const TOOLS: ChatToolSpec[] = [
         description: 'Positions in a book, with P&L for the day.',
         icon: Icon.portfolio(),
         summary: part => part.input?.book,
-        execute: async () => {
+        // A stand-in for a service call. A real one passes `signal` to its fetch, so a stopped
+        // turn cancels it.
+        execute: async (input, {signal}) => {
             await wait(900);
+            signal.throwIfAborted();
             return {
                 book: 'Tech',
                 positions: [
@@ -77,8 +80,9 @@ const TOOLS: ChatToolSpec[] = [
         description: 'Latest prices and moves for a list of symbols.',
         icon: Icon.chartLine(),
         summary: part => part.input?.symbols?.join(', '),
-        execute: async () => {
+        execute: async (input, {signal}) => {
             await wait(1200);
+            signal.throwIfAborted();
             return {
                 NVDA: {last: 118.42, change: -0.061},
                 MSFT: {last: 412.1, change: -0.012},
@@ -93,8 +97,9 @@ const TOOLS: ChatToolSpec[] = [
         description: 'Risk limits and current usage for a book.',
         icon: Icon.shieldHalved(),
         summary: part => part.input?.book,
-        execute: async () => {
+        execute: async (input, {signal}) => {
             await wait(1600);
+            signal.throwIfAborted();
             throw new Error('Risk service timed out after 1.5s.');
         }
     }

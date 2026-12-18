@@ -41,6 +41,12 @@ declare module '@xh/hoist/core' {
 // Custom icons, registered with Hoist's Icon catalog via Icon.register().
 import './core/Icons';
 
+// Format presets, registered with Hoist's Formats.register().
+import './core/Formats';
+
+// App colors, registered with Hoist's Colors.register().
+import './core/Colors';
+
 //-----------------------------------------------------------------
 // ag-Grid -- Import and Register
 //
@@ -67,6 +73,7 @@ import {
     RowSelectionModule,
     RowStyleModule,
     ScrollApiModule,
+    ScrollGestureModule,
     TextEditorModule,
     TextFilterModule,
     TooltipModule
@@ -85,6 +92,7 @@ ModuleRegistry.registerModules([
     RowSelectionModule,
     RowStyleModule,
     ScrollApiModule,
+    ScrollGestureModule,
     TextEditorModule,
     TextFilterModule,
     TooltipModule

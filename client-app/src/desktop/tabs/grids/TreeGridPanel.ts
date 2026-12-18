@@ -5,7 +5,6 @@ import {Icon} from '@xh/hoist/icon';
 import {SampleTreeGridModel} from '../../common/grid/SampleTreeGridModel';
 import {
     expandCollapseButton,
-    gridDisplayActions,
     gridDisplayOptions
 } from '../../common/grid/options/GridDisplayOptions';
 import {sampleTreeGrid} from '../../common/grid/SampleTreeGrid';
@@ -64,8 +63,7 @@ export const treeGridPanel = hoistCmp.factory({
                         ]
                     })
                 }),
-                expandCollapseButton({gridModel}),
-                ...gridDisplayActions(gridModel)
+                expandCollapseButton({gridModel})
             ],
             children: panel({
                 className: 'tb-grid-wrapper-panel',

@@ -4,7 +4,7 @@ import {filler, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {button} from '@xh/hoist/cmp/button';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -101,7 +101,7 @@ export const addColumnDialog = hoistCmp.factory<AddColumnDialogModel>({
         return dialog({
             title: 'Add Column',
             icon: Icon.add(),
-            style: {width: 460},
+            width: 460,
             isOpen: model.isOpen,
             onClose: () => model.close(),
             children: formContents()

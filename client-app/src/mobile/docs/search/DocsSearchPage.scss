@@ -30,7 +30,6 @@
     align-items: center;
     gap: var(--xh-spacing-half);
     padding: var(--xh-spacing) var(--xh-spacing) var(--xh-spacing-half);
-    color: var(--xh-text-color-muted);
   }
 
   //------------------------
@@ -54,11 +53,6 @@
     color: var(--xh-text-color-muted);
   }
 
-  &__recent-term {
-    font-size: var(--xh-font-size);
-    color: var(--xh-text-color);
-  }
-
   &__recent-remove {
     flex: none;
     padding: var(--xh-spacing-half);
@@ -79,17 +73,10 @@
     }
   }
 
-  &__hit-title {
-    font-size: var(--xh-font-size);
-    font-weight: 600;
-    color: var(--xh-text-color);
-  }
-
   &__hit-crumb {
     align-items: center;
     gap: var(--xh-spacing-half);
     margin-top: 2px;
-    font-size: var(--xh-font-size-small);
     color: var(--xh-text-color-muted);
   }
 
@@ -100,9 +87,6 @@
 
   &__hit-snippet {
     margin-top: var(--xh-spacing-half);
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
-    line-height: 1.4;
   }
 
   //------------------------
@@ -111,7 +95,7 @@
   &__hl {
     padding: 0 1px;
     border-radius: 2px;
-    background: var(--xh-intent-warning-trans2);
+    background: var(--xh-intent-warning-tint-strong);
     color: var(--xh-text-color);
     font-weight: 600;
   }

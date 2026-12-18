@@ -7,7 +7,13 @@ import type {Intent, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {intentInput} from '@xh/hoist/desktop/cmp/input';
 import {numberInput, select, switchInput} from '@xh/hoist/cmp/input';
-import {fmtMillions, fmtNumber, fmtPercent, numberRenderer} from '@xh/hoist/format';
+import {
+    fmtMillions,
+    fmtNumber,
+    fmtPercent,
+    numberRenderer,
+    numberTextRenderer
+} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
 import {first, isFinite, last, map, max, min, take, takeRight} from 'lodash';
@@ -599,7 +605,7 @@ class SparklinePanelModel extends HoistModel {
                 field: {name: 'last', type: 'number'},
                 width: 90,
                 align: 'right',
-                renderer: numberRenderer({precision: 2})
+                textRenderer: numberTextRenderer({precision: 2})
             },
             {
                 field: {name: 'change', type: 'number'},

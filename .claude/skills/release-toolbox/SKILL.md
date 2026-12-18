@@ -281,11 +281,11 @@ usual release swap, the build does not fail. Gradle keeps the locked snapshot, a
 ships it. So never skip this step:
 
 ```bash
-./gradlew dependencies --write-locks -PrunHoistInline=false
+XH_CHECKOUTS=off ./gradlew dependencies --write-locks
 ```
 
-Always pass `-PrunHoistInline=false`. An inline build takes its graph from the local hoist-core
-checkout, and locking cannot track that graph.
+Always set `XH_CHECKOUTS=off`. A build with a hoist-core checkout in `xh-checkouts.local.json` takes
+its graph from that checkout, and locking cannot track that graph.
 
 Make sure the lockfile names the release. `grep '^io.xh:hoist-core:' gradle.lockfile` must show
 the release version, not a snapshot. A passing build does not prove this. Build Release's
@@ -295,11 +295,11 @@ the first time.
 Review the `gradle.lockfile` diff. Expect the hoist-core lines to change, and expect transitive
 libraries to move to the versions that the released hoist-core declares. For example, POI and the
 OTel exporter stepped back when 12.0.0 pinned to a prior-line release. Look twice at any change
-that hoist-core does not explain. Then run `./gradlew test -PrunHoistInline=false` to make sure the
+that hoist-core does not explain. Then run `XH_CHECKOUTS=off ./gradlew test` to make sure the
 server builds and tests clean against the release.
 
-(Do not run `startWithHoist` / `runHoistInline` - the release must build against the published
-libraries, not local sibling checkouts.)
+Run every release check with `XH_CHECKOUTS=off`, or with no `xh-checkouts.local.json`. The release
+must build against the published libraries, not local checkouts.
 
 ### Verify compatibility against the installed release (the real gate)
 
@@ -309,7 +309,8 @@ This is the authoritative confirmation of the Phase 2.4 assessment - run it, don
 cd client-app && pnpm lint && pnpm typecheck
 ```
 
-Also open the Chat Kit tab in a local build against the pinned packages (not `--inline-package`).
+Also open the Chat Kit tab in a local build against the pinned packages, started with
+`XH_CHECKOUTS=off pnpm start`.
 Kit styling breaks silently when the kit and Hoist disagree on CSS variables, and typecheck cannot
 see that.
 
@@ -320,12 +321,9 @@ certainly means Toolbox uses an API that exists on the SNAPSHOT line but **not**
 If so, **stop**: this should wait for the matching Hoist release, or be shipped directly from
 `master` instead (see the note below). Do not proceed to commit a release that fails this check.
 
-**Caveat - make sure the check is honest.** Type-checking is only truthful when `tsc` resolves
-`@xh/hoist` from `node_modules` (the installed release), which is the default. If the developer has
-**uncommented the `paths` mapping in `client-app/tsconfig.json`** for local hoist-react development,
-`tsc` resolves against their local sibling checkout instead and will **false-pass**. Before trusting
-this gate, confirm that `paths` block is still commented out (its default state); if it's enabled,
-have the developer re-comment it, then re-run.
+Use `pnpm typecheck`, never `pnpm typecheck:local`. The plain script always resolves `@xh/hoist`
+from `node_modules`, the installed release. `typecheck:local` resolves it from a local checkout
+listed in `xh-checkouts.local.json`, and can **false-pass**.
 
 > **Note - releasing directly from `master` when `develop` is mid-major (supported, and NOT a
 > "hotfix").** When Toolbox on `develop` has adopted breaking changes for an unreleased Hoist
@@ -628,14 +626,14 @@ cd client-app && pnpm hoistVer && for p in @xh/hoist-dev-utils @xh/hoist-chat-ki
 Then regenerate the Gradle lockfile for the restored hoist-core snap, as in Phase 3:
 
 ```bash
-./gradlew dependencies --write-locks -PrunHoistInline=false
+XH_CHECKOUTS=off ./gradlew dependencies --write-locks
 ```
 
 To check the result, run `git diff <release-commit>~1 -- gradle.lockfile`. The lockfile should
 match its state before the release, apart from any bumps in hoist-core's own snapshot since then.
 
-Run the Phase 3 gates against the snapshots: `pnpm lint`, `pnpm typecheck`, `pnpm test` and
-`./gradlew test -PrunHoistInline=false`. The `next` tag can point at a newer major than the old
+Run the Phase 3 gates against the snapshots: `pnpm lint`, `pnpm typecheck`,
+`XH_CHECKOUTS=off pnpm test` and `XH_CHECKOUTS=off ./gradlew test`. The `next` tag can point at a newer major than the old
 lockfile did. Anything that fails here also fails CI on `develop` as soon as you push.
 
 #### Why `next`, not a caret range

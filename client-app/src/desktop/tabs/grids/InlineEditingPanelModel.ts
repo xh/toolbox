@@ -36,6 +36,8 @@ export class InlineEditingPanelModel extends HoistModel {
 
     @bindable accessor fullRowEditing = false;
 
+    @bindable accessor cellSelection = false;
+
     @managed
     @observableRef
     accessor gridModel: GridModel;
@@ -66,7 +68,7 @@ export class InlineEditingPanelModel extends HoistModel {
         this.gridModel = this.createGridModel();
 
         this.addReaction({
-            track: () => [this.fullRowEditing, this.clicksToEdit],
+            track: () => [this.fullRowEditing, this.clicksToEdit, this.cellSelection],
             run: () => {
                 XH.safeDestroy(this.gridModel);
                 this.gridModel = this.createGridModel();
@@ -270,6 +272,7 @@ export class InlineEditingPanelModel extends HoistModel {
             stripeRows: false,
             fullRowEditing: this.fullRowEditing,
             clicksToEdit: this.clicksToEdit,
+            cellSelectionModel: this.cellSelection,
             store: this.store,
             columns: [
                 {

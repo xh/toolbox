@@ -1,22 +1,20 @@
+import {chip} from '@xh/hoist/cmp/chip';
 import {GridModel} from '@xh/hoist/cmp/grid';
-import {span, div, vbox, p} from '@xh/hoist/cmp/layout';
+import {div, vbox, p} from '@xh/hoist/cmp/layout';
 import {dateTime, localDate} from '@xh/hoist/cmp/grid/columns/DatesTimes';
-import {lookup, managed, HoistModel, XH} from '@xh/hoist/core';
-import {DashViewModel} from '@xh/hoist/desktop/cmp/dash';
+import {managed, HoistModel, XH} from '@xh/hoist/core';
 import {actionCol, calcActionColWidth} from '@xh/hoist/desktop/cmp/grid/columns/Actions';
 import {fmtDate} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {bindableRef} from '@xh/hoist/mobx';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {head, uniq} from 'lodash';
+import {REPO_COLORS} from '../../../../../core/GitHubRepoColors';
 import type {Commit} from '../../../../../core/svc/GitHubService';
 import type {RepoFilterModel} from '../RepoFilterPicker';
 import {githubIcon} from '../../../../../core/Icons';
 
 export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
-    @lookup(DashViewModel)
-    private dashViewModel: DashViewModel;
-
     /** Repos to filter to - empty means show all. */
     @bindableRef accessor selectedRepos: string[] = [];
 
@@ -36,15 +34,6 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
 
     get repoOptions(): string[] {
         return uniq(XH.gitHubService.allCommits.map(it => it.repo)).sort();
-    }
-
-    get commitCount(): number {
-        return this.commits.length;
-    }
-
-    get monthCommitCount(): number {
-        const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-        return this.commits.filter(it => it.committedDate.getTime() > cutoff).length;
     }
 
     constructor() {
@@ -81,7 +70,6 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
                     {name: 'changedFiles', displayName: 'Change File Count', type: 'int'},
                     {name: 'additions', displayName: 'Lines Added', type: 'int'},
                     {name: 'deletions', displayName: 'Lines Deleted', type: 'int'},
-                    {name: 'isRelease', displayName: 'Release?', type: 'bool'},
                     {name: 'url', type: 'string'}
                 ]
             },
@@ -100,7 +88,7 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
                     pinned: true,
                     align: 'right',
                     renderer: v =>
-                        span({className: `tb-activity-repo tb-activity-repo--${v}`, children: v})
+                        v ? chip({color: REPO_COLORS[v], minimal: true, children: v}) : null
                 },
                 {
                     field: 'messageHeadline',
@@ -171,8 +159,6 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
                     actions: [openUrlAction]
                 }
             ],
-            rowClassFn: rec => (rec?.data?.isRelease ? 'tb-activity--release' : null),
-            showGroupRowCounts: false,
             groupSortFn: (a, b, groupBy) => {
                 return a === b ? 0 : groupBy === 'committedDay' ? (a < b ? 1 : -1) : a < b ? -1 : 1;
             },
@@ -192,23 +178,6 @@ export class ActivityWidgetModel extends HoistModel implements RepoFilterModel {
         this.addReaction({
             track: () => this.commits,
             run: () => this.loadAsync()
-        });
-    }
-
-    override onLinked() {
-        // Float a live summary of overall commit activity up into the hosting view's title via
-        // DashViewModel.titleDetails - leading middot reads as a segment after the title.
-        // Note we deliberately avoid an "all-time" total here - loaded history can be capped
-        // via the gitHubMaxPagesPerLoad config, so only the recent window is reliably complete.
-        this.addReaction({
-            track: () => this.commitCount,
-            run: () => {
-                const {dashViewModel, commitCount, monthCommitCount} = this;
-                if (dashViewModel && commitCount) {
-                    dashViewModel.titleDetails = `· ${monthCommitCount.toLocaleString()} in the last 30 days`;
-                }
-            },
-            fireImmediately: true
         });
     }
 

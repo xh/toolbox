@@ -29,16 +29,8 @@
 
   &__item-text {
     flex: 1;
+    gap: 2px;
     min-width: 0;
-  }
-
-  &__item-title {
-    font-weight: 500;
-  }
-
-  &__item-blurb {
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
   }
 
   &__item-caret {

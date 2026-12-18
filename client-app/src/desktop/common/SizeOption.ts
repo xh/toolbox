@@ -7,6 +7,8 @@ import {wrapperOption} from './Wrapper';
 export const SIZE_ORDER: ComponentSize[] = ['compact', 'standard', 'large'];
 
 export interface SizeOptionSpec {
+    /** Rail model property the control binds to. Default `size`. */
+    bind?: string;
     /** Prop path shown beside the label, eg. `TextInputProps.size`. */
     propName?: string;
     info?: string;
@@ -17,9 +19,11 @@ export interface SizeOptionSpec {
 
 /**
  * The shared Size option for demo rails: a segmented control bound to the rail model's `size`.
- * Every demo page that shows `size` uses this, so the options read the same everywhere.
+ * Every demo page that shows `size` uses this, so the options read the same everywhere. The
+ * options are the literal prop values, so they show in mono, like code.
  */
 export function sizeOption({
+    bind = 'size',
     propName,
     info,
     sizes = SIZE_ORDER,
@@ -31,7 +35,8 @@ export function sizeOption({
         propName,
         info,
         control: segmentedControl({
-            bind: 'size',
+            className: 'tbox-size-option',
+            bind,
             fill: false,
             options: SIZE_ORDER.filter(it => sizes.includes(it))
         })

@@ -3,14 +3,14 @@ import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {div} from '@xh/hoist/cmp/layout';
+import {placeholder} from '@xh/hoist/cmp/layout';
 import {fmtTime} from '@xh/hoist/format';
 import {isEmpty} from 'lodash';
 
 export const dynamicExample = hoistCmp.factory({
     model: creates(() => DynamicExampleModel),
 
-    render({model}) {
+    render({model, animate}) {
         return panel({
             className: 'tb-layout-tabs__child',
             bbar: [
@@ -38,7 +38,8 @@ export const dynamicExample = hoistCmp.factory({
                 model: model.dynamicModel,
                 switcher: {
                     orientation: 'top',
-                    enableOverflow: true
+                    enableOverflow: true,
+                    animate
                 }
             })
         });
@@ -60,6 +61,7 @@ class DynamicExampleModel extends HoistModel {
         const {dynamicModel} = this,
             icons = [Icon.user(), Icon.home(), Icon.portfolio()],
             id = this.id++,
+            icon = icons[id % icons.length],
             message = `Tab ${id}: Brand spanking new at ${fmtTime(new Date(), {
                 fmt: 'HH:mm:ss',
                 asHtml: true
@@ -68,11 +70,11 @@ class DynamicExampleModel extends HoistModel {
         dynamicModel.addTab(
             {
                 id: id.toString(),
-                icon: icons[id % icons.length],
+                icon,
                 title: `Tab ${id}`,
                 tooltip: message,
                 showRemoveAction: true,
-                content: () => div(message)
+                content: () => placeholder(icon, message)
             },
             {activateImmediately: true}
         );

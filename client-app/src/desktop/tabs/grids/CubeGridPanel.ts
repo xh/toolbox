@@ -14,20 +14,35 @@ import {fmtMillions, fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, bindableRef} from '@xh/hoist/mobx';
 import {capitalize, takeRight} from 'lodash';
+import {sizingModeSlider} from '../../common/grid/options/GridDisplayOptions';
 import {wrapper, wrapperOption, wrapperOptionTabs} from '../../common/Wrapper';
 
 export const cubeGridPanel = hoistCmp.factory({
     model: creates(() => CubeGridPanelModel),
     render({model}) {
         return wrapper({
-            title: 'Cube Grid',
+            title: 'Cube Views',
             icon: Icon.gridPanel(),
             description: [
-                '`CubeGrid` shows a `Cube` `View` as a tree grid, one row level per query',
-                'dimension. Give its model a cube and a query; it owns the view, store and grid.',
+                'A `Cube` holds flat records, here one per portfolio position. Its fields say which',
+                'are dimensions to group by, such as fund and trader, and how each measure',
+                'aggregates.',
+                '',
+                'A `View` is a live query over a Cube. Its query names the dimensions to group by,',
+                'in order, with an optional filter. The View turns the records into a tree of',
+                'aggregated rows - a fund row totals its traders, a trader row its positions - and',
+                "publishes them to its connected stores. As the Cube's data changes, a connected View",
+                'updates its rows in place. Several Views can share one Cube, each with its own',
+                'query. Change a query with `view.updateQuery()`, as **Group by** does here.',
+                '',
+                '`includeRoot` adds a grand total row, and `includeLeaves` adds the records',
+                'themselves below the lowest level.',
+                '',
+                '`CubeGrid` shows a View as a tree grid, one row level per query dimension. Give its',
+                'model a cube and a query, and it owns the View, its store and the grid.',
                 '',
                 'Set `pivot` on the query to spread measures across a second set of dimensions,',
-                'each value becoming a column group. Reconfigure with `view.updateQuery()`.'
+                'each value becoming a column group.'
             ],
             links: [
                 {
@@ -40,6 +55,12 @@ export const cubeGridPanel = hoistCmp.factory({
                     notes: 'Fixed columns and pivot display settings.'
                 },
                 {url: '$HR/cmp/cubegrid/README.md', notes: 'CubeGrid README.'},
+                {
+                    url: '$HR/data/cube/README.md',
+                    text: 'Cube README',
+                    notes: 'Cubes, Views and queries.'
+                },
+                {url: '$HR/data/cube/View.ts', notes: 'The live query over a Cube.'},
                 {
                     url: '$HR/data/cube/Query.ts',
                     notes: 'Query spec, including the pivot.'
@@ -121,13 +142,7 @@ function mainOptions(model: CubeGridPanelModel) {
         wrapperOption({
             label: 'Sizing mode',
             propName: 'GridModel.sizingMode',
-            control: select({
-                model: gridModel,
-                bind: 'sizingMode',
-                options: ['tiny', 'compact', 'standard', 'large'],
-                enableFilter: false,
-                width: 110
-            })
+            control: sizingModeSlider(gridModel)
         }),
         wrapperOption({
             label: 'Expand rows to',

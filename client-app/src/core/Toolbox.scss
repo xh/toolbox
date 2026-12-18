@@ -4,12 +4,16 @@
 // Wrapper texture, and `xh-tiled-bg`. The viewport background formerly set here (a tiled
 // `xh-logo-bg.png`) is now owned by this partial via the shared `--tbox-tile` var.
 @use './XhTilePatterns';
+@use '@xh/hoist/styles/helpers' as xh;
 
 // "Floating card" drop shadow for the home dashboard cards and the example-tab Wrapper. Light uses
 // Hoist's shadow tone. Dark uses black at a deeper alpha: the shadow tone is as dark as the dark
 // surfaces, so it would not show on the patterned backdrop.
 body {
   --tbox-card-shadow: 0 2px 10px rgb(17 20 24 / 0.06);
+
+  // The `rates` color, registered in `Colors.ts`.
+  @include xh.color-family(tbox-rates, oklch(0.5 0.13 285));
 
   &.xh-dark {
     --tbox-card-shadow: 0 3px 12px rgb(0 0 0 / 0.28);

@@ -25,41 +25,16 @@
     gap: var(--xh-spacing);
   }
 
-  &__repo {
-    padding: 2px 10px;
-    border-radius: 4px;
-    color: var(--xh-white);
-    font-weight: 600;
-
-    &--hoist-react {
-      background-color: var(--xh-orange-muted);
-    }
-
-    &--hoist-core {
-      background-color: var(--xh-blue-muted);
-    }
-
-    &--hoist-dev-utils {
-      background-color: var(--xh-red-muted);
-    }
-
-    &--toolbox {
-      background-color: var(--xh-green-muted);
-    }
-  }
-
-  &__tag {
-    font-family: var(--xh-font-family-mono);
-    font-weight: 600;
-  }
-
   &__card-body {
+    // Smaller, tighter section headings, to fit the short card and sit below its header.
+    --xh-heading-margin: 0 0 var(--xh-spacing-half);
+    --xh-heading-2-font-size: var(--xh-font-size);
+    --xh-heading-3-font-size: var(--xh-font-size);
+
     margin-top: var(--xh-spacing-half);
     max-height: 80px;
     overflow: hidden;
     position: relative;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
 
     // Fade out clamped content, tracking the card's hover background.
     &::after {
@@ -70,11 +45,17 @@
       background: linear-gradient(transparent, var(--tb-release-card-bg));
     }
 
-    h2,
-    h3 {
-      font-size: 1em;
-      margin: 0 0 var(--xh-spacing-half);
+    ul {
+      margin: 0;
+      padding-left: var(--xh-spacing-double);
     }
+  }
+
+  // Full release notes, in a tooltip on each card. Hoist scrolls a tooltip past its max height.
+  &__tip-popover {
+    --xh-tooltip-max-width: 480px;
+    --xh-tooltip-max-height: 420px;
+    --xh-heading-margin: var(--xh-spacing-half) 0;
 
     ul {
       margin: 0;

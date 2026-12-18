@@ -9,7 +9,7 @@ import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observableRef} from '@xh/hoist/mobx';
-import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
+import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import {CHAT_KIT_PAGES, chatKitPage, chatKitRoute} from '../ChatKitCatalog';
 import {KIT_LINKS, tabSourceLink} from '../common/ChatDemo';
 import {createCatalog} from '../conversations/catalog';
@@ -17,7 +17,8 @@ import {createCatalog} from '../conversations/catalog';
 /**
  * A live conversation with Claude, relayed by the Toolbox server's `llm/stream` endpoint. The
  * model gets tools that act on Toolbox itself - the theme, navigation, a toast and app info - and
- * optionally the generative UI catalog, so it can answer with grids, charts, metrics and cards.
+ * optionally the generative UI catalog, so it can answer with every built-in component: grids,
+ * charts, stat cards, record cards, callouts and treemaps, and nested layouts, tables and forms.
  */
 class LiveModelPanelModel extends HoistModel {
     /** The chat. Recreated when an option that its config reads changes. */
@@ -150,7 +151,7 @@ export const liveModelPanel = hoistCmp.factory({
                               wrapperOption({
                                   label: 'Generative UI catalog',
                                   propName: 'ChatModelConfig.catalog',
-                                  info: 'Gives the model the grid, chart, metrics and card. Starts a new chat.',
+                                  info: 'Gives the model every built-in component: the standalone grid, chart, stat card strip, record card, callout and treemap, and nested layouts, tables, bars and forms. Starts a new chat.',
                                   control: switchInput({bind: 'useCatalog'})
                               }),
                               wrapperOption({
@@ -160,13 +161,6 @@ export const liveModelPanel = hoistCmp.factory({
                                   control: switchInput({bind: 'track'})
                               })
                           ]
-                      }),
-                      wrapperAction({
-                          icon: Icon.reset(),
-                          text: 'Clear conversation',
-                          intent: 'danger',
-                          disabled: chatModel.isEmpty,
-                          onClick: () => chatModel.clear()
                       })
                   ]
                 : null,
@@ -175,7 +169,10 @@ export const liveModelPanel = hoistCmp.factory({
                       model: chatModel,
                       className: 'tb-chatkit-demo',
                       testId: 'chatkit-liveModel',
-                      flex: 1,
+                      // The Wrapper centers its demo region's child, so fill it explicitly. With
+                      // flex alone the chat took the width of its content.
+                      width: '100%',
+                      height: '100%',
                       title,
                       icon,
                       compactHeader: true,

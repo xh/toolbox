@@ -1,6 +1,6 @@
 import {form} from '@xh/hoist/cmp/form';
 import {grid} from '@xh/hoist/cmp/grid';
-import {div, hbox, hframe, span} from '@xh/hoist/cmp/layout';
+import {div, filler, hframe, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
@@ -52,17 +52,20 @@ export const gridScrolling = hoistCmp.factory({
     }
 });
 
-const tbar = hoistCmp.factory(() =>
+const fieldDefaults = {
+    commitOnChange: true,
+    labelSide: 'top',
+    requiredIndicator: null
+} as const;
+
+const tbar = hoistCmp.factory<GridScrollingModel>(({model}) =>
     toolbar({
         // Items that do not fit move into a menu, so a narrow window can still reach them.
         enableOverflowMenu: true,
         children: [
             form({
-                fieldDefaults: {
-                    commitOnChange: true,
-                    minimal: true,
-                    requiredIndicator: null
-                },
+                model: model.formModel,
+                fieldDefaults,
                 children: [
                     formField({
                         field: 'rowCount',
@@ -78,11 +81,11 @@ const tbar = hoistCmp.factory(() =>
                         children: numberInput({min: 1, width: 80})
                     }),
                     toolbarSeparator(),
-                    // The checkbox carries its own label, so it sits on the text line.
+                    // The checkbox carries its own label, beside it on the input line.
                     formField({
                         field: 'isColVirtualizationEnabled',
                         label: null,
-                        children: checkbox({label: 'Col Virtualization'})
+                        children: checkbox({label: 'Virtual Cols'})
                     }),
                     toolbarSeparator(),
                     formField({
@@ -98,20 +101,19 @@ const tbar = hoistCmp.factory(() =>
                         })
                     }),
                     toolbarSeparator(),
-                    // Here, so Apply moves with the fields and the toolbar has three items. With
-                    // four, Blueprint's overflow list can keep one in the menu after a big widening.
+                    // Apply sits with the fields it applies.
                     applyButton()
                 ]
             }),
-            toolbarSeparator(),
-            // One item, so the label and input move into the overflow menu together.
-            hbox({
-                alignItems: 'center',
-                gap: true,
-                children: [
-                    span('Scroll Factor'),
-                    numberInput({bind: 'scrollFactor', min: 1, width: 50})
-                ]
+            // Scroll Factor takes effect on the next scroll, not on Apply, so it sits apart.
+            filler(),
+            form({
+                model: model.scrollFormModel,
+                fieldDefaults,
+                children: formField({
+                    field: 'scrollFactor',
+                    children: numberInput({min: 1, width: 50})
+                })
             })
         ]
     })
@@ -139,7 +141,7 @@ const scrollBar = hoistCmp.factory<ScrollTargetProps>(({model, grid}) =>
         button({
             text: `Scroll ${upperFirst(grid)}Grid`,
             onClick: () => model.scrollGridAsync(grid),
-            disabled: !model.scrollFactor
+            disabled: !model.scrollFormModel.isValid
         }),
         span({
             className: 'xh-text-color-muted',

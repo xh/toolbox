@@ -11,16 +11,6 @@
     }
   }
 
-  &__question {
-    font-size: var(--xh-font-size);
-    font-weight: 500;
-    color: var(--xh-text-color);
-  }
-
-  &__sub {
-    font-size: var(--xh-font-size);
-  }
-
   &__ratings {
     justify-content: space-around;
     margin-top: var(--xh-spacing);

@@ -1,14 +1,17 @@
 import type {AgGridModel} from '@xh/hoist/cmp/ag-grid';
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {TreeStyle} from '@xh/hoist/cmp/grid';
-import type {HoistProps} from '@xh/hoist/core';
+import type {HoistProps, SizingMode} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
 import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {tooltip} from '@xh/hoist/cmp/tooltip';
+import {slider} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
-import {sample} from 'lodash';
+import {startCase} from 'lodash';
 import type {ReactElement} from 'react';
 import {wrapperAction, wrapperOption} from '../../Wrapper';
+import './GridDisplayOptions.scss';
 
 /**
  * Standard grid display-option rows (sizing mode + styling switches) for a Wrapper `options`
@@ -31,18 +34,7 @@ export function agGridDisplayOptions(
         wrapperOption({
             label: 'Sizing Mode',
             propName: `${configClass}.sizingMode`,
-            control: select({
-                model,
-                bind: 'sizingMode',
-                width: 130,
-                enableFilter: false,
-                options: [
-                    {label: 'Tiny', value: 'tiny'},
-                    {label: 'Compact', value: 'compact'},
-                    {label: 'Standard', value: 'standard'},
-                    {label: 'Large', value: 'large'}
-                ]
-            })
+            control: sizingModeSlider(model)
         }),
         wrapperOption({
             label: 'Hide Headers',
@@ -75,6 +67,39 @@ export function agGridDisplayOptions(
             control: switchInput({model, bind: 'showCellFocus'})
         })
     ];
+}
+
+/** Sizing modes in order, from the smallest to the largest. */
+const SIZING_MODES: SizingMode[] = ['tiny', 'compact', 'standard', 'large'];
+
+/**
+ * A slider with one stop for each sizing mode, bound to the `sizingMode` of the supplied model.
+ * It labels each stop with the initial of its mode, so it fits beside its option label. A tooltip
+ * names the current mode.
+ * A slider holds a number, so its value is the position of the mode.
+ */
+export function sizingModeSlider(model: {sizingMode: SizingMode}): ReactElement {
+    const {sizingMode} = model;
+    return tooltip({
+        className: 'tbox-sizing-mode-slider',
+        content: startCase(sizingMode),
+        position: 'top',
+        children: slider({
+            value: SIZING_MODES.indexOf(sizingMode),
+            onChange: idx => (model.sizingMode = SIZING_MODES[idx]),
+            min: 0,
+            max: SIZING_MODES.length - 1,
+            stepSize: 1,
+            labelStepSize: 1,
+            labelRenderer: idx => SIZING_MODES[idx][0].toUpperCase(),
+            showTrackFill: false,
+            // Half a handle on each side, plus 2px for its ring and shadow, in place of the
+            // default 20px, so the last stop sits near flush with the switches below.
+            paddingLeft: 10,
+            paddingRight: 10,
+            width: 150
+        })
+    });
 }
 
 /**
@@ -114,29 +139,6 @@ export function gridDisplayOptions(model: GridModel): ReactElement[] {
             label: 'Empty Text',
             propName: 'GridConfig.emptyText',
             control: textInput({model, bind: 'emptyText', width: 140})
-        })
-    ];
-}
-
-/**
- * Selection-demo action buttons (random select + scroll to selection) as full-width buttons for a
- * Wrapper `options` section, bound to the supplied `GridModel`. Historically bundled with the grid
- * display options, kept together here for the grid examples that showcase the selection API.
- */
-export function gridDisplayActions(model: GridModel): ReactElement[] {
-    return [
-        wrapperAction({
-            text: 'Select random record',
-            icon: Icon.random(),
-            onClick: () => {
-                const rec = sample(model.store.records);
-                if (rec) model.selModel.select(rec);
-            }
-        }),
-        wrapperAction({
-            text: 'Scroll to selection',
-            icon: Icon.crosshairs(),
-            onClick: () => model.ensureSelectionVisibleAsync()
         })
     ];
 }

@@ -12,7 +12,6 @@ export interface ThemeSeed {
     min: number;
     max: number;
     stepSize: number;
-    labelStepSize: number;
     /** Hoist's default for each theme, from `theming.md`. Null where the seed does not apply. */
     defaults: Record<ThemeName, number>;
     /** The `--xh-*` vars to write for a value. */
@@ -32,7 +31,6 @@ export const THEME_SEEDS: ThemeSeed[] = [
         min: 0,
         max: 360,
         stepSize: 1,
-        labelStepSize: 90,
         defaults: {light: 232, dark: 245},
         cssVars: v => ({'--xh-neutral-hue': `${v}`})
     },
@@ -43,7 +41,6 @@ export const THEME_SEEDS: ThemeSeed[] = [
         min: 0,
         max: 4,
         stepSize: 0.1,
-        labelStepSize: 1,
         defaults: {light: 1, dark: 1},
         cssVars: v => ({'--xh-neutral-tint': `${v}`})
     },
@@ -54,7 +51,6 @@ export const THEME_SEEDS: ThemeSeed[] = [
         min: 0,
         max: 0.06,
         stepSize: 0.005,
-        labelStepSize: 0.02,
         defaults: {light: null, dark: 0},
         cssVars: v => ({'--xh-neutral-depth': `${v}`})
     },
@@ -65,7 +61,6 @@ export const THEME_SEEDS: ThemeSeed[] = [
         min: 0,
         max: 360,
         stepSize: 1,
-        labelStepSize: 90,
         defaults: {light: 250, dark: 254},
         // Hoist's default lightness and chroma for this var. Only the hue is the seed.
         cssVars: (v, theme) => ({
@@ -80,7 +75,6 @@ export const THEME_SEEDS: ThemeSeed[] = [
         min: 0,
         max: 360,
         stepSize: 1,
-        labelStepSize: 90,
         defaults: {light: 245, dark: 245},
         // Hoist's default lightness and chroma for these vars. Only the hue is the seed. Hoist's light
         // hover color sits 5 degrees below the selection hue.

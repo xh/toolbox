@@ -5,6 +5,23 @@
   min-height: 0;
 }
 
+// Marks a chat whose replies come from a script.
+.tb-chatkit-scripted {
+  padding: 0 6px;
+  border: 1px solid var(--xh-border-color);
+  border-radius: 3px;
+  color: var(--xh-text-color-muted);
+  font-size: var(--xh-font-size-small);
+  cursor: help;
+}
+
+// The demo's prompts, above the input once the conversation starts.
+.tb-chatkit-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
 // The Docked width option: the chat in a narrow frame at the right, beside a stand-in for the
 // app's own content.
 .tb-chatkit-docked {

@@ -1,7 +1,7 @@
 import {code, div, filler, p, vframe} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
-import {select} from '@xh/hoist/cmp/input';
+import {radioCardInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -14,10 +14,11 @@ const BASE_ROUTE = `${EXAMPLE_ROUTE}.routing`;
  * Routed TabContainer, nested within the (also routed) outer example container. Each tab owns an
  * `?item` route param - see the matching route definitions in the desktop AppModel.
  */
-export const routingExample = hoistCmp.factory(() =>
+export const routingExample = hoistCmp.factory(({animate}) =>
     panel({
         className: 'tb-layout-tabs__child',
         children: tabContainer({
+            switcher: {animate},
             modelConfig: {
                 route: BASE_ROUTE,
                 tabs: [
@@ -25,13 +26,21 @@ export const routingExample = hoistCmp.factory(() =>
                         id: 'people',
                         icon: Icon.user(),
                         content: () =>
-                            routedItemPanel({tabId: 'people', options: ['Ann', 'Bob', 'Cat']})
+                            routedItemPanel({
+                                tabId: 'people',
+                                options: ['Ann', 'Bob', 'Cat'],
+                                preview: () => Icon.user({size: '2x'})
+                            })
                     },
                     {
                         id: 'places',
                         icon: Icon.location(),
                         content: () =>
-                            routedItemPanel({tabId: 'places', options: ['Paris', 'Oslo', 'Rome']})
+                            routedItemPanel({
+                                tabId: 'places',
+                                options: ['Paris', 'Oslo', 'Rome'],
+                                preview: () => Icon.location({size: '2x'})
+                            })
                     }
                 ]
             }
@@ -68,7 +77,14 @@ const routedItemPanel = hoistCmp.factory({
                         )
                     ]
                 }),
-                select({bind: 'item', options: model.options, placeholder: 'Select...', width: 150})
+                radioCardInput({
+                    bind: 'item',
+                    options: model.options.map(value => ({
+                        value,
+                        label: value,
+                        preview: model.componentProps.preview()
+                    }))
+                })
             ]
         });
     }

@@ -21,8 +21,6 @@
 
   &__note {
     flex: none;
-    font-size: var(--xh-font-size-small);
-    color: var(--xh-text-color-muted);
   }
 
   &--primary &__header {
@@ -40,15 +38,8 @@
   flex-shrink: 0;
   min-width: 0;
 
-  &__label {
-    font-weight: 500;
-  }
-
   &__info {
     margin-top: 2px;
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
-    line-height: 1.35;
   }
 
   &__control {
@@ -64,11 +55,13 @@
 }
 
 .tbox-demo-playground {
+  // Wraps the value readout below in a narrow pane, so the row never forces the page wider.
+  flex-wrap: wrap;
   gap: var(--xh-spacing-double);
   padding: var(--xh-spacing-double);
   border: 1px solid var(--xh-intent-primary-text-color);
   border-radius: var(--xh-border-radius);
-  // Quiet 5% wash of the primary fill, fainter on purpose than `--xh-intent-primary-trans1`.
+  // Quiet 5% wash of the primary fill, fainter on purpose than `--xh-intent-primary-tint`.
   background: color-mix(in srgb, var(--xh-intent-primary) 5%, transparent);
 
   &__instance {
@@ -79,11 +72,6 @@
   &__instance-body {
     display: flex;
     min-width: 0;
-  }
-
-  &__caption {
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
   }
 
   &__config {
@@ -104,14 +92,8 @@
     gap: var(--xh-spacing-half);
   }
 
-  &__config-label {
-    color: var(--xh-text-color-muted);
-  }
-
   &__code {
     margin: 0;
-    font-family: var(--xh-font-family-mono);
-    font-size: var(--xh-font-size-small);
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -137,15 +119,9 @@
     padding: var(--xh-spacing-half) var(--xh-spacing);
   }
 
-  &__label {
-    font-weight: 500;
-  }
-
   &__info {
     flex: 1;
     min-width: 0;
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
   }
 
   &__chip {
@@ -153,9 +129,6 @@
     padding: 1px 6px;
     border-radius: var(--xh-border-radius);
     background: var(--xh-bg-alt);
-    color: var(--xh-text-color-muted);
-    font-family: var(--xh-font-family-mono);
-    font-size: var(--xh-font-size-small);
   }
 
   &__body {
@@ -215,9 +188,6 @@
 
   &__description {
     min-height: 30px;
-    color: var(--xh-text-color-muted);
-    font-size: var(--xh-font-size-small);
-    line-height: 1.35;
   }
 
   &__instance {

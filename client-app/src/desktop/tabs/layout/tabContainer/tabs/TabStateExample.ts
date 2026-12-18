@@ -11,7 +11,7 @@ import {createContainerModelConfig, EXAMPLE_ROUTE} from './SimpleExample';
 export const tabStateExample = hoistCmp.factory({
     model: creates(() => TabStateExampleModel),
 
-    render({model}) {
+    render({model, animate}) {
         const {tabs} = model.stateTabModel,
             peopleTab = find(tabs, {id: 'people'}),
             placesTab = find(tabs, {id: 'places'});
@@ -45,7 +45,7 @@ export const tabStateExample = hoistCmp.factory({
                     labelSide: 'left'
                 })
             ],
-            children: tabContainer({model: model.stateTabModel})
+            children: tabContainer({model: model.stateTabModel, switcher: {animate}})
         });
     }
 });

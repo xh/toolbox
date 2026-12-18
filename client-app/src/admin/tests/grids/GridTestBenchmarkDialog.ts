@@ -4,7 +4,7 @@ import {tooltip} from '@xh/hoist/cmp/tooltip';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {clipboardButton} from '@xh/hoist/desktop/cmp/clipboard';
-import {dialog} from '@xh/hoist/desktop/cmp/dialog';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {numberInput, select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
@@ -29,7 +29,8 @@ export const gridTestBenchmarkDialog = hoistCmp.factory({
         return dialog({
             title: 'Store Benchmark',
             icon: Icon.stopwatch(),
-            style: {width: '90vw', height: '75vh'},
+            width: '90vw',
+            height: '75vh',
             isOpen: true,
             canOutsideClickClose: false,
             onClose: () => model.close(),
@@ -212,7 +213,7 @@ const suspectBanner = hoistCmp.factory<GridTestBenchmarkModel>(({model}) =>
         omit: !model.warning,
         alignItems: 'center',
         padding: 5,
-        style: {background: 'var(--xh-intent-warning-trans1)'},
+        style: {background: 'var(--xh-intent-warning-tint)'},
         children: [Icon.warning({intent: 'warning'}), hspacer(5), span(model.warning)]
     })
 );

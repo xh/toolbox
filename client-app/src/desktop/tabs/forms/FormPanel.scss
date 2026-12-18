@@ -1,9 +1,36 @@
 .tb-form-panel {
+  &__sections {
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--xh-spacing);
+  }
+
+  &__row {
+    flex: none;
+    column-gap: var(--xh-spacing);
+  }
+
   &__reference-row {
     flex: none;
+    gap: var(--xh-spacing-half);
 
     .xh-form-field {
       margin-bottom: 0;
     }
+  }
+
+  &__references {
+    gap: var(--xh-spacing-half);
+  }
+
+  &__references-error {
+    color: var(--xh-intent-danger-text-color);
+    font-size: var(--xh-form-field-message-font-size);
+  }
+
+  &__status {
+    color: var(--xh-text-color-muted);
+    font-size: var(--xh-font-size-small);
+    margin-right: var(--xh-spacing);
   }
 }

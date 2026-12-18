@@ -1,4 +1,5 @@
 import {grid, gridCountLabel, GridModel} from '@xh/hoist/cmp/grid';
+import type {GridConfig} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
 import type {HoistProps, TaskObserver} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
@@ -20,18 +21,21 @@ const DIMS = ['fund', 'sector', 'trader'];
 
 /**
  * Tree grid over the mock portfolio, grouped by fund, sector and trader. It starts collapsed, so a
- * find that matches a nested row has to expand the tree to show it. Commission sits in a collapsed
- * Costs column group, for the same reason.
+ * find or selection that reaches a nested row has to expand the tree to show it. Commission sits in
+ * a collapsed Costs column group, for the same reason. `config` adds to or overrides the defaults.
  */
-export function createPositionsTreeGridModel(): GridModel {
+export function createPositionsTreeGridModel(config: Partial<GridConfig> = {}): GridModel {
     return new GridModel({
         treeMode: true,
         selModel: 'single',
         sortBy: 'pnl|desc|abs',
         emptyText: 'No positions.',
         levelLabels: ['Fund', 'Sector', 'Trader'],
+        // A text column alongside the numbers, derived from the sign of the market value.
+        store: {processRawData: it => ({...it, side: it.mktVal < 0 ? 'Short' : 'Long'})},
         columns: [
             {...nameCol, isTreeColumn: true},
+            {field: 'side', headerName: 'Side', width: 80},
             mktValCol,
             pnlCol,
             dayPnlCol,
@@ -41,7 +45,8 @@ export function createPositionsTreeGridModel(): GridModel {
                 collapsed: true,
                 children: [costCol, {...commissionCol, groupShowMode: 'expanded'}]
             }
-        ]
+        ],
+        ...config
     });
 }
 

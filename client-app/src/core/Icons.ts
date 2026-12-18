@@ -4,7 +4,8 @@ import {
     faFaceMeh,
     faFaceSmile,
     faIcons,
-    faPalette
+    faPalette,
+    faSidebar
 } from '@fortawesome/pro-regular-svg-icons';
 import {Icon} from '@xh/hoist/icon';
 
@@ -35,6 +36,12 @@ export const paletteIcon = Icon.register({
     name: 'palette',
     defs: faPalette,
     keywords: ['theme', 'color']
+});
+
+export const sidebarIcon = Icon.register({
+    name: 'sidebar',
+    defs: faSidebar,
+    keywords: ['drawer', 'panel', 'blade']
 });
 
 export const [faceFrownIcon, faceMehIcon, faceSmileIcon] = Icon.registerAll([

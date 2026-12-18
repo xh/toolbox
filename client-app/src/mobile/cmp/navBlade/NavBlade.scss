@@ -1,53 +1,4 @@
 .tb-nav-blade {
-  // Fixed overlay covering the whole viewport; floats above the navigator. Non-interactive and
-  // hidden until opened, so it never intercepts taps meant for the app behind it.
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  pointer-events: none;
-  visibility: hidden;
-  // Delay hiding until the slide-out transition completes.
-  transition: visibility 0s linear 200ms;
-
-  &--open {
-    pointer-events: auto;
-    visibility: visible;
-    transition: visibility 0s;
-  }
-
-  &__scrim {
-    position: absolute;
-    inset: 0;
-    background: var(--xh-backdrop-bg);
-    opacity: 0;
-    transition: opacity 180ms ease;
-  }
-
-  &--open &__scrim {
-    opacity: 1;
-  }
-
-  &__drawer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    width: 280px;
-    max-width: 80%;
-    background: var(--xh-bg);
-    // Black alpha, not Hoist's shadow tone, so the shadow still shows on the dark surfaces.
-    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.45);
-    transform: translateX(-100%);
-    transition: transform 200ms ease;
-    will-change: transform;
-  }
-
-  &--open &__drawer {
-    transform: translateX(0);
-  }
-
   //------------------------
   // Header
   //------------------------
@@ -153,13 +104,11 @@
     align-items: center;
     gap: var(--xh-spacing-half);
     padding: var(--xh-spacing-half);
-    // Keep the footer clear of the iOS home indicator / safe area in standalone (PWA) mode.
-    padding-bottom: calc(var(--xh-spacing-half) + var(--xh-safe-area-inset-bottom, 0px));
     border-top: var(--xh-border-solid);
   }
 
   &__footer-btn {
     flex: 1;
-    justify-content: flex-start;
+    justify-content: center;
   }
 }

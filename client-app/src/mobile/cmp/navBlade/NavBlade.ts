@@ -3,6 +3,7 @@ import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {button} from '@xh/hoist/cmp/button';
+import {drawer} from '@xh/hoist/cmp/drawer';
 import classNames from 'classnames';
 import type {ReactElement} from 'react';
 import type {NavBladeGroup} from './NavBladeModel';
@@ -10,27 +11,23 @@ import {NavBladeModel} from './NavBladeModel';
 import './NavBlade.scss';
 
 /**
- * Left navigation drawer ("blade") for the mobile app - a scrim-backed drawer grouping the example
- * catalog. Triggered from the app-bar hamburger; dismissed by tapping the scrim, selecting a
- * destination, or any route change. Rendered as a fixed overlay so it floats above the navigator.
+ * Left navigation drawer ("blade") for the mobile app, grouping the example catalog. Triggered from
+ * the app-bar hamburger. Built on Hoist's `drawer`, which closes it on a tap outside or any route
+ * change. Selecting a destination also closes it.
  */
 export const navBlade = hoistCmp.factory({
     displayName: 'NavBlade',
     model: uses(NavBladeModel),
 
     render({model}) {
-        return div({
-            className: classNames('tb-nav-blade', model.isOpen && 'tb-nav-blade--open'),
-            children: [
-                div({
-                    className: 'tb-nav-blade__scrim',
-                    onClick: () => (model.isOpen = false)
-                }),
-                div({
-                    className: 'tb-nav-blade__drawer',
-                    children: [bladeHeader(), bladeNav({model}), bladeFooter({model})]
-                })
-            ]
+        return drawer({
+            side: 'left',
+            size: 'min(280px, 80%)',
+            animate: true,
+            isOpen: model.isOpen,
+            onClose: () => (model.isOpen = false),
+            className: 'tb-nav-blade',
+            children: [bladeHeader(), bladeNav({model}), bladeFooter({model})]
         });
     }
 });
