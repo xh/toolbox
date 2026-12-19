@@ -626,7 +626,7 @@ export class AppModel extends BaseAppModel {
                         },
                         {
                             id: 'fieldItems',
-                            title: 'Field Items',
+                            title: 'FormField Items',
                             group: 'forms',
                             content: formFieldItemsPanel
                         },

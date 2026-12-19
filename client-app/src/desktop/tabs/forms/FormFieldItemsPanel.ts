@@ -1,27 +1,25 @@
 import {button, menuButton} from '@xh/hoist/cmp/button';
-import {chip} from '@xh/hoist/cmp/chip';
 import type {FieldModel} from '@xh/hoist/cmp/form';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
+import {div, filler, hbox, span} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {numberIs, required} from '@xh/hoist/data';
 import type {FormFieldProps} from '@xh/hoist/desktop/cmp/form';
-import {defaultReadonlyRenderer, formField} from '@xh/hoist/desktop/cmp/form';
+import {formField} from '@xh/hoist/desktop/cmp/form';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
-import {isEqual} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
-import {demoFrame, demoGrid, demoPanel, demoSection} from '../../common/Demo';
-import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
+import {demoFrame, demoPanel, demoSection} from '../../common/Demo';
+import {wrapper, wrapperOption} from '../../common/Wrapper';
+import './FormFieldItemsPanel.scss';
 
-interface Binding {
-    $var: string;
-}
-
-const DEFAULTS = {title: 'Holdings', pageSize: 50, currency: 'USD', showTotals: true},
-    VARIABLES = ['reportCcy', 'baseCcy', 'clientCcy'],
-    isBinding = (v: unknown): v is Binding => !!(v as Binding)?.$var;
+const DEFAULT_TITLE = 'Holdings',
+    CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD'],
+    RECENT_CURRENCIES = ['EUR', 'JPY', 'CHF'],
+    // Report Currency's value when the field has none of its own, as if set on the account.
+    INHERITED_CURRENCY = 'USD';
 
 export const formFieldItemsPanel = hoistCmp.factory({
     displayName: 'FormFieldItemsPanel',
@@ -29,15 +27,20 @@ export const formFieldItemsPanel = hoistCmp.factory({
 
     render({model}) {
         return wrapper({
-            title: 'Field Items',
+            title: 'FormField Items',
             icon: Icon.edit(),
             description: [
-                '`rightItems` puts per-field buttons or menus beside an input, such as a reset.',
-                'Inline, they follow the input in its row, and `rightItemsWidth` keeps every',
+                '`rightItems` puts per-field buttons or menus beside an input. Here Title gets a',
+                'reset that shows once its value changes, Page Size an info tooltip, and Currency',
+                'a menu of recent picks. Both forms set them once, in `fieldDefaults`.',
+                '',
+                'Inline, the items follow the input in its row, and `rightItemsWidth` keeps every',
                 "input ending at one edge. Stacked, they sit at the right end of the label's row.",
                 '',
-                '`inputRenderer` wraps or replaces the bound input. Here a currency bound to a',
-                'variable shows as a chip. Both can be set once, in `fieldDefaults`.'
+                '`inputRenderer` wraps or replaces the bound input. Use it when a field can hold a',
+                'value its input cannot show. Here "Report Currency" inherits USD from the account',
+                'until you override it, so it shows that in place of the select. Pair it with',
+                '`readonlyRenderer`, which shows the field while it is readonly.'
             ],
             links: [
                 {
@@ -48,40 +51,34 @@ export const formFieldItemsPanel = hoistCmp.factory({
                 {url: '$HR/desktop/cmp/form/FormField.ts', notes: 'Hoist component.'}
             ],
             options: [
-                wrapperOptionGroup({
-                    label: 'Both forms',
-                    icon: Icon.experiment(),
-                    intent: 'primary',
-                    children: [
-                        wrapperOption({
-                            label: 'Readonly',
-                            info: 'rightItems show only while a field is editable.',
-                            control: switchInput({bind: 'readonly'})
-                        }),
-                        wrapperOption({
-                            label: 'Disabled',
-                            info: 'Items read field.disabled themselves.',
-                            control: switchInput({bind: 'disabled'})
-                        })
-                    ]
+                wrapperOption({
+                    label: 'Readonly',
+                    info: 'rightItems show only while a field is editable.',
+                    control: switchInput({bind: 'readonly'})
+                }),
+                wrapperOption({
+                    label: 'Disabled',
+                    info: 'The items and the Override button read field.disabled themselves.',
+                    control: switchInput({bind: 'disabled'})
                 })
             ],
             children: demoPanel({
                 children: demoSection({
-                    title: 'Widget settings',
-                    children: demoGrid({
-                        columns: 2,
+                    title: 'Inline and Stacked',
+                    // Capped widths, so the items read as part of each field's row.
+                    children: div({
+                        className: 'tb-form-field-items-panel__forms',
                         children: [
                             demoFrame({
                                 label: 'Inline',
-                                info: 'inline, labelWidth: 96, rightItemsWidth: 52',
+                                info: 'inline, labelWidth: 96, rightItemsWidth: 28',
                                 children: settingsForm({
                                     model: model.inlineForm,
                                     fieldDefaults: {
                                         ...SETTINGS_DEFAULTS,
                                         inline: true,
                                         labelWidth: 96,
-                                        rightItemsWidth: 52
+                                        rightItemsWidth: 28
                                     }
                                 })
                             }),
@@ -110,64 +107,91 @@ const settingsForm = hoistCmp.factory<
             model,
             fieldDefaults,
             children: [
-                formField({field: 'title', children: textInput()}),
-                formField({field: 'pageSize', children: numberInput()}),
+                // Commit on each keystroke, so the reset button shows as soon as a value changes.
+                formField({field: 'title', children: textInput({commitOnChange: true})}),
+                formField({field: 'pageSize', children: numberInput({commitOnChange: true})}),
+                formField({field: 'currency', children: select({options: CURRENCIES})}),
                 formField({
-                    field: 'currency',
-                    children: select({options: ['USD', 'EUR', 'GBP', 'JPY']})
-                }),
-                formField({field: 'showTotals', children: switchInput()})
+                    field: 'reportCurrency',
+                    info: 'inputRenderer shows the inherited value in place of the select. Clear the select to inherit again.',
+                    inputRenderer: inheritableInput,
+                    readonlyRenderer: inheritableReadonly,
+                    children: select({options: CURRENCIES, enableClear: true})
+                })
             ]
         });
     }
 });
 
 // Module-level functions keep fieldDefaults stable, so the form doesn't re-render every field.
-const SETTINGS_DEFAULTS: Partial<FormFieldProps> = {
-    rightItems: settingItems,
-    inputRenderer: bindingAware,
-    readonlyRenderer: bindingAwareReadonly
-};
+const SETTINGS_DEFAULTS: Partial<FormFieldProps> = {rightItems: settingItems};
 
+/** A different item per field. Report Currency has none - it shows inputRenderer instead. */
 function settingItems(field: FieldModel): ReactNode[] {
-    return [field.name === 'currency' ? bindMenu({field}) : null, resetButton({field})];
+    switch (field.name) {
+        case 'title':
+            return [resetButton({field})];
+        case 'pageSize':
+            return [
+                button({
+                    icon: Icon.info(),
+                    minimal: true,
+                    tooltip: 'Rows per page, up to 500.'
+                })
+            ];
+        case 'currency':
+            return [currencyMenu({field})];
+        default:
+            return null;
+    }
 }
 
-function bindingAware(input: ReactElement, field: FieldModel): ReactNode {
-    const {value} = field;
-    if (!isBinding(value)) return input;
-    return chip({
-        ref: field.boundInputRef,
-        icon: Icon.link(),
-        intent: 'primary',
-        minimal: true,
-        disabled: field.disabled,
-        onRemove: () => field.setValue(DEFAULTS[field.name]),
-        children: value.$var
+/**
+ * While Report Currency has no value of its own, show the inherited one in place of the select,
+ * with a button to override it. The id and ref keep it reachable by a label click and
+ * `field.focus()`. Once overridden, the plain select shows, and clearing it inherits again.
+ */
+function inheritableInput(input: ReactElement, field: FieldModel): ReactNode {
+    if (field.value != null) return input;
+    return hbox({
+        className: 'tb-form-field-items-panel__inherited',
+        children: [
+            span(INHERITED_CURRENCY),
+            span({
+                className: 'tb-form-field-items-panel__inherited-note',
+                children: 'inherited from account'
+            }),
+            filler(),
+            button({
+                id: (input.props as {id?: string}).id,
+                ref: field.boundInputRef,
+                text: 'Override',
+                icon: Icon.edit(),
+                minimal: true,
+                disabled: field.disabled,
+                onClick: () => field.setValue(INHERITED_CURRENCY)
+            })
+        ]
     });
 }
 
-function bindingAwareReadonly(value: unknown, field: FieldModel): ReactNode {
-    return isBinding(value)
-        ? chip({icon: Icon.link(), intent: 'primary', minimal: true, children: value.$var})
-        : defaultReadonlyRenderer(value);
+function inheritableReadonly(value: string): ReactNode {
+    return value ?? `${INHERITED_CURRENCY} (inherited from account)`;
 }
 
-const bindMenu = hoistCmp.factory<HoistProps & {field: FieldModel}>({
-    displayName: 'BindMenu',
+// Quick picks for Currency, set straight into the field.
+const currencyMenu = hoistCmp.factory<HoistProps & {field: FieldModel}>({
+    displayName: 'CurrencyMenu',
     model: false,
     render({field}) {
-        const bound = isBinding(field.value);
         return menuButton({
-            icon: Icon.link(),
-            intent: bound ? 'primary' : null,
+            icon: Icon.history(),
             minimal: true,
             disabled: field.disabled,
-            tooltip: bound ? 'Change binding' : 'Bind to a variable',
-            menuItems: VARIABLES.map(v => ({
-                text: v,
-                icon: Icon.link(),
-                actionFn: () => field.setValue({$var: v})
+            tooltip: 'Recent currencies',
+            menuItems: RECENT_CURRENCIES.map(ccy => ({
+                text: ccy,
+                actionFn: () => field.setValue(ccy)
             }))
         });
     }
@@ -178,14 +202,13 @@ const resetButton = hoistCmp.factory<HoistProps & {field: FieldModel}>({
     displayName: 'ResetToDefault',
     model: false,
     render({field}) {
-        const defaultValue = DEFAULTS[field.name];
         return button({
             icon: Icon.reset(),
             minimal: true,
-            tooltip: `Reset to default (${defaultValue})`,
-            omit: isEqual(field.value, defaultValue),
+            tooltip: `Reset to default (${DEFAULT_TITLE})`,
+            omit: field.value === DEFAULT_TITLE,
             disabled: field.disabled,
-            onClick: () => field.setValue(defaultValue)
+            onClick: () => field.setValue(DEFAULT_TITLE)
         });
     }
 });
@@ -216,8 +239,8 @@ function createSettingsForm(): FormModel {
         fields: [
             {name: 'title', initialValue: 'Top holdings', rules: [required]},
             {name: 'pageSize', initialValue: 100, rules: [numberIs({max: 500})]},
-            {name: 'currency', initialValue: {$var: 'reportCcy'}},
-            {name: 'showTotals', initialValue: true}
+            {name: 'currency', initialValue: 'GBP'},
+            {name: 'reportCurrency', initialValue: null}
         ]
     });
 }
