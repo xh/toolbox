@@ -53,7 +53,6 @@ export const gridExportPanel = hoistCmp.factory({
             ],
             options: wrapperOptionGroup({
                 label: 'Playground',
-                info: "Drive the Playground's export button.",
                 intent: 'primary',
                 icon: Icon.experiment(),
                 children: [

@@ -86,7 +86,7 @@ export const sourcesPanel = hoistCmp.factory({
                 label: 'Playground only - props',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground list. The other sections use the defaults.',
+                info: 'The other sections use the defaults.',
                 children: [
                     wrapperOption({
                         label: 'Compact',

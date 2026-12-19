@@ -132,7 +132,6 @@ export const statCardPanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground card.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

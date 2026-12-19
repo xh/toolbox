@@ -253,9 +253,8 @@ interface WrapperOptionGroupProps extends HoistProps {
     /** Short sub-heading rendered above this group's option rows. */
     label: ReactNode;
     /**
-     * One-line note on the group's scope, rendered muted below the label. State which of the two
-     * option scopes the group is (see the `WrapperOptionGroup` docs), e.g. "Applies to every
-     * input on the page." or "Drives the Playground instance."
+     * Optional note rendered muted below the label. Use it only for a fact the label and page do
+     * not already make clear, e.g. "The variant uses its own model." Do not restate the scope.
      */
     info?: ReactNode;
     /** Optional glyph shown before the label. */
@@ -277,8 +276,8 @@ interface WrapperOptionGroupProps extends HoistProps {
  *   commit-on-change, theme). They apply to everything on the page, so a QA sweep is one click.
  *   The label alone carries them, e.g. "All inputs on the page".
  * - *Playground* options are the curated props of the component itself and drive one dedicated
- *   instance only. Mark that group with `intent: 'primary'`, `Icon.experiment()` and an `info`
- *   line naming the instance it drives.
+ *   instance only. Mark that group with `intent: 'primary'` and `Icon.experiment()`. Its label
+ *   names the instance, so it needs no `info` line to say so.
  *
  * A prop appears in the rail or as a static variant card, never both. Rail switches are a curated
  * subset, not a prop table - a prop earns a switch only if flipping it produces a visible change

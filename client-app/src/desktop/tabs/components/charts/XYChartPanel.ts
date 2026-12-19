@@ -32,7 +32,7 @@ export const xyChartPanel = hoistCmp.factory({
             ],
             options: wrapperOptionGroup({
                 label: 'Playground',
-                info: 'Drives the chart. Each option builds a new model, except the fitted line.',
+                info: 'Each option builds a new model, except the fitted line.',
                 icon: Icon.experiment(),
                 intent: 'primary',
                 children: [

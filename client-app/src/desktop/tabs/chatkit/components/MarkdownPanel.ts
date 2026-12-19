@@ -77,7 +77,7 @@ export const markdownPanel = hoistCmp.factory({
                     label: 'Playground only - props',
                     icon: Icon.experiment(),
                     intent: 'primary',
-                    info: 'Drives the Playground markdown. The other sections set their own props.',
+                    info: 'The other sections set their own props.',
                     children: [
                         wrapperOption({
                             label: 'Line breaks',

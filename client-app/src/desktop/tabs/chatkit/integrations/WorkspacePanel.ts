@@ -87,7 +87,6 @@ export const workspacePanel = hoistCmp.factory({
                     label: 'Workspace - props',
                     icon: Icon.experiment(),
                     intent: 'primary',
-                    info: 'Drives the workspace and its thread list.',
                     children: [
                         wrapperOption({
                             label: 'Show notice',

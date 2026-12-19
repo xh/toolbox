@@ -28,7 +28,7 @@ export const categoryChartPanel = hoistCmp.factory({
             ],
             options: wrapperOptionGroup({
                 label: 'Playground',
-                info: 'Drives the chart. Config options build a new model, state applies in place.',
+                info: 'Config options build a new model, but state applies in place.',
                 icon: Icon.experiment(),
                 intent: 'primary',
                 children: [

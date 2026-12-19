@@ -70,7 +70,6 @@ export const calloutPanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground callout.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

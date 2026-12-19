@@ -88,7 +88,6 @@ export const statusPanel = hoistCmp.factory({
                     label: 'Playground only - ChatStatusCue',
                     icon: Icon.experiment(),
                     intent: 'primary',
-                    info: 'Drives the Playground cue.',
                     children: [
                         wrapperOption({
                             label: 'Status',
@@ -132,7 +131,6 @@ export const statusPanel = hoistCmp.factory({
                 }),
                 wrapperOptionGroup({
                     label: 'Status region',
-                    info: 'Drives the chat in the Status region section.',
                     children: [
                         wrapperOption({
                             label: 'Next reply',

@@ -57,7 +57,6 @@ export const progressBarPanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground bar.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

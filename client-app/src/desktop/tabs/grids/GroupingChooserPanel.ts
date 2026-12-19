@@ -57,7 +57,7 @@ export const groupingChooserPanel = hoistCmp.factory({
                 label: 'Playground only - props',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground instance. The variant uses its own model.',
+                info: 'The variant uses its own model.',
                 children: [
                     wrapperOption({
                         label: 'Style as input',
