@@ -115,7 +115,8 @@ export class NavBladeModel extends HoistModel {
                     {text: 'Mask', route: 'default.mask'},
                     {text: 'PinPad', route: 'default.pinPad'},
                     {text: 'Popover', route: 'default.popover'},
-                    {text: 'Popups', route: 'default.popups'}
+                    {text: 'Popups', route: 'default.popups'},
+                    {text: 'SortableList', route: 'default.sortableList'}
                 ]
             },
             ...mobileTestNavBladeGroup

@@ -1,0 +1,46 @@
+.tb-sortable-list-page {
+  // Rows and grips sized for a finger. A phone has no hover, so the grips show at full strength.
+  --xh-sortable-list-item-min-height: 44px;
+  --xh-sortable-list-handle-opacity: 1;
+
+  .xh-sortable-list__handle {
+    width: 36px;
+    font-size: 18px;
+  }
+
+  &__caption {
+    padding-bottom: var(--xh-spacing);
+    font-size: var(--xh-font-size-small);
+    color: var(--xh-text-color-muted);
+  }
+
+  &__row {
+    flex: 1;
+    align-items: center;
+    gap: var(--xh-spacing-half);
+    min-width: 0;
+  }
+
+  &__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__meta {
+    flex: none;
+    white-space: nowrap;
+    font-size: var(--xh-font-size-small);
+    color: var(--xh-text-color-muted);
+  }
+
+  &__add {
+    width: 100%;
+    margin-top: var(--xh-spacing);
+  }
+
+  // Tag-like items, with room around their text.
+  &__tags {
+    --xh-sortable-list-item-padding: 0 var(--xh-spacing);
+  }
+}
