@@ -8,6 +8,7 @@ import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
+import {getTestId} from '@xh/hoist/utils/js';
 import './SampleGrid.scss';
 import {SampleGridModel} from './SampleGridModel';
 
@@ -23,13 +24,19 @@ export interface SampleGridProps extends HoistProps<SampleGridModel>, BoxProps {
      * indication.
      */
     omitMask?: boolean;
+
+    /**
+     * Set on the grid, which registers its `GridModel` for `XH.getModelByTestId()`. The toolbar
+     * controls and selection bar derive their own ids from it, e.g. `${testId}-filter-field`.
+     */
+    testId?: string;
 }
 
 export const [SampleGrid, sampleGrid] = hoistCmp.withFactory<SampleGridProps>({
     model: uses(SampleGridModel, {createDefault: true}),
     className: 'tb-sample-grid',
 
-    render({model, omitMask, omitGridTools, ...props}) {
+    render({model, omitMask, omitGridTools, testId, ...props}) {
         const {selectedRecords} = model.gridModel,
             selCount = selectedRecords.length;
 
@@ -51,7 +58,7 @@ export const [SampleGrid, sampleGrid] = hoistCmp.withFactory<SampleGridProps>({
                 ref: model.panelRef,
                 mask: omitMask ? null : 'onLoad',
                 ...props,
-                children: grid()
+                children: grid({testId})
             });
         }
 
@@ -60,23 +67,29 @@ export const [SampleGrid, sampleGrid] = hoistCmp.withFactory<SampleGridProps>({
             mask: omitMask ? null : 'onLoad',
             ...props,
             children: vframe(
-                grid(),
+                grid({testId}),
                 hbox({
                     children: [Icon.info(), selText],
-                    className: 'tb-sample-grid__selbar'
+                    className: 'tb-sample-grid__selbar',
+                    testId: getTestId(testId, 'selection-bar')
                 })
             ),
             tbar: [
-                groupingChooser({icon: Icon.stack(), emptyText: 'Ungrouped', minWidth: 200}),
-                expandCycleButton(),
+                groupingChooser({
+                    icon: Icon.stack(),
+                    emptyText: 'Ungrouped',
+                    minWidth: 200,
+                    testId: getTestId(testId, 'grouping-chooser')
+                }),
+                expandCycleButton({testId: getTestId(testId, 'expand-btn')}),
                 filler(),
-                gridCountLabel({unit: 'companies'}),
+                gridCountLabel({unit: 'companies', testId: getTestId(testId, 'count-label')}),
                 '-',
-                storeFilterField(),
+                storeFilterField({testId: getTestId(testId, 'filter-field')}),
                 '-',
-                colAutosizeButton(),
-                colChooserButton(),
-                exportButton()
+                colAutosizeButton({testId: getTestId(testId, 'autosize-btn')}),
+                colChooserButton({testId: getTestId(testId, 'col-chooser-btn')}),
+                exportButton({testId: getTestId(testId, 'export-btn')})
             ]
         });
     }

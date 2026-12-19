@@ -4,18 +4,21 @@ import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
+import {getTestId} from '@xh/hoist/utils/js';
 import {createContainerModelConfig, EXAMPLE_ROUTE} from './SimpleExample';
 
 export const customExample = hoistCmp.factory({
     model: creates(() => CustomExampleModel),
 
-    render({model}) {
+    render({model, testId}) {
         const {detachedTabModel} = model;
 
         return panel({
             className: 'tb-layout-tabs__child',
+            testId,
             tbar: [
                 segmentedControl({
+                    testId: getTestId(testId, 'segmented-control'),
                     model: detachedTabModel,
                     bind: 'activeTabId',
                     intent: 'primary',
@@ -30,11 +33,13 @@ export const customExample = hoistCmp.factory({
                     outlined: true,
                     children: [
                         button({
+                            testId: getTestId(testId, 'prev-btn'),
                             icon: Icon.angleLeft(),
                             tooltip: 'Previous tab',
                             onClick: () => detachedTabModel.activatePrevTab(true)
                         }),
                         button({
+                            testId: getTestId(testId, 'next-btn'),
                             icon: Icon.angleRight(),
                             tooltip: 'Next tab',
                             onClick: () => detachedTabModel.activateNextTab(true)
@@ -42,7 +47,11 @@ export const customExample = hoistCmp.factory({
                     ]
                 })
             ],
-            children: tabContainer({model: detachedTabModel, switcher: false})
+            children: tabContainer({
+                testId: getTestId(testId, 'tabs'),
+                model: detachedTabModel,
+                switcher: false
+            })
         });
     }
 });

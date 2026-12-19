@@ -130,6 +130,8 @@ export class FormPanelModel extends HoistModel {
                         check: [
                             required,
                             ({value}) => {
+                                // Left to the required rule, as null < 10 is true.
+                                if (isNil(value)) return null;
                                 if (value < 10) {
                                     return {
                                         severity: 'error',
@@ -303,8 +305,12 @@ export class FormPanelModel extends HoistModel {
             {
                 track: () => [formModel.values.firstName, formModel.values.lastName],
                 run: ([firstName, lastName]) => {
+                    // Empty with no names, so a reset leaves the form clean.
                     formModel.setValues({
-                        fullName: `${firstName ?? '[???]'} ${lastName ?? '[???]'}`
+                        fullName:
+                            firstName || lastName
+                                ? `${firstName ?? '[???]'} ${lastName ?? '[???]'}`
+                                : null
                     });
                 }
             },
