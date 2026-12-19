@@ -90,6 +90,7 @@ import {appOptionsPanel} from './tabs/system/AppOptionsPanel';
 import {bannersPanel} from './tabs/system/dialogs/BannersPanel';
 import {messagesPanel} from './tabs/system/dialogs/MessagesPanel';
 import {toastPanel} from './tabs/system/dialogs/ToastPanel';
+import {badgePanel} from './tabs/components/general/BadgePanel';
 import {buttonsPanel} from './tabs/components/general/ButtonsPanel';
 import {calloutPanel} from './tabs/components/general/CalloutPanel';
 import {chipPanel} from './tabs/components/general/ChipPanel';
@@ -110,8 +111,8 @@ import {placeholderPanel} from './tabs/components/general/PlaceholderPanel';
 import {progressBarPanel} from './tabs/components/general/ProgressBarPanel';
 import {propertyTablePanel} from './tabs/components/general/PropertyTablePanel';
 import {separatorPanel} from './tabs/components/general/SeparatorPanel';
-import {sparklinePanel} from './tabs/components/general/SparklinePanel';
 import {sortableListPanel} from './tabs/components/general/SortableListPanel';
+import {sparklinePanel} from './tabs/components/general/SparklinePanel';
 import {statCardPanel} from './tabs/components/general/StatCardPanel';
 import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
 import {relativeTimestampPanel} from './tabs/components/general/relativetimestamp/RelativeTimestampPanel';
@@ -367,6 +368,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
                             {name: 'splitTreeMap', path: '/splitTreeMap'},
+                            {name: 'badge', path: '/badge'},
                             {name: 'buttons', path: '/buttons'},
                             {name: 'errorMessage', path: '/errorMessage'},
                             {name: 'icons', path: '/icons'},
@@ -383,9 +385,9 @@ export class AppModel extends BaseAppModel {
                             {name: 'progressBar', path: '/progressBar'},
                             {name: 'propertyTable', path: '/propertyTable'},
                             {name: 'separator', path: '/separator'},
+                            {name: 'sortableList', path: '/sortableList'},
                             {name: 'sparkline', path: '/sparkline'},
                             {name: 'callout', path: '/callout'},
-                            {name: 'sortableList', path: '/sortableList'},
                             {name: 'chip', path: '/chip'},
                             {name: 'text', path: '/text'},
                             {name: 'viewManager', path: '/viewManager'}
@@ -688,6 +690,7 @@ export class AppModel extends BaseAppModel {
                     },
                     tabs: [
                         ...[
+                            {id: 'badge', content: badgePanel},
                             {id: 'buttons', content: buttonsPanel},
                             {id: 'callout', content: calloutPanel},
                             {id: 'chip', content: chipPanel},
@@ -705,10 +708,10 @@ export class AppModel extends BaseAppModel {
                                 content: propertyTablePanel
                             },
                             {id: 'separator', content: separatorPanel},
+                            {id: 'sortableList', title: 'SortableList', content: sortableListPanel},
                             {id: 'sparkline', content: sparklinePanel},
                             {id: 'statCard', title: 'StatCard', content: statCardPanel},
                             {id: 'text', content: textPanel},
-                            {id: 'sortableList', title: 'SortableList', content: sortableListPanel},
                             {id: 'timestamp', content: relativeTimestampPanel},
                             {id: 'viewManager', title: 'ViewManager', content: viewManagerPanel}
                         ].map(it => ({...it, group: 'general'})),
