@@ -2,6 +2,7 @@ package io.xh.toolbox.security
 
 import grails.compiler.GrailsCompileStatic
 import grails.gorm.transactions.ReadOnly
+import io.xh.hoist.exception.NotAuthenticatedException
 import io.xh.hoist.security.BaseAuthenticationService
 import io.xh.toolbox.user.User
 import io.xh.toolbox.user.UserService
@@ -29,6 +30,7 @@ class AuthenticationService extends BaseAuthenticationService {
     UserService userService
 
     private String AUTH_HEADER = 'Authorization'
+    private String STATELESS_TOKEN_HEADER = 'X-Stateless-Token'
 
     AuthenticationService() {
         super()
@@ -63,20 +65,8 @@ class AuthenticationService extends BaseAuthenticationService {
     protected boolean completeAuthentication(HttpServletRequest request, HttpServletResponse response) {
         if (!useOAuth) return true
 
-        String token = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '')
-        TokenValidationResult tokenResult = null
-
-        if (token) {
-            tokenResult = oauthProvider == 'AUTH_ZERO' ?
-                authZeroTokenService.validateToken(token) :
-                entraIdTokenService.validateToken(token)
-
-        } else {
-            logTrace("Unable to validate inbound request - no token presented in header")
-        }
-
-        if (tokenResult) {
-            def user = userService.getOrCreateFromTokenResult(tokenResult)
+        def user = findUserFromToken(request.getHeader(AUTH_HEADER)?.replace('Bearer ', ''))
+        if (user) {
             setUser(request, user)
             logDebug('User read from token and set on session', [_username: user.username])
         } else {
@@ -84,6 +74,19 @@ class AuthenticationService extends BaseAuthenticationService {
         }
 
         return true
+    }
+
+    /**
+     * Authenticate a stateless request from an ID token in a dedicated header, which Toolbox's own
+     * client does not send. Used by the Stateless tests in the Admin app.
+     */
+    protected String authenticateStatelessRequest(HttpServletRequest request) {
+        String token = request.getHeader(STATELESS_TOKEN_HEADER)
+        if (!token) return null
+
+        def user = useOAuth ? findUserFromToken(token) : null
+        if (!user) throw new NotAuthenticatedException()
+        return user.username
     }
 
     /**
@@ -118,6 +121,18 @@ class AuthenticationService extends BaseAuthenticationService {
     //------------------------
     // Implementation
     //------------------------
+    private User findUserFromToken(String token) {
+        if (!token) {
+            logTrace("Unable to validate inbound request - no token presented in header")
+            return null
+        }
+
+        TokenValidationResult tokenResult = oauthProvider == 'AUTH_ZERO' ?
+            authZeroTokenService.validateToken(token) :
+            entraIdTokenService.validateToken(token)
+        return tokenResult ? userService.getOrCreateFromTokenResult(tokenResult) : null
+    }
+
     @ReadOnly
     private User lookupUser(String username, String password) {
         def user = User.findByEmailAndEnabled(username, true)

@@ -12,6 +12,7 @@ import {GridTestPanel} from './tests/grids/GridTestPanel';
 import {LocalDateTestPanel} from './tests/localDate/LocalDateTestPanel';
 import {PanelResizingTestPanel} from './tests/panels/PanelResizingTestPanel';
 import {SelectTestPanel} from './tests/select/SelectTestPanel';
+import {StatelessTestPanel} from './tests/stateless/StatelessTestPanel';
 import {WebSocketTestPanel} from './tests/websocket/WebSocketTestPanel';
 import {asyncLoopPanel} from './tests/asyncLoops/AsyncLoopPanel';
 import {columnChooserTestPanel} from './tests/columnChooser/ColumnChooserTestPanel';
@@ -63,6 +64,7 @@ export class AppModel extends HoistAdminAppModel {
                     {name: 'email', path: '/email'},
                     {name: 'fetchAPI', path: '/fetchAPI'},
                     {name: 'webSockets', path: '/webSockets'},
+                    {name: 'stateless', path: '/stateless'},
                     {name: 'asyncLoop', path: '/asyncLoop'},
                     {name: 'localDate', path: '/localDate'},
                     {name: 'panelResizing', path: '/panelResizing'},
@@ -78,7 +80,8 @@ export class AppModel extends HoistAdminAppModel {
         const serviceTabs: TabConfig[] = [
             {id: 'email', title: 'Email', content: EmailTestPanel},
             {id: 'fetchAPI', title: 'Fetch API', content: FetchApiTestPanel},
-            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel}
+            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel},
+            {id: 'stateless', title: 'Stateless', content: StatelessTestPanel}
         ].map(it => ({...it, group: 'services'}));
         const gridTabs: TabConfig[] = [
             {id: 'grid', title: 'Grid', content: GridTestPanel},
