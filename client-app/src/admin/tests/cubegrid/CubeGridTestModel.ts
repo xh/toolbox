@@ -188,7 +188,7 @@ export class CubeGridTestModel extends HoistModel {
                 query: this.queryConfig(),
                 columns: FIXED_COLUMNS,
                 gridConfig: {
-                    persistWith: {localStorageKey: 'cubeGridTest'},
+                    persistWith: {sessionStorageKey: 'cubeGridTest'},
                     showSummary: this.showSummary,
                     sizingMode: 'compact',
                     colChooserModel: true,

@@ -71,7 +71,7 @@ export class XYChartPanelModel extends HoistModel {
     private createChartModel(): XYChartModel {
         return new XYChartModel({
             ...this.buildConfig(),
-            persistWith: {localStorageKey: 'toolboxXYChart'},
+            persistWith: {sessionStorageKey: 'toolboxXYChart'},
             onPointClick: e => this.onPointClick(e)
         });
     }

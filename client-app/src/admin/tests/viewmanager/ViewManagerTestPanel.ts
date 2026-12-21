@@ -256,7 +256,7 @@ const persistablesPanel = hoistCmp.factory<ViewManagerTestModel>({
                         children: groupingChooser()
                     }),
                     persistedComp({
-                        title: 'Filter Chooser (favorites persisted to localStorage)',
+                        title: 'Filter Chooser (favorites persisted to sessionStorage)',
                         icon: Icon.filter(),
                         persistPath: 'filterChooser',
                         children: filterChooser()

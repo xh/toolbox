@@ -10,7 +10,7 @@ export class GridPageModel extends HoistModel {
 
     @managed
     gridModel: GridModel = new GridModel({
-        persistWith: {localStorageKey: 'toolboxSampleGrid'},
+        persistWith: {sessionStorageKey: 'toolboxSampleGrid'},
         sortBy: ['profit_loss|desc|abs'],
         colChooserModel: true,
         onRowClicked: ({data: record}) => {

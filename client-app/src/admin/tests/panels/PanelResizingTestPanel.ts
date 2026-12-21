@@ -55,7 +55,7 @@ export const PanelResizingTestPanel = hoistCmp({
                         padding: 10,
                         children: `Collapsible Top (
                           maxSize: ${model.topPanel2Model.maxSize}px,
-                          persistWith: {localStorageKey: 'adminPanelSizing', path: 'topPanel2'}
+                          persistWith: {sessionStorageKey: 'adminPanelSizing', path: 'topPanel2'}
                           )`
                     })
                 }),
@@ -135,7 +135,7 @@ export const PanelResizingTestPanel = hoistCmp({
                           defaultSize: ${model.bottomPanel2Model.defaultSize},
                           minSize: ${model.bottomPanel2Model.minSize}px,
                           maxSize: ${model.bottomPanel2Model.maxSize}px,
-                          persistWith: {localStorageKey: 'adminPanelSizing', path: 'bottomPanel2'}
+                          persistWith: {sessionStorageKey: 'adminPanelSizing', path: 'bottomPanel2'}
                           )`
                     })
                 }),

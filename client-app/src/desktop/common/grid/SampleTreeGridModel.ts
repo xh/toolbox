@@ -22,7 +22,7 @@ import {PortfolioService} from '../../../core/svc/PortfolioService';
 export class SampleTreeGridModel extends HoistModel {
     @managed
     groupingChooserModel = new GroupingChooserModel({
-        persistWith: {localStorageKey: 'sampleTreeGrid'},
+        persistWith: {sessionStorageKey: 'sampleTreeGrid'},
         dimensions: [
             {name: 'fund'},
             {name: 'region'},
