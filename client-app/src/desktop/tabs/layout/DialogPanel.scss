@@ -50,6 +50,19 @@
     color: var(--xh-text-color-muted);
   }
 
+  // Spans the grid, above the other cards, with its options to the right.
+  &--featured {
+    grid-column: 1 / -1;
+    gap: var(--xh-spacing-double);
+  }
+
+  &__options {
+    flex: none;
+    gap: var(--xh-spacing);
+    padding-left: var(--xh-spacing-double);
+    border-left: var(--xh-border-solid);
+  }
+
   &__button.xh-button {
     flex: none;
     height: 44px;

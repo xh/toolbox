@@ -1,28 +1,40 @@
 import {button} from '@xh/hoist/cmp/button';
 import type {DialogProps} from '@xh/hoist/cmp/dialog';
-import {dialog} from '@xh/hoist/cmp/dialog';
+import {dialog, DialogModel} from '@xh/hoist/cmp/dialog';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
-import {div, filler, p, vbox} from '@xh/hoist/cmp/layout';
-import type {HoistProps} from '@xh/hoist/core';
-import {creates, hoistCmp, HoistModel, managed, uses, XH} from '@xh/hoist/core';
+import {div, filler, hbox, p, vbox} from '@xh/hoist/cmp/layout';
+import type {HoistProps, PersistOptions} from '@xh/hoist/core';
+import {creates, hoistCmp, HoistModel, managed, persist, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {dateInput} from '@xh/hoist/desktop/cmp/input';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
-import {action, bindable} from '@xh/hoist/mobx';
+import {action, bindable, observableRef} from '@xh/hoist/mobx';
 import {range} from 'lodash';
 import type {ReactElement} from 'react';
 import {wrapper, wrapperOption} from '../../common/Wrapper';
 import './DialogPanel.scss';
 
-type DialogKind = 'basic' | 'form' | 'tall' | 'required' | 'panel';
+type DialogKind = 'featured' | 'basic' | 'form' | 'tall' | 'required' | 'panel';
 type CloseButtonMode = 'auto' | 'show' | 'hide';
 
 class DialogPanelModel extends HoistModel {
+    override persistWith: PersistOptions = {localStorageKey: 'dialogExampleOptions'};
+
     /** The dialog showing now, if any. */
     @bindable accessor openKind: DialogKind = null;
+
+    // DialogModel options for the featured dialog.
+    @bindable @persist accessor resizable = true;
+    @bindable @persist accessor draggable = true;
+    @bindable @persist accessor maximizable = true;
+    @bindable @persist accessor persist = false;
+
+    /** Rebuilt when an option changes, as a DialogModel's config is fixed. */
+    @observableRef accessor dialogModel: DialogModel = null;
 
     @bindable accessor canOutsideClickClose = true;
     @bindable accessor canEscapeKeyClose = true;
@@ -38,6 +50,20 @@ class DialogPanelModel extends HoistModel {
             {name: 'startDate', rules: [required]}
         ]
     });
+
+    constructor() {
+        super();
+        this.addReaction({
+            track: () => [this.resizable, this.draggable, this.maximizable, this.persist],
+            run: () => this.createDialogModel(),
+            fireImmediately: true
+        });
+    }
+
+    override destroy() {
+        XH.safeDestroy(this.dialogModel);
+        super.destroy();
+    }
 
     /** Props shared by the dialogs that can be dismissed, from the options rail. */
     dialogPropsFor(kind: DialogKind): DialogProps {
@@ -70,6 +96,18 @@ class DialogPanelModel extends HoistModel {
         this.close();
         XH.successToast(`Saved ${name} (${region}).`);
     }
+
+    @action
+    private createDialogModel() {
+        const {resizable, draggable, maximizable, persist} = this;
+        XH.safeDestroy(this.dialogModel);
+        this.dialogModel = new DialogModel({
+            resizable,
+            draggable,
+            maximizable,
+            persistWith: persist ? {localStorageKey: 'featuredDialogExample'} : null
+        });
+    }
 }
 
 export const dialogPanel = hoistCmp.factory({
@@ -92,6 +130,12 @@ export const dialogPanel = hoistCmp.factory({
                 'A dialog is 500px wide by default. Set layout props such as `width` to size it, and',
                 '`maxWidth` or `maxHeight` to change its window limits.',
                 '',
+                'Pass a `DialogModel`, or its config as `modelConfig`, to let the user resize the',
+                'dialog from its edges and corners, move it by its title bar, and toggle it to full',
+                'screen. All three are off by default. The user size wins over `width` and `height`,',
+                'while `minWidth`, `maxWidth`, `minHeight` and `maxHeight` still limit it. Set',
+                '`persistWith` to save the size, position and full screen state.',
+                '',
                 'The recommended content is one `panel`. Put buttons in its `bbar` and tools in its',
                 '`tbar`. Pass `contentBoxProps: {padding: true}` for padding, and `scrollable: true`',
                 'for tall content. A tall dialog keeps its title and buttons on screen.',
@@ -105,6 +149,7 @@ export const dialogPanel = hoistCmp.factory({
                     notes: 'This example.'
                 },
                 {url: '$HR/cmp/dialog/Dialog.ts', notes: 'Hoist Dialog component.'},
+                {url: '$HR/cmp/dialog/DialogModel.ts', notes: 'Resize, move and maximize.'},
                 {
                     url: '$TB/client-app/src/desktop/tabs/system/dialogs/MessagesPanel.ts',
                     notes: 'Alerts, confirms and prompts.'
@@ -167,6 +212,7 @@ export const dialogPanel = hoistCmp.factory({
                     div({
                         className: 'tb-dialog-panel__body',
                         items: [
+                            featuredCard(),
                             dialogCard({
                                 title: 'Basic',
                                 icon: Icon.window(),
@@ -199,6 +245,7 @@ export const dialogPanel = hoistCmp.factory({
                             })
                         ]
                     }),
+                    featuredDialog(),
                     basicDialog(),
                     formDialog(),
                     tallDialog(),
@@ -241,9 +288,101 @@ const dialogCard = hoistCmp.factory<DialogCardProps>({
     }
 });
 
+// The featured dialog's card, with its DialogModel options on the right.
+const featuredCard = hoistCmp.factory<DialogPanelModel>({
+    model: uses(DialogPanelModel),
+    render({model}) {
+        return hbox({
+            className: 'tb-dialog-card tb-dialog-card--featured',
+            children: [
+                vbox({
+                    flex: 1,
+                    gap: 'var(--xh-spacing)',
+                    children: [
+                        div({className: 'tb-dialog-card__icon', item: Icon.expand()}),
+                        div({className: 'tb-dialog-card__title', item: 'Resize, Move, Maximize'}),
+                        div({
+                            className: 'tb-dialog-card__text',
+                            item: 'A dialog with a DialogModel. Drag its edges, corners and title bar, or toggle full screen.'
+                        }),
+                        button({
+                            text: 'Open',
+                            className: 'tb-dialog-card__button',
+                            size: 'large',
+                            outlined: true,
+                            onClick: () => model.open('featured')
+                        })
+                    ]
+                }),
+                vbox({
+                    className: 'tb-dialog-card__options',
+                    children: [
+                        switchInput({model, bind: 'resizable', label: 'Resizable'}),
+                        switchInput({model, bind: 'draggable', label: 'Draggable'}),
+                        switchInput({model, bind: 'maximizable', label: 'Maximizable'}),
+                        switchInput({model, bind: 'persist', label: 'Persist'})
+                    ]
+                })
+            ]
+        });
+    }
+});
+
 //------------------------
 // Dialogs
 //------------------------
+const featuredDialog = hoistCmp.factory<DialogPanelModel>({
+    model: uses(DialogPanelModel),
+    render({model}) {
+        const {dialogModel} = model;
+        return dialog({
+            ...model.dialogPropsFor('featured'),
+            model: dialogModel,
+            title: 'Resizable Dialog',
+            icon: Icon.expand(),
+            width: 520,
+            minWidth: 360,
+            maxWidth: 900,
+            minHeight: 200,
+            children: panel({
+                contentBoxProps: {padding: true},
+                scrollable: true,
+                children: [
+                    p('Drag an edge or corner to resize, between 360px and 900px wide.'),
+                    p(
+                        'Drag the title bar to move. Double-click it, or use its button, to toggle full screen.'
+                    ),
+                    p(
+                        'With Persist on, close and reopen the dialog, or reload, to see it restored.'
+                    ),
+                    featuredReadout()
+                ],
+                bbar: [
+                    button({
+                        text: 'Reset',
+                        icon: Icon.reset(),
+                        onClick: () => dialogModel.reset()
+                    }),
+                    filler(),
+                    button({text: 'Close', onClick: () => model.close()})
+                ]
+            })
+        });
+    }
+});
+
+const featuredReadout = hoistCmp.factory<DialogPanelModel>({
+    model: uses(DialogPanelModel),
+    render({model}) {
+        const {width, height, x, y, isMaximized} = model.dialogModel,
+            px = (v: number) => (v == null ? 'auto' : fmtNumber(v, {precision: 0}) + 'px');
+        return p(
+            `Width ${px(width)}, height ${px(height)}, offset ${px(x)} / ${px(y)}` +
+                (isMaximized ? ', full screen' : '')
+        );
+    }
+});
+
 const basicDialog = hoistCmp.factory<DialogPanelModel>({
     model: uses(DialogPanelModel),
     render({model}) {

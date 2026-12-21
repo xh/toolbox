@@ -81,7 +81,6 @@ import {boxContainerPanel} from './tabs/layout/BoxContainerPanel';
 import {dashContainerPanel} from './tabs/layout/dashContainer/DashContainerPanel';
 import {dockContainerPanel} from './tabs/layout/DockContainerPanel';
 import {dialogPanel} from './tabs/layout/DialogPanel';
-import {resizableDialogPanel} from './tabs/layout/ResizableDialogPanel';
 import {drawerPanel} from './tabs/layout/DrawerPanel';
 import {tabPanelContainerPanel} from './tabs/layout/tabContainer/TabPanelContainerPanel';
 import {tileFrameContainerPanel} from './tabs/layout/TileFrameContainerPanel';
@@ -297,7 +296,6 @@ export class AppModel extends BaseAppModel {
                             },
                             {name: 'dock', path: '/dock'},
                             {name: 'dialog', path: '/dialog'},
-                            {name: 'resizableDialog', path: '/resizableDialog'},
                             {name: 'drawer', path: '/drawer'},
                             {name: 'tileFrame', path: '/tileFrame'},
                             {name: 'dashContainer', path: '/dashContainer'},
@@ -586,11 +584,6 @@ export class AppModel extends BaseAppModel {
                             {id: 'box', title: 'Box', content: boxContainerPanel},
                             {id: 'card', title: 'Card', content: cardPanel},
                             {id: 'dialog', title: 'Dialog', content: dialogPanel},
-                            {
-                                id: 'resizableDialog',
-                                title: 'Resizable Dialog',
-                                content: resizableDialogPanel
-                            },
                             {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
                             {id: 'drawer', title: 'Drawer', content: drawerPanel},
                             {
