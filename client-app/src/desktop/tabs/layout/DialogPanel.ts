@@ -160,9 +160,9 @@ export const dialogPanel = hoistCmp.factory({
                 '`maxWidth` or `maxHeight` to change its window limits.',
                 '',
                 'Pass a `DialogModel`, or its config as `modelConfig`, to let the user resize the',
-                'dialog from its edges and corners, move it by its title bar, and toggle it to full',
-                'screen. All three are off by default. Set `persistWith` to save the size, position',
-                'and full screen state.',
+                'dialog from its edges and corners, move it by its title bar, and maximize it to',
+                'fill the window. All three are off by default. Set `persistWith` to save the size,',
+                'position and maximized state.',
                 '',
                 'The recommended content is one `panel`. Put buttons in its `bbar` and tools in its',
                 '`tbar`. Pass `contentBoxProps: {padding: true}` for padding, and `scrollable: true`',
@@ -209,13 +209,13 @@ export const dialogPanel = hoistCmp.factory({
                             label: 'Maximizable',
                             propName: 'DialogConfig.maximizable',
                             control: switchInput({model, bind: 'maximizable'}),
-                            info: 'Toggle full screen from the title bar.'
+                            info: 'Maximize from the title bar.'
                         }),
                         wrapperOption({
                             label: 'Persist',
                             propName: 'DialogConfig.persistWith',
                             control: switchInput({model, bind: 'persist'}),
-                            info: 'Save size, position and full screen in local storage.'
+                            info: 'Save size, position and maximized state in local storage.'
                         })
                     ]
                 }),
@@ -388,7 +388,7 @@ const playgroundDialog = hoistCmp.factory<DialogPanelModel>({
                 children: [
                     p('Drag an edge or corner to resize, between 360px and 900px wide.'),
                     p(
-                        'Drag the title bar to move. Double-click it, or use its button, to toggle full screen.'
+                        'Drag the title bar to move. Double-click it, or use its button, to maximize.'
                     ),
                     p(
                         'With Persist on, close and reopen the dialog, or reload, to see it restored.'
@@ -412,11 +412,11 @@ const playgroundDialog = hoistCmp.factory<DialogPanelModel>({
 const playgroundReadout = hoistCmp.factory<DialogPanelModel>({
     model: uses(DialogPanelModel),
     render({model}) {
-        const {width, height, x, y, isMaximized} = model.dialogModel,
+        const {width, height, offsetX, offsetY, maximized} = model.dialogModel,
             px = (v: number) => (v == null ? 'auto' : fmtNumber(v, {precision: 0}) + 'px');
         return p(
-            `Width ${px(width)}, height ${px(height)}, offset ${px(x)} / ${px(y)}` +
-                (isMaximized ? ', full screen' : '')
+            `Width ${px(width)}, height ${px(height)}, offset ${px(offsetX)} / ${px(offsetY)}` +
+                (maximized ? ', maximized' : '')
         );
     }
 });
