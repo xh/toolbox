@@ -3,7 +3,7 @@ import type {DialogProps} from '@xh/hoist/cmp/dialog';
 import {dialog, DialogModel} from '@xh/hoist/cmp/dialog';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
-import {div, filler, hbox, p, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, p, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps, PersistOptions} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, persist, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
@@ -15,10 +15,11 @@ import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observableRef} from '@xh/hoist/mobx';
 import {range} from 'lodash';
 import type {ReactElement} from 'react';
-import {wrapper, wrapperOption} from '../../common/Wrapper';
+import {demoPanel, demoPlayground, demoSection, fmtDemoConfig, raw} from '../../common/Demo';
+import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
 import './DialogPanel.scss';
 
-type DialogKind = 'featured' | 'basic' | 'form' | 'tall' | 'required' | 'panel';
+type DialogKind = 'playground' | 'basic' | 'form' | 'tall' | 'required' | 'panel';
 type CloseButtonMode = 'auto' | 'show' | 'hide';
 
 class DialogPanelModel extends HoistModel {
@@ -27,7 +28,7 @@ class DialogPanelModel extends HoistModel {
     /** The dialog showing now, if any. */
     @bindable accessor openKind: DialogKind = null;
 
-    // DialogModel options for the featured dialog.
+    // DialogModel options for the playground dialog.
     @bindable @persist accessor resizable = true;
     @bindable @persist accessor draggable = true;
     @bindable @persist accessor maximizable = true;
@@ -50,6 +51,34 @@ class DialogPanelModel extends HoistModel {
             {name: 'startDate', rules: [required]}
         ]
     });
+
+    /** The playground dialog's factory call, as a developer would write it. */
+    get playgroundConfig(): string {
+        const {resizable, draggable, maximizable, persist} = this,
+            {canOutsideClickClose, canEscapeKeyClose, closeButton} = this,
+            modelConfig = [
+                resizable && 'resizable: true',
+                draggable && 'draggable: true',
+                maximizable && 'maximizable: true',
+                persist && `persistWith: {localStorageKey: '${PERSIST_KEY}'}`
+            ].filter(Boolean);
+
+        return fmtDemoConfig<DialogProps>('dialog', {
+            title: 'Playground Dialog',
+            icon: raw('Icon.window()'),
+            isOpen: raw('model.isOpen'),
+            onClose: raw('() => model.close()'),
+            canOutsideClickClose: canOutsideClickClose ? undefined : false,
+            canEscapeKeyClose: canEscapeKeyClose ? undefined : false,
+            isCloseButtonShown: closeButton === 'auto' ? undefined : closeButton === 'show',
+            width: 520,
+            minWidth: 360,
+            maxWidth: 900,
+            minHeight: 200,
+            modelConfig: modelConfig.length ? raw(`{${modelConfig.join(', ')}}`) : undefined,
+            children: raw('panel({...})')
+        });
+    }
 
     constructor() {
         super();
@@ -105,7 +134,7 @@ class DialogPanelModel extends HoistModel {
             resizable,
             draggable,
             maximizable,
-            persistWith: persist ? {localStorageKey: 'featuredDialogExample'} : null
+            persistWith: persist ? {localStorageKey: PERSIST_KEY} : null
         });
     }
 }
@@ -132,9 +161,8 @@ export const dialogPanel = hoistCmp.factory({
                 '',
                 'Pass a `DialogModel`, or its config as `modelConfig`, to let the user resize the',
                 'dialog from its edges and corners, move it by its title bar, and toggle it to full',
-                'screen. All three are off by default. The user size wins over `width` and `height`,',
-                'while `minWidth`, `maxWidth`, `minHeight` and `maxHeight` still limit it. Set',
-                '`persistWith` to save the size, position and full screen state.',
+                'screen. All three are off by default. Set `persistWith` to save the size, position',
+                'and full screen state.',
                 '',
                 'The recommended content is one `panel`. Put buttons in its `bbar` and tools in its',
                 '`tbar`. Pass `contentBoxProps: {padding: true}` for padding, and `scrollable: true`',
@@ -160,92 +188,142 @@ export const dialogPanel = hoistCmp.factory({
                 }
             ],
             options: [
-                wrapperOption({
-                    label: 'Outside click',
-                    propName: 'DialogProps.canOutsideClickClose',
-                    control: switchInput({model, bind: 'canOutsideClickClose'}),
-                    info: 'Close on a click outside the dialog.'
+                wrapperOptionGroup({
+                    label: 'Playground only',
+                    icon: Icon.experiment(),
+                    intent: 'primary',
+                    children: [
+                        wrapperOption({
+                            label: 'Resizable',
+                            propName: 'DialogConfig.resizable',
+                            control: switchInput({model, bind: 'resizable'}),
+                            info: 'Resize from the edges and corners.'
+                        }),
+                        wrapperOption({
+                            label: 'Draggable',
+                            propName: 'DialogConfig.draggable',
+                            control: switchInput({model, bind: 'draggable'}),
+                            info: 'Move by the title bar.'
+                        }),
+                        wrapperOption({
+                            label: 'Maximizable',
+                            propName: 'DialogConfig.maximizable',
+                            control: switchInput({model, bind: 'maximizable'}),
+                            info: 'Toggle full screen from the title bar.'
+                        }),
+                        wrapperOption({
+                            label: 'Persist',
+                            propName: 'DialogConfig.persistWith',
+                            control: switchInput({model, bind: 'persist'}),
+                            info: 'Save size, position and full screen in local storage.'
+                        })
+                    ]
                 }),
-                wrapperOption({
-                    label: 'Escape key',
-                    propName: 'DialogProps.canEscapeKeyClose',
-                    control: switchInput({model, bind: 'canEscapeKeyClose'}),
-                    info: 'Close when Escape is pressed.'
-                }),
-                wrapperOption({
-                    label: 'Close button',
-                    propName: 'DialogProps.isCloseButtonShown',
-                    control: select({
-                        model,
-                        bind: 'closeButton',
-                        width: 130,
-                        enableFilter: false,
-                        hideSelectedOptionCheck: true,
-                        options: [
-                            {value: 'auto', label: 'Auto'},
-                            {value: 'show', label: 'Show'},
-                            {value: 'hide', label: 'Hide'}
-                        ]
-                    }),
-                    info: 'Auto shows the button when the dialog has an `onClose`. The dialog with no `onClose` ignores these three options.'
-                }),
-                wrapperOption({
-                    label: 'Tall lines',
-                    control: numberInput({
-                        model,
-                        bind: 'lines',
-                        width: 130,
-                        min: 1,
-                        max: 400,
-                        commitOnChange: true
-                    }),
-                    info: 'Lines of text in the tall dialog.'
+                wrapperOptionGroup({
+                    label: 'All dialogs on the page',
+                    children: [
+                        wrapperOption({
+                            label: 'Outside click',
+                            propName: 'DialogProps.canOutsideClickClose',
+                            control: switchInput({model, bind: 'canOutsideClickClose'}),
+                            info: 'Close on a click outside the dialog.'
+                        }),
+                        wrapperOption({
+                            label: 'Escape key',
+                            propName: 'DialogProps.canEscapeKeyClose',
+                            control: switchInput({model, bind: 'canEscapeKeyClose'}),
+                            info: 'Close when Escape is pressed.'
+                        }),
+                        wrapperOption({
+                            label: 'Close button',
+                            propName: 'DialogProps.isCloseButtonShown',
+                            control: select({
+                                model,
+                                bind: 'closeButton',
+                                width: 130,
+                                enableFilter: false,
+                                hideSelectedOptionCheck: true,
+                                options: [
+                                    {value: 'auto', label: 'Auto'},
+                                    {value: 'show', label: 'Show'},
+                                    {value: 'hide', label: 'Hide'}
+                                ]
+                            }),
+                            info: 'Auto shows the button when the dialog has an `onClose`. The dialog with no `onClose` ignores these three options.'
+                        }),
+                        wrapperOption({
+                            label: 'Tall lines',
+                            control: numberInput({
+                                model,
+                                bind: 'lines',
+                                width: 130,
+                                min: 1,
+                                max: 400,
+                                commitOnChange: true
+                            }),
+                            info: 'Lines of text in the tall dialog.'
+                        })
+                    ]
                 })
             ],
-            children: panel({
-                title: 'Dialogs',
-                icon: Icon.window(),
-                className: 'tb-dialog-panel',
-                width: 760,
-                maxWidth: '100%',
-                items: [
-                    div({
-                        className: 'tb-dialog-panel__body',
-                        items: [
-                            featuredCard(),
-                            dialogCard({
-                                title: 'Basic',
+            children: demoPanel({
+                children: [
+                    demoSection({
+                        title: 'Playground',
+                        intent: 'primary',
+                        children: demoPlayground({
+                            instanceWidth: 200,
+                            showValue: false,
+                            caption: 'Changing a playground option re-creates the DialogModel.',
+                            config: model.playgroundConfig,
+                            children: button({
+                                text: 'Open Dialog',
                                 icon: Icon.window(),
-                                text: 'A title, a body and two buttons.',
-                                onOpen: () => model.open('basic')
-                            }),
-                            dialogCard({
-                                title: 'Form',
-                                icon: Icon.edit(),
-                                text: 'Inputs in the body, with a select and a date input.',
-                                onOpen: () => model.open('form')
-                            }),
-                            dialogCard({
-                                title: 'Tall',
-                                icon: Icon.arrowsUpDown(),
-                                text: 'Long content. The title and buttons stay on screen and the body scrolls.',
-                                onOpen: () => model.open('tall')
-                            }),
-                            dialogCard({
-                                title: 'No onClose',
-                                icon: Icon.lock(),
-                                text: 'No close button. Only its own buttons close it.',
-                                onOpen: () => model.open('required')
-                            }),
-                            dialogCard({
-                                title: 'Panel',
-                                icon: Icon.layout(),
-                                text: 'A panel as content, with its own toolbars.',
-                                onOpen: () => model.open('panel')
+                                outlined: true,
+                                onClick: () => model.open('playground')
                             })
-                        ]
+                        })
                     }),
-                    featuredDialog(),
+                    demoSection({
+                        title: 'Content',
+                        note: 'Each dialog sets its own content.',
+                        children: div({
+                            className: 'tb-dialog-panel__cards',
+                            children: [
+                                dialogCard({
+                                    title: 'Basic',
+                                    icon: Icon.window(),
+                                    text: 'A title, a body and two buttons.',
+                                    onOpen: () => model.open('basic')
+                                }),
+                                dialogCard({
+                                    title: 'Form',
+                                    icon: Icon.edit(),
+                                    text: 'Inputs in the body, with a select and a date input.',
+                                    onOpen: () => model.open('form')
+                                }),
+                                dialogCard({
+                                    title: 'Tall',
+                                    icon: Icon.arrowsUpDown(),
+                                    text: 'Long content. The title and buttons stay on screen and the body scrolls.',
+                                    onOpen: () => model.open('tall')
+                                }),
+                                dialogCard({
+                                    title: 'No onClose',
+                                    icon: Icon.lock(),
+                                    text: 'No close button. Only its own buttons close it.',
+                                    onOpen: () => model.open('required')
+                                }),
+                                dialogCard({
+                                    title: 'Panel',
+                                    icon: Icon.layout(),
+                                    text: 'A panel as content, with its own toolbars.',
+                                    onOpen: () => model.open('panel')
+                                })
+                            ]
+                        })
+                    }),
+                    playgroundDialog(),
                     basicDialog(),
                     formDialog(),
                     tallDialog(),
@@ -288,58 +366,18 @@ const dialogCard = hoistCmp.factory<DialogCardProps>({
     }
 });
 
-// The featured dialog's card, with its DialogModel options on the right.
-const featuredCard = hoistCmp.factory<DialogPanelModel>({
-    model: uses(DialogPanelModel),
-    render({model}) {
-        return hbox({
-            className: 'tb-dialog-card tb-dialog-card--featured',
-            children: [
-                vbox({
-                    flex: 1,
-                    gap: 'var(--xh-spacing)',
-                    children: [
-                        div({className: 'tb-dialog-card__icon', item: Icon.expand()}),
-                        div({className: 'tb-dialog-card__title', item: 'Resize, Move, Maximize'}),
-                        div({
-                            className: 'tb-dialog-card__text',
-                            item: 'A dialog with a DialogModel. Drag its edges, corners and title bar, or toggle full screen.'
-                        }),
-                        button({
-                            text: 'Open',
-                            className: 'tb-dialog-card__button',
-                            size: 'large',
-                            outlined: true,
-                            onClick: () => model.open('featured')
-                        })
-                    ]
-                }),
-                vbox({
-                    className: 'tb-dialog-card__options',
-                    children: [
-                        switchInput({model, bind: 'resizable', label: 'Resizable'}),
-                        switchInput({model, bind: 'draggable', label: 'Draggable'}),
-                        switchInput({model, bind: 'maximizable', label: 'Maximizable'}),
-                        switchInput({model, bind: 'persist', label: 'Persist'})
-                    ]
-                })
-            ]
-        });
-    }
-});
-
 //------------------------
 // Dialogs
 //------------------------
-const featuredDialog = hoistCmp.factory<DialogPanelModel>({
+const playgroundDialog = hoistCmp.factory<DialogPanelModel>({
     model: uses(DialogPanelModel),
     render({model}) {
         const {dialogModel} = model;
         return dialog({
-            ...model.dialogPropsFor('featured'),
+            ...model.dialogPropsFor('playground'),
             model: dialogModel,
-            title: 'Resizable Dialog',
-            icon: Icon.expand(),
+            title: 'Playground Dialog',
+            icon: Icon.window(),
             width: 520,
             minWidth: 360,
             maxWidth: 900,
@@ -355,7 +393,7 @@ const featuredDialog = hoistCmp.factory<DialogPanelModel>({
                     p(
                         'With Persist on, close and reopen the dialog, or reload, to see it restored.'
                     ),
-                    featuredReadout()
+                    playgroundReadout()
                 ],
                 bbar: [
                     button({
@@ -371,7 +409,7 @@ const featuredDialog = hoistCmp.factory<DialogPanelModel>({
     }
 });
 
-const featuredReadout = hoistCmp.factory<DialogPanelModel>({
+const playgroundReadout = hoistCmp.factory<DialogPanelModel>({
     model: uses(DialogPanelModel),
     render({model}) {
         const {width, height, x, y, isMaximized} = model.dialogModel,
@@ -542,3 +580,5 @@ const panelDialog = hoistCmp.factory<DialogPanelModel>({
         });
     }
 });
+
+const PERSIST_KEY = 'dialogPlayground';
