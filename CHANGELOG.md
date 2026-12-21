@@ -13,7 +13,56 @@
   3. Plain ASCII punctuation only. Use " - " for in-sentence breaks, never an em dash.
 -->
 
-## 15.0-SNAPSHOT - unreleased
+## 16.0-SNAPSHOT - unreleased
+
+## 15.0.0 - 2026-12-21
+
+### New Features
+
+* Added a `Badge` demo page to Components > General. It has a playground for the badge's props,
+  its intents and colors, and badges in buttons, tabs, panel titles and lists.
+* Added a Custom Group Order option to the Column Chooser demo, to show the new
+  `ColLibraryConfig.groupSortFn`.
+* Added a FormField Items demo page to Forms, showing hoist-react's new `FormField.rightItems`,
+  `rightItemsWidth` and `inputRenderer`, inline and stacked, and set form-wide through
+  `fieldDefaults`.
+* Added a Grid Export page to the Grids tab. A playground grid of positions, flat or grouped into
+  a tree, exports to Excel or CSV with the type, columns and filename set in the rail, and its
+  columns show `exportName`, `exportValue`, `excelFormat`, `excelWidth` and `excludeFromExport`.
+  One button exports the grid to a single workbook as two sheets with different options, each
+  with its own tab color.
+* Kept the main menu available at every level of the mobile docs, with a tappable breadcrumb to go
+  back up.
+* Moved the `SortableList` demo page from Layout > Containers to Components > General.
+* Added a `SortableList` demo page to the mobile app, under Components. It shows a bound list with
+  add and remove buttons, a scrolling list and a row of tags, with grips sized for touch.
+* Added a System > Colors page that shows each color family in Hoist's new `Colors` registry, with
+  components in each color and code samples. Toolbox registers its own families to show how an
+  app extends the registry.
+* Added a `ColorInput` demo page to Forms. The Chip and StatCard demos now take color names, and
+  the favicon designer picks colors with `colorInput`.
+* Added `MenuButton` examples to the Buttons page.
+* Added a Tooltips section to the Buttons example. One tooltip stays open as the pointer moves onto
+  it, so users can click its button. The other closes as the pointer leaves its target.
+* Added a `Text` demo page to Components > General, showing hoist-react's new `text` and `heading`
+  components. It has a playground and examples of each text type, heading levels and truncation.
+* Adopted `text` and `heading` across the home widgets, the mobile example sheets and several
+  form and grid demos.
+
+### Bug Fixes
+
+* Fixed the mobile menu hiding its Tests group from admins and showing it empty to everyone else.
+* Fixed mobile docs panning sideways. Wide tables now scroll on their own.
+* Fixed the Hoist Commits widget title showing a 30-day count that did not match the grid.
+
+### Libraries
+
+* @xh/hoist `92.0 → 93.0`
+* hoist-core `45.1 → 46.0`
+* @xh/hoist-dev-utils `17.0 → 17.1`
+* ag-Grid `36.3 → 37.0`
+* AG Charts `14.2 → 15.0`
+* Grails `8.0 → 8.1`
 
 ## 14.0.0 - 2026-12-09
 
