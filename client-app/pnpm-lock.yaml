@@ -216,14 +216,14 @@ importers:
         specifier: 1.2.1
         version: 1.2.1(zod@4.6.7)
       '@xh/hoist':
-        specifier: 93.0.0
-        version: 93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
+        specifier: next
+        version: 94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
       '@xh/hoist-chat-kit':
-        specifier: 4.0.0
-        version: 4.0.0(@openuidev/lang-core@1.2.1(zod@4.6.7))(@xh/hoist@93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: next
+        version: 5.0.0-SNAPSHOT.1796953711592(@openuidev/lang-core@1.2.1(zod@4.6.7))(@xh/hoist@94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@xh/package-template':
         specifier: ~6.0.0
-        version: 6.0.0(@xh/hoist@93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 6.0.0(@xh/hoist@94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       ag-charts-community:
         specifier: ~15.0.0
         version: 15.0.0
@@ -286,8 +286,8 @@ importers:
         specifier: ^8.2.0
         version: 8.2.0(supports-color@10.2.2)
       '@xh/hoist-dev-utils':
-        specifier: 17.1.0
-        version: 17.1.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@10.2.2)
+        specifier: next
+        version: 18.0.0-SNAPSHOT.1797641137921(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@10.2.2)
       '@xh/hoist-docs':
         specifier: ^1.1.0
         version: 1.1.0
@@ -1767,24 +1767,24 @@ packages:
   '@xh/eslint-config@8.2.0':
     resolution: {integrity: sha512-P6tb/MIXHUfLveo29DJE/U4WxiNYIxHckHTo6uHZyBTN+RQHpsSX1o2/hgnLmZum/z4p/86gBl8WLcN3mrrVCg==}
 
-  '@xh/hoist-chat-kit@4.0.0':
-    resolution: {integrity: sha512-rZa932wvhe1kcSgiN5ELIugMf3HORAVTjlc8C96qjhH0DYER9a8bF8eBoO+Ra7Jb9IMcbLlvo/4HxXl/WqKrWw==}
+  '@xh/hoist-chat-kit@5.0.0-SNAPSHOT.1796953711592':
+    resolution: {integrity: sha512-EiAHTkfvtcjSAFl7BhJXyWCPpZs8SCXR/H3jbuJuqdDdc6tYy08EClbIKVObvhntqpZQJl271zgh7SlFIeYkRQ==}
     peerDependencies:
       '@openuidev/lang-core': 1.2.1
-      '@xh/hoist': ^92.0.0
+      '@xh/hoist': ^93.0.0-SNAPSHOT
       react: ^19.3.0
       react-dom: ^19.3.0
     peerDependenciesMeta:
       '@openuidev/lang-core':
         optional: true
 
-  '@xh/hoist-cli@17.1.0':
-    resolution: {integrity: sha512-YDP9D6UHDpkfGj6/MXDuVTRIQCk4MXp9AV/6M79EatYSG+NsnKbsjAQC/YCR0pz3k43Zg5LVRn6bBe+vOUn3Ew==}
+  '@xh/hoist-cli@18.0.0-SNAPSHOT.1797641137921':
+    resolution: {integrity: sha512-Kt6l0phVxQzFA8EwwaB6P2HwpZvdu5BGnH/htdGyYVyrp0Bh6O1dnMezcrRpIwiFcTnv5LyHk/VFIrAEKUhbXQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
-  '@xh/hoist-dev-utils@17.1.0':
-    resolution: {integrity: sha512-1oHE8B7QqyCyu8t9YGuAeJSPC+d2IihBnI2mPtgdD1wKlHE/A9quA4XeEmTm574f51CyO8dHAqhjQPWLlwJqqA==}
+  '@xh/hoist-dev-utils@18.0.0-SNAPSHOT.1797641137921':
+    resolution: {integrity: sha512-pkhU4mflu449vtuoPG37dBky5jzBM2bctVuroYnvpeJ6UYZsTG+XO6ke2DBKQ6aENLz3kfltcDnhdR+nO13/zA==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -1793,8 +1793,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@xh/hoist@93.0.0':
-    resolution: {integrity: sha512-XDM3xChDbpzLn5JsJOtds4AAzgfE1pZYL4N4cQ4KqUVUvhNnHLhLzb5vrlPIWmgaD5djZS9OAp73qZqhDs/aQQ==}
+  '@xh/hoist@94.0.0-SNAPSHOT.1797880402778':
+    resolution: {integrity: sha512-Lrxspi+/mHRsyffsOioNaRKO7qBpnkwE5nHpBmg6u4l/04s7HIGSCd5AcpfGKDKy0U+5MKOGa20v35+lw/aFLg==}
     peerDependencies:
       '@testing-library/dom': ^10.4.2
       '@testing-library/react': ^16.3.3
@@ -5511,11 +5511,11 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@xh/hoist-chat-kit@4.0.0(@openuidev/lang-core@1.2.1(zod@4.6.7))(@xh/hoist@93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@xh/hoist-chat-kit@5.0.0-SNAPSHOT.1796953711592(@openuidev/lang-core@1.2.1(zod@4.6.7))(@xh/hoist@94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ag-ui/client': 1.0.5(zod@4.6.7)
       '@ag-ui/core': 1.0.5(zod@4.6.7)
-      '@xh/hoist': 93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
+      '@xh/hoist': 94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
       classnames: 2.5.1
       lodash: 4.18.1
       react: 19.3.1
@@ -5525,9 +5525,9 @@ snapshots:
     optionalDependencies:
       '@openuidev/lang-core': 1.2.1(zod@4.6.7)
 
-  '@xh/hoist-cli@17.1.0': {}
+  '@xh/hoist-cli@18.0.0-SNAPSHOT.1797641137921': {}
 
-  '@xh/hoist-dev-utils@17.1.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@10.2.2)':
+  '@xh/hoist-dev-utils@18.0.0-SNAPSHOT.1797641137921(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.51.0)(supports-color@10.2.2)':
     dependencies:
       '@rsbuild/core': 2.3.10(core-js@3.51.0)
       '@rsbuild/plugin-basic-ssl': 2.0.0(@rsbuild/core@2.3.10(core-js@3.51.0))
@@ -5537,7 +5537,7 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       '@xh/eslint-config': 8.2.0(supports-color@10.2.2)
-      '@xh/hoist-cli': 17.1.0
+      '@xh/hoist-cli': 18.0.0-SNAPSHOT.1797641137921
       lodash: 4.18.1
       semver: 7.8.6
       type-fest: 6.0.3
@@ -5555,7 +5555,7 @@ snapshots:
       '@modelcontextprotocol/server': 2.6.0
       minisearch: 7.2.0
 
-  '@xh/hoist@93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))':
+  '@xh/hoist@94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))':
     dependencies:
       '@auth0/auth0-spa-js': 2.32.0
       '@azure/msal-browser': 5.31.2
@@ -5616,9 +5616,9 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  '@xh/package-template@6.0.0(@xh/hoist@93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@xh/package-template@6.0.0(@xh/hoist@94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@xh/hoist': 93.0.0(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
+      '@xh/hoist': 94.0.0-SNAPSHOT.1797880402778(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.11(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
