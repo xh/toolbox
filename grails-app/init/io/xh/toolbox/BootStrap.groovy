@@ -14,8 +14,6 @@ import io.xh.toolbox.security.Auth0Config
 import io.xh.toolbox.security.EntraIdConfig
 import io.xh.toolbox.user.User
 
-import java.time.LocalDate
-
 import static io.xh.hoist.BaseService.parallelInit
 import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
 import static io.xh.hoist.util.Utils.*
@@ -326,50 +324,11 @@ class BootStrap implements LogSupport {
                 notes: 'Holds favorites, grid state, and displayMode prefs for the XH Contact example app.'
             ),
             new PreferenceSpec(
-                name: 'todoTasks',
-                type: 'json',
-                defaultValue: [
-                    [
-                        id: 1,
-                        description: 'Set up MySQL DB called "toolbox".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 2,
-                        description: 'Update Instance Config file "toolbox.yml" with the new values for "dbHost", "dbSchema",  "dbUser", and "dbPassword".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 3,
-                        description: 'Update Instance Config file "toolbox.yml" key "useH2" to "false".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 4,
-                        description: 'Restart the Grails Server.',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ]
-                ],
-                groupName: 'Toolbox - Example Apps',
-                notes: 'Lightweight storage for tasks added by users in the TODO example app.'
-            ),
-            new PreferenceSpec(
                 name: 'cubeTestUserDims',
                 type: 'json',
                 defaultValue: [:],
                 groupName: 'Toolbox',
                 notes: 'Persisted GroupingChooser state (value + favorites) for the Cube test panel.'
-            ),
-            new PreferenceSpec(
-                name: 'mobileHomeWidgets',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox',
-                notes: 'Per-user mobile home dashboard state: widget membership/order (homeIds, availableIds) and collapsed widget ids.'
             )
         ])
     }

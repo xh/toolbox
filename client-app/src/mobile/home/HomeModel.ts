@@ -8,17 +8,17 @@ export type WidgetGroup = 'home' | 'available';
 /**
  * State + behavior for the mobile home widget dashboard.
  *
- * Owns the per-user membership and ordering of home widgets (split across two ordered lists - shown
+ * Owns the membership and ordering of home widgets (split across two ordered lists - shown
  * "on your home" vs. parked under "available"), each widget's collapsed-to-title state, and the
- * transient open state of the Manage-widgets sheet. Membership/order/collapse persist per user via
- * a server-backed preference.
+ * transient open state of the Manage-widgets sheet. Membership/order/collapse persist in
+ * session storage.
  *
  * A widget is on-home XOR available - never both - so the two lists fully partition the catalog.
  * The persisted lists are reconciled against the live catalog on every read, so adding or removing a
  * widget in code never corrupts a saved layout (new widgets default onto the home stack).
  */
 export class HomeModel extends HoistModel {
-    override persistWith = {prefKey: 'mobileHomeWidgets'};
+    override persistWith = {sessionStorageKey: 'mobileHomeWidgets'};
 
     /** Ordered ids of widgets shown on the home stack. */
     @observableRef @persist accessor homeIds: string[] = DEFAULT_WIDGET_IDS;
