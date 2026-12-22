@@ -1,7 +1,6 @@
 import {box, code, div} from '@xh/hoist/cmp/layout';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';
 import {text} from '@xh/hoist/cmp/text';
-import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
@@ -11,13 +10,13 @@ import {toolboxLink} from '../../../core/cmp/ToolboxLink';
  * Collapsible panel listing the aggregator behind each column of {@link createPositionCube}.
  * Shared by the Cube Grid Aggregators and Performance examples.
  */
-export const positionColumnNotes = hoistCmp.factory<PositionColumnNotesProps>({
-    render({defaultCollapsed = false}) {
+export const positionColumnNotes = hoistCmp.factory({
+    render() {
         return panel({
             title: 'Columns',
             icon: Icon.info(),
             compactHeader: true,
-            modelConfig: {side: 'bottom', defaultSize: 300, collapsible: true, defaultCollapsed},
+            modelConfig: {side: 'bottom', defaultSize: 300, collapsible: true},
             children: box({
                 overflowY: 'auto',
                 padding: 8,
@@ -38,11 +37,6 @@ export const positionColumnNotes = hoistCmp.factory<PositionColumnNotesProps>({
         });
     }
 });
-
-interface PositionColumnNotesProps extends HoistProps {
-    /** True to start the panel collapsed. */
-    defaultCollapsed?: boolean;
-}
 
 const AGGREGATORS = '$HR/data/cube/aggregate',
     TB_GRIDS = '$TB/client-app/src/desktop/tabs/grids';

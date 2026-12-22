@@ -6,6 +6,7 @@ import type {
     CubeConfig,
     CubeFieldSpec,
     ExternalAggregate,
+    RowUpdate,
     ViewRow
 } from '@xh/hoist/data';
 import {
@@ -144,7 +145,12 @@ const pnlRenderer = v => fmtNumber(v, {precision: 0, colorSpec: true});
 
 /** Columns for measures with a simple built-in aggregator. */
 export const SIMPLE_COLUMNS: ColumnSpec[] = [
-    {field: 'positions', width: 80, align: 'right'},
+    {
+        field: 'positions',
+        width: 80,
+        align: 'right',
+        renderer: v => fmtNumber(v, {precision: 0})
+    },
     {
         field: 'mktVal',
         width: 110,
@@ -216,8 +222,8 @@ export const POSITION_COLUMNS: ColumnGroupSpec[] = [
 
 /**
  * A custom aggregator: the share of leaves with a positive value. Each row keeps its counts of
- * wins and leaves as aggregator state, so a parent sums its children's counts rather than
- * revisiting every leaf.
+ * wins and leaves as aggregator state. `aggregate()` builds them by summing the children's counts,
+ * and `replace()` adjusts them for a single changed leaf, without recounting a row's children.
  */
 class HitRateAggregator extends Aggregator {
     override aggregate(rows: ViewRow[], fieldName: string, context: AggregationContext) {
@@ -237,6 +243,29 @@ class HitRateAggregator extends Aggregator {
             }
         }
         context.setAggState<HitRateState>({wins, count});
+        return count ? wins / count : null;
+    }
+
+    override replace(
+        rows: ViewRow[],
+        currVal: number,
+        update: RowUpdate,
+        context: AggregationContext
+    ) {
+        const state = context.getAggState<HitRateState>();
+        if (!state) return super.replace(rows, currVal, update, context);
+
+        const {leafOldValue, leafNewValue} = update;
+        if (leafOldValue != null) {
+            if (leafOldValue > 0) state.wins--;
+            state.count--;
+        }
+        if (leafNewValue != null) {
+            if (leafNewValue > 0) state.wins++;
+            state.count++;
+        }
+
+        const {wins, count} = state;
         return count ? wins / count : null;
     }
 }
