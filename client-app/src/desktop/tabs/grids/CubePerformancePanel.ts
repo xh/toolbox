@@ -132,7 +132,7 @@ function sliderOption(model: CubePerformancePanelModel, {label, bind, stops}: Sl
 
 const gridToolbar = hoistCmp.factory<CubePerformancePanelModel>(({model}) =>
     toolbar(
-        groupingChooser({model: model.groupingChooserModel, icon: Icon.stack()}),
+        groupingChooser({model: model.groupingChooserModel}),
         filterChooser({model: model.filterChooserModel, flex: 1}),
         colChooserButton({gridModel: model.gridModel})
     )

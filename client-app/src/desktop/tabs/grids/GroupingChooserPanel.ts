@@ -109,7 +109,7 @@ export const groupingChooserPanel = hoistCmp.factory({
                             value: model.groupingChooserModel.value,
                             children: groupingChooser({
                                 model: model.groupingChooserModel,
-                                icon: model.icon ? Icon.get(model.icon) : undefined,
+                                icon: model.icon ? Icon.get(model.icon) : null,
                                 styleButtonAsInput: model.styleButtonAsInput,
                                 favoritesSide: model.favoritesSide,
                                 size: model.size,
