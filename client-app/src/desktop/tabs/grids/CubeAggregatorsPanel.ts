@@ -1,9 +1,11 @@
 import {cubeGrid, CubeGridModel} from '@xh/hoist/cmp/cubegrid';
+import {FilterChooserModel} from '@xh/hoist/cmp/filter';
 import {select} from '@xh/hoist/cmp/input';
-import {filler, span, vframe} from '@xh/hoist/cmp/layout';
+import {vframe} from '@xh/hoist/cmp/layout';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
 import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
+import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -37,8 +39,8 @@ export const cubeAggregatorsPanel = hoistCmp.factory({
                 '',
                 '**Custom** aggregators cover anything else: extend `Aggregator` and implement',
                 '`aggregate()`. `HitRateAggregator`, in `PositionCube.ts`, keeps counts as',
-                "aggregator state, so each row adds up its children's counts instead of revisiting",
-                'every position.',
+                "aggregator state, so each row adds up its children's counts. It also overrides",
+                '`replace()`, to adjust those counts when one position changes instead of recounting.',
                 '',
                 'The table below the grid lists the aggregator behind each column. Group by',
                 '**Trader › Fund** to see the fund values combine across funds. Group by',
@@ -68,9 +70,9 @@ export const cubeAggregatorsPanel = hoistCmp.factory({
                 mask: 'onLoad',
                 children: vframe(cubeGrid({model: model.cubeGridModel}), positionColumnNotes()),
                 tbar: [
-                    span('Group by:'),
                     select({
                         bind: 'groupBy',
+                        leftIcon: Icon.stack(),
                         options: [
                             {value: 'fund,trader', label: 'Fund › Trader'},
                             {value: 'trader,fund', label: 'Trader › Fund'},
@@ -80,7 +82,7 @@ export const cubeAggregatorsPanel = hoistCmp.factory({
                         width: 190,
                         enableFilter: false
                     }),
-                    filler(),
+                    filterChooser({model: model.filterChooserModel, flex: 1}),
                     colChooserButton({gridModel: model.cubeGridModel.gridModel})
                 ]
             })
@@ -99,9 +101,13 @@ class CubeAggregatorsPanelModel extends HoistModel {
         columns: POSITION_COLUMNS,
         gridConfig: {
             showSummary: 'top',
-            sizingMode: 'compact',
             autosizeOptions: {mode: 'managed'}
         }
+    });
+
+    @managed filterChooserModel = new FilterChooserModel({
+        bind: this.cubeGridModel.view,
+        fieldSpecs: ['fund', 'trader', 'model', 'sector', 'region', 'symbol', 'mktVal', 'pnl']
     });
 
     constructor() {
