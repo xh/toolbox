@@ -1,18 +1,18 @@
-import {button} from '@xh/hoist/cmp/button';
 import {cubeGrid} from '@xh/hoist/cmp/cubegrid';
-import {select} from '@xh/hoist/cmp/input';
-import {filler, hframe, span, vframe} from '@xh/hoist/cmp/layout';
+import {box, hframe, vframe} from '@xh/hoist/cmp/layout';
 import {propertyTable} from '@xh/hoist/cmp/propertytable';
 import {sparkline} from '@xh/hoist/cmp/sparkline';
 import {statCard, statCardStrip} from '@xh/hoist/cmp/statcard';
+import {text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
+import {slider} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {wrapper} from '../../common/Wrapper';
+import {wrapper, wrapperAction, wrapperOption} from '../../common/Wrapper';
 import {CubePerformancePanelModel} from './CubePerformancePanelModel';
 import {positionColumnNotes} from './PositionColumnNotes';
 
@@ -23,29 +23,21 @@ export const cubePerformancePanel = hoistCmp.factory({
             title: 'Cube Performance',
             icon: Icon.gauge(),
             description: [
-                'A cube grid stays responsive under a steady stream of updates. Start the stream to',
-                'move the price of random positions, and watch what each update costs. The cube is',
-                'the one from the Aggregators example, with most of its columns hidden at first.',
+                'A cube grid stays responsive while its data streams. Press **Start** to move the',
+                'price of random positions, and watch what each update costs.',
                 '',
-                '- **Incremental aggregation.** An update re-aggregates only the rows above the',
-                'positions it changes, and only the fields it declares in `changedFields`. Aggregators',
-                "such as averages compose from their children's state rather than rescanning leaves.",
-                '- **Only the fields shown.** The View aggregates only the fields of visible columns,',
-                'set by its query. Show more columns to see what their aggregators cost.',
-                '- **Row reuse.** A `View` reuses its rows across updates, regrouping and filtering,',
-                "so the grid's store processes only the rows that changed.",
-                '- **Patched stores.** A small change applies as a patch over a shared collection, so',
-                'its cost follows the size of the change rather than the size of the store.',
-                '- **Targeted grid updates.** The grid redraws only the cells that changed, and',
-                're-sorts only when an update touches a sorted column.',
-                '- **Throttled re-sort and autosize.** The grid defers both, spacing them by their',
-                'measured cost, so a slow pass runs less often.',
+                'Each stage does only the work a change needs:',
                 '',
-                'The defaults suit most apps. To tune the pacing, set the `experimental` flags',
-                '`deferredSortFactor` and `deferredAutosizeFactor` on a `GridModel`, or app-wide',
-                'with the `xhGridExperimental` config. `GridModel.ts` describes each flag.',
+                '- **Aggregation.** The View re-aggregates only the fields listed in `changedFields`,',
+                'on the rows above the changed positions.',
+                "- **Rows.** The View reuses unchanged rows, so the grid's store skips them.",
+                '- **Stores.** A small change applies as a patch, so its cost follows the size of the',
+                'change, not the size of the store.',
+                '- **Grid.** Only changed cells redraw. The grid spaces out re-sorts and autosizes by',
+                'their measured cost, so a slow pass runs less often.',
                 '',
-                'The metrics read the `diagnostics` that each Store, View and GridModel publishes.'
+                'This example also limits its query to the fields of visible columns. Show more',
+                'columns to see what their aggregators cost.'
             ],
             links: [
                 {
@@ -72,88 +64,112 @@ export const cubePerformancePanel = hoistCmp.factory({
                     notes: 'Experimental flags that tune the pacing.'
                 }
             ],
+            options: [
+                sliderOption(model, {
+                    label: 'Positions in cube',
+                    bind: 'positionCount',
+                    stops: [20_000, 100_000, 250_000, 500_000]
+                }),
+                sliderOption(model, {
+                    label: 'Updates per second',
+                    bind: 'updatesPerSec',
+                    stops: [1, 2, 5, 10]
+                }),
+                sliderOption(model, {
+                    label: 'Positions per update',
+                    bind: 'rowsPerUpdate',
+                    stops: [10, 100, 1000, 10_000]
+                }),
+                wrapperAction({
+                    text: model.isStreaming ? 'Stop' : 'Start',
+                    icon: model.isStreaming ? Icon.stop() : Icon.play(),
+                    intent: 'primary',
+                    onClick: () => (model.isStreaming = !model.isStreaming)
+                }),
+                wrapperAction({
+                    text: 'Reset metrics',
+                    icon: Icon.reset(),
+                    onClick: () => model.resetMetrics()
+                })
+            ],
             children: panel({
                 className: 'tb-grid-wrapper-panel',
                 mask: 'onLoad',
-                tbar: tbar(),
-                bbar: bbar(),
                 children: vframe(
                     heroMetrics(),
+                    gridToolbar(),
                     hframe(cubeGrid({model: model.cubeGridModel}), stagesPanel()),
-                    positionColumnNotes({defaultCollapsed: true})
+                    positionColumnNotes()
                 )
             })
         });
     }
 });
 
-const tbar = hoistCmp.factory<CubePerformancePanelModel>(({model}) =>
-    toolbar(
-        span('Updates per sec:'),
-        select({
-            bind: 'updatesPerSec',
-            options: [1, 2, 5, 10],
-            width: 70,
-            enableFilter: false
-        }),
-        span('Rows per update:'),
-        select({
-            bind: 'rowsPerUpdate',
-            options: [10, 100, 1000, 10000].map(it => ({value: it, label: it.toLocaleString()})),
-            width: 90,
-            enableFilter: false
-        }),
-        toolbarSep(),
-        button({
-            text: model.isStreaming ? 'Stop' : 'Start',
-            icon: model.isStreaming ? Icon.stop() : Icon.play(),
-            intent: model.isStreaming ? 'danger' : 'success',
-            outlined: true,
-            onClick: () => (model.isStreaming = !model.isStreaming)
-        }),
-        filler(),
-        button({
-            text: 'Reset metrics',
-            icon: Icon.reset(),
-            onClick: () => model.resetMetrics()
-        })
-    )
-);
+interface SliderOptionSpec {
+    label: string;
+    bind: 'positionCount' | 'updatesPerSec' | 'rowsPerUpdate';
+    stops: number[];
+}
 
-const bbar = hoistCmp.factory<CubePerformancePanelModel>(({model}) =>
-    toolbar(
-        groupingChooser({model: model.groupingChooserModel}),
-        filterChooser({model: model.filterChooserModel, flex: 1}),
-        colChooserButton({gridModel: model.gridModel}),
-        span('Cube size:'),
-        select({
-            bind: 'positionCount',
-            options: [20_000, 100_000, 250_000, 500_000].map(it => ({
-                value: it,
-                label: `${it.toLocaleString()} positions`
-            })),
-            width: 150,
-            enableFilter: false
+// The stops are unevenly spaced, so the slider's value is the position of a stop in the list.
+function sliderOption(model: CubePerformancePanelModel, {label, bind, stops}: SliderOptionSpec) {
+    return wrapperOption({
+        label,
+        control: slider({
+            value: stops.indexOf(model[bind]),
+            onChange: (idx: number) => (model[bind] = stops[idx]),
+            min: 0,
+            max: stops.length - 1,
+            labelRenderer: idx => fmtStop(stops[idx]),
+            paddingLeft: 10,
+            paddingRight: 10,
+            width: 160,
+            domAttrs: {'aria-label': label}
         })
+    });
+}
+
+const gridToolbar = hoistCmp.factory<CubePerformancePanelModel>(({model}) =>
+    toolbar(
+        groupingChooser({model: model.groupingChooserModel, icon: Icon.stack()}),
+        filterChooser({model: model.filterChooserModel, flex: 1}),
+        colChooserButton({gridModel: model.gridModel})
     )
 );
 
 const heroMetrics = hoistCmp.factory<CubePerformancePanelModel>(({model}) => {
-    const {cube, gridModel, latencies, avgLatency} = model;
+    const {cube, gridModel, latencies, avgLatency, rowUpdateCount, rates, isStreaming} = model,
+        // Before the first update there is no figure to show, so the card offers to start the stream.
+        showStart = !latencies.length && !isStreaming;
     return statCardStrip({
         margin: 8,
         children: [
             statCard({
                 title: 'Last update',
-                value: ms(latencies.at(-1)),
+                value: showStart
+                    ? text({
+                          intent: 'primary',
+                          // Natural icon width, to line its left edge up with the title and detail.
+                          children: [Icon.play({className: 'fa-width-auto'}), ' Start']
+                      })
+                    : ms(latencies.at(-1)),
                 subValue: avgLatency != null ? `avg ${ms(avgLatency)}` : null,
-                detail: sparkline({data: latencies, type: 'area', width: '100%', height: 24}),
-                infoTooltip: 'End-to-end time of each update, last 100.'
+                // Same height either way, so the strip does not resize when the stream starts.
+                detail: showStart
+                    ? box({height: 24, children: 'No updates yet'})
+                    : sparkline({data: latencies, type: 'area', width: '100%', height: 24}),
+                infoTooltip: 'End-to-end time of each update, last 100.',
+                onClick: showStart ? () => (model.isStreaming = true) : null
             }),
             statCard({
                 title: 'Updates applied',
                 value: num(model.updateCount),
-                detail: `${num(model.rowUpdateCount)} positions changed`
+                subValue: rowUpdateCount ? `${compactNum(rowUpdateCount)} positions` : null,
+                detail: rowUpdateCount
+                    ? sparkline({data: rates, type: 'area', min: 0, width: '100%', height: 24})
+                    : box({height: 24, children: 'No positions changed'}),
+                infoTooltip: 'Chart shows positions changed per second, last 100 updates.'
             }),
             statCard({
                 title: 'Positions in cube',
@@ -200,5 +216,8 @@ interface OpStats {
 
 const stage = (op: {elapsed: number; type: string}) =>
     op ? `${ms(op.elapsed)} · ${op.type}` : null;
+const fmtStop = (v: number) => (v >= 1000 ? `${v / 1000}k` : v);
 const num = (v: number) => (v != null ? v.toLocaleString() : '-');
+const compactNum = (v: number) =>
+    v.toLocaleString(undefined, {notation: 'compact', maximumFractionDigits: 1});
 const ms = (v: number) => (v != null ? `${v.toFixed(1)}ms` : '-');
