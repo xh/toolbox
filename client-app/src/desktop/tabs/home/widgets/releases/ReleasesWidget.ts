@@ -67,7 +67,11 @@ const releaseCard = hoistCmp.factory<HoistProps & ReleaseCardProps>(({release}) 
             chip({color: REPO_COLORS[repo], minimal: true, children: repo}),
             text({type: 'code', children: tagName}),
             filler(),
-            relativeTimestamp({className: 'xh-text--caption', timestamp: publishedAt})
+            relativeTimestamp({
+                className: 'xh-text--caption',
+                flex: 'none',
+                timestamp: publishedAt
+            })
         ]
     });
 
