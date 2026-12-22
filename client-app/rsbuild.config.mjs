@@ -34,6 +34,8 @@ export default ({envMode}) => {
         favicon: './public/favicon.svg',
         devServerOpenPage: 'app/',
         preloadBackgroundColor: '#f7931c',
+        // Let an installed app hide its title bar, so the app bar takes its place.
+        manifestConfig: {display_override: ['window-controls-overlay']},
         // Use React prod mode, primarily to avoid console warnings for react 18
         reactProdMode: false,
         // `rsbuild build --env-mode prod`
