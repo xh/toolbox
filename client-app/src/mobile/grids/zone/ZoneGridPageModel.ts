@@ -16,7 +16,7 @@ export class ZoneGridPageModel extends HoistModel {
 
     @managed
     zoneGridModel: ZoneGridModel = new ZoneGridModel({
-        persistWith: {localStorageKey: 'toolboxSampleZoneGrid'},
+        persistWith: {sessionStorageKey: 'toolboxSampleZoneGrid'},
         sortBy: 'profit_loss|desc|abs',
         zoneMapperModel: true,
         onRowClicked: ({data: record}) => {

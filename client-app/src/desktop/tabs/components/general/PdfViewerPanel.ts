@@ -186,7 +186,7 @@ class PdfViewerPanelModel extends HoistModel {
         return new PdfViewerModel({
             source: this.getSource(),
             toolbar: this.getToolbar(),
-            persistWith: {localStorageKey: 'pdfViewerExample'}
+            persistWith: {sessionStorageKey: 'pdfViewerExample'}
         });
     }
 

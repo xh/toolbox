@@ -108,7 +108,7 @@ class DashContainerPanelModel extends HoistModel {
 
     @managed
     dashContainerModel = new DashContainerModel({
-        persistWith: {localStorageKey: 'dashContainerExampleStateV3'},
+        persistWith: {sessionStorageKey: 'dashContainerExampleStateV3'},
         showMenuButton: true,
         initialState: [
             {
