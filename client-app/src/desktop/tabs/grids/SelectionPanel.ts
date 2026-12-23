@@ -136,7 +136,7 @@ type SelMode = 'single' | 'multiple' | 'disabled';
 
 class SelectionPanelModel extends HoistModel {
     @bindable accessor selMode: SelMode = 'single';
-    @bindable accessor cellSelection = true;
+    @bindable accessor cellSelection = false;
 
     @managed @observableRef accessor gridModel: GridModel = this.createGridModel();
 
