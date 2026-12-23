@@ -31,10 +31,13 @@ export const selectionPanel = hoistCmp.factory({
                 '`GridModel.selectAsync()`.',
                 '',
                 'Set `cellSelectionModel: true` to let users drag, Shift+click and Ctrl/Cmd+click',
-                'ranges of cells, and copy them with Ctrl/Cmd+C. The selected record follows the',
-                "range's `activeCell`, the cell where the newest range started. Select cells from",
-                'code with `cellSelectionModel.selectRangeAsync()`. Cell selection needs ag-Grid',
-                "Enterprise, and is not supported with `selModel: 'multiple'`.",
+                'ranges of cells, and copy them with Ctrl/Cmd+C. Select cells from code with',
+                '`cellSelectionModel.selectRangeAsync()`. Cell selection needs ag-Grid Enterprise.',
+                '',
+                'With both on, the grid starts in row mode, which works as a grid with only',
+                'record selection does. Dragging across cells, or Shift+Left/Right, enters cell',
+                'mode, which works as a grid with only cell selection does - no record is',
+                'selected. Esc, or a click on the only selected cell, returns to row mode.',
                 '',
                 'Both select methods scroll to the selection, first expanding any collapsed rows',
                 'and column groups. This tree starts collapsed, and Commission sits in the',
@@ -78,7 +81,7 @@ export const selectionPanel = hoistCmp.factory({
                     label: 'Cell selection',
                     propName: 'GridConfig.cellSelectionModel',
                     control: switchInput({model, bind: 'cellSelection'}),
-                    info: "Select ranges of cells. Not supported with selModel 'multiple'."
+                    info: 'Select ranges of cells. Drag across cells to start cell mode.'
                 })
             ],
             children: panel({
@@ -145,7 +148,8 @@ class SelectionPanelModel extends HoistModel {
         const {selectedRecords, cellSelectionModel} = this.gridModel,
             ret = [`${pluralize('record', selectedRecords.length, true)} selected`];
         if (cellSelectionModel?.isEnabled) {
-            const {ranges, activeCell} = cellSelectionModel;
+            const {ranges, activeCell, isCellMode} = cellSelectionModel;
+            ret.push(isCellMode ? 'cell mode' : 'row mode');
             ret.push(pluralize('cell range', ranges.length, true));
             if (activeCell) {
                 ret.push(
