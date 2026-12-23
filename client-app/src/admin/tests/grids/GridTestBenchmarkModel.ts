@@ -68,7 +68,7 @@ export const SCENARIO_LABELS: Record<BenchmarkScenario, string> = {
  * the delta - repeated N times so results can be reported as a spread. Single measurements in this
  * domain are not trustworthy and are deliberately never presented on their own.
  *
- * Results accumulate (and persist to local storage) so several configs can be compared side by
+ * Results accumulate (and persist to session storage) so several configs can be compared side by
  * side. Persistence matters here because toggling `projectionOnly` or `freezeData` reloads the
  * app - without it, each side of that A/B would land in a different session's results.
  *
@@ -76,7 +76,7 @@ export const SCENARIO_LABELS: Record<BenchmarkScenario, string> = {
  * derived comparisons against other rows. Reading across configs is the operator's job.
  */
 export class GridTestBenchmarkModel extends HoistModel {
-    override persistWith: PersistOptions = {localStorageKey: 'xhGridTestBenchmark'};
+    override persistWith: PersistOptions = {sessionStorageKey: 'xhGridTestBenchmark'};
 
     readonly parent: GridTestModel;
 

@@ -999,7 +999,7 @@ export class AppModel extends BaseAppModel {
         const defaultFavoriteTabIds = tabs.map(it => it.id);
 
         return new TabContainerModel({
-            persistWith: {localStorageKey: 'tabStateV2'},
+            persistWith: {sessionStorageKey: 'tabStateV2'},
             route: 'default',
             track: true,
             tabs,

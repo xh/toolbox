@@ -42,7 +42,7 @@ export class PanelResizingTestModel extends HoistModel {
 
         this.topPanel2Model = new PanelModel({
             resizeWhileDragging: this.resizeWhileDragging,
-            persistWith: {localStorageKey: 'adminPanelSizing', path: 'topPanel2'},
+            persistWith: {sessionStorageKey: 'adminPanelSizing', path: 'topPanel2'},
             defaultSize: 100,
             maxSize: 150,
             side: 'top'
@@ -82,7 +82,7 @@ export class PanelResizingTestModel extends HoistModel {
 
         this.bottomPanel2Model = new PanelModel({
             resizeWhileDragging: this.resizeWhileDragging,
-            persistWith: {localStorageKey: 'adminPanelSizing', path: 'bottomPanel2'},
+            persistWith: {sessionStorageKey: 'adminPanelSizing', path: 'bottomPanel2'},
             defaultSize: '15%',
             minSize: 50,
             maxSize: 300,

@@ -18,7 +18,7 @@ export class HomeTabModel extends HoistModel {
     constructor() {
         super();
         this.dashModel = new DashCanvasModel({
-            persistWith: {localStorageKey: 'homeDashCanvas'},
+            persistWith: {sessionStorageKey: 'homeDashCanvas'},
             columns: 12,
             rowHeight: 50,
             compact: 'vertical',

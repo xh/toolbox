@@ -19,7 +19,7 @@ export interface LocalThread extends Partial<ChatThreadSummary> {
 }
 
 export interface LocalThreadStoreConfig {
-    /** Key in `XH.localStorageService` that holds the threads, so they survive a reload. */
+    /** Key in `XH.sessionStorageService` that holds the threads, so they survive a reload. */
     storageKey: string;
 
     /** The threads to start with, and to return to on {@link LocalThreadStore.reset}. */
@@ -143,7 +143,7 @@ export class LocalThreadStore implements ChatThreadStore {
 
     private read(): LocalThread[] {
         try {
-            return XH.localStorageService.get(this.storageKey, null);
+            return XH.sessionStorageService.get(this.storageKey, null);
         } catch (e) {
             XH.handleException(e, {showAlert: false});
             return null;
@@ -152,7 +152,7 @@ export class LocalThreadStore implements ChatThreadStore {
 
     private write() {
         try {
-            XH.localStorageService.set(this.storageKey, this.threads);
+            XH.sessionStorageService.set(this.storageKey, this.threads);
         } catch (e) {
             XH.handleException(e, {showAlert: false});
         }

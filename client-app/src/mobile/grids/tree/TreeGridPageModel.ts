@@ -18,7 +18,7 @@ export class TreeGridPageModel extends HoistModel {
     groupingChooserModel: GroupingChooserModel = new GroupingChooserModel({
         dimensions: ['fund', 'model', 'region', 'sector', 'symbol', 'trader'],
         initialValue: ['sector', 'symbol'],
-        persistWith: {localStorageKey: 'toolboxTreeGridSample'}
+        persistWith: {sessionStorageKey: 'toolboxTreeGridSample'}
     });
 
     @managed
