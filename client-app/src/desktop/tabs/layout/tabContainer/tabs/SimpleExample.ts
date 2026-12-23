@@ -3,12 +3,14 @@ import type {TabContainerConfig} from '@xh/hoist/cmp/tab';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {placeholder} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
+import {getTestId} from '@xh/hoist/utils/js';
 
-export const simpleExample = hoistCmp.factory(({orientation, animate}) => {
+export const simpleExample = hoistCmp.factory(({orientation, animate, testId}) => {
     const route = `${EXAMPLE_ROUTE}.${orientation}`,
         vertical = orientation === 'left' || orientation === 'right';
     return tabContainer({
         className: 'tb-layout-tabs__child',
+        testId: getTestId(testId, 'tabs'),
         switcher: {orientation, animate},
         modelConfig: vertical
             ? createGroupedContainerModelConfig(route)

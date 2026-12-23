@@ -60,6 +60,10 @@ export class NewsPanelModel extends HoistModel {
             .run(async ctx => {
                 const stories = await XH.fetchJson({url: 'news'}, ctx);
                 this.completeLoad(stories);
+            })
+            .catch(e => {
+                if (loadSpec.isAutoRefresh || loadSpec.isStale) return;
+                XH.handleException(e);
             });
     }
 
