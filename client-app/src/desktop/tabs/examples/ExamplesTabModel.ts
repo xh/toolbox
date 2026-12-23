@@ -80,7 +80,7 @@ export class ExamplesTabModel extends HoistModel {
             text: [
                 p('The classic reference app, Hoist style.'),
                 p(
-                    'Includes examples of a grid with RecordAction, a Form with validation, modal dialogs, and Preferences.'
+                    'Includes examples of a grid with RecordAction, a Form with validation, modal dialogs, and session storage persistence.'
                 )
             ]
         },

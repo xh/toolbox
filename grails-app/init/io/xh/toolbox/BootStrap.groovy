@@ -322,13 +322,6 @@ class BootStrap implements LogSupport {
                 defaultValue: [:],
                 groupName: 'Toolbox - Example Apps',
                 notes: 'Holds favorites, grid state, and displayMode prefs for the XH Contact example app.'
-            ),
-            new PreferenceSpec(
-                name: 'cubeTestUserDims',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox',
-                notes: 'Persisted GroupingChooser state (value + favorites) for the Cube test panel.'
             )
         ])
     }
