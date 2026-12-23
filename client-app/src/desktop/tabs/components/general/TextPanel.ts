@@ -102,7 +102,6 @@ export const textPanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground text.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

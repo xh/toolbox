@@ -35,6 +35,7 @@ import {inputsPage} from './inputs/InputsPage';
 import {maskPage} from './mask/MaskPage';
 import {panelsPage} from './panels/PanelsPage';
 import {pinPadPage} from './pinPad/PinPadPage';
+import {sortableListPage} from './sortableList/SortableListPage';
 import {popoverPage} from './popover/PopoverPage';
 import {dialogPage} from './dialog/DialogPage';
 import {drawerPage} from './drawer/DrawerPage';
@@ -80,6 +81,7 @@ export class AppModel extends BaseAppModel {
             {id: 'icons', content: iconPage},
             {id: 'mask', content: maskPage},
             {id: 'pinPad', content: pinPadPage},
+            {id: 'sortableList', content: sortableListPage},
             ...mobileTests().map(it => ({id: it.id, content: it.content})),
             // Standalone Docs section: landing (corpus chooser) -> corpus -> category -> reader,
             // plus a dedicated search screen. The reader (`doc`) is reused at every mount point.
@@ -131,7 +133,8 @@ export class AppModel extends BaseAppModel {
             {name: 'buttons', path: '/buttons', children: []},
             {name: 'icons', path: '/icons', children: []},
             {name: 'mask', path: '/mask', children: []},
-            {name: 'pinPad', path: '/pinPad', children: []}
+            {name: 'pinPad', path: '/pinPad', children: []},
+            {name: 'sortableList', path: '/sortableList', children: []}
         ];
 
         return [

@@ -35,7 +35,7 @@ export const timeSeriesChartPanel = hoistCmp.factory({
             ],
             options: wrapperOptionGroup({
                 label: 'Playground',
-                info: 'Drives the chart. State applies in place, config builds a new model.',
+                info: 'State applies in place, but config builds a new model.',
                 icon: Icon.experiment(),
                 intent: 'primary',
                 children: [

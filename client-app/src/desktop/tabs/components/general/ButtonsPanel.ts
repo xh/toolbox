@@ -2,7 +2,7 @@ import {hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {ComponentSize, Intent} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, TaskObserver, XH} from '@xh/hoist/core';
 import type {ButtonGroupProps, ButtonProps} from '@xh/hoist/cmp/button';
-import {button, buttonGroup, splitButton} from '@xh/hoist/cmp/button';
+import {button, buttonGroup, menuButton, splitButton} from '@xh/hoist/cmp/button';
 import {iconPicker, intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
@@ -53,6 +53,17 @@ const EXPORT_MENU_ITEMS = [
     }
 ];
 
+const SORT_MENU_ITEMS = ['Name', 'Date modified', 'Size'].map(it => ({
+    text: it,
+    actionFn: () => XH.toast({message: `Sorted by ${it.toLowerCase()}`})
+}));
+
+const MORE_MENU_ITEMS = [
+    {text: 'Rename', icon: Icon.edit(), actionFn: () => XH.toast({message: 'Renamed'})},
+    {text: 'Duplicate', icon: Icon.copy(), actionFn: () => XH.toast({message: 'Duplicated'})},
+    {text: 'Delete', icon: Icon.delete(), actionFn: () => XH.toast({message: 'Deleted'})}
+];
+
 /** The four Hoist intents, in their conventional order. */
 const INTENTS: Intent[] = ['primary', 'success', 'warning', 'danger'];
 
@@ -71,8 +82,8 @@ export const buttonsPanel = hoistCmp.factory({
                 '',
                 'Three looks are available: `minimal` (the default), standard (`minimal: false`)',
                 'and `outlined`. Each pairs with an optional `intent`, and comes in three sizes.',
-                '`loading` shows a spinner while a task runs, and `splitButton` joins a primary',
-                'action to a menu of related ones.'
+                '`menuButton` opens a menu of actions, and `splitButton` joins a primary action to',
+                'a menu of related ones. `loading` shows a spinner while a task runs.'
             ],
             links: [
                 {
@@ -82,6 +93,7 @@ export const buttonsPanel = hoistCmp.factory({
                 {url: '$HR/cmp/button/Button.ts', notes: 'Hoist component.'},
                 {url: '$HR/cmp/tooltip/Tooltip.ts', notes: "Shown by a button's tooltip."},
                 {url: '$HR/cmp/button/ButtonGroup.ts', notes: 'Joins adjacent buttons.'},
+                {url: '$HR/cmp/button/MenuButton.ts', notes: 'A button that opens a menu.'},
                 {
                     url: '$HR/cmp/button/SplitButton.ts',
                     notes: 'A button with a menu of related actions.'
@@ -96,7 +108,6 @@ export const buttonsPanel = hoistCmp.factory({
                     label: 'Playground only',
                     icon: Icon.experiment(),
                     intent: 'primary',
-                    info: 'Drives the Playground instance.',
                     children: [
                         wrapperOption({
                             label: 'Text',
@@ -258,31 +269,23 @@ export const buttonsPanel = hoistCmp.factory({
                                         )
                                     }),
                                     demoRow({
-                                        label: 'Loading',
-                                        info: 'loading: true or a TaskObserver - the spinner takes the icon, or covers the content',
+                                        label: 'MenuButton',
+                                        info: 'menuButton opens a menu of actions. Pick one for a toast.',
                                         children: buttonRow(
-                                            button({
-                                                ...ambientProps,
-                                                ...STYLE_PROPS.standard,
-                                                intent: 'primary',
-                                                icon: Icon.check(),
-                                                text: 'Save',
-                                                loading: model.saveTask,
-                                                onClick: () => model.saveAsync()
-                                            }),
-                                            button({
+                                            menuButton({
                                                 ...ambientProps,
                                                 ...STYLE_PROPS.outlined,
-                                                text: 'Submit',
-                                                loading: model.saveTask,
-                                                onClick: () => model.saveAsync()
+                                                icon: Icon.sortAsc(),
+                                                text: 'Sort',
+                                                rightIcon: Icon.chevronDown(),
+                                                tooltip: 'Sort the list',
+                                                menuItems: SORT_MENU_ITEMS
                                             }),
-                                            button({
+                                            menuButton({
                                                 ...ambientProps,
-                                                icon: Icon.refresh(),
-                                                tooltip: 'Refresh',
-                                                loading: model.saveTask,
-                                                onClick: () => model.saveAsync()
+                                                icon: Icon.ellipsisVertical(),
+                                                tooltip: 'More actions',
+                                                menuItems: MORE_MENU_ITEMS
                                             })
                                         )
                                     }),
@@ -315,6 +318,35 @@ export const buttonsPanel = hoistCmp.factory({
                                                 icon: Icon.download(),
                                                 onClick: () => XH.toast({message: 'Exported'}),
                                                 menuItems: EXPORT_MENU_ITEMS
+                                            })
+                                        )
+                                    }),
+                                    demoRow({
+                                        label: 'Loading',
+                                        info: 'loading: true or a TaskObserver - the spinner takes the icon, or covers the content',
+                                        children: buttonRow(
+                                            button({
+                                                ...ambientProps,
+                                                ...STYLE_PROPS.standard,
+                                                intent: 'primary',
+                                                icon: Icon.check(),
+                                                text: 'Save',
+                                                loading: model.saveTask,
+                                                onClick: () => model.saveAsync()
+                                            }),
+                                            button({
+                                                ...ambientProps,
+                                                ...STYLE_PROPS.outlined,
+                                                text: 'Submit',
+                                                loading: model.saveTask,
+                                                onClick: () => model.saveAsync()
+                                            }),
+                                            button({
+                                                ...ambientProps,
+                                                icon: Icon.refresh(),
+                                                tooltip: 'Refresh',
+                                                loading: model.saveTask,
+                                                onClick: () => model.saveAsync()
                                             })
                                         )
                                     }),

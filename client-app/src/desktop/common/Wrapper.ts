@@ -5,7 +5,6 @@ import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp, HoistModel, useLocalModel} from '@xh/hoist/core';
 import type {ButtonProps} from '@xh/hoist/cmp/button';
 import {button} from '@xh/hoist/cmp/button';
-import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -253,9 +252,8 @@ interface WrapperOptionGroupProps extends HoistProps {
     /** Short sub-heading rendered above this group's option rows. */
     label: ReactNode;
     /**
-     * One-line note on the group's scope, rendered muted below the label. State which of the two
-     * option scopes the group is (see the `WrapperOptionGroup` docs), e.g. "Applies to every
-     * input on the page." or "Drives the Playground instance."
+     * Optional note rendered muted below the label. Use it only for a fact the label and page do
+     * not already make clear, e.g. "The variant uses its own model." Do not restate the scope.
      */
     info?: ReactNode;
     /** Optional glyph shown before the label. */
@@ -277,8 +275,8 @@ interface WrapperOptionGroupProps extends HoistProps {
  *   commit-on-change, theme). They apply to everything on the page, so a QA sweep is one click.
  *   The label alone carries them, e.g. "All inputs on the page".
  * - *Playground* options are the curated props of the component itself and drive one dedicated
- *   instance only. Mark that group with `intent: 'primary'`, `Icon.experiment()` and an `info`
- *   line naming the instance it drives.
+ *   instance only. Mark that group with `intent: 'primary'` and `Icon.experiment()`. Its label
+ *   names the instance, so it needs no `info` line to say so.
  *
  * A prop appears in the rail or as a static variant card, never both. Rail switches are a curated
  * subset, not a prop table - a prop earns a switch only if flipping it produces a visible change
@@ -312,47 +310,6 @@ export const [WrapperOptionGroup, wrapperOptionGroup] =
             });
         }
     });
-
-export interface WrapperOptionTab {
-    id: string;
-    title: string;
-    /** The tab's option rows - typically `wrapperOption` or `wrapperOptionGroup` elements. */
-    items: ReactNode;
-}
-
-interface WrapperOptionTabsProps extends HoistProps {
-    tabs: WrapperOptionTab[];
-}
-
-/**
- * Tabbed sets of rows within a Wrapper `options` section, for examples with more options than one
- * list holds comfortably. A segmented control switches between them, and the rail sizes to the
- * active tab. The selected tab is local, in-memory state.
- */
-export const [WrapperOptionTabs, wrapperOptionTabs] = hoistCmp.withFactory<WrapperOptionTabsProps>({
-    displayName: 'WrapperOptionTabs',
-    render({tabs}) {
-        const tabsModel = useLocalModel(WrapperOptionTabsModel),
-            active = tabs.find(it => it.id === tabsModel.activeId) ?? tabs[0];
-        return div({
-            className: 'tbox-wrapper__option-tabs',
-            children: [
-                segmentedControl({
-                    value: active.id,
-                    onChange: v => (tabsModel.activeId = v),
-                    options: tabs.map(it => ({value: it.id, label: it.title})),
-                    compact: true,
-                    fill: true
-                }),
-                div({className: 'tbox-wrapper__options-body', children: active.items})
-            ]
-        });
-    }
-});
-
-class WrapperOptionTabsModel extends HoistModel {
-    @bindable accessor activeId: string = null;
-}
 
 /**
  * A full-width, non-minimal action button for a Wrapper `options` section - i.e. a demo *trigger*

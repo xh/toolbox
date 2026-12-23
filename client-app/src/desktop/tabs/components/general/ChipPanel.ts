@@ -68,7 +68,6 @@ export const chipPanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground chip.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

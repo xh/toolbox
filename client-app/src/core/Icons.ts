@@ -1,8 +1,11 @@
 import {faGithub, faMarkdown, faReact} from '@fortawesome/free-brands-svg-icons';
 import {
+    faBarsStaggered,
+    faCircleEllipsis,
     faFaceFrown,
     faFaceMeh,
     faFaceSmile,
+    faGripLines,
     faIcons,
     faPalette,
     faSidebar
@@ -29,6 +32,24 @@ export const githubIcon = Icon.register({
 export const markdownIcon = Icon.register({name: 'markdown', defs: faMarkdown});
 
 export const reactIcon = Icon.register({name: 'react', defs: faReact});
+
+export const barsStaggeredIcon = Icon.register({
+    name: 'barsStaggered',
+    defs: faBarsStaggered,
+    keywords: ['list', 'sort', 'reorder']
+});
+
+export const circleEllipsisIcon = Icon.register({
+    name: 'circleEllipsis',
+    defs: faCircleEllipsis,
+    keywords: ['badge', 'more', 'dots']
+});
+
+export const gripLinesIcon = Icon.register({
+    name: 'gripLines',
+    defs: faGripLines,
+    keywords: ['drag', 'handle', 'reorder']
+});
 
 export const iconsIcon = Icon.register({name: 'icons', defs: faIcons, keywords: ['glyph']});
 

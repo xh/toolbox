@@ -61,7 +61,6 @@ export const bannerPanel = hoistCmp.factory({
                 label: 'Playground only',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground panel.',
                 children: [
                     wrapperOption({
                         label: 'Show banner',

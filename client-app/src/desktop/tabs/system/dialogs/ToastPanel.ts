@@ -57,7 +57,6 @@ export const toastPanel = hoistCmp.factory({
                 label: 'Playground only',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground toast.',
                 children: [
                     wrapperOption({
                         label: 'Message',

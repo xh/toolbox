@@ -86,7 +86,7 @@ export const fileChooserPanel = hoistCmp.factory({
                 label: 'Playground only',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground instance. The single-file choosers use their own models.',
+                info: 'The single-file choosers use their own models.',
                 children: [
                     wrapperOption({
                         label: 'Accept',

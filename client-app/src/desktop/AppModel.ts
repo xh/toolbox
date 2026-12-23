@@ -35,6 +35,7 @@ import {codeInputsPanel} from './tabs/forms/inputs/CodeInputsPanel';
 import {dateInputPanel} from './tabs/forms/inputs/DateInputPanel';
 import {dateRangePickerPanel} from './tabs/components/choosers/DateRangePickerPanel';
 import {fileChooserPanel} from './tabs/components/choosers/FileChooserPanel';
+import {formFieldItemsPanel} from './tabs/forms/FormFieldItemsPanel';
 import {formPanel} from './tabs/forms/FormPanel';
 import {inputsIndexPanel} from './tabs/forms/inputs/InputsIndexPanel';
 import {iconPickerPanel} from './tabs/forms/inputs/IconPickerPanel';
@@ -77,7 +78,6 @@ import {homeTab} from './tabs/home/HomeTab';
 import {cardPanel} from './tabs/layout/CardPanel';
 import {dashCanvasPanel} from './tabs/layout/dashCanvas/DashCanvasPanel';
 import {boxContainerPanel} from './tabs/layout/BoxContainerPanel';
-import {sortableListPanel} from './tabs/layout/SortableListPanel';
 import {dashContainerPanel} from './tabs/layout/dashContainer/DashContainerPanel';
 import {dockContainerPanel} from './tabs/layout/DockContainerPanel';
 import {dialogPanel} from './tabs/layout/DialogPanel';
@@ -90,6 +90,7 @@ import {appOptionsPanel} from './tabs/system/AppOptionsPanel';
 import {bannersPanel} from './tabs/system/dialogs/BannersPanel';
 import {messagesPanel} from './tabs/system/dialogs/MessagesPanel';
 import {toastPanel} from './tabs/system/dialogs/ToastPanel';
+import {badgePanel} from './tabs/components/general/BadgePanel';
 import {buttonsPanel} from './tabs/components/general/ButtonsPanel';
 import {calloutPanel} from './tabs/components/general/CalloutPanel';
 import {chipPanel} from './tabs/components/general/ChipPanel';
@@ -110,6 +111,7 @@ import {placeholderPanel} from './tabs/components/general/PlaceholderPanel';
 import {progressBarPanel} from './tabs/components/general/ProgressBarPanel';
 import {propertyTablePanel} from './tabs/components/general/PropertyTablePanel';
 import {separatorPanel} from './tabs/components/general/SeparatorPanel';
+import {sortableListPanel} from './tabs/components/general/SortableListPanel';
 import {sparklinePanel} from './tabs/components/general/SparklinePanel';
 import {statCardPanel} from './tabs/components/general/StatCardPanel';
 import {viewManagerPanel} from './tabs/components/general/ViewManagerPanel';
@@ -295,7 +297,6 @@ export class AppModel extends BaseAppModel {
                             {name: 'dock', path: '/dock'},
                             {name: 'dialog', path: '/dialog'},
                             {name: 'drawer', path: '/drawer'},
-                            {name: 'sortableList', path: '/sortableList'},
                             {name: 'tileFrame', path: '/tileFrame'},
                             {name: 'dashContainer', path: '/dashContainer'},
                             {name: 'dashCanvas', path: '/dashCanvas'}
@@ -334,6 +335,7 @@ export class AppModel extends BaseAppModel {
                         children: [
                             {name: 'form', path: '/form'},
                             {name: 'toolbarForms', path: '/toolbarForms'},
+                            {name: 'fieldItems', path: '/fieldItems'},
                             {name: 'formFieldLab', path: '/formFieldLab'},
                             {name: 'inputs', path: '/inputs'},
                             {name: 'textInput', path: '/textInput'},
@@ -366,6 +368,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
                             {name: 'splitTreeMap', path: '/splitTreeMap'},
+                            {name: 'badge', path: '/badge'},
                             {name: 'buttons', path: '/buttons'},
                             {name: 'errorMessage', path: '/errorMessage'},
                             {name: 'icons', path: '/icons'},
@@ -382,6 +385,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'progressBar', path: '/progressBar'},
                             {name: 'propertyTable', path: '/propertyTable'},
                             {name: 'separator', path: '/separator'},
+                            {name: 'sortableList', path: '/sortableList'},
                             {name: 'sparkline', path: '/sparkline'},
                             {name: 'callout', path: '/callout'},
                             {name: 'chip', path: '/chip'},
@@ -582,7 +586,6 @@ export class AppModel extends BaseAppModel {
                             {id: 'dialog', title: 'Dialog', content: dialogPanel},
                             {id: 'dock', title: 'DockContainer', content: dockContainerPanel},
                             {id: 'drawer', title: 'Drawer', content: drawerPanel},
-                            {id: 'sortableList', title: 'SortableList', content: sortableListPanel},
                             {
                                 id: 'tabPanel',
                                 title: 'TabContainer',
@@ -621,6 +624,12 @@ export class AppModel extends BaseAppModel {
                             title: 'Forms in Toolbars',
                             group: 'forms',
                             content: toolbarFormPanel
+                        },
+                        {
+                            id: 'fieldItems',
+                            title: 'FormField Items',
+                            group: 'forms',
+                            content: formFieldItemsPanel
                         },
                         {
                             id: 'formFieldLab',
@@ -681,6 +690,7 @@ export class AppModel extends BaseAppModel {
                     },
                     tabs: [
                         ...[
+                            {id: 'badge', content: badgePanel},
                             {id: 'buttons', content: buttonsPanel},
                             {id: 'callout', content: calloutPanel},
                             {id: 'chip', content: chipPanel},
@@ -698,6 +708,7 @@ export class AppModel extends BaseAppModel {
                                 content: propertyTablePanel
                             },
                             {id: 'separator', content: separatorPanel},
+                            {id: 'sortableList', title: 'SortableList', content: sortableListPanel},
                             {id: 'sparkline', content: sparklinePanel},
                             {id: 'statCard', title: 'StatCard', content: statCardPanel},
                             {id: 'text', content: textPanel},

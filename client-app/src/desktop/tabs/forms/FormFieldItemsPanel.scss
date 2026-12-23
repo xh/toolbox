@@ -1,0 +1,24 @@
+.tb-form-field-items-panel__forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  gap: var(--xh-spacing-double);
+}
+
+// Currency's inherited value, shown by `inputRenderer` in place of the select. It keeps the
+// select's height and border, so the row does not shift when the user overrides it.
+.tb-form-field-items-panel__inherited {
+  flex: 1;
+  align-items: center;
+  gap: var(--xh-spacing-half);
+  min-width: 0;
+  box-sizing: border-box;
+  height: var(--xh-input-height);
+  padding-left: var(--xh-spacing-half);
+  border: 1px dashed var(--xh-border-color);
+  border-radius: var(--xh-border-radius);
+}
+
+.tb-form-field-items-panel__inherited-note {
+  font-size: var(--xh-font-size-small);
+  color: var(--xh-text-color-muted);
+}

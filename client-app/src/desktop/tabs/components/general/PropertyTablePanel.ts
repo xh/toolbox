@@ -78,7 +78,6 @@ export const propertyTablePanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground list.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

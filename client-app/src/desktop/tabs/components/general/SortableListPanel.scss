@@ -1,16 +1,24 @@
 .tb-sortable-list-panel__playground {
-  // A fixed height, so adding items shows how the list behaves once it overflows.
-  height: 300px;
+  // A fixed height, with room for the list at its 200px height plus the picker below it.
+  height: 340px;
+
+  // The band wraps its columns, so its tallest column, often the bound value, would set the row's
+  // height. Capped at the band's height, each column scrolls inside it instead.
+  > * {
+    max-height: 100%;
+  }
 
   .tbox-demo-playground__instance {
     min-height: 0;
   }
 
-  // Not stretched to the band's height, so the list's own height props decide.
+  // Not stretched to the band's height, so the list's own height props decide. A list with no
+  // height grows past the band, so this area scrolls, as a page would.
   .tbox-demo-playground__instance-body {
     flex: 1;
     align-items: flex-start;
     min-height: 0;
+    overflow-y: auto;
   }
 
   // The bound value fills the band's height, rather than the readout's usual 200px cap.
@@ -55,8 +63,17 @@
 // The row's own grip, for `handle: 'custom'`.
 .tb-sortable-list-panel__grip {
   display: flex;
-  color: var(--xh-text-color-muted);
+  border-radius: 2px;
   cursor: grab;
+  touch-action: none;
+
+  &:focus-visible {
+    outline: var(--xh-focus-outline);
+  }
+
+  .xh-sortable-list--disabled & {
+    cursor: not-allowed;
+  }
 }
 
 .tb-sortable-list-panel__name {
@@ -66,6 +83,8 @@
 }
 
 .tb-sortable-list-panel__meta {
+  flex: none;
+  white-space: nowrap;
   font-size: var(--xh-font-size-small);
   color: var(--xh-text-color-muted);
 }

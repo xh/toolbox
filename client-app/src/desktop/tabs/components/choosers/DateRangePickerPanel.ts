@@ -87,7 +87,7 @@ export const dateRangePickerPanel = hoistCmp.factory({
                     label: 'Playground only - props',
                     icon: Icon.experiment(),
                     intent: 'primary',
-                    info: 'Drives the Playground instance. The variants use their own models.',
+                    info: 'The variants use their own models.',
                     children: [
                         wrapperOption({
                             label: 'Style as input',

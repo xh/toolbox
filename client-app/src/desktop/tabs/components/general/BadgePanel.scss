@@ -1,0 +1,35 @@
+.tb-badge-panel__row {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: var(--xh-spacing);
+}
+
+.tb-badge-panel__pad {
+  padding: var(--xh-spacing);
+}
+
+// An outline, so the example reads as a panel and not just a header bar.
+.tb-badge-panel__demo-panel {
+  border: var(--xh-border-solid);
+}
+
+.tb-badge-panel__tabs {
+  display: flex;
+  height: 110px;
+  padding: var(--xh-spacing);
+}
+
+.tb-badge-panel__list {
+  padding: var(--xh-spacing);
+}
+
+.tb-badge-panel__context {
+  align-items: center;
+  gap: var(--xh-spacing-half);
+  padding: var(--xh-spacing-half) 0;
+
+  & + & {
+    border-top: var(--xh-border-solid);
+  }
+}

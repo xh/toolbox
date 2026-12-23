@@ -61,7 +61,6 @@ export const cardPanel = hoistCmp.factory({
                 label: 'Playground only',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground instance.',
                 children: [
                     wrapperOption({
                         label: 'Title',

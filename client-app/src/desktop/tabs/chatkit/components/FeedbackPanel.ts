@@ -82,7 +82,7 @@ export const feedbackPanel = hoistCmp.factory({
                 label: 'Playground only - feedbackSettings',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground host. The chat below has a feedback config of its own.',
+                info: 'The chat below has a feedback config of its own.',
                 children: [
                     wrapperOption({
                         label: 'Allow comment',

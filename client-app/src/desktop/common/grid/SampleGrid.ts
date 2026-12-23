@@ -76,7 +76,6 @@ export const [SampleGrid, sampleGrid] = hoistCmp.withFactory<SampleGridProps>({
             ),
             tbar: [
                 groupingChooser({
-                    icon: Icon.stack(),
                     emptyText: 'Ungrouped',
                     minWidth: 200,
                     testId: getTestId(testId, 'grouping-chooser')

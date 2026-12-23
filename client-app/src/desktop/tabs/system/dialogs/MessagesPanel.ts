@@ -70,7 +70,6 @@ export const messagesPanel = hoistCmp.factory({
                 label: 'Playground only',
                 icon: Icon.experiment(),
                 intent: 'primary',
-                info: 'Drives the Playground message.',
                 children: [
                     wrapperOption({
                         label: 'Title',

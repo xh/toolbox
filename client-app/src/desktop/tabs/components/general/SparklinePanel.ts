@@ -71,7 +71,6 @@ export const sparklinePanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground sparkline.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

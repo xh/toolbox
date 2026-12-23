@@ -95,7 +95,6 @@ export const messageListPanel = hoistCmp.factory({
                     label: 'Playground only - props',
                     icon: Icon.experiment(),
                     intent: 'primary',
-                    info: 'Drives the Playground list over its transcript.',
                     children: [
                         wrapperOption({
                             label: 'Assistant name',

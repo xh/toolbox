@@ -1,3 +1,4 @@
+import {badge} from '@xh/hoist/cmp/badge';
 import {button} from '@xh/hoist/cmp/button';
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {SortableItemContext, SortableListProps} from '@xh/hoist/cmp/sortablelist';
@@ -5,8 +6,9 @@ import {sortableList} from '@xh/hoist/cmp/sortablelist';
 import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
 import {numberInput, select, switchInput} from '@xh/hoist/cmp/input';
-import {segmentedControl, slider} from '@xh/hoist/desktop/cmp/input';
+import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {Icon} from '@xh/hoist/icon';
+import {barsStaggeredIcon, gripLinesIcon} from '../../../../core/Icons';
 import {action, bindable, bindableRef} from '@xh/hoist/mobx';
 import {differenceBy, find} from 'lodash';
 import {
@@ -17,14 +19,16 @@ import {
     demoSection,
     fmtDemoConfig,
     raw
-} from '../../common/Demo';
-import {wrapper, wrapperOption, wrapperOptionGroup} from '../../common/Wrapper';
+} from '../../../common/Demo';
+import {wrapper, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import './SortableListPanel.scss';
 
 interface Entry {
     id: string;
     name: string;
     meta?: string;
+    /** Distinct values of a dimension, shown in a badge. */
+    count?: number;
 }
 
 /** The Playground list's plain-valued props, shared by the live list and its code snippet. */
@@ -40,38 +44,40 @@ interface PlaygroundListProps {
 }
 
 const DIMS: Entry[] = [
-        {id: 'region', name: 'Region', meta: 'string'},
-        {id: 'sector', name: 'Sector', meta: 'string'},
-        {id: 'fund', name: 'Fund', meta: 'string'},
-        {id: 'trader', name: 'Trader', meta: 'string'},
-        {id: 'book', name: 'Book', meta: 'string'},
-        {id: 'ccy', name: 'Currency', meta: 'string'}
+        {id: 'region', name: 'Region', count: 6},
+        {id: 'sector', name: 'Sector', count: 11},
+        {id: 'fund', name: 'Fund', count: 24},
+        {id: 'trader', name: 'Trader', count: 48}
     ],
     // Dimensions the Playground's picker can add, beyond those it starts with.
     MORE_DIMS: Entry[] = [
-        {id: 'strategy', name: 'Strategy', meta: 'string'},
-        {id: 'account', name: 'Account', meta: 'string'},
-        {id: 'country', name: 'Country', meta: 'string'},
-        {id: 'assetClass', name: 'Asset class', meta: 'string'}
+        {id: 'book', name: 'Book', count: 112},
+        {id: 'ccy', name: 'Currency', count: 31},
+        {id: 'strategy', name: 'Strategy', count: 17},
+        {id: 'account', name: 'Account', count: 260},
+        {id: 'country', name: 'Country', count: 58},
+        {id: 'assetClass', name: 'Asset class', count: 7}
     ],
     ALL_DIMS: Entry[] = [...DIMS, ...MORE_DIMS],
     TABS: string[] = ['Positions', 'Orders', 'Risk', 'News', 'Admin'],
     WIDGETS: Entry[] = [
-        'Blotter',
-        'P&L chart',
-        'Exposure',
-        'Limits',
-        'Watchlist',
-        'Alerts',
-        'Calendar',
-        'News feed',
-        'Order book',
-        'Fills',
-        'Greeks',
-        'Scenario',
-        'Notes',
-        'Heatmap'
-    ].map((name, i) => ({id: `w${i}`, name, meta: `widget ${i + 1}`})),
+        ['Blotter', 'grid'],
+        ['P&L chart', 'chart'],
+        ['Exposure', 'chart'],
+        ['Limits', 'grid'],
+        ['Watchlist', 'grid'],
+        ['Alerts', 'feed'],
+        ['Calendar', 'calendar'],
+        ['News feed', 'feed'],
+        ['Order book', 'grid'],
+        ['Fills', 'grid'],
+        ['Greeks', 'grid'],
+        ['Scenario', 'form'],
+        ['Notes', 'editor'],
+        ['Heatmap', 'chart']
+    ].map(([name, meta], i) => ({id: `w${i}`, name, meta})),
+    // Above the four starting rows, even with a gap, and below all ten. Compact rows pass it too.
+    LIST_HEIGHT = 200,
     STEPS: Entry[] = [
         {id: 's1', name: 'Load positions', meta: 'source'},
         {id: 's2', name: 'Filter to open', meta: 'filter'},
@@ -85,20 +91,21 @@ export const sortableListPanel = hoistCmp.factory({
     render({model}) {
         return wrapper({
             title: 'SortableList',
-            icon: Icon.gripVertical(),
+            icon: barsStaggeredIcon(),
             description: [
-                'A `SortableList` is a container users reorder by dragging or with the keyboard.',
-                'You render each item; the list draws the handles, the lifted item, the drop',
-                'placeholder and the screen reader announcements. It writes nothing until a',
-                'reorder completes, then writes `bind` and calls `onChange` once. Controls to',
-                'add or remove items are your own, as in the Playground.',
+                '`SortableList` is a list that users reorder via drag and drop or with the',
+                'keyboard. The app renders each item, and the list draws the handles, the lifted',
+                'item and the drop placeholder. It writes nothing until a reorder completes, then',
+                'writes `bind` and calls `onChange` once. It has no controls to add or remove items',
+                '- in the Playground, Toolbox renders those.',
                 '',
-                'Keyboard: Tab to a handle, Space to lift, arrow keys to move, Space to drop,',
-                'Escape to cancel. Alt with an arrow key moves an item one place at once.'
+                'Keyboard: Tab to a handle and press Space to lift. Use the arrow keys to move,',
+                'then Space to drop or Escape to cancel. Alt with an arrow key moves an item one',
+                'place at once.'
             ],
             links: [
                 {
-                    url: '$TB/client-app/src/desktop/tabs/layout/SortableListPanel.ts',
+                    url: '$TB/client-app/src/desktop/tabs/components/general/SortableListPanel.ts',
                     notes: 'This example.'
                 },
                 {url: '$HR/cmp/sortablelist/README.md', text: 'SortableList docs'},
@@ -108,51 +115,32 @@ export const sortableListPanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground list.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [
                         wrapperOption({
-                            label: 'Sizing',
-                            info: 'maxHeight fits the items, then scrolls. A fixed height keeps its size.',
-                            control: segmentedControl({
-                                bind: 'sizing',
-                                fill: false,
-                                options: [
-                                    {value: 'max', label: 'maxHeight'},
-                                    {value: 'fixed', label: 'height'}
-                                ]
-                            })
-                        }),
-                        wrapperOption({
                             label: 'Outlined',
                             propName: 'SortableListProps.outlined',
-                            info: 'Flush items share one border, with a line between each. With a gap, each item takes its own.',
+                            info: 'Draws an outline around the list and a divider between rows. With a gap, each row gets its own outline.',
                             control: switchInput({bind: 'outlined'})
                         }),
                         wrapperOption({
                             label: 'Gap',
                             propName: 'SortableListProps.gap',
-                            info: 'Pixels between items - a layout prop.',
-                            alignTop: true,
-                            control: vbox({
-                                width: 160,
-                                children: [
-                                    slider({
-                                        bind: 'gap',
-                                        min: 0,
-                                        max: 16,
-                                        stepSize: 1,
-                                        labelRenderer: false
-                                    }),
-                                    numberInput({bind: 'gap', width: 80, min: 0, max: 16})
-                                ]
+                            info: 'Space between items - a layout prop.',
+                            control: numberInput({
+                                bind: 'gap',
+                                min: 0,
+                                max: 16,
+                                width: 70,
+                                valueLabel: 'px',
+                                commitOnChange: true
                             })
                         }),
                         wrapperOption({
                             label: 'Handle',
                             propName: 'SortableListProps.handle',
-                            info: "'custom' draws no handle - each row passes ctx.handleRef to its own grip.",
+                            info: "'custom' draws no handle. Here, each row passes ctx.handleRef to a grip of its own, with a different icon.",
                             control: segmentedControl({
                                 bind: 'handle',
                                 fill: false,
@@ -163,6 +151,19 @@ export const sortableListPanel = hoistCmp.factory({
                             label: 'Compact',
                             propName: 'SortableListProps.compact',
                             control: switchInput({bind: 'compact'})
+                        }),
+                        wrapperOption({
+                            label: 'List height',
+                            info: 'With none, the list grows to fit its rows. maxHeight caps it at 200px, and height holds it at 200px even when short. With either one, extra rows scroll, and a drag near the edge scrolls the list.',
+                            control: segmentedControl({
+                                bind: 'sizing',
+                                fill: false,
+                                options: [
+                                    {value: 'none', label: 'none'},
+                                    {value: 'max', label: 'maxHeight'},
+                                    {value: 'fixed', label: 'height'}
+                                ]
+                            })
                         }),
                         wrapperOption({
                             label: 'Disabled',
@@ -181,7 +182,7 @@ export const sortableListPanel = hoistCmp.factory({
                             className: 'tb-sortable-list-panel__playground',
                             value: model.dims,
                             caption:
-                                "Drag a grip, or Tab to one and use the keyboard. The remove buttons and the picker below are the app's own.",
+                                'Drag a handle, or Tab to one and use the keyboard. The remove buttons and the picker below are rendered by Toolbox.',
                             config: fmtDemoConfig<SortableListProps>('sortableList', {
                                 ...model.playgroundProps,
                                 getItemLabel: raw('it => it.name'),
@@ -205,6 +206,7 @@ export const sortableListPanel = hoistCmp.factory({
                                                     model.handle === 'custom'
                                                         ? ctx.handleRef
                                                         : null,
+                                                disabled: model.disabled,
                                                 onRemove: model.disabled
                                                     ? null
                                                     : () => model.removeDim(it)
@@ -283,25 +285,31 @@ export const sortableListPanel = hoistCmp.factory({
 const entryRow = hoistCmp.factory<
     HoistProps & {
         entry: Entry;
+        /** Renders the row's own grip as its handle, for `handle: 'custom'`. */
         handleRef?: SortableItemContext['handleRef'];
+        disabled?: boolean;
         onRemove?: () => void;
     }
 >({
     displayName: 'SortableEntryRow',
     model: false,
-    render({entry, handleRef, onRemove}) {
+    render({entry, handleRef, disabled, onRemove}) {
         return hbox({
             className: 'tb-sortable-list-panel__row',
             children: [
                 span({
                     omit: !handleRef,
                     ref: handleRef,
+                    // The list adds the label but not a tab stop. A custom handle sets its own.
+                    tabIndex: disabled ? -1 : 0,
                     className: 'tb-sortable-list-panel__grip',
-                    children: Icon.gripVertical()
+                    children: gripLinesIcon({intent: 'primary'})
                 }),
                 span({className: 'tb-sortable-list-panel__name', children: entry.name}),
                 filler(),
-                span({className: 'tb-sortable-list-panel__meta', children: entry.meta}),
+                entry.count != null
+                    ? badge(`${entry.count} values`)
+                    : span({className: 'tb-sortable-list-panel__meta', children: entry.meta}),
                 button({
                     omit: !onRemove,
                     icon: Icon.x(),
@@ -314,7 +322,7 @@ const entryRow = hoistCmp.factory<
     }
 });
 
-// The app's own control for adding items, below the list. Leaves out the dimensions already chosen.
+// Toolbox's control for adding items, below the list. Leaves out the dimensions already chosen.
 const dimPicker = hoistCmp.factory<SortableListPanelModel>({
     displayName: 'SortableDimPicker',
     render({model}) {
@@ -342,12 +350,12 @@ const dimPicker = hoistCmp.factory<SortableListPanelModel>({
 const entryLabel = (it: Entry) => it.name;
 
 class SortableListPanelModel extends HoistModel {
-    @bindable accessor outlined = true;
+    @bindable accessor outlined = false;
     @bindable accessor gap = 0;
     @bindable accessor handle: SortableListProps['handle'] = 'start';
     @bindable accessor compact = false;
     @bindable accessor disabled = false;
-    @bindable accessor sizing: 'max' | 'fixed' = 'max';
+    @bindable accessor sizing: 'none' | 'max' | 'fixed' = 'none';
 
     @bindableRef accessor dims: Entry[] = DIMS;
     @bindableRef accessor tabs: string[] = TABS;
@@ -359,7 +367,8 @@ class SortableListPanelModel extends HoistModel {
         const {outlined, gap, handle, compact, disabled, sizing} = this;
         return {
             bind: 'dims',
-            ...(sizing === 'max' ? {maxHeight: 180} : {height: 180}),
+            maxHeight: sizing === 'max' ? LIST_HEIGHT : undefined,
+            height: sizing === 'fixed' ? LIST_HEIGHT : undefined,
             outlined: outlined || undefined,
             gap: gap || undefined,
             handle: handle !== 'start' ? handle : undefined,

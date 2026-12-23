@@ -46,7 +46,6 @@ export const separatorPanel = hoistCmp.factory({
             options: [
                 wrapperOptionGroup({
                     label: 'Playground',
-                    info: 'Drives the Playground separator.',
                     icon: Icon.experiment(),
                     intent: 'primary',
                     children: [

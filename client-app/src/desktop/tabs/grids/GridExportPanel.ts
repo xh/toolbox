@@ -1,4 +1,5 @@
 import {button} from '@xh/hoist/cmp/button';
+import {chip} from '@xh/hoist/cmp/chip';
 import {ExcelFormat, grid, gridCountLabel, GridModel} from '@xh/hoist/cmp/grid';
 import {textInput} from '@xh/hoist/cmp/input';
 import {code, filler} from '@xh/hoist/cmp/layout';
@@ -53,7 +54,6 @@ export const gridExportPanel = hoistCmp.factory({
             ],
             options: wrapperOptionGroup({
                 label: 'Playground',
-                info: "Drive the Playground's export button.",
                 intent: 'primary',
                 icon: Icon.experiment(),
                 children: [
@@ -86,9 +86,18 @@ export const gridExportPanel = hoistCmp.factory({
                     }),
                     wrapperOption({
                         label: 'Filename',
-                        info: 'Without the extension. May also be a function of the GridModel.',
                         propName: 'ExportOptions.filename',
-                        control: textInput({model, bind: 'filename', width: 140})
+                        control: textInput({
+                            model,
+                            bind: 'filename',
+                            width: 160,
+                            // Hoist adds the extension for the type.
+                            rightElement: chip({
+                                size: 'compact',
+                                minimal: true,
+                                children: model.type === 'csv' ? '.csv' : '.xlsx'
+                            })
+                        })
                     })
                 ]
             }),
@@ -143,7 +152,6 @@ export const gridExportPanel = hoistCmp.factory({
                                 height: 360,
                                 mask: [model.loadObserver],
                                 tbar: [
-                                    filler(),
                                     segmentedControl({
                                         model,
                                         bind: 'groupBy',
