@@ -33,304 +33,311 @@ import {githubIcon} from '../core/Icons';
 
 // Tab content other than the Home tab. Each loads from its own chunk when its tab is first shown,
 // keeping its code - and any library only it imports - out of the app's initial bundle.
-const categoryChartPanel = lazyContent(() =>
-        import('./tabs/components/charts/CategoryChartPanel').then(m => m.categoryChartPanel)
-    ),
-    gridTreeMapPanel = lazyContent(() =>
-        import('./tabs/components/charts/GridTreeMapPanel').then(m => m.gridTreeMapPanel)
-    ),
-    lineChartPanel = lazyContent(() =>
-        import('./tabs/components/charts/LineChartPanel').then(m => m.lineChartPanel)
-    ),
-    ohlcChartPanel = lazyContent(() =>
-        import('./tabs/components/charts/OHLCChartPanel').then(m => m.ohlcChartPanel)
-    ),
-    simpleTreeMapPanel = lazyContent(() =>
-        import('./tabs/components/charts/SimpleTreeMapPanel').then(m => m.simpleTreeMapPanel)
-    ),
-    splitTreeMapPanel = lazyContent(() =>
-        import('./tabs/components/charts/SplitTreeMapPanel').then(m => m.splitTreeMapPanel)
-    ),
-    timeSeriesChartPanel = lazyContent(() =>
-        import('./tabs/components/charts/TimeSeriesChartPanel').then(m => m.timeSeriesChartPanel)
-    ),
-    xyChartPanel = lazyContent(() =>
-        import('./tabs/components/charts/XYChartPanel').then(m => m.xyChartPanel)
-    ),
-    docsTab = lazyContent(() => import('./tabs/docs/DocsTab').then(m => m.docsTab)),
-    examplesTab = lazyContent(() => import('./tabs/examples/ExamplesTab').then(m => m.examplesTab)),
-    buttonGroupInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/ButtonGroupInputPanel').then(m => m.buttonGroupInputPanel)
-    ),
-    codeInputsPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/CodeInputsPanel').then(m => m.codeInputsPanel)
-    ),
-    dateInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/DateInputPanel').then(m => m.dateInputPanel)
-    ),
-    dateRangePickerPanel = lazyContent(() =>
-        import('./tabs/components/choosers/DateRangePickerPanel').then(m => m.dateRangePickerPanel)
-    ),
-    fileChooserPanel = lazyContent(() =>
-        import('./tabs/components/choosers/FileChooserPanel').then(m => m.fileChooserPanel)
-    ),
-    formFieldItemsPanel = lazyContent(() =>
-        import('./tabs/forms/FormFieldItemsPanel').then(m => m.formFieldItemsPanel)
-    ),
-    formPanel = lazyContent(() => import('./tabs/forms/FormPanel').then(m => m.formPanel)),
-    inputsIndexPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/InputsIndexPanel').then(m => m.inputsIndexPanel)
-    ),
-    iconPickerPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/IconPickerPanel').then(m => m.iconPickerPanel)
-    ),
-    intentInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/IntentInputPanel').then(m => m.intentInputPanel)
-    ),
-    colorInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/ColorInputPanel').then(m => m.colorInputPanel)
-    ),
-    leftRightChooserPanel = lazyContent(() =>
-        import('./tabs/components/choosers/LeftRightChooserPanel').then(
-            m => m.leftRightChooserPanel
-        )
-    ),
-    numberInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/NumberInputPanel').then(m => m.numberInputPanel)
-    ),
-    pickerPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/PickerPanel').then(m => m.pickerPanel)
-    ),
-    radioCardInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/RadioCardInputPanel').then(m => m.radioCardInputPanel)
-    ),
-    radioInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/RadioInputPanel').then(m => m.radioInputPanel)
-    ),
-    segmentedControlPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/SegmentedControlPanel').then(m => m.segmentedControlPanel)
-    ),
-    selectPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/SelectPanel').then(m => m.selectPanel)
-    ),
-    sliderPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/SliderPanel').then(m => m.sliderPanel)
-    ),
-    textAreaPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/TextAreaPanel').then(m => m.textAreaPanel)
-    ),
-    textInputPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/TextInputPanel').then(m => m.textInputPanel)
-    ),
-    togglesPanel = lazyContent(() =>
-        import('./tabs/forms/inputs/TogglesPanel').then(m => m.togglesPanel)
-    ),
-    toolbarFormPanel = lazyContent(() =>
-        import('./tabs/forms/ToolbarFormPanel').then(m => m.toolbarFormPanel)
-    ),
-    formFieldLabPanel = lazyContent(() =>
-        import('./tabs/forms/FormFieldLabPanel').then(m => m.formFieldLabPanel)
-    ),
-    agGridView = lazyContent(() => import('./tabs/grids/AgGridView').then(m => m.agGridView)),
-    columnChooserPanel = lazyContent(() =>
-        import('./tabs/grids/ColumnChooserPanel').then(m => m.columnChooserPanel)
-    ),
-    columnFilteringPanel = lazyContent(() =>
-        import('./tabs/grids/ColumnFilteringPanel').then(m => m.columnFilteringPanel)
-    ),
-    filterChooserPanel = lazyContent(() =>
-        import('./tabs/grids/FilterChooserPanel').then(m => m.filterChooserPanel)
-    ),
-    gridFindFieldPanel = lazyContent(() =>
-        import('./tabs/grids/GridFindFieldPanel').then(m => m.gridFindFieldPanel)
-    ),
-    groupingChooserPanel = lazyContent(() =>
-        import('./tabs/grids/GroupingChooserPanel').then(m => m.groupingChooserPanel)
-    ),
-    storeFilterFieldPanel = lazyContent(() =>
-        import('./tabs/grids/StoreFilterFieldPanel').then(m => m.storeFilterFieldPanel)
-    ),
-    columnGroupsGridPanel = lazyContent(() =>
-        import('./tabs/grids/ColumnGroupsGridPanel').then(m => m.columnGroupsGridPanel)
-    ),
-    dataViewPanel = lazyContent(() =>
-        import('./tabs/grids/DataViewPanel').then(m => m.dataViewPanel)
-    ),
-    inlineEditingPanel = lazyContent(() =>
-        import('./tabs/grids/InlineEditingPanel').then(m => m.inlineEditingPanel)
-    ),
-    restGridPanel = lazyContent(() =>
-        import('./tabs/grids/RestGridPanel').then(m => m.restGridPanel)
-    ),
-    standardGridPanel = lazyContent(() =>
-        import('./tabs/grids/StandardGridPanel').then(m => m.standardGridPanel)
-    ),
-    treeGridPanel = lazyContent(() =>
-        import('./tabs/grids/TreeGridPanel').then(m => m.treeGridPanel)
-    ),
-    selectionPanel = lazyContent(() =>
-        import('./tabs/grids/SelectionPanel').then(m => m.selectionPanel)
-    ),
-    treeGridWithCheckboxPanel = lazyContent(() =>
-        import('./tabs/grids/TreeGridWithCheckboxPanel').then(m => m.treeGridWithCheckboxPanel)
-    ),
-    gridExportPanel = lazyContent(() =>
-        import('./tabs/grids/GridExportPanel').then(m => m.gridExportPanel)
-    ),
-    cubeAggregatorsPanel = lazyContent(() =>
-        import('./tabs/grids/CubeAggregatorsPanel').then(m => m.cubeAggregatorsPanel)
-    ),
-    cubeGridPanel = lazyContent(() =>
-        import('./tabs/grids/CubeGridPanel').then(m => m.cubeGridPanel)
-    ),
-    cubePerformancePanel = lazyContent(() =>
-        import('./tabs/grids/CubePerformancePanel').then(m => m.cubePerformancePanel)
-    ),
-    zoneGridPanel = lazyContent(() =>
-        import('./tabs/grids/ZoneGridPanel').then(m => m.zoneGridPanel)
-    ),
-    cardPanel = lazyContent(() => import('./tabs/layout/CardPanel').then(m => m.cardPanel)),
-    dashCanvasPanel = lazyContent(() =>
-        import('./tabs/layout/dashCanvas/DashCanvasPanel').then(m => m.dashCanvasPanel)
-    ),
-    boxContainerPanel = lazyContent(() =>
-        import('./tabs/layout/BoxContainerPanel').then(m => m.boxContainerPanel)
-    ),
-    dashContainerPanel = lazyContent(() =>
-        import('./tabs/layout/dashContainer/DashContainerPanel').then(m => m.dashContainerPanel)
-    ),
-    dockContainerPanel = lazyContent(() =>
-        import('./tabs/layout/DockContainerPanel').then(m => m.dockContainerPanel)
-    ),
-    dialogPanel = lazyContent(() => import('./tabs/layout/DialogPanel').then(m => m.dialogPanel)),
-    drawerPanel = lazyContent(() => import('./tabs/layout/DrawerPanel').then(m => m.drawerPanel)),
-    tabPanelContainerPanel = lazyContent(() =>
-        import('./tabs/layout/tabContainer/TabPanelContainerPanel').then(
-            m => m.tabPanelContainerPanel
-        )
-    ),
-    tileFrameContainerPanel = lazyContent(() =>
-        import('./tabs/layout/TileFrameContainerPanel').then(m => m.tileFrameContainerPanel)
-    ),
-    mobileTab = lazyContent(() => import('./tabs/mobile/MobileTab').then(m => m.mobileTab)),
-    appNotificationsPanel = lazyContent(() =>
-        import('./tabs/system/UpdatesIdlePanel').then(m => m.appNotificationsPanel)
-    ),
-    appOptionsPanel = lazyContent(() =>
-        import('./tabs/system/AppOptionsPanel').then(m => m.appOptionsPanel)
-    ),
-    bannersPanel = lazyContent(() =>
-        import('./tabs/system/dialogs/BannersPanel').then(m => m.bannersPanel)
-    ),
-    messagesPanel = lazyContent(() =>
-        import('./tabs/system/dialogs/MessagesPanel').then(m => m.messagesPanel)
-    ),
-    toastPanel = lazyContent(() =>
-        import('./tabs/system/dialogs/ToastPanel').then(m => m.toastPanel)
-    ),
-    badgePanel = lazyContent(() =>
-        import('./tabs/components/general/BadgePanel').then(m => m.badgePanel)
-    ),
-    buttonsPanel = lazyContent(() =>
-        import('./tabs/components/general/ButtonsPanel').then(m => m.buttonsPanel)
-    ),
-    calloutPanel = lazyContent(() =>
-        import('./tabs/components/general/CalloutPanel').then(m => m.calloutPanel)
-    ),
-    chipPanel = lazyContent(() =>
-        import('./tabs/components/general/ChipPanel').then(m => m.chipPanel)
-    ),
-    textPanel = lazyContent(() =>
-        import('./tabs/components/general/TextPanel').then(m => m.textPanel)
-    ),
-    clockPanel = lazyContent(() =>
-        import('./tabs/components/general/ClockPanel').then(m => m.clockPanel)
-    ),
-    customPackagePanel = lazyContent(() =>
-        import('./tabs/system/CustomPackagePanel').then(m => m.customPackagePanel)
-    ),
-    dateFormatsPanel = lazyContent(() =>
-        import('./tabs/system/formats/DateFormatsPanel').then(m => m.dateFormatsPanel)
-    ),
-    errorMessagePanel = lazyContent(() =>
-        import('./tabs/components/general/ErrorMessagePanel').then(m => m.errorMessagePanel)
-    ),
-    exceptionHandlerPanel = lazyContent(() =>
-        import('./tabs/system/exceptions/ExceptionHandlerPanel').then(m => m.exceptionHandlerPanel)
-    ),
-    iconsPanel = lazyContent(() =>
-        import('./tabs/components/general/IconsPanel').then(m => m.iconsPanel)
-    ),
-    inspectorPanel = lazyContent(() =>
-        import('./tabs/system/InspectorPanel').then(m => m.inspectorPanel)
-    ),
-    jsxPanel = lazyContent(() => import('./tabs/system/JsxPanel').then(m => m.jsxPanel)),
-    markdownPanel = lazyContent(() =>
-        import('./tabs/components/general/MarkdownPanel').then(m => m.markdownPanel)
-    ),
-    numberFormatsPanel = lazyContent(() =>
-        import('./tabs/system/formats/NumberFormatsPanel').then(m => m.numberFormatsPanel)
-    ),
-    pdfViewerPanel = lazyContent(() =>
-        import('./tabs/components/general/PdfViewerPanel').then(m => m.pdfViewerPanel)
-    ),
-    pinPadPanel = lazyContent(() =>
-        import('./tabs/components/general/PinPadPanel').then(m => m.pinPadPanel)
-    ),
-    placeholderPanel = lazyContent(() =>
-        import('./tabs/components/general/PlaceholderPanel').then(m => m.placeholderPanel)
-    ),
-    progressBarPanel = lazyContent(() =>
-        import('./tabs/components/general/ProgressBarPanel').then(m => m.progressBarPanel)
-    ),
-    propertyTablePanel = lazyContent(() =>
-        import('./tabs/components/general/PropertyTablePanel').then(m => m.propertyTablePanel)
-    ),
-    separatorPanel = lazyContent(() =>
-        import('./tabs/components/general/SeparatorPanel').then(m => m.separatorPanel)
-    ),
-    sortableListPanel = lazyContent(() =>
-        import('./tabs/components/general/SortableListPanel').then(m => m.sortableListPanel)
-    ),
-    sparklinePanel = lazyContent(() =>
-        import('./tabs/components/general/SparklinePanel').then(m => m.sparklinePanel)
-    ),
-    statCardPanel = lazyContent(() =>
-        import('./tabs/components/general/StatCardPanel').then(m => m.statCardPanel)
-    ),
-    viewManagerPanel = lazyContent(() =>
-        import('./tabs/components/general/ViewManagerPanel').then(m => m.viewManagerPanel)
-    ),
-    relativeTimestampPanel = lazyContent(() =>
-        import('./tabs/components/general/relativetimestamp/RelativeTimestampPanel').then(
-            m => m.relativeTimestampPanel
-        )
-    ),
-    simpleRoutingPanel = lazyContent(() =>
-        import('./tabs/system/routing/SimpleRoutingPanel').then(m => m.simpleRoutingPanel)
-    ),
-    colorsPanel = lazyContent(() =>
-        import('./tabs/system/colors/ColorsPanel').then(m => m.colorsPanel)
-    ),
-    themePanel = lazyContent(() =>
-        import('./tabs/system/theme/ThemePanel').then(m => m.themePanel)
-    ),
-    bannerPanel = lazyContent(() =>
-        import('./tabs/layout/panels/BannerPanel').then(m => m.bannerPanel)
-    ),
-    basicPanel = lazyContent(() =>
-        import('./tabs/layout/panels/BasicPanel').then(m => m.basicPanel)
-    ),
-    loadingIndicatorPanel = lazyContent(() =>
-        import('./tabs/layout/panels/LoadingIndicatorPanel').then(m => m.loadingIndicatorPanel)
-    ),
-    maskPanel = lazyContent(() => import('./tabs/layout/panels/MaskPanel').then(m => m.maskPanel)),
-    panelSizingPanel = lazyContent(() =>
-        import('./tabs/layout/panels/PanelSizingPanel').then(m => m.panelSizingPanel)
-    ),
-    toolbarPanel = lazyContent(() =>
-        import('./tabs/layout/panels/ToolbarPanel').then(m => m.toolbarPanel)
-    );
+const categoryChartPanel = lazyContent(
+        () => import('./tabs/components/charts/CategoryChartPanel'),
+        'categoryChartPanel'
+    ),
+    gridTreeMapPanel = lazyContent(
+        () => import('./tabs/components/charts/GridTreeMapPanel'),
+        'gridTreeMapPanel'
+    ),
+    lineChartPanel = lazyContent(
+        () => import('./tabs/components/charts/LineChartPanel'),
+        'lineChartPanel'
+    ),
+    ohlcChartPanel = lazyContent(
+        () => import('./tabs/components/charts/OHLCChartPanel'),
+        'ohlcChartPanel'
+    ),
+    simpleTreeMapPanel = lazyContent(
+        () => import('./tabs/components/charts/SimpleTreeMapPanel'),
+        'simpleTreeMapPanel'
+    ),
+    splitTreeMapPanel = lazyContent(
+        () => import('./tabs/components/charts/SplitTreeMapPanel'),
+        'splitTreeMapPanel'
+    ),
+    timeSeriesChartPanel = lazyContent(
+        () => import('./tabs/components/charts/TimeSeriesChartPanel'),
+        'timeSeriesChartPanel'
+    ),
+    xyChartPanel = lazyContent(
+        () => import('./tabs/components/charts/XYChartPanel'),
+        'xyChartPanel'
+    ),
+    docsTab = lazyContent(() => import('./tabs/docs/DocsTab'), 'docsTab'),
+    examplesTab = lazyContent(() => import('./tabs/examples/ExamplesTab'), 'examplesTab'),
+    buttonGroupInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/ButtonGroupInputPanel'),
+        'buttonGroupInputPanel'
+    ),
+    codeInputsPanel = lazyContent(
+        () => import('./tabs/forms/inputs/CodeInputsPanel'),
+        'codeInputsPanel'
+    ),
+    dateInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/DateInputPanel'),
+        'dateInputPanel'
+    ),
+    dateRangePickerPanel = lazyContent(
+        () => import('./tabs/components/choosers/DateRangePickerPanel'),
+        'dateRangePickerPanel'
+    ),
+    fileChooserPanel = lazyContent(
+        () => import('./tabs/components/choosers/FileChooserPanel'),
+        'fileChooserPanel'
+    ),
+    formFieldItemsPanel = lazyContent(
+        () => import('./tabs/forms/FormFieldItemsPanel'),
+        'formFieldItemsPanel'
+    ),
+    formPanel = lazyContent(() => import('./tabs/forms/FormPanel'), 'formPanel'),
+    inputsIndexPanel = lazyContent(
+        () => import('./tabs/forms/inputs/InputsIndexPanel'),
+        'inputsIndexPanel'
+    ),
+    iconPickerPanel = lazyContent(
+        () => import('./tabs/forms/inputs/IconPickerPanel'),
+        'iconPickerPanel'
+    ),
+    intentInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/IntentInputPanel'),
+        'intentInputPanel'
+    ),
+    colorInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/ColorInputPanel'),
+        'colorInputPanel'
+    ),
+    leftRightChooserPanel = lazyContent(
+        () => import('./tabs/components/choosers/LeftRightChooserPanel'),
+        'leftRightChooserPanel'
+    ),
+    numberInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/NumberInputPanel'),
+        'numberInputPanel'
+    ),
+    pickerPanel = lazyContent(() => import('./tabs/forms/inputs/PickerPanel'), 'pickerPanel'),
+    radioCardInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/RadioCardInputPanel'),
+        'radioCardInputPanel'
+    ),
+    radioInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/RadioInputPanel'),
+        'radioInputPanel'
+    ),
+    segmentedControlPanel = lazyContent(
+        () => import('./tabs/forms/inputs/SegmentedControlPanel'),
+        'segmentedControlPanel'
+    ),
+    selectPanel = lazyContent(() => import('./tabs/forms/inputs/SelectPanel'), 'selectPanel'),
+    sliderPanel = lazyContent(() => import('./tabs/forms/inputs/SliderPanel'), 'sliderPanel'),
+    textAreaPanel = lazyContent(() => import('./tabs/forms/inputs/TextAreaPanel'), 'textAreaPanel'),
+    textInputPanel = lazyContent(
+        () => import('./tabs/forms/inputs/TextInputPanel'),
+        'textInputPanel'
+    ),
+    togglesPanel = lazyContent(() => import('./tabs/forms/inputs/TogglesPanel'), 'togglesPanel'),
+    toolbarFormPanel = lazyContent(
+        () => import('./tabs/forms/ToolbarFormPanel'),
+        'toolbarFormPanel'
+    ),
+    formFieldLabPanel = lazyContent(
+        () => import('./tabs/forms/FormFieldLabPanel'),
+        'formFieldLabPanel'
+    ),
+    agGridView = lazyContent(() => import('./tabs/grids/AgGridView'), 'agGridView'),
+    columnChooserPanel = lazyContent(
+        () => import('./tabs/grids/ColumnChooserPanel'),
+        'columnChooserPanel'
+    ),
+    columnFilteringPanel = lazyContent(
+        () => import('./tabs/grids/ColumnFilteringPanel'),
+        'columnFilteringPanel'
+    ),
+    filterChooserPanel = lazyContent(
+        () => import('./tabs/grids/FilterChooserPanel'),
+        'filterChooserPanel'
+    ),
+    gridFindFieldPanel = lazyContent(
+        () => import('./tabs/grids/GridFindFieldPanel'),
+        'gridFindFieldPanel'
+    ),
+    groupingChooserPanel = lazyContent(
+        () => import('./tabs/grids/GroupingChooserPanel'),
+        'groupingChooserPanel'
+    ),
+    storeFilterFieldPanel = lazyContent(
+        () => import('./tabs/grids/StoreFilterFieldPanel'),
+        'storeFilterFieldPanel'
+    ),
+    columnGroupsGridPanel = lazyContent(
+        () => import('./tabs/grids/ColumnGroupsGridPanel'),
+        'columnGroupsGridPanel'
+    ),
+    dataViewPanel = lazyContent(() => import('./tabs/grids/DataViewPanel'), 'dataViewPanel'),
+    inlineEditingPanel = lazyContent(
+        () => import('./tabs/grids/InlineEditingPanel'),
+        'inlineEditingPanel'
+    ),
+    restGridPanel = lazyContent(() => import('./tabs/grids/RestGridPanel'), 'restGridPanel'),
+    standardGridPanel = lazyContent(
+        () => import('./tabs/grids/StandardGridPanel'),
+        'standardGridPanel'
+    ),
+    treeGridPanel = lazyContent(() => import('./tabs/grids/TreeGridPanel'), 'treeGridPanel'),
+    selectionPanel = lazyContent(() => import('./tabs/grids/SelectionPanel'), 'selectionPanel'),
+    treeGridWithCheckboxPanel = lazyContent(
+        () => import('./tabs/grids/TreeGridWithCheckboxPanel'),
+        'treeGridWithCheckboxPanel'
+    ),
+    gridExportPanel = lazyContent(() => import('./tabs/grids/GridExportPanel'), 'gridExportPanel'),
+    cubeAggregatorsPanel = lazyContent(
+        () => import('./tabs/grids/CubeAggregatorsPanel'),
+        'cubeAggregatorsPanel'
+    ),
+    cubeGridPanel = lazyContent(() => import('./tabs/grids/CubeGridPanel'), 'cubeGridPanel'),
+    cubePerformancePanel = lazyContent(
+        () => import('./tabs/grids/CubePerformancePanel'),
+        'cubePerformancePanel'
+    ),
+    zoneGridPanel = lazyContent(() => import('./tabs/grids/ZoneGridPanel'), 'zoneGridPanel'),
+    cardPanel = lazyContent(() => import('./tabs/layout/CardPanel'), 'cardPanel'),
+    dashCanvasPanel = lazyContent(
+        () => import('./tabs/layout/dashCanvas/DashCanvasPanel'),
+        'dashCanvasPanel'
+    ),
+    boxContainerPanel = lazyContent(
+        () => import('./tabs/layout/BoxContainerPanel'),
+        'boxContainerPanel'
+    ),
+    dashContainerPanel = lazyContent(
+        () => import('./tabs/layout/dashContainer/DashContainerPanel'),
+        'dashContainerPanel'
+    ),
+    dockContainerPanel = lazyContent(
+        () => import('./tabs/layout/DockContainerPanel'),
+        'dockContainerPanel'
+    ),
+    dialogPanel = lazyContent(() => import('./tabs/layout/DialogPanel'), 'dialogPanel'),
+    drawerPanel = lazyContent(() => import('./tabs/layout/DrawerPanel'), 'drawerPanel'),
+    tabPanelContainerPanel = lazyContent(
+        () => import('./tabs/layout/tabContainer/TabPanelContainerPanel'),
+        'tabPanelContainerPanel'
+    ),
+    tileFrameContainerPanel = lazyContent(
+        () => import('./tabs/layout/TileFrameContainerPanel'),
+        'tileFrameContainerPanel'
+    ),
+    mobileTab = lazyContent(() => import('./tabs/mobile/MobileTab'), 'mobileTab'),
+    appNotificationsPanel = lazyContent(
+        () => import('./tabs/system/UpdatesIdlePanel'),
+        'appNotificationsPanel'
+    ),
+    appOptionsPanel = lazyContent(() => import('./tabs/system/AppOptionsPanel'), 'appOptionsPanel'),
+    bannersPanel = lazyContent(() => import('./tabs/system/dialogs/BannersPanel'), 'bannersPanel'),
+    messagesPanel = lazyContent(
+        () => import('./tabs/system/dialogs/MessagesPanel'),
+        'messagesPanel'
+    ),
+    toastPanel = lazyContent(() => import('./tabs/system/dialogs/ToastPanel'), 'toastPanel'),
+    badgePanel = lazyContent(() => import('./tabs/components/general/BadgePanel'), 'badgePanel'),
+    buttonsPanel = lazyContent(
+        () => import('./tabs/components/general/ButtonsPanel'),
+        'buttonsPanel'
+    ),
+    calloutPanel = lazyContent(
+        () => import('./tabs/components/general/CalloutPanel'),
+        'calloutPanel'
+    ),
+    chipPanel = lazyContent(() => import('./tabs/components/general/ChipPanel'), 'chipPanel'),
+    textPanel = lazyContent(() => import('./tabs/components/general/TextPanel'), 'textPanel'),
+    clockPanel = lazyContent(() => import('./tabs/components/general/ClockPanel'), 'clockPanel'),
+    customPackagePanel = lazyContent(
+        () => import('./tabs/system/CustomPackagePanel'),
+        'customPackagePanel'
+    ),
+    dateFormatsPanel = lazyContent(
+        () => import('./tabs/system/formats/DateFormatsPanel'),
+        'dateFormatsPanel'
+    ),
+    errorMessagePanel = lazyContent(
+        () => import('./tabs/components/general/ErrorMessagePanel'),
+        'errorMessagePanel'
+    ),
+    exceptionHandlerPanel = lazyContent(
+        () => import('./tabs/system/exceptions/ExceptionHandlerPanel'),
+        'exceptionHandlerPanel'
+    ),
+    iconsPanel = lazyContent(() => import('./tabs/components/general/IconsPanel'), 'iconsPanel'),
+    inspectorPanel = lazyContent(() => import('./tabs/system/InspectorPanel'), 'inspectorPanel'),
+    jsxPanel = lazyContent(() => import('./tabs/system/JsxPanel'), 'jsxPanel'),
+    markdownPanel = lazyContent(
+        () => import('./tabs/components/general/MarkdownPanel'),
+        'markdownPanel'
+    ),
+    numberFormatsPanel = lazyContent(
+        () => import('./tabs/system/formats/NumberFormatsPanel'),
+        'numberFormatsPanel'
+    ),
+    pdfViewerPanel = lazyContent(
+        () => import('./tabs/components/general/PdfViewerPanel'),
+        'pdfViewerPanel'
+    ),
+    pinPadPanel = lazyContent(() => import('./tabs/components/general/PinPadPanel'), 'pinPadPanel'),
+    placeholderPanel = lazyContent(
+        () => import('./tabs/components/general/PlaceholderPanel'),
+        'placeholderPanel'
+    ),
+    progressBarPanel = lazyContent(
+        () => import('./tabs/components/general/ProgressBarPanel'),
+        'progressBarPanel'
+    ),
+    propertyTablePanel = lazyContent(
+        () => import('./tabs/components/general/PropertyTablePanel'),
+        'propertyTablePanel'
+    ),
+    separatorPanel = lazyContent(
+        () => import('./tabs/components/general/SeparatorPanel'),
+        'separatorPanel'
+    ),
+    sortableListPanel = lazyContent(
+        () => import('./tabs/components/general/SortableListPanel'),
+        'sortableListPanel'
+    ),
+    sparklinePanel = lazyContent(
+        () => import('./tabs/components/general/SparklinePanel'),
+        'sparklinePanel'
+    ),
+    statCardPanel = lazyContent(
+        () => import('./tabs/components/general/StatCardPanel'),
+        'statCardPanel'
+    ),
+    viewManagerPanel = lazyContent(
+        () => import('./tabs/components/general/ViewManagerPanel'),
+        'viewManagerPanel'
+    ),
+    relativeTimestampPanel = lazyContent(
+        () => import('./tabs/components/general/relativetimestamp/RelativeTimestampPanel'),
+        'relativeTimestampPanel'
+    ),
+    simpleRoutingPanel = lazyContent(
+        () => import('./tabs/system/routing/SimpleRoutingPanel'),
+        'simpleRoutingPanel'
+    ),
+    colorsPanel = lazyContent(() => import('./tabs/system/colors/ColorsPanel'), 'colorsPanel'),
+    themePanel = lazyContent(() => import('./tabs/system/theme/ThemePanel'), 'themePanel'),
+    bannerPanel = lazyContent(() => import('./tabs/layout/panels/BannerPanel'), 'bannerPanel'),
+    basicPanel = lazyContent(() => import('./tabs/layout/panels/BasicPanel'), 'basicPanel'),
+    loadingIndicatorPanel = lazyContent(
+        () => import('./tabs/layout/panels/LoadingIndicatorPanel'),
+        'loadingIndicatorPanel'
+    ),
+    maskPanel = lazyContent(() => import('./tabs/layout/panels/MaskPanel'), 'maskPanel'),
+    panelSizingPanel = lazyContent(
+        () => import('./tabs/layout/panels/PanelSizingPanel'),
+        'panelSizingPanel'
+    ),
+    toolbarPanel = lazyContent(() => import('./tabs/layout/panels/ToolbarPanel'), 'toolbarPanel');
 
 export class AppModel extends BaseAppModel {
     /** Singleton instance reference - installed by XH upon init. */
