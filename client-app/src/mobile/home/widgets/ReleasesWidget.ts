@@ -59,6 +59,7 @@ const releaseRow = hoistCmp.factory<HoistProps & {release: Release}>(({release})
             filler(),
             relativeTimestamp({
                 className: 'xh-text--caption',
+                flex: 'none',
                 timestamp: publishedAt,
                 short: false
             })

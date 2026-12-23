@@ -24,7 +24,7 @@ export const positionsGrid = hoistCmp.factory({
             collapsedTitle,
             collapsedIcon: Icon.treeList(),
             compactHeader: true,
-            tbar: [groupingChooser({flex: 1, icon: Icon.stack()}), '-', colChooserButton()],
+            tbar: [groupingChooser({flex: 1}), '-', colChooserButton()],
             children: grid(),
             bbar: [
                 gridCountLabel({unit: 'position'}),

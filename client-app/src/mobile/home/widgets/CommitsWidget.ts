@@ -52,9 +52,10 @@ const commitRow = hoistCmp.factory<HoistProps & {commit: Commit}>(({commit}) => 
                         children: repo
                     }),
                     filler(),
-                    text({type: 'caption', children: `${authorName} ·`}),
+                    text({type: 'caption', truncate: true, children: `${authorName} ·`}),
                     relativeTimestamp({
                         className: 'xh-text--caption',
+                        flex: 'none',
                         timestamp: committedDate,
                         short: false
                     })

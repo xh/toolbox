@@ -74,7 +74,7 @@ export const cubeGridPanel = hoistCmp.factory({
                 mask: 'onLoad',
                 children: cubeGrid({model: model.cubeGridModel}),
                 tbar: [
-                    groupingChooser({model: model.groupingChooserModel, icon: Icon.stack()}),
+                    groupingChooser({model: model.groupingChooserModel}),
                     filterChooser({model: model.filterChooserModel, flex: 1}),
                     colChooserButton({gridModel: model.cubeGridModel})
                 ]
