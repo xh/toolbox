@@ -291,7 +291,8 @@ export class AppModel extends BaseAppModel {
                                             {name: 'places', path: '/places?item'}
                                         ]
                                     },
-                                    {name: 'error', path: '/error'}
+                                    {name: 'error', path: '/error'},
+                                    {name: 'lazy', path: '/lazy'}
                                 ]
                             },
                             {name: 'dock', path: '/dock'},
