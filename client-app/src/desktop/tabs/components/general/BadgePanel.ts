@@ -120,13 +120,14 @@ export const badgePanel = hoistCmp.factory({
                             children: [
                                 demoFrame({
                                     label: 'Intents',
-                                    info: 'intent - none, then each Hoist intent',
+                                    info: 'intent - none, then each Hoist intent, with a tooltip on hover',
                                     children: hbox({
                                         className: 'tb-badge-panel__row',
                                         children: INTENTS.map(intent =>
                                             badge({
                                                 key: intent ?? 'none',
                                                 intent,
+                                                tooltip: `intent: ${intent ?? 'none'}`,
                                                 children: intent ?? 'none'
                                             })
                                         )
