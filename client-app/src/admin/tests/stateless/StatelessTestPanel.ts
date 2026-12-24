@@ -36,6 +36,6 @@ const INTRO =
     'Tests stateless requests: requests that carry their own credentials and have no HTTP ' +
     'session. Hoist authenticates every request to a @Stateless controller or WebSocket endpoint ' +
     'with AuthenticationService.completeStatelessAuthentication, which accepts the statelessApiKey ' +
-    'config as a bearer token and serves the caller as the statelessApiUser config. Other ' +
+    'config as a bearer token and serves the caller as the bootstrap admin user. Other ' +
     'controllers ignore the key. Run Checks sends requests with and without the key and session ' +
     'cookie, and compares each outcome with the expected one.';

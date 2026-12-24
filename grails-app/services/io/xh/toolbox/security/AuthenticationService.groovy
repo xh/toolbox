@@ -92,7 +92,7 @@ class AuthenticationService extends BaseAuthenticationService {
 
     /**
      * Authenticate a request to a `@Stateless` controller or endpoint by the API key in the
-     * `statelessApiKey` config, served as the user in `statelessApiUser`. Browsers can't set headers
+     * `statelessApiKey` config, served as the `bootstrapAdminUser`. Browsers can't set headers
      * on a WebSocket handshake, so a handshake can pass the key as an `apiKey` param instead of a
      * bearer token. Exercised by Admin > Tests > Stateless Requests.
      */
@@ -102,7 +102,8 @@ class AuthenticationService extends BaseAuthenticationService {
         if (!key || !expected || !MessageDigest.isEqual(key.bytes, expected.bytes)) {
             throw new NotAuthenticatedException('Invalid API key.')
         }
-        setUser(request, userService.find(configService.getString('statelessApiUser')))
+        def user = userService.find(getInstanceConfig('bootstrapAdminUser'))
+        if (user) setUser(request, user)
     }
 
     /**

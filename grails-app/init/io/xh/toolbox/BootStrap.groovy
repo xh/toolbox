@@ -273,13 +273,6 @@ class BootStrap implements LogSupport {
                 note: 'API key accepted as a bearer token by @Stateless controllers and endpoints. Used by Admin > Tests > Stateless Requests.'
             ),
             new ConfigSpec(
-                name: 'statelessApiUser',
-                valueType: 'string',
-                defaultValue: getInstanceConfig('bootstrapAdminUser') ?: 'UNCONFIGURED',
-                groupName: 'Auth',
-                note: 'Username (email) of the Toolbox user that stateless callers are served as. Must be an admin for Admin > Tests > Stateless Requests.'
-            ),
-            new ConfigSpec(
                 name: 'sourceUrls',
                 valueType: 'json',
                 defaultValue: [

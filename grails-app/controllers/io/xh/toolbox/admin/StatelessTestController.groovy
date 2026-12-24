@@ -5,6 +5,7 @@ import io.xh.hoist.security.AccessRequiresRole
 import io.xh.toolbox.BaseController
 
 import static grails.async.Promises.task
+import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
 
 /**
  * Session side of Admin > Tests > Stateless Requests. Its stateless counterpart is
@@ -15,11 +16,11 @@ class StatelessTestController extends BaseController {
 
     ConfigService configService
 
-    /** The API key and user configured for stateless callers, for the test page to use. */
+    /** The API key that stateless callers present, and the user they are served as, for the test page. */
     def config() {
         renderJSON(
             apiKey: configService.getPwd('statelessApiKey'),
-            username: configService.getString('statelessApiUser')
+            username: getInstanceConfig('bootstrapAdminUser')
         )
     }
 
