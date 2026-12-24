@@ -1,5 +1,5 @@
 import {grid} from '@xh/hoist/cmp/grid';
-import {div, filler, span} from '@xh/hoist/cmp/layout';
+import {div, filler} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -12,7 +12,6 @@ export const statelessTestPanel = hoistCmp.factory({
     render({model}) {
         return panel({
             tbar: [
-                span(`served as ${model.apiUser ?? '…'}`),
                 filler(),
                 button({
                     text: 'Run Checks',
@@ -30,10 +29,9 @@ export const statelessTestPanel = hoistCmp.factory({
 
 const INTRO =
     'Tests stateless requests: requests that carry their own credentials and have no HTTP ' +
-    'session. Hoist authenticates every request to a @Stateless controller or WebSocket endpoint ' +
+    'session. Hoist authenticates every request to a @Stateless controller ' +
     'with AuthenticationService.completeStatelessAuthentication, which accepts an Entra ID ' +
-    'app-only access token for Toolbox and serves the caller as the bootstrap admin user. Run ' +
+    'app-only access token for Toolbox and serves the caller as a user with no roles. Run ' +
     'Checks first has the server get a token as an outside service would, with the ' +
     'statelessTestCallerId and statelessTestCallerSecret configs. It then sends requests with and ' +
-    'without the token and session cookie, and compares each outcome with the expected one. ' +
-    'Other controllers ignore the token.';
+    'without the token and session cookie, and compares each outcome with the expected one.';

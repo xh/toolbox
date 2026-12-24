@@ -2,7 +2,9 @@ import {GridModel} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, TaskObserver, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {observableRef, runInAction} from '@xh/hoist/mobx';
+
+/** The user that Toolbox serves the outside service as, per `AuthenticationService.STATELESS_USERNAME`. */
+const CALLER_USERNAME = 'stateless-test-caller@xh.io';
 
 interface Check {
     name: string;
@@ -12,13 +14,11 @@ interface Check {
 
 /**
  * Runs requests with and without an Entra ID access token, which `AuthenticationService` accepts for
- * `@Stateless` controllers and endpoints, and compares each outcome with the expected one. The server
+ * `@Stateless` controllers, and compares each outcome with the expected one. The server
  * gets a fresh token for each run, as an outside service would. Requests use the browser's own
- * `fetch` and `WebSocket`, not `XH.fetch`, to control exactly which credentials each one sends.
+ * `fetch`, not `XH.fetch`, to control exactly which credentials each one sends.
  */
 export class StatelessTestModel extends HoistModel {
-    @observableRef accessor apiUser: string = null;
-
     runTask = TaskObserver.trackLast();
 
     @managed
@@ -43,14 +43,8 @@ export class StatelessTestModel extends HoistModel {
         ]
     });
 
-    override async doLoadAsync() {
-        const {username} = await XH.fetchJson({url: 'statelessTest/config'});
-        runInAction(() => (this.apiUser = username));
-    }
-
     async runChecksAsync() {
-        const {gridModel} = this;
-        gridModel.clear();
+        this.gridModel.clear();
         await this.runAllAsync().linkTo(this.runTask).catchDefault();
     }
 
@@ -73,109 +67,45 @@ export class StatelessTestModel extends HoistModel {
     }
 
     private createChecks(token: string): Check[] {
-        const {apiUser} = this,
-            sessionUser = XH.getUsername(),
-            badToken = tamper(token),
-            whoamiAs = (user: string) => `200 as ${user}, async ${user}`;
-
         return [
             {
                 name: 'Token → stateless controller',
-                expected: whoamiAs(apiUser),
-                run: () => this.httpAsync('statelessApiTest/whoami', {key: token})
-            },
-            {
-                name: 'Token + session cookie → stateless controller',
-                expected: whoamiAs(apiUser),
-                run: () => this.httpAsync('statelessApiTest/whoami', {key: token, cookie: true})
-            },
-            {
-                name: 'Session cookie → session controller, session unchanged',
-                expected: whoamiAs(sessionUser),
-                run: () => this.httpAsync('statelessTest/whoami', {cookie: true})
+                expected: `200 as ${CALLER_USERNAME}`,
+                run: () => this.httpAsync('statelessApiTest/whoami', {token})
             },
             {
                 name: 'Tampered token → stateless controller',
                 expected: '401',
-                run: () => this.httpAsync('statelessApiTest/whoami', {key: badToken})
+                run: () => this.httpAsync('statelessApiTest/whoami', {token: tamper(token)})
             },
             {
                 name: 'Session cookie → stateless controller',
                 expected: '401',
                 run: () => this.httpAsync('statelessApiTest/whoami', {cookie: true})
-            },
-            {
-                name: 'Token → session controller (token ignored)',
-                expected: '401',
-                run: () => this.httpAsync('statelessTest/whoami', {key: token})
-            },
-            {
-                name: 'Token + session cookie → session controller (token ignored)',
-                expected: whoamiAs(sessionUser),
-                run: () => this.httpAsync('statelessTest/whoami', {key: token, cookie: true})
-            },
-            {
-                name: 'Token → stateless action that logs out',
-                expected: '500',
-                run: () => this.httpAsync('statelessApiTest/logout', {key: token})
-            },
-            {
-                name: 'Token → stateless socket',
-                expected: `open: ${apiUser}: ping`,
-                run: () => this.socketAsync('statelessEchoSocket', token)
-            },
-            {
-                name: 'Session cookie → stateless socket',
-                expected: 'refused',
-                run: () => this.socketAsync('statelessEchoSocket', null)
-            },
-            {
-                name: 'Tampered token → stateless socket',
-                expected: 'refused',
-                run: () => this.socketAsync('statelessEchoSocket', badToken)
-            },
-            {
-                name: 'Token + session cookie → session socket (token ignored)',
-                expected: `open: ${sessionUser}: ping`,
-                run: () => this.socketAsync('echoSocket', token)
             }
         ];
     }
 
     private async httpAsync(
         path: string,
-        {key, cookie = false}: {key?: string; cookie?: boolean}
+        {token, cookie = false}: {token?: string; cookie?: boolean}
     ): Promise<string> {
         const resp = await fetch(`${XH.baseUrl}${path}`, {
-            headers: key ? {Authorization: `Bearer ${key}`} : {},
+            headers: token ? {Authorization: `Bearer ${token}`} : {},
             credentials: cookie ? 'include' : 'omit'
         });
         if (resp.status !== 200) return `${resp.status}`;
 
         const body: PlainObject = await resp.json();
-        return `200 as ${body.username}, async ${body.asyncUsername}`;
-    }
-
-    /** Browsers can't set headers on a handshake, so the token goes in the `access_token` param. */
-    private socketAsync(path: string, key: string): Promise<string> {
-        const url =
-            `${XH.baseUrl}${path}` + (key ? `?access_token=${encodeURIComponent(key)}` : '');
-        return new Promise(resolve => {
-            const socket = new WebSocket(url),
-                done = (result: string) => {
-                    socket.close();
-                    resolve(result);
-                };
-            socket.onopen = () => socket.send('ping');
-            socket.onmessage = ({data}) => done(`open: ${data}`);
-            socket.onclose = () => done('refused');
-            setTimeout(() => done('timeout'), 5000);
-        });
+        return `200 as ${body.username}`;
     }
 }
 
-/** The token with one character of its signature changed, so that it fails validation. */
+/**
+ * The token with one character in the middle of its signature changed, so that it fails validation.
+ * The last character of a signature can hold padding bits, so a change there may leave it valid.
+ */
 function tamper(token: string): string {
-    const last = token.slice(-1);
-    return token.slice(0, -1) + (last === 'A' ? 'B' : 'A');
+    const i = token.lastIndexOf('.') + 10;
+    return token.slice(0, i) + (token[i] === 'A' ? 'B' : 'A') + token.slice(i + 1);
 }

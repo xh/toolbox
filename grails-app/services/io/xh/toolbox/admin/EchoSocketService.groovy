@@ -1,4 +1,4 @@
-package io.xh.toolbox
+package io.xh.toolbox.admin
 
 import io.xh.hoist.BaseService
 import io.xh.hoist.websocket.HoistWebSocketEndpoint

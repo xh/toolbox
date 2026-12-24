@@ -22,6 +22,9 @@ import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
  *
  * It can also delegate to either {@link AuthZeroTokenService} or {@link EntraIdTokenService} to
  * validate JWTs when in OAuth mode, to support testing flows against either provider.
+ *
+ * Separately, it authenticates calls from other services to `@Stateless` endpoints with Entra ID
+ * app-only access tokens, whatever the OAuth provider - see {@link #completeStatelessAuthentication}.
  */
 @GrailsCompileStatic
 class AuthenticationService extends BaseAuthenticationService {
@@ -30,6 +33,9 @@ class AuthenticationService extends BaseAuthenticationService {
     EntraIdTokenService entraIdTokenService
     UserService userService
     ConfigService configService
+
+    /** The user that a caller with a valid token is served as, for `@Stateless` endpoints. */
+    static final String STATELESS_USERNAME = 'stateless-test-caller@xh.io'
 
     private String AUTH_HEADER = 'Authorization'
 
@@ -90,18 +96,17 @@ class AuthenticationService extends BaseAuthenticationService {
     }
 
     /**
-     * Authenticate a request to a `@Stateless` controller or endpoint by an Entra ID app-only access
-     * token, which a service gets for Toolbox's API with the client credentials flow. The caller is
-     * served as the `bootstrapAdminUser`. Browsers can't set headers on a WebSocket handshake, so a
-     * handshake can pass the token as an `access_token` param. Works whatever the `oauthProvider`.
-     * Exercised by Admin > Tests > Stateless Requests.
+     * Authenticate a request to a `@Stateless` controller by an Entra ID app-only access token, which
+     * a service gets for Toolbox's API with the client credentials flow. The caller is served as
+     * {@link #STATELESS_USERNAME}. Works whatever the `oauthProvider`. Exercised by Admin > Tests >
+     * Stateless Requests.
      */
     protected void completeStatelessAuthentication(HttpServletRequest request, HttpServletResponse response) {
-        String token = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '') ?: request.getParameter('access_token')
+        String token = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '')
         if (!token) throw new NotAuthenticatedException('No access token.')
 
-        request.setAttribute('callerAppId', entraIdTokenService.validateAccessToken(token))
-        def user = userService.find(getInstanceConfig('bootstrapAdminUser'))
+        entraIdTokenService.validateAccessToken(token)
+        def user = userService.find(STATELESS_USERNAME)
         if (user) setUser(request, user)
     }
 
