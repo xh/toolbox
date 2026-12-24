@@ -13,10 +13,9 @@ interface Check {
 }
 
 /**
- * Runs requests with and without an Entra ID access token, which `AuthenticationService` accepts for
- * `@Stateless` controllers, and compares each outcome with the expected one. The server
- * gets a fresh token for each run, as an outside service would. Requests use the browser's own
- * `fetch`, not `XH.fetch`, to control exactly which credentials each one sends.
+ * Calls a `@Stateless` controller with an Entra ID access token, as an outside service would, and
+ * with the app's own login, and compares each outcome with the expected one. The server gets a fresh
+ * token for each run.
  */
 export class StatelessTestModel extends HoistModel {
     runTask = TaskObserver.trackLast();
@@ -71,28 +70,30 @@ export class StatelessTestModel extends HoistModel {
             {
                 name: 'Token → stateless controller',
                 expected: `200 as ${CALLER_USERNAME}`,
-                run: () => this.httpAsync('statelessApiTest/whoami', {token})
+                run: () => this.httpAsync('statelessApiTest/whoami', token)
             },
             {
                 name: 'Tampered token → stateless controller',
                 expected: '401',
-                run: () => this.httpAsync('statelessApiTest/whoami', {token: tamper(token)})
+                run: () => this.httpAsync('statelessApiTest/whoami', tamper(token))
             },
             {
-                name: 'Session cookie → stateless controller',
+                name: "App's own login (XH.fetch) → stateless controller",
                 expected: '401',
-                run: () => this.httpAsync('statelessApiTest/whoami', {cookie: true})
+                run: () =>
+                    XH.fetch({url: 'statelessApiTest/whoami'}).then(
+                        () => '200',
+                        e => `${e.httpStatus}`
+                    )
             }
         ];
     }
 
-    private async httpAsync(
-        path: string,
-        {token, cookie = false}: {token?: string; cookie?: boolean}
-    ): Promise<string> {
+    /** Call with just this token, as an outside service would: no session cookie, no app login. */
+    private async httpAsync(path: string, token: string): Promise<string> {
         const resp = await fetch(`${XH.baseUrl}${path}`, {
-            headers: token ? {Authorization: `Bearer ${token}`} : {},
-            credentials: cookie ? 'include' : 'omit'
+            headers: {Authorization: `Bearer ${token}`},
+            credentials: 'omit'
         });
         if (resp.status !== 200) return `${resp.status}`;
 

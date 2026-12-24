@@ -98,6 +98,16 @@ class EntraIdTokenService extends BaseService {
         }
     }
 
+    /** Entra's token endpoint, where another service gets an access token for Toolbox's API. */
+    String getTokenUrl() {
+        "${authority}/oauth2/v2.0/token"
+    }
+
+    /** The scope that another service requests for an access token for Toolbox's API. */
+    String getApiScope() {
+        "api://${clientId}/.default"
+    }
+
     /**
      * Validate an app-only access token from another service, for a call to a `@Stateless` endpoint.
      * The service gets it for Toolbox's API with the client credentials flow, and needs the

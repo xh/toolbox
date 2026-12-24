@@ -28,10 +28,7 @@ export const statelessTestPanel = hoistCmp.factory({
 });
 
 const INTRO =
-    'Tests stateless requests: requests that carry their own credentials and have no HTTP ' +
-    'session. Hoist authenticates every request to a @Stateless controller ' +
-    'with AuthenticationService.completeStatelessAuthentication, which accepts an Entra ID ' +
-    'app-only access token for Toolbox and serves the caller as a user with no roles. Run ' +
-    'Checks first has the server get a token as an outside service would, with the ' +
-    'statelessTestCallerId and statelessTestCallerSecret configs. It then sends requests with and ' +
-    'without the token and session cookie, and compares each outcome with the expected one.';
+    'Calls a @Stateless controller as an outside service would: with an Entra ID token instead of ' +
+    'a login session. Run Checks gets a fresh token, then calls with the token, a tampered token, ' +
+    "and the app's own login. Only the first should get in. Needs the statelessTestCallerId and " +
+    'statelessTestCallerSecret configs.';

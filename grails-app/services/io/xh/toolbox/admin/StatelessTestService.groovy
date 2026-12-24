@@ -42,14 +42,13 @@ class StatelessTestService extends BaseService {
             throw new RoutineRuntimeException('Set the statelessTestCallerId and statelessTestCallerSecret configs.')
         }
 
-        def entra = entraIdTokenService.clientConfig,
-            post = new HttpPost("${entra.authority}/oauth2/v2.0/token")
+        def post = new HttpPost(entraIdTokenService.tokenUrl)
         post.setHeader('Content-type', 'application/x-www-form-urlencoded')
         post.entity = new UrlEncodedFormEntity([
             new BasicNameValuePair('grant_type', 'client_credentials'),
             new BasicNameValuePair('client_id', callerId),
             new BasicNameValuePair('client_secret', secret),
-            new BasicNameValuePair('scope', "api://${entra.clientId}/.default")
+            new BasicNameValuePair('scope', entraIdTokenService.apiScope)
         ])
         client.executeAsMap(post).access_token
     }
