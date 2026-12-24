@@ -4,7 +4,7 @@ import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
 import {filler, span} from '@xh/hoist/cmp/layout';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -66,29 +66,24 @@ export const selectionPanel = hoistCmp.factory({
                 wrapperOption({
                     label: 'Record selection',
                     propName: 'GridConfig.selModel',
-                    control: segmentedControl({
+                    control: select({
                         model,
                         bind: 'selMode',
-                        options: [
-                            {value: 'single', label: 'single'},
-                            {value: 'multiple', label: 'multiple'},
-                            {value: 'disabled', label: 'disabled'}
-                        ]
+                        enableFilter: false,
+                        width: 140,
+                        options: ['single', 'multiple', 'disabled']
                     }),
                     info: "With 'multiple', Ctrl/Cmd+click and Shift+click add records."
                 }),
                 wrapperOption({
                     label: 'Cell selection',
                     propName: 'GridConfig.cellSelectionModel',
-                    stacked: true,
-                    control: segmentedControl({
+                    control: select({
                         model,
                         bind: 'cellSelMode',
-                        options: [
-                            {value: 'singleRange', label: 'singleRange'},
-                            {value: 'multipleRanges', label: 'multipleRanges'},
-                            {value: 'disabled', label: 'disabled'}
-                        ]
+                        enableFilter: false,
+                        width: 140,
+                        options: ['singleRange', 'multipleRanges', 'disabled']
                     }),
                     info: "With 'multipleRanges', Ctrl/Cmd+click adds ranges."
                 })
