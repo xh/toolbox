@@ -1,7 +1,7 @@
 ---
 name: release-toolbox
 description: Cut a versioned production release of Toolbox - swap Hoist libraries from their working SNAPSHOTs to the latest official releases (hoist-core, @xh/hoist, @xh/hoist-dev-utils, @xh/hoist-chat-kit), finalize the CHANGELOG, commit on develop, ff-merge develop into master, trigger and watch the Build Release + Deploy Release GitHub Actions through to a successful prod deploy, then restore develop to its working-SNAPSHOT state. Use this skill whenever the developer wants to release Toolbox, cut a new Toolbox version, do a Toolbox prod release, ship a versioned build, or asks "let's release" / "release a new version" in this repo - even if they don't name every step. This is the authoritative runbook for the Toolbox release process; do not improvise the steps from memory.
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, mcp__hoist-react__hoist-search-docs, mcp__hoist-react__hoist-read-doc
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, mcp__hoist-docs__hoist-search-docs, mcp__hoist-docs__hoist-read-doc
 ---
 
 # Release Toolbox
@@ -346,7 +346,7 @@ listed in `xh-checkouts.local.json`, and can **false-pass**.
 ## Phase 4: Finalize the CHANGELOG
 
 The `CHANGELOG.md` is parsed at build time and shown in-app, so correctness and formatting matter.
-Read `CLAUDE.md` ("Changelog" section) for the full conventions; the essentials:
+Read `AGENTS.md` ("Changelog" section) for the full conventions; the essentials:
 
 ### 1. Choose the release version (semver)
 
@@ -365,7 +365,7 @@ proposed version is a valid single increment (e.g. latest `9.0.0` -> valid: `10.
 
 ### 2. Assemble and curate the release
 
-New entries live as fragments in `changelog.d/` until release (see `CLAUDE.md`, "Changelog"). From
+New entries live as fragments in `changelog.d/` until release (see `AGENTS.md`, "Changelog"). From
 `client-app/`, after the Phase 3 install:
 
 ```bash
@@ -389,7 +389,7 @@ Then review and edit the new block in `CHANGELOG.md`:
   e.g. `* @xh/hoist \`87.0 → 87.1\``. Use the two-part `major.minor` form with the `→` separator -
   **not** the 3-part `87.0.0 → 87.1.0` and **not** the retired `ZZ.x` shorthand (`14.x → 15.x`).
   Older sections of the file predate this convention and are inconsistent, so **do not pattern-match
-  on the file** - `CLAUDE.md` ("Changelog" section) is authoritative. Omit a library whose released
+  on the file** - `AGENTS.md` ("Changelog" section) is authoritative. Omit a library whose released
   version is unchanged even though its spec moved off a SNAPSHOT (e.g. `41.0-SNAPSHOT` pinned back
   to `41.0.0`).
 - **A patch-only bump gets no entry either.** Because the form is two-part, a move like
@@ -397,7 +397,7 @@ Then review and edit the new block in `CHANGELOG.md`:
   for the 3-part form to make it legible. The two-part convention is deliberate, and patch-level
   library churn is not release-note material.
 - **Formatting**: bullets and `###` headers start at **column 0**; wrapped bullets continue with a
-  two-space indent. See `CLAUDE.md` ("Wrapping and sub-bullets").
+  two-space indent. See `AGENTS.md` ("Wrapping and sub-bullets").
 - **No em dashes** anywhere in the copy (per user/global style) - use a plain hyphen. The `→` in
   Libraries entries is the one exception.
 

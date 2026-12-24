@@ -167,10 +167,10 @@ const liquidityLadderView = hoistCmp.factory<LiquidityLadderViewProps>({
             title: title ?? 'Liquidity ladder',
             icon: Icon.clock(),
             meta: `${rows.length} positions`,
-            items: [
+            children: [
                 div({
                     className: 'tb-liquidity__summary',
-                    items: [
+                    children: [
                         span(
                             `${fmtPct(inOneDay)} of the book sells in a day, and `,
                             `${fmtPct(inHorizon)} within ${horizon} days. `,
@@ -183,7 +183,7 @@ const liquidityLadderView = hoistCmp.factory<LiquidityLadderViewProps>({
                             disabled: isPartial,
                             outlined: true,
                             onChange: onParticipationChange,
-                            items: PARTICIPATION_RATES.map(it =>
+                            children: PARTICIPATION_RATES.map(it =>
                                 button({text: `${fmtPct(it)} of ADV`, value: it})
                             )
                         })
@@ -191,10 +191,10 @@ const liquidityLadderView = hoistCmp.factory<LiquidityLadderViewProps>({
                 }),
                 div({
                     className: 'tb-liquidity__rows',
-                    items: [
+                    children: [
                         div({
                             className: 'tb-liquidity__row tb-liquidity__row--header',
-                            items: [
+                            children: [
                                 span('Symbol'),
                                 span(`Days to sell - ${horizon}-day horizon marked`),
                                 span('Days'),
@@ -205,8 +205,8 @@ const liquidityLadderView = hoistCmp.factory<LiquidityLadderViewProps>({
                             div({
                                 key: row.symbol,
                                 className: 'tb-liquidity__row',
-                                items: [
-                                    span({className: 'tb-liquidity__symbol', item: row.symbol}),
+                                children: [
+                                    span({className: 'tb-liquidity__symbol', children: row.symbol}),
                                     ladderBar(row, horizon, scale),
                                     span(fmtNumber(row.days, {precision: 1, asHtml: false})),
                                     span(fmtPct(row.weight))
@@ -224,7 +224,7 @@ function ladderBar(row: LiquidityRow, horizon: number, scale: number) {
     const bucket = row.days <= 1 ? 'day' : row.days <= horizon ? 'horizon' : 'over';
     return div({
         className: 'tb-liquidity__track',
-        items: [
+        children: [
             div({
                 className: `tb-liquidity__bar tb-liquidity__bar--${bucket}`,
                 style: {width: `${Math.min(1, row.days / scale) * 100}%`}

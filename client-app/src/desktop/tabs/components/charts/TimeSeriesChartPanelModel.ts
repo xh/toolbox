@@ -60,7 +60,7 @@ export class TimeSeriesChartPanelModel extends HoistModel {
     private createChartModel(): TimeSeriesChartModel {
         return new TimeSeriesChartModel({
             ...this.priceChartConfig(),
-            persistWith: {localStorageKey: 'toolboxTimeSeriesChart'},
+            persistWith: {sessionStorageKey: 'toolboxTimeSeriesChart'},
             onPointClick: e => this.onPointClick(e),
             // A function receives the TimeSeriesChartModel, so items can read and act on it.
             contextMenu: (e, {model}) => [

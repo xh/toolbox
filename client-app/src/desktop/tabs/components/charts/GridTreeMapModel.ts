@@ -21,7 +21,7 @@ export class GridTreeMapModel extends HoistModel {
             ['symbol']
         ],
         persistWith: {
-            localStorageKey: 'gridTreeMapDims',
+            sessionStorageKey: 'gridTreeMapDims',
             persistFavorites: true
         }
     });

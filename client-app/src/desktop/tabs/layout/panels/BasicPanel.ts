@@ -99,7 +99,7 @@ export const basicPanel = hoistCmp.factory({
                     overflow: 'hidden',
                     boxShadow: 'var(--tbox-card-shadow)'
                 },
-                item: panel({
+                children: panel({
                     title: 'Basic Panel',
                     icon: Icon.window(),
                     compactHeader: model.compactHeader,

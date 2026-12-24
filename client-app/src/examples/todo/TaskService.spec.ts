@@ -1,6 +1,6 @@
 import type {InitContext} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
-import {hoistCore, initTestAppAsync, TestAppModel} from '@xh/hoist/test-support';
+import {initTestAppAsync, TestAppModel} from '@xh/hoist/test-support';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import {beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 import {TaskService} from './TaskService';
@@ -11,15 +11,14 @@ class TodoTestModel extends TestAppModel {
     }
 }
 
-// Freeze "today" at Mar 15. Keep time advancing, so debounced pref writes still run.
+// Freeze "today" at Mar 15.
 const setClock = () =>
     vi.useFakeTimers({
         toFake: ['Date'],
-        now: new Date('2026-03-15T12:00:00'),
-        shouldAdvanceTime: true
+        now: new Date('2026-03-15T12:00:00')
     });
 
-// Tasks as the todoTasks pref stores them, with ISO due dates.
+// Tasks as session storage holds them, with ISO due dates.
 const savedTasks = [
     {id: 1, description: 'Past due', complete: false, dueDate: '2026-03-14'},
     {id: 2, description: 'Due today', complete: false, dueDate: '2026-03-15'},
@@ -30,22 +29,18 @@ const savedTasks = [
 
 beforeAll(async () => {
     setClock();
-    hoistCore.prefs.todoTasks.value = savedTasks;
     await initTestAppAsync({modelClass: TodoTestModel});
 });
 
 beforeEach(() => {
     setClock();
-    XH.setPref('todoTasks', savedTasks);
+    XH.sessionStorageService.set('todoTasks', savedTasks);
 });
 
 const svc = () => XH.taskService;
 
-// The pref value as last saved to the server.
-async function savedPrefAsync() {
-    await XH.prefService.pushPendingAsync();
-    return hoistCore.prefs.todoTasks;
-}
+// The tasks as last saved to session storage.
+const storedTasks = () => XH.sessionStorageService.get('todoTasks');
 
 describe('getAsync', () => {
     it('groups tasks by due date, with complete tasks always Complete', async () => {
@@ -72,7 +67,7 @@ describe('saving', () => {
     it('adds a task, storing its due date as an ISO string', async () => {
         await svc().addAsync({id: 6, description: 'New', dueDate: LocalDate.get('2026-04-01')});
 
-        const saved = (await savedPrefAsync()).value;
+        const saved = storedTasks();
         expect(saved).toHaveLength(6);
         expect(saved.at(-1)).toMatchObject({id: 6, dueDate: '2026-04-01'});
     });
@@ -81,7 +76,7 @@ describe('saving', () => {
         const [overdue] = await svc().getAsync();
         await svc().toggleCompleteAsync([overdue]);
 
-        const saved = (await savedPrefAsync()).value;
+        const saved = storedTasks();
         expect(saved.find(t => t.id === 1).complete).toBe(true);
         expect(saved.filter(t => t.complete).map(t => t.id)).toEqual([5, 1]);
     });
@@ -90,15 +85,15 @@ describe('saving', () => {
         const tasks = await svc().getAsync();
         await svc().deleteAsync(tasks.filter(t => t.id < 3));
 
-        expect((await savedPrefAsync()).value.map(t => t.id)).toEqual([3, 4, 5]);
+        expect(storedTasks().map(t => t.id)).toEqual([3, 4, 5]);
     });
 
-    it('resets to the default tasks by unsetting the pref', async () => {
+    it('resets to the default tasks, all due today, by clearing the saved tasks', async () => {
         await svc().resetToDefaultTasksAsync();
 
-        const pref = await savedPrefAsync();
-        expect(hoistCore.requestsTo('xh/unsetPrefs')[0].json).toEqual(['todoTasks']);
-        expect(pref.value).toBeUndefined();
-        expect(XH.getPref('todoTasks')).toEqual(pref.defaultValue);
+        expect(storedTasks()).toBeNull();
+        const tasks = await svc().getAsync();
+        expect(tasks.map(t => t.id)).toEqual([1, 2, 3, 4]);
+        expect(tasks.every(t => t.dueDateGroup === 'Today' && !t.complete)).toBe(true);
     });
 });

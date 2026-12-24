@@ -335,7 +335,7 @@ const createFilterChooserModel = (persistWith: PersistOptions) => {
     return new FilterChooserModel({
         persistWith: {
             persistValue: persistWith,
-            persistFavorites: {localStorageKey: 'filterChooserFavorites'}
+            persistFavorites: {sessionStorageKey: 'filterChooserFavorites'}
         },
         fieldSpecs: [
             {field: 'color', values: ['green', 'blue', 'red']},
@@ -391,7 +391,7 @@ const dashViewSpecs = [
     },
     {
         id: 'filterChooser',
-        title: 'Filter Chooser (favorites in localStorage)',
+        title: 'Filter Chooser (favorites in sessionStorage)',
         icon: Icon.filter(),
         content: filterChooserWidget
     },
