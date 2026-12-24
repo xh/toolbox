@@ -77,12 +77,6 @@ export class AppModel extends HoistAdminAppModel {
 
     override createTabs() {
         // Each group renders under a header in the vertical switcher.
-        const serviceTabs: TabConfig[] = [
-            {id: 'email', title: 'Email', content: EmailTestPanel},
-            {id: 'fetchAPI', title: 'Fetch API', content: FetchApiTestPanel},
-            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel},
-            {id: 'echoSocket', title: 'Echo Socket', content: echoSocketTestPanel}
-        ].map(it => ({...it, group: 'services'}));
         const gridTabs: TabConfig[] = [
             {id: 'grid', title: 'Grid', content: GridTestPanel},
             {id: 'dataView', title: 'DataView', content: dataViewTestPanel},
@@ -101,17 +95,20 @@ export class AppModel extends HoistAdminAppModel {
         ].map(it => ({...it, group: 'cube'}));
         const otherTabs: TabConfig[] = [
             {id: 'asyncLoop', title: 'Async Loops', content: asyncLoopPanel},
+            {id: 'echoSocket', title: 'Echo Socket', content: echoSocketTestPanel},
+            {id: 'email', title: 'Email', content: EmailTestPanel},
+            {id: 'fetchAPI', title: 'Fetch API', content: FetchApiTestPanel},
             {id: 'localDate', title: 'LocalDate API', content: LocalDateTestPanel},
             {id: 'panelResizing', content: PanelResizingTestPanel},
             {id: 'select', content: SelectTestPanel},
-            {id: 'viewManager', content: viewManagerTestPanel}
+            {id: 'viewManager', content: viewManagerTestPanel},
+            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel}
         ].map(it => ({...it, group: 'other'}));
         const switcher: TabSwitcherConfig = {
             mode: 'static',
             groups: [
                 {key: 'grid', title: 'Grid'},
                 {key: 'cube', title: 'Cube/CubeGrid'},
-                {key: 'services', title: 'Services'},
                 {key: 'other', title: 'Other'}
             ]
         };
@@ -122,7 +119,7 @@ export class AppModel extends HoistAdminAppModel {
                 icon: Icon.stopwatch(),
                 content: {
                     switcher,
-                    tabs: [...gridTabs, ...cubeTabs, ...serviceTabs, ...otherTabs]
+                    tabs: [...gridTabs, ...cubeTabs, ...otherTabs]
                 }
             }
         ] as TabConfig[];

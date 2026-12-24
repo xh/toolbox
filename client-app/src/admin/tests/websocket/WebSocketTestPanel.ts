@@ -1,4 +1,5 @@
 import {grid} from '@xh/hoist/cmp/grid';
+import {div} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -46,7 +47,13 @@ export const WebSocketTestPanel = hoistCmp({
                     onClick: () => model.unsubscribeClusterAsync()
                 })
             ],
-            children: grid()
+            children: [div({className: 'xh-pad xh-border-bottom', children: INTRO}), grid()]
         });
     }
 });
+
+const INTRO =
+    "Tests server push over Hoist's built-in WebSocket, the connection that XH.webSocketService " +
+    'manages for every app. After you subscribe, the server pushes a mock update every 3 seconds. ' +
+    'Local subscribes on the server instance that handles the request. Cluster subscribes on all ' +
+    'instances, to test that each one can push to this client.';
