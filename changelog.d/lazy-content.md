@@ -1,4 +1,4 @@
-### Technical
+### New Features
 
-* Loaded the code for each desktop tab other than Home on first show, using Hoist's new
-  `lazyContent`. This cut the initial JavaScript download of the main app by about 8%.
+* Added a Lazy example to the Tabs page, showing Hoist's new `lazyContent`. Its tabs load their code
+  on first show, with switches to slow a load or make it fail.
