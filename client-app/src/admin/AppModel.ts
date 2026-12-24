@@ -13,6 +13,7 @@ import {GridTestPanel} from './tests/grids/GridTestPanel';
 import {LocalDateTestPanel} from './tests/localDate/LocalDateTestPanel';
 import {PanelResizingTestPanel} from './tests/panels/PanelResizingTestPanel';
 import {SelectTestPanel} from './tests/select/SelectTestPanel';
+import {statelessTestPanel} from './tests/stateless/StatelessTestPanel';
 import {WebSocketTestPanel} from './tests/websocket/WebSocketTestPanel';
 import {asyncLoopPanel} from './tests/asyncLoops/AsyncLoopPanel';
 import {columnChooserTestPanel} from './tests/columnChooser/ColumnChooserTestPanel';
@@ -69,6 +70,7 @@ export class AppModel extends HoistAdminAppModel {
                     {name: 'localDate', path: '/localDate'},
                     {name: 'panelResizing', path: '/panelResizing'},
                     {name: 'select', path: '/select'},
+                    {name: 'statelessRequests', path: '/statelessRequests'},
                     {name: 'viewManager', path: '/viewManager'}
                 ]
             }
@@ -101,6 +103,7 @@ export class AppModel extends HoistAdminAppModel {
             {id: 'localDate', title: 'LocalDate API', content: LocalDateTestPanel},
             {id: 'panelResizing', content: PanelResizingTestPanel},
             {id: 'select', content: SelectTestPanel},
+            {id: 'statelessRequests', content: statelessTestPanel},
             {id: 'viewManager', content: viewManagerTestPanel},
             {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel}
         ].map(it => ({...it, group: 'other'}));

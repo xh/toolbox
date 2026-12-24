@@ -266,6 +266,20 @@ class BootStrap implements LogSupport {
                 note: 'Slack bot token + target channels for monitor alerts, client-error reports, and user feedback. All disabled by default; set enabled plus the specific per-type flag(s) and channel(s) to post.'
             ),
             new ConfigSpec(
+                name: 'statelessApiKey',
+                valueType: 'pwd',
+                defaultValue: UUID.randomUUID().toString(),
+                groupName: 'Auth',
+                note: 'API key accepted as a bearer token by @Stateless controllers and endpoints. Used by Admin > Tests > Stateless Requests.'
+            ),
+            new ConfigSpec(
+                name: 'statelessApiUser',
+                valueType: 'string',
+                defaultValue: getInstanceConfig('bootstrapAdminUser') ?: 'UNCONFIGURED',
+                groupName: 'Auth',
+                note: 'Username (email) of the Toolbox user that stateless callers are served as. Must be an admin for Admin > Tests > Stateless Requests.'
+            ),
+            new ConfigSpec(
                 name: 'sourceUrls',
                 valueType: 'json',
                 defaultValue: [

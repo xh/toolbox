@@ -2,12 +2,15 @@ package io.xh.toolbox.security
 
 import grails.compiler.GrailsCompileStatic
 import grails.gorm.transactions.ReadOnly
+import io.xh.hoist.config.ConfigService
+import io.xh.hoist.exception.NotAuthenticatedException
 import io.xh.hoist.security.BaseAuthenticationService
 import io.xh.toolbox.user.User
 import io.xh.toolbox.user.UserService
 
 import jakarta.servlet.http.HttpServletResponse
 import jakarta.servlet.http.HttpServletRequest
+import java.security.MessageDigest
 
 import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
 
@@ -27,6 +30,7 @@ class AuthenticationService extends BaseAuthenticationService {
     AuthZeroTokenService authZeroTokenService
     EntraIdTokenService entraIdTokenService
     UserService userService
+    ConfigService configService
 
     private String AUTH_HEADER = 'Authorization'
 
@@ -84,6 +88,21 @@ class AuthenticationService extends BaseAuthenticationService {
         }
 
         return true
+    }
+
+    /**
+     * Authenticate a request to a `@Stateless` controller or endpoint by the API key in the
+     * `statelessApiKey` config, served as the user in `statelessApiUser`. Browsers can't set headers
+     * on a WebSocket handshake, so a handshake can pass the key as an `apiKey` param instead of a
+     * bearer token. Exercised by Admin > Tests > Stateless Requests.
+     */
+    protected void completeStatelessAuthentication(HttpServletRequest request, HttpServletResponse response) {
+        String key = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '') ?: request.getParameter('apiKey'),
+            expected = configService.getPwd('statelessApiKey')
+        if (!key || !expected || !MessageDigest.isEqual(key.bytes, expected.bytes)) {
+            throw new NotAuthenticatedException('Invalid API key.')
+        }
+        setUser(request, userService.find(configService.getString('statelessApiUser')))
     }
 
     /**
