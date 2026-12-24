@@ -28,155 +28,23 @@ and conventions evolve, and stale guesses produce real bugs.
 The `xh:using-hoist-reference` skill is your routing table for both. It covers the Hoist Docs MCP
 tools (`mcp__hoist-docs__*`), which search the docs and symbols of each library.
 
-- **`@xh/hoist` (hoist-react)** - when authoring under `client-app/`, pass `library: "react"`. Read
-  the Architecture Primer below for the foundational mental model. The skill covers everything
-  beyond.
+- **`@xh/hoist` (hoist-react)** - when authoring under `client-app/`, pass `library: "react"`.
 - **`hoist-core`** - when authoring Groovy/Java under `grails-app/` or `src/`, pass
   `library: "core"`.
 
-### hoist-react Architecture Primer
+### hoist-react
 
-Hoist applications are built around three artifact types:
-
-| Artifact | Base Class | Purpose | Lifecycle |
-|----------|------------|---------|-----------|
-| **Component** | `hoistCmp.factory` | UI rendering (React) | Transient - mount/unmount with views |
-| **Model** | `HoistModel` | Observable state + business logic | Varies - linked to component or standalone |
-| **Service** | `HoistService` | App-wide data access + shared state | Singleton - lives for app lifetime |
-
-**Element factories over JSX.** Hoist uses element factory functions, not JSX:
-```typescript
-// ✅ Hoist style
-panel({title: 'Users', children: [grid(), button({text: 'Refresh'})]})
-
-// ❌ Not used in Hoist
-<Panel title="Users"><Grid /><Button text="Refresh" /></Panel>
-```
-
-**Components** are created with `hoistCmp.factory`. Each component declares its model relationship:
-```typescript
-export const userList = hoistCmp.factory({
-    model: creates(UserListModel),  // Component creates and owns this model
-    render({model}) {
-        return panel({title: 'Users', children: grid()});
-    }
-});
-```
-
-**Model wiring - `creates()` vs `uses()`:**
-- `creates(ModelClass)` - component instantiates, owns, and destroys the model on unmount.
-- `uses(ModelClass)` - component receives model from a parent via context or explicit prop.
-
-**Context-based model lookup** eliminates prop drilling. When a component `creates()` a model, that
-model is published to React context. Child components using `uses(ModelClass)` automatically find
-the nearest matching model in the ancestor tree. All public properties of ancestor models are
-searched - so if `PanelModel` has a `gridModel: GridModel` property, a child `grid()` call
-resolves it automatically. (Note: `@managed` is unrelated to lookup - it controls cleanup on
-destroy. A property does not need `@managed` to be found via context lookup.)
-
-When multiple models of the same type exist in context (e.g. two `GridModel` instances), pass the
-model explicitly: `grid({model: model.leftGridModel})`.
-
-**HoistModel** - the core state holder:
-```typescript
-class UserListModel extends HoistModel {
-    @observableRef accessor users: User[] = [];
-    @bindable accessor selectedUserId: string = null;
-    @managed detailModel = new UserDetailModel();
-
-    override async doLoadAsync(loadSpec: LoadSpec) {
-        const users = await XH.fetchJson({url: 'users'}, {loadSpec});
-        runInAction(() => this.users = users);
-    }
-}
-```
-
-**Key decorators:**
-
-| Decorator | Purpose |
-|-----------|---------|
-| `@observable` / `@observableRef` | MobX observable state - deep, or reference-only |
-| `@bindable` / `@bindableRef` | Observable + auto-generated action-wrapped setter |
-| `@managed` | Mark child object for automatic cleanup on `destroy()` |
-| `@persist` | Sync property with a persistence provider (requires `persistWith`) |
-| `@lookup(ModelClass)` | Inject ancestor model (linked models only, available after `onLinked`) |
-| `@computed` | Cached derived value |
-| `@action` | Mark method as state-modifying |
-
-**The `accessor` keyword is required** on every `@observable`, `@observableRef`, `@bindable`, and
-`@bindableRef` field - these are TC39 accessor decorators, and the keyword is what transforms the
-field into the getter/setter pair they wrap:
-
-```typescript
-@observable accessor count = 0;                 // deep observability
-@observableRef accessor records: Record[] = []; // track reference changes only
-@bindable accessor showInactive = false;        // adds setShowInactive()
-```
-
-Decorators that wrap a getter (`@computed`), a method (`@action`), or a plain field (`@managed`,
-`@lookup`) take no `accessor`. Where `@persist` combines with a MobX decorator, it comes second in
-source order: `@bindable @persist accessor showAdvanced = false`.
-
-Use `compareStructural` (from `@xh/hoist/mobx`) where a reaction or `@observableRef` needs a
-structural equality check.
-
-**`doLoadAsync(loadSpec)`** - implement this template method to opt into managed data loading.
-Call `model.loadAsync()` or `model.refreshAsync()` to trigger - never call `doLoadAsync` directly.
-Linked models with `doLoadAsync` are loaded automatically on mount.
-
-**HoistService** - singleton services installed during app init and accessed via `XH`:
-```typescript
-XH.tradeService.submitTradeAsync(trade);  // Custom service
-XH.fetchJson({url: 'trades'});            // FetchService alias
-XH.getConf('featureFlag', false);         // ConfigService alias
-XH.getPref('pageSize', 50);              // PrefService alias
-```
-
-**XH singleton** - the top-level API entry point. Provides service access, data fetching
-(`fetchJson`, `postJson`), user interaction (`toast`, `confirm`, `prompt`, `handleException`),
-navigation (`navigate`, `appendRoute`), and app state (`appState`, `darkTheme`).
-
-**Critical pitfalls:**
-1. **Omitting `accessor`** on an `@observable` / `@bindable` field - the decorator cannot apply.
-2. **Managing objects you don't own** - only `@managed` objects your class creates. Objects passed
-   in from outside are owned by the provider.
-3. **Mutating observables outside actions** - use `runInAction()`, `@action`, or `@bindable`.
-4. **Calling `lookupModel()` too early** - only works during or after `onLinked()`.
-5. **Calling `doLoadAsync()` directly** - use `loadAsync()` / `refreshAsync()` entry points.
-
-#### Quick Reference - MCP Doc IDs by Task
-
-Use `hoist-search-docs` with the doc ID for full documentation on any topic.
-
-| If you need to... | Doc ID |
-|---|---|
-| Understand the component/model/service pattern | `core` |
-| Work with Stores, Records, Fields, or Filters | `data` |
-| Fetch data, read configuration, or manage preferences | `svc` |
-| Build or configure a data grid | `cmp/grid` |
-| Build a form with validation | `cmp/form` |
-| Understand input change/commit lifecycle | `cmp/input` |
-| Use layout containers (Box, HBox, VBox) | `cmp/layout` |
-| Create a tabbed interface | `cmp/tab` |
-| Save and restore named view configurations | `cmp/viewmanager` |
-| Build a configurable dashboard with draggable widgets | `desktop/cmp/dash` |
-| Configure a desktop panel (toolbars, masks, collapse) | `desktop/cmp/panel` |
-| Build a mobile app | `mobile` |
-| Format numbers, dates, or currencies | `format` |
-| Understand app lifecycle and startup sequence | `lifecycle-app` |
-| Understand model/service lifecycles and loading | `lifecycle-models-and-services` |
-| Add authentication (OAuth, login) | `authentication` |
-| Persist UI state (columns, filters, panel sizes) | `persistence` |
-| Check roles, gates, or app access | `authorization` |
-| Configure client-side routing | `routing` |
-| Handle exceptions and display errors | `error-handling` |
-| Add testId selectors for test automation | `test-automation` |
-| Use Promises with error handling and tracking | `promise` |
-| Work with MobX observables and `@bindable` | `mobx` |
-| Use timers, decorators, or utility functions | `utils` |
-| Configure the app shell, dialogs, toasts, or theming | `appcontainer` |
-| Use icons in buttons, menus, and grids | `icon` |
-| Configure OAuth with Auth0 or Microsoft Entra | `security` |
+- **Look it up first.** Hoist's conventions differ from plain React and MobX. Before you write Hoist
+  code, look up the API in Hoist Docs. For a new area, start with `docs/README.md`, the docs index,
+  and `docs/coding-conventions.md`.
+- **Use element factories, not JSX.** Write `panel({title: 'Users', children: [grid()]})`, not
+  `<Panel title="Users"><Grid /></Panel>`.
+- **Never call `doLoadAsync()` directly.** Implement it to load data. Trigger a load with
+  `loadAsync()` or `refreshAsync()`.
+- **Style with Hoist's theme.** Use component props such as `intent`, and the `--xh-*` CSS variables
+  for color, type, spacing and shadows, not literal values. Read `docs/theming.md` to pick the right
+  one. If nothing fits, define a variable with the app's own prefix, based on a Hoist one where you
+  can.
 
 ### hoist-core
 
