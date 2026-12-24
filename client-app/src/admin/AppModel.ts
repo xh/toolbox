@@ -7,6 +7,7 @@ import {PortfolioService} from '../core/svc/PortfolioService';
 import {viewManagers} from './viewManagers';
 import {CubeTestPanel} from './tests/cube/CubeTestPanel';
 import {EmailTestPanel} from './tests/email/EmailTestPanel';
+import {echoSocketTestPanel} from './tests/websocket/EchoSocketTestPanel';
 import {FetchApiTestPanel} from './tests/fetch/FetchApiTestPanel';
 import {GridTestPanel} from './tests/grids/GridTestPanel';
 import {LocalDateTestPanel} from './tests/localDate/LocalDateTestPanel';
@@ -63,6 +64,7 @@ export class AppModel extends HoistAdminAppModel {
                     {name: 'email', path: '/email'},
                     {name: 'fetchAPI', path: '/fetchAPI'},
                     {name: 'webSockets', path: '/webSockets'},
+                    {name: 'echoSocket', path: '/echoSocket'},
                     {name: 'asyncLoop', path: '/asyncLoop'},
                     {name: 'localDate', path: '/localDate'},
                     {name: 'panelResizing', path: '/panelResizing'},
@@ -78,7 +80,8 @@ export class AppModel extends HoistAdminAppModel {
         const serviceTabs: TabConfig[] = [
             {id: 'email', title: 'Email', content: EmailTestPanel},
             {id: 'fetchAPI', title: 'Fetch API', content: FetchApiTestPanel},
-            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel}
+            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel},
+            {id: 'echoSocket', title: 'Echo Socket', content: echoSocketTestPanel}
         ].map(it => ({...it, group: 'services'}));
         const gridTabs: TabConfig[] = [
             {id: 'grid', title: 'Grid', content: GridTestPanel},
