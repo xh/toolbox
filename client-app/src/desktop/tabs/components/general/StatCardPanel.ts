@@ -477,7 +477,7 @@ function fundPanel(compactHeader: boolean) {
                 statCard({title, value: fmtPercent(v, {precision: 2})})
             ),
             height: 140,
-            item: sparkline({
+            children: sparkline({
                 data: FUND_VALUE,
                 type: 'area',
                 intent: 'primary',

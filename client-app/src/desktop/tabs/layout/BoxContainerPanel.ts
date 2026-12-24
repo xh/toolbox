@@ -32,7 +32,7 @@ export const boxContainerPanel = hoistCmp.factory(() =>
         children: hbox({
             gap: 20,
             alignItems: 'flex-start',
-            items: [
+            children: [
                 panel({
                     title: 'HBox',
                     icon: Icon.box(),

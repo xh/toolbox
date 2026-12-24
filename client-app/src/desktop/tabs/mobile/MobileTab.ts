@@ -52,7 +52,7 @@ const FEATURES: MobileFeature[] = [
         body:
             'The mobile home screen includes many of the widgets you see here on desktop - ' +
             'with getting started links, live GitHub feeds, and Feedback. Rearrange and ' +
-            'collapse to focus on what matters most to you; the layout persists across sessions and devices.',
+            'collapse to focus on what matters most to you; the layout persists across reloads.',
         imgDark: mobileImageHome,
         imgLight: mobileImageHomeLight
     },

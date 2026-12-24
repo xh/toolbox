@@ -20,7 +20,7 @@ Claude Code) - the access patterns are identical.
 
 Any XH developer or support engineer who needs to inspect or operate the **deployed** Toolbox
 environment - separate from local-dev work, which needs none of this (see the root `README.md` and
-`CLAUDE.md` for local setup).
+`AGENTS.md` for local setup).
 
 If you're joining and need access, start at [First-time setup](#first-time-setup). If you're the AWS
 admin onboarding someone, see [Admin tasks](#admin-tasks).

@@ -350,10 +350,10 @@ const dialogCard = hoistCmp.factory<DialogCardProps>({
     render({title, icon, text, onOpen}) {
         return vbox({
             className: 'tb-dialog-card',
-            items: [
-                div({className: 'tb-dialog-card__icon', item: icon}),
-                div({className: 'tb-dialog-card__title', item: title}),
-                div({className: 'tb-dialog-card__text', item: text}),
+            children: [
+                div({className: 'tb-dialog-card__icon', children: icon}),
+                div({className: 'tb-dialog-card__title', children: title}),
+                div({className: 'tb-dialog-card__text', children: text}),
                 button({
                     text: 'Open',
                     className: 'tb-dialog-card__button',
@@ -461,17 +461,17 @@ const formDialog = hoistCmp.factory<DialogPanelModel>({
                 contentBoxProps: {padding: true},
                 children: form({
                     fieldDefaults: {inline: false},
-                    item: vbox({
+                    children: vbox({
                         gap: 10,
-                        items: [
-                            formField({field: 'name', item: textInput()}),
+                        children: [
+                            formField({field: 'name', children: textInput()}),
                             formField({
                                 field: 'region',
-                                item: select({options: ['Americas', 'EMEA', 'APAC']})
+                                children: select({options: ['Americas', 'EMEA', 'APAC']})
                             }),
                             formField({
                                 field: 'startDate',
-                                item: dateInput({valueType: 'localDate'})
+                                children: dateInput({valueType: 'localDate'})
                             })
                         ]
                     })
@@ -503,7 +503,7 @@ const tallDialog = hoistCmp.factory<DialogPanelModel>({
                 children: range(model.lines).map(i =>
                     p({
                         key: i,
-                        item: `Line ${i + 1}. The body scrolls. The title and buttons stay in view.`
+                        children: `Line ${i + 1}. The body scrolls. The title and buttons stay in view.`
                     })
                 ),
                 bbar: [
@@ -559,13 +559,13 @@ const panelDialog = hoistCmp.factory<DialogPanelModel>({
                     textInput({placeholder: 'Filter...', flex: 1, enableClear: true}),
                     button({icon: Icon.refresh(), minimal: true})
                 ],
-                item: div({
+                children: div({
                     className: 'tb-dialog-panel__list',
-                    items: range(30).map(i =>
+                    children: range(30).map(i =>
                         div({
                             key: i,
                             className: 'tb-dialog-panel__row',
-                            item: `Item ${i + 1}`
+                            children: `Item ${i + 1}`
                         })
                     )
                 }),

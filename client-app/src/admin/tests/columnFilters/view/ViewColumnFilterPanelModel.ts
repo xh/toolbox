@@ -220,7 +220,7 @@ export class ViewColumnFilterPanelModel extends HoistModel {
     private createGroupingChooserModel() {
         const presets = XH.getConf('cubeTestDefaultDims');
         return new GroupingChooserModel({
-            persistWith: {localStorageKey: 'columnFilterTestGroupingChooser'},
+            persistWith: {sessionStorageKey: 'columnFilterTestGroupingChooser'},
             dimensions: this.cube.dimensions,
             initialValue: presets[0],
             initialFavorites: presets

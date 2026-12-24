@@ -29,6 +29,9 @@ export class CubePerformancePanelModel extends HoistModel {
     @observable accessor updateCount = 0;
     @observable accessor rowUpdateCount = 0;
 
+    /** Positions changed per second, measured at each recent update. */
+    @observableRef accessor rates: number[] = [];
+
     // Each position carries a revision, bumped on every change - unchanged positions skip parsing.
     @managed cube = createPositionCube({store: {digestSpec: 'rev'}});
 
@@ -38,7 +41,6 @@ export class CubePerformancePanelModel extends HoistModel {
         columns: COLUMNS,
         gridConfig: {
             showSummary: 'top',
-            sizingMode: 'compact',
             // Sorted by a streamed value, so updates move rows and exercise the managed re-sort.
             sortBy: 'pnl|desc|abs',
             autosizeOptions: {mode: 'managed'}
@@ -52,7 +54,8 @@ export class CubePerformancePanelModel extends HoistModel {
             ['fund', 'trader'],
             ['sector', 'symbol'],
             ['region', 'fund', 'model', 'trader']
-        ]
+        ],
+        persistWith: {localStorageKey: 'toolboxCubePerformance', persistValue: false}
     });
 
     @managed filterChooserModel = new FilterChooserModel({
@@ -75,6 +78,7 @@ export class CubePerformancePanelModel extends HoistModel {
     // Plain setInterval rather than Timer - sub-second rates fall below Timer's 500ms floor.
     private intervalId = null;
     private inFlight = false;
+    private lastUpdateStart: number = null;
     private positions: PlainObject[] = [];
 
     constructor() {
@@ -82,7 +86,9 @@ export class CubePerformancePanelModel extends HoistModel {
         this.addReaction(
             {
                 track: () => this.positionCount,
-                run: () => this.loadAsync()
+                run: () => this.loadAsync(),
+                // A slider drag passes through the sizes between - load only the last.
+                debounce: 300
             },
             {
                 // Aggregate only the measures of visible columns.
@@ -105,6 +111,9 @@ export class CubePerformancePanelModel extends HoistModel {
     }
 
     override async doLoadAsync(loadSpec: LoadSpec) {
+        // The stream supplies the changes here. A reload would undo them, and pause a large cube.
+        if (loadSpec.isAutoRefresh) return;
+
         const source = await loadPositionsAsync(loadSpec);
         if (loadSpec.isStale) return;
 
@@ -122,6 +131,7 @@ export class CubePerformancePanelModel extends HoistModel {
         this.latencies = [];
         this.updateCount = 0;
         this.rowUpdateCount = 0;
+        this.rates = [];
         this.cube.store.diagnostics.reset();
         this.view.diagnostics.reset();
         this.gridModel.store.diagnostics.reset();
@@ -138,6 +148,7 @@ export class CubePerformancePanelModel extends HoistModel {
     //------------------
     private restartStream() {
         clearInterval(this.intervalId);
+        this.lastUpdateStart = null;
         this.intervalId = this.isStreaming
             ? setInterval(() => this.streamUpdateAsync(), SECONDS / this.updatesPerSec)
             : null;
@@ -174,6 +185,11 @@ export class CubePerformancePanelModel extends HoistModel {
             this.latencies = [...this.latencies.slice(-99), elapsed];
             this.updateCount++;
             this.rowUpdateCount += rowsPerUpdate;
+            if (this.lastUpdateStart) {
+                const rate = (rowsPerUpdate * SECONDS) / (start - this.lastUpdateStart);
+                this.rates = [...this.rates.slice(-99), rate];
+            }
+            this.lastUpdateStart = start;
         });
     }
 }

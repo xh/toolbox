@@ -175,7 +175,7 @@ const resultRow = hoistCmp.factory<ResultRowProps>({
                 hbox({
                     className: 'tb-docs-search__hit-crumb',
                     children: [
-                        text({type: 'caption', children: categoryTitle}),
+                        text({type: 'caption', flex: 'none', children: categoryTitle}),
                         Icon.chevronRight({className: 'tb-docs-search__hit-crumb-sep'}),
                         text({type: 'caption', truncate: true, children: entry.title})
                     ]

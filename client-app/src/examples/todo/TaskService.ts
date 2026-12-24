@@ -4,13 +4,13 @@ import {differenceBy} from 'lodash';
 
 /**
  * Service to manage fetching, updating and persisting tasks.
- * Tasks are persisted for each user using the Hoist preference system.
+ * Tasks are persisted in session storage, starting from a set of default tasks.
  */
 export class TaskService extends HoistService {
     static instance: TaskService;
 
     async getAsync(): Promise<Task[]> {
-        return XH.getPref('todoTasks').map(it => {
+        return XH.sessionStorageService.get(TASKS_KEY, defaultTasks()).map(it => {
             const dueDate = LocalDate.get(it.dueDate),
                 complete = it.complete;
 
@@ -34,20 +34,20 @@ export class TaskService extends HoistService {
     async addAsync(task: Task) {
         let curr = await this.getAsync(),
             updated = [...curr, task];
-        this.saveToPreference(updated);
+        this.saveTasks(updated);
     }
 
     async editAsync(tasks: Task[]) {
         let curr = await this.getAsync(),
             updated = differenceBy(curr, tasks, 'id');
         updated = [...updated, ...tasks];
-        this.saveToPreference(updated);
+        this.saveTasks(updated);
     }
 
     async deleteAsync(tasks: Task[]) {
         let curr = await this.getAsync(),
             updated = differenceBy(curr, tasks, 'id');
-        this.saveToPreference(updated);
+        this.saveTasks(updated);
     }
 
     async toggleCompleteAsync(tasks: Task[]) {
@@ -56,19 +56,32 @@ export class TaskService extends HoistService {
     }
 
     async resetToDefaultTasksAsync() {
-        XH.prefService.unset('todoTasks');
+        XH.sessionStorageService.remove(TASKS_KEY);
     }
 
     //------------------
     // Implementation
     //------------------
-    private saveToPreference(tasks) {
-        XH.setPref(
-            'todoTasks',
+    private saveTasks(tasks) {
+        XH.sessionStorageService.set(
+            TASKS_KEY,
             tasks.map(it => ({...it, dueDate: it.dueDate?.toString()}))
         );
     }
 }
+
+const TASKS_KEY = 'todoTasks';
+
+// The tasks a new session starts with, all due today.
+const defaultTasks = () => {
+    const dueDate = LocalDate.today().toString();
+    return [
+        'Set up MySQL DB called "toolbox".',
+        'Update Instance Config file "toolbox.yml" with the new values for "dbHost", "dbSchema", "dbUser", and "dbPassword".',
+        'Update Instance Config file "toolbox.yml" key "useH2" to "false".',
+        'Restart the Grails Server.'
+    ].map((description, idx) => ({id: idx + 1, description, complete: false, dueDate}));
+};
 
 interface Task {
     id: number;

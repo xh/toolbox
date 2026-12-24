@@ -63,7 +63,7 @@ export class SampleColumnGroupsGridModel extends HoistModel {
         };
 
         return new GridModel({
-            persistWith: {localStorageKey: 'toolboxGroupGrid', persistGrouping: false},
+            persistWith: {sessionStorageKey: 'toolboxGroupGrid', persistGrouping: false},
             store: {
                 idSpec: data => `${data.firstName}~${data.lastName}~${data.city}~${data.state}`
             },
