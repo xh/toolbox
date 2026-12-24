@@ -15,7 +15,11 @@ import static grails.async.Promises.task
 class StatelessApiTestController extends BaseController {
 
     def whoami() {
-        renderJSON(username: username, asyncUsername: task { identityService.username }.get())
+        renderJSON(
+            username: username,
+            asyncUsername: task { identityService.username }.get(),
+            callerAppId: request.getAttribute('callerAppId')
+        )
     }
 
     /** Logout changes the user, so it must fail here. */

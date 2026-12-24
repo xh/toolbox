@@ -2,7 +2,7 @@ import {GridModel} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, TaskObserver, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {bindable, observableRef, runInAction} from '@xh/hoist/mobx';
+import {observableRef, runInAction} from '@xh/hoist/mobx';
 
 interface Check {
     name: string;
@@ -11,12 +11,12 @@ interface Check {
 }
 
 /**
- * Runs requests with and without the API key that `AuthenticationService` accepts as a bearer token
- * for `@Stateless` controllers and endpoints, and compares each outcome with the expected one. Requests use the browser's own `fetch`
- * and `WebSocket`, not `XH.fetch`, to control exactly which credentials each one sends.
+ * Runs requests with and without an Entra ID access token, which `AuthenticationService` accepts for
+ * `@Stateless` controllers and endpoints, and compares each outcome with the expected one. The server
+ * gets a fresh token for each run, as an outside service would. Requests use the browser's own
+ * `fetch` and `WebSocket`, not `XH.fetch`, to control exactly which credentials each one sends.
  */
 export class StatelessTestModel extends HoistModel {
-    @bindable accessor apiKey: string = null;
     @observableRef accessor apiUser: string = null;
 
     runTask = TaskObserver.trackLast();
@@ -44,24 +44,22 @@ export class StatelessTestModel extends HoistModel {
     });
 
     override async doLoadAsync() {
-        const {apiKey, username} = await XH.fetchJson({url: 'statelessTest/config'});
-        runInAction(() => {
-            this.apiKey = apiKey;
-            this.apiUser = username;
-        });
+        const {username} = await XH.fetchJson({url: 'statelessTest/config'});
+        runInAction(() => (this.apiUser = username));
     }
 
     async runChecksAsync() {
         const {gridModel} = this;
         gridModel.clear();
-        await this.runAllAsync().linkTo(this.runTask);
+        await this.runAllAsync().linkTo(this.runTask).catchDefault();
     }
 
     //------------------------
     // Implementation
     //------------------------
     private async runAllAsync() {
-        for (const {name, expected, run} of this.createChecks()) {
+        const {token} = await XH.fetchJson({url: 'statelessTest/token'});
+        for (const {name, expected, run} of this.createChecks(token)) {
             let actual: string;
             try {
                 actual = await run();
@@ -74,22 +72,22 @@ export class StatelessTestModel extends HoistModel {
         }
     }
 
-    private createChecks(): Check[] {
-        const {apiKey, apiUser} = this,
+    private createChecks(token: string): Check[] {
+        const {apiUser} = this,
             sessionUser = XH.getUsername(),
-            badKey = `${apiKey}-bad`,
+            badToken = tamper(token),
             whoamiAs = (user: string) => `200 as ${user}, async ${user}`;
 
         return [
             {
-                name: 'Key → stateless controller',
+                name: 'Token → stateless controller',
                 expected: whoamiAs(apiUser),
-                run: () => this.httpAsync('statelessApiTest/whoami', {key: apiKey})
+                run: () => this.httpAsync('statelessApiTest/whoami', {key: token})
             },
             {
-                name: 'Key + session cookie → stateless controller',
+                name: 'Token + session cookie → stateless controller',
                 expected: whoamiAs(apiUser),
-                run: () => this.httpAsync('statelessApiTest/whoami', {key: apiKey, cookie: true})
+                run: () => this.httpAsync('statelessApiTest/whoami', {key: token, cookie: true})
             },
             {
                 name: 'Session cookie → session controller, session unchanged',
@@ -97,9 +95,9 @@ export class StatelessTestModel extends HoistModel {
                 run: () => this.httpAsync('statelessTest/whoami', {cookie: true})
             },
             {
-                name: 'Bad key → stateless controller',
+                name: 'Tampered token → stateless controller',
                 expected: '401',
-                run: () => this.httpAsync('statelessApiTest/whoami', {key: badKey})
+                run: () => this.httpAsync('statelessApiTest/whoami', {key: badToken})
             },
             {
                 name: 'Session cookie → stateless controller',
@@ -107,24 +105,24 @@ export class StatelessTestModel extends HoistModel {
                 run: () => this.httpAsync('statelessApiTest/whoami', {cookie: true})
             },
             {
-                name: 'Key → session controller (key ignored)',
+                name: 'Token → session controller (token ignored)',
                 expected: '401',
-                run: () => this.httpAsync('statelessTest/whoami', {key: apiKey})
+                run: () => this.httpAsync('statelessTest/whoami', {key: token})
             },
             {
-                name: 'Key + session cookie → session controller (key ignored)',
+                name: 'Token + session cookie → session controller (token ignored)',
                 expected: whoamiAs(sessionUser),
-                run: () => this.httpAsync('statelessTest/whoami', {key: apiKey, cookie: true})
+                run: () => this.httpAsync('statelessTest/whoami', {key: token, cookie: true})
             },
             {
-                name: 'Key → stateless action that logs out',
+                name: 'Token → stateless action that logs out',
                 expected: '500',
-                run: () => this.httpAsync('statelessApiTest/logout', {key: apiKey})
+                run: () => this.httpAsync('statelessApiTest/logout', {key: token})
             },
             {
-                name: 'Key → stateless socket',
+                name: 'Token → stateless socket',
                 expected: `open: ${apiUser}: ping`,
-                run: () => this.socketAsync('statelessEchoSocket', apiKey)
+                run: () => this.socketAsync('statelessEchoSocket', token)
             },
             {
                 name: 'Session cookie → stateless socket',
@@ -132,14 +130,14 @@ export class StatelessTestModel extends HoistModel {
                 run: () => this.socketAsync('statelessEchoSocket', null)
             },
             {
-                name: 'Bad key → stateless socket',
+                name: 'Tampered token → stateless socket',
                 expected: 'refused',
-                run: () => this.socketAsync('statelessEchoSocket', badKey)
+                run: () => this.socketAsync('statelessEchoSocket', badToken)
             },
             {
-                name: 'Key + session cookie → session socket (key ignored)',
+                name: 'Token + session cookie → session socket (token ignored)',
                 expected: `open: ${sessionUser}: ping`,
-                run: () => this.socketAsync('echoSocket', apiKey)
+                run: () => this.socketAsync('echoSocket', token)
             }
         ];
     }
@@ -158,9 +156,10 @@ export class StatelessTestModel extends HoistModel {
         return `200 as ${body.username}, async ${body.asyncUsername}`;
     }
 
-    /** Browsers can't set headers on a handshake, so the key goes in the `apiKey` param. */
+    /** Browsers can't set headers on a handshake, so the token goes in the `access_token` param. */
     private socketAsync(path: string, key: string): Promise<string> {
-        const url = `${XH.baseUrl}${path}` + (key ? `?apiKey=${encodeURIComponent(key)}` : '');
+        const url =
+            `${XH.baseUrl}${path}` + (key ? `?access_token=${encodeURIComponent(key)}` : '');
         return new Promise(resolve => {
             const socket = new WebSocket(url),
                 done = (result: string) => {
@@ -173,4 +172,10 @@ export class StatelessTestModel extends HoistModel {
             setTimeout(() => done('timeout'), 5000);
         });
     }
+}
+
+/** The token with one character of its signature changed, so that it fails validation. */
+function tamper(token: string): string {
+    const last = token.slice(-1);
+    return token.slice(0, -1) + (last === 'A' ? 'B' : 'A');
 }

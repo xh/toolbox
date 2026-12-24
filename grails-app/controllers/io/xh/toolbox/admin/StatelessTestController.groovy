@@ -1,8 +1,8 @@
 package io.xh.toolbox.admin
 
-import io.xh.hoist.config.ConfigService
 import io.xh.hoist.security.AccessRequiresRole
 import io.xh.toolbox.BaseController
+import io.xh.toolbox.security.StatelessTestCallerService
 
 import static grails.async.Promises.task
 import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
@@ -14,14 +14,16 @@ import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
 @AccessRequiresRole('HOIST_ADMIN')
 class StatelessTestController extends BaseController {
 
-    ConfigService configService
+    StatelessTestCallerService statelessTestCallerService
 
-    /** The API key that stateless callers present, and the user they are served as, for the test page. */
+    /** The user that stateless callers are served as. */
     def config() {
-        renderJSON(
-            apiKey: configService.getPwd('statelessApiKey'),
-            username: getInstanceConfig('bootstrapAdminUser')
-        )
+        renderJSON(username: getInstanceConfig('bootstrapAdminUser'))
+    }
+
+    /** A new access token for Toolbox's API, as the outside service gets one. */
+    def token() {
+        renderJSON(token: statelessTestCallerService.accessToken)
     }
 
     def whoami() {

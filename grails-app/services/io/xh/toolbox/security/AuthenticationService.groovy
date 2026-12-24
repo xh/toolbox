@@ -10,7 +10,6 @@ import io.xh.toolbox.user.UserService
 
 import jakarta.servlet.http.HttpServletResponse
 import jakarta.servlet.http.HttpServletRequest
-import java.security.MessageDigest
 
 import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
 
@@ -91,17 +90,17 @@ class AuthenticationService extends BaseAuthenticationService {
     }
 
     /**
-     * Authenticate a request to a `@Stateless` controller or endpoint by the API key in the
-     * `statelessApiKey` config, served as the `bootstrapAdminUser`. Browsers can't set headers
-     * on a WebSocket handshake, so a handshake can pass the key as an `apiKey` param instead of a
-     * bearer token. Exercised by Admin > Tests > Stateless Requests.
+     * Authenticate a request to a `@Stateless` controller or endpoint by an Entra ID app-only access
+     * token, which a service gets for Toolbox's API with the client credentials flow. The caller is
+     * served as the `bootstrapAdminUser`. Browsers can't set headers on a WebSocket handshake, so a
+     * handshake can pass the token as an `access_token` param. Works whatever the `oauthProvider`.
+     * Exercised by Admin > Tests > Stateless Requests.
      */
     protected void completeStatelessAuthentication(HttpServletRequest request, HttpServletResponse response) {
-        String key = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '') ?: request.getParameter('apiKey'),
-            expected = configService.getPwd('statelessApiKey')
-        if (!key || !expected || !MessageDigest.isEqual(key.bytes, expected.bytes)) {
-            throw new NotAuthenticatedException('Invalid API key.')
-        }
+        String token = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '') ?: request.getParameter('access_token')
+        if (!token) throw new NotAuthenticatedException('No access token.')
+
+        request.setAttribute('callerAppId', entraIdTokenService.validateAccessToken(token))
         def user = userService.find(getInstanceConfig('bootstrapAdminUser'))
         if (user) setUser(request, user)
     }

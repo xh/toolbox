@@ -1,5 +1,4 @@
 import {grid} from '@xh/hoist/cmp/grid';
-import {textInput} from '@xh/hoist/cmp/input';
 import {div, filler, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
@@ -13,8 +12,6 @@ export const statelessTestPanel = hoistCmp.factory({
     render({model}) {
         return panel({
             tbar: [
-                span('API key'),
-                textInput({bind: 'apiKey', width: 320, commitOnChange: true}),
                 span(`served as ${model.apiUser ?? '…'}`),
                 filler(),
                 button({
@@ -22,7 +19,6 @@ export const statelessTestPanel = hoistCmp.factory({
                     icon: Icon.play(),
                     intent: 'success',
                     minimal: false,
-                    disabled: !model.apiKey,
                     onClick: () => model.runChecksAsync()
                 })
             ],
@@ -35,7 +31,9 @@ export const statelessTestPanel = hoistCmp.factory({
 const INTRO =
     'Tests stateless requests: requests that carry their own credentials and have no HTTP ' +
     'session. Hoist authenticates every request to a @Stateless controller or WebSocket endpoint ' +
-    'with AuthenticationService.completeStatelessAuthentication, which accepts the statelessApiKey ' +
-    'config as a bearer token and serves the caller as the bootstrap admin user. Other ' +
-    'controllers ignore the key. Run Checks sends requests with and without the key and session ' +
-    'cookie, and compares each outcome with the expected one.';
+    'with AuthenticationService.completeStatelessAuthentication, which accepts an Entra ID ' +
+    'app-only access token for Toolbox and serves the caller as the bootstrap admin user. Run ' +
+    'Checks first has the server get a token as an outside service would, with the ' +
+    'statelessTestCallerId and statelessTestCallerSecret configs. It then sends requests with and ' +
+    'without the token and session cookie, and compares each outcome with the expected one. ' +
+    'Other controllers ignore the token.';

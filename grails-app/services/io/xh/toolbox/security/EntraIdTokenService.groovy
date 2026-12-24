@@ -2,6 +2,8 @@ package io.xh.toolbox.security
 
 import io.xh.hoist.BaseService
 import io.xh.hoist.config.ConfigService
+import io.xh.hoist.exception.NotAuthenticatedException
+import io.xh.hoist.exception.NotAuthorizedException
 import io.xh.hoist.http.JSONClient
 import org.apache.hc.client5.http.classic.methods.HttpGet
 import org.jose4j.jwk.JsonWebKeySet
@@ -23,6 +25,8 @@ import static java.lang.System.currentTimeMillis
 class EntraIdTokenService extends BaseService {
 
     String telemetryPrefix = 'toolbox.auth'
+
+    static final String STATELESS_TEST_ROLE = 'Toolbox.StatelessTest'
 
     static clearCachesConfigs = ['entraIdConfig']
 
@@ -56,18 +60,7 @@ class EntraIdTokenService extends BaseService {
 
         try {
             withTrace(['Validating token', token]) {
-                def jws = new JsonWebSignature()
-                jws.setCompactSerialization(token)
-
-                def selector = new VerificationJwkSelector(),
-                    jwk = selector.select(jws, jsonWebKeySet.jsonWebKeys)
-                if (!jwk?.key) throw new RuntimeException('Unable to select valid key for token from loaded JWKS')
-
-                jws.setKey(jwk.key)
-                if (!jws.verifySignature()) throw new RuntimeException('Token failed signature validation')
-                def payload = parseObject(jws.payload)
-
-                logDebug('Token parsed successfully', payload)
+                def payload = verifiedPayload(token)
 
                 if (payload.aud != clientId) {
                     throw new RuntimeException('Token aud value does not match expected value from clientId')
@@ -91,9 +84,60 @@ class EntraIdTokenService extends BaseService {
         }
     }
 
+    /**
+     * Validate an app-only access token, which a service gets for Toolbox's API with the client
+     * credentials flow, and return the app ID of the caller. Exercised by Admin > Tests > Stateless
+     * Requests. The calling app needs the `Toolbox.StatelessTest` app role of Toolbox's registration.
+     *
+     * Throws `NotAuthenticatedException` for an invalid token, and `NotAuthorizedException` for a
+     * valid token without the app role.
+     */
+    String validateAccessToken(String token) {
+        Map payload
+        try {
+            payload = verifiedPayload(token)
+        } catch (Exception e) {
+            throw new NotAuthenticatedException("Invalid access token: ${e.message}")
+        }
+
+        long now = currentTimeMillis()
+        if (payload.iss != "https://login.microsoftonline.com/${tenantId}/v2.0") {
+            throw new NotAuthenticatedException('Access token is not a v2 token from the expected tenant')
+        }
+        if (payload.aud != clientId) {
+            throw new NotAuthenticatedException('Access token is not for Toolbox')
+        }
+        if ((payload.exp as Long) * 1000L < now || (payload.nbf as Long) * 1000L > now) {
+            throw new NotAuthenticatedException('Access token is expired or not yet valid')
+        }
+        if (payload.scp) {
+            throw new NotAuthenticatedException('Access token was issued for a user, not an app')
+        }
+        if (!(payload.roles as List)?.contains(STATELESS_TEST_ROLE)) {
+            throw new NotAuthorizedException("Calling app lacks the ${STATELESS_TEST_ROLE} app role")
+        }
+        return payload.azp
+    }
+
     //------------------------
     // Implementation
     //------------------------
+    /** The claims of a token, once its signature has been checked against Entra's keys. */
+    private Map verifiedPayload(String token) {
+        def jws = new JsonWebSignature()
+        jws.setCompactSerialization(token)
+
+        def selector = new VerificationJwkSelector(),
+            jwk = selector.select(jws, jsonWebKeySet.jsonWebKeys)
+        if (!jwk?.key) throw new RuntimeException('Unable to select valid key for token from loaded JWKS')
+
+        jws.setKey(jwk.key)
+        if (!jws.verifySignature()) throw new RuntimeException('Token failed signature validation')
+        def payload = parseObject(jws.payload)
+        logDebug('Token parsed successfully', payload)
+        return payload
+    }
+
     private JsonWebKeySet getJsonWebKeySet() {
         _jwks ?= createKeySet()
     }

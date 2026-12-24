@@ -266,11 +266,18 @@ class BootStrap implements LogSupport {
                 note: 'Slack bot token + target channels for monitor alerts, client-error reports, and user feedback. All disabled by default; set enabled plus the specific per-type flag(s) and channel(s) to post.'
             ),
             new ConfigSpec(
-                name: 'statelessApiKey',
-                valueType: 'pwd',
-                defaultValue: UUID.randomUUID().toString(),
+                name: 'statelessTestCallerId',
+                valueType: 'string',
+                defaultValue: 'UNCONFIGURED',
                 groupName: 'Auth',
-                note: 'API key accepted as a bearer token by @Stateless controllers and endpoints. Used by Admin > Tests > Stateless Requests.'
+                note: 'Client ID of the Entra ID app registration that plays an outside service in Admin > Tests > Stateless Requests. It needs the Toolbox.StatelessTest application permission on Toolbox\'s registration.'
+            ),
+            new ConfigSpec(
+                name: 'statelessTestCallerSecret',
+                valueType: 'pwd',
+                defaultValue: 'UNCONFIGURED',
+                groupName: 'Auth',
+                note: 'Client secret of the statelessTestCallerId app registration. Rotate it before it expires in Entra ID.'
             ),
             new ConfigSpec(
                 name: 'sourceUrls',
