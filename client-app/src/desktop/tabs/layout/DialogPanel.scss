@@ -1,12 +1,8 @@
 .tb-dialog-panel {
-  &__body {
+  &__cards {
     display: grid;
-    flex: 1;
-    align-content: center;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: var(--xh-spacing-double);
-    padding: var(--xh-spacing-double);
-    overflow: auto;
   }
 
   // A panel as dialog content has no natural height, so give it one that yields to a short window.
