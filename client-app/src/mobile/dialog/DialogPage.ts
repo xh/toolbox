@@ -221,9 +221,9 @@ const dialogCard = hoistCmp.factory<DialogCardProps>({
     render({title, subtitle, icon, onOpen}) {
         return div({
             className: 'tb-card tb-dialog-card',
-            items: [
-                div({className: 'tb-card__title', item: title}),
-                div({className: 'tb-dialog-card__subtitle', item: subtitle}),
+            children: [
+                div({className: 'tb-card__title', children: title}),
+                div({className: 'tb-dialog-card__subtitle', children: subtitle}),
                 button({
                     text: 'Open',
                     icon,
@@ -299,14 +299,14 @@ const formFields = hoistCmp.factory<DialogPageModel>({
     render() {
         return form({
             fieldDefaults: {inline: false},
-            item: vbox({
-                items: [
-                    formField({field: 'name', item: textInput()}),
+            children: vbox({
+                children: [
+                    formField({field: 'name', children: textInput()}),
                     formField({
                         field: 'region',
-                        item: select({options: ['Americas', 'EMEA', 'APAC']})
+                        children: select({options: ['Americas', 'EMEA', 'APAC']})
                     }),
-                    formField({field: 'startDate', item: dateInput({valueType: 'localDate'})})
+                    formField({field: 'startDate', children: dateInput({valueType: 'localDate'})})
                 ]
             })
         });
@@ -325,7 +325,7 @@ const tallDialog = hoistCmp.factory<DialogPageModel>({
                 children: range(model.lines).map(i =>
                     p({
                         key: i,
-                        item: `Line ${i + 1}. The body scrolls. The title and buttons stay in view.`
+                        children: `Line ${i + 1}. The body scrolls. The title and buttons stay in view.`
                     })
                 ),
                 bbar: [
@@ -379,9 +379,9 @@ const panelDialog = hoistCmp.factory<DialogPageModel>({
             children: panel({
                 className: 'tb-dialog-page__inner',
                 scrollable: true,
-                item: div(
+                children: div(
                     range(30).map(i =>
-                        div({key: i, className: 'tb-dialog-page__row', item: `Item ${i + 1}`})
+                        div({key: i, className: 'tb-dialog-page__row', children: `Item ${i + 1}`})
                     )
                 ),
                 bbar: [
@@ -406,7 +406,7 @@ const fullScreenDialog = hoistCmp.factory<DialogPageModel>({
             title: 'New Contact',
             icon: Icon.user(),
             scrollable: true,
-            item: div({className: 'tb-dialog-page__form', item: formFields()}),
+            children: div({className: 'tb-dialog-page__form', children: formFields()}),
             bbar: [
                 filler(),
                 button({text: 'Cancel', onClick: () => model.close()}),

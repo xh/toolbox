@@ -162,19 +162,19 @@ const drawerCard = hoistCmp.factory<DrawerCardProps>({
     render({title, subtitle, side, icon, onClick}) {
         return div({
             className: 'tb-card tb-drawer-card',
-            items: [
+            children: [
                 // Schematic: a phone screen with the drawer docked to one edge, over a dimmed page.
                 div({
                     className: 'tb-drawer-card__screen',
-                    items: [
+                    children: [
                         div({className: 'tb-drawer-card__scrim'}),
                         div({
                             className: `tb-drawer-card__drawer tb-drawer-card__drawer--${side}`
                         })
                     ]
                 }),
-                div({className: 'tb-card__title', item: title}),
-                div({className: 'tb-drawer-card__subtitle', item: subtitle}),
+                div({className: 'tb-card__title', children: title}),
+                div({className: 'tb-drawer-card__subtitle', children: subtitle}),
                 button({
                     text: `Open ${title}`,
                     icon,
@@ -202,24 +202,24 @@ const menuDrawer = hoistCmp.factory<DrawerPageModel>({
             children: [
                 hbox({
                     className: 'tb-drawer-menu__header',
-                    items: [
+                    children: [
                         Icon.boxFull({
                             prefix: 'fal',
                             size: '2x',
                             className: 'tb-drawer-menu__logo'
                         }),
                         vbox(
-                            div({className: 'tb-drawer-menu__title', item: XH.clientAppName}),
+                            div({className: 'tb-drawer-menu__title', children: XH.clientAppName}),
                             div({
                                 className: 'tb-drawer-menu__subtitle',
-                                item: `v${XH.getEnv('clientVersion')}`
+                                children: `v${XH.getEnv('clientVersion')}`
                             })
                         )
                     ]
                 }),
                 div({
                     className: 'tb-drawer-menu__nav',
-                    items: [
+                    children: [
                         menuRow({
                             icon: Icon.home(),
                             text: 'Home',
@@ -259,7 +259,7 @@ const menuRow = hoistCmp.factory<MenuRowProps>({
         return hbox({
             className: 'tb-drawer-menu__row',
             onClick,
-            items: [div({className: 'tb-drawer-menu__row-icon', item: icon}), text]
+            children: [div({className: 'tb-drawer-menu__row-icon', children: icon}), text]
         });
     }
 });
@@ -278,17 +278,17 @@ const formDrawer = hoistCmp.factory<DrawerPageModel>({
             onClose: () => (model.formOpen = false),
             children: panel({
                 scrollable: true,
-                item: form({
+                children: form({
                     fieldDefaults: {inline: false},
-                    item: vbox({
+                    children: vbox({
                         className: 'tb-drawer-form',
-                        items: [
-                            formField({field: 'name', item: textInput()}),
+                        children: [
+                            formField({field: 'name', children: textInput()}),
                             formField({
                                 field: 'region',
-                                item: select({options: ['Americas', 'EMEA', 'APAC']})
+                                children: select({options: ['Americas', 'EMEA', 'APAC']})
                             }),
-                            formField({field: 'notes', item: textArea({height: 100})})
+                            formField({field: 'notes', children: textArea({height: 100})})
                         ]
                     })
                 }),
