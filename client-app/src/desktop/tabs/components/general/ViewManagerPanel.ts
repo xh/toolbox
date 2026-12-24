@@ -105,6 +105,12 @@ export const viewManagerPanel = hoistCmp.factory({
                             propName: 'ViewManagerConfig.enableAutoSave',
                             control: switchInput({model, bind: 'enableAutoSave'}),
                             info: 'Let users opt in to saving changes as they go.'
+                        }),
+                        wrapperOption({
+                            label: 'Enable Show Changes',
+                            propName: 'ViewManagerConfig.enableShowChanges',
+                            control: switchInput({model, bind: 'enableShowChanges'}),
+                            info: 'Offer a menu item that shows unsaved changes to the view.'
                         })
                     ]
                 })

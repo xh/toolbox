@@ -24,6 +24,7 @@ export class ViewManagerPanelModel extends HoistModel {
     @bindable accessor globalDisplayName = 'Global';
     @bindable accessor enableDefault = true;
     @bindable accessor enableAutoSave = true;
+    @bindable accessor enableShowChanges = true;
 
     @managed @observableRef accessor viewManagerModel: ViewManagerModel = null;
     @managed @observableRef accessor dashCanvasModel: DashCanvasModel = null;
@@ -36,7 +37,8 @@ export class ViewManagerPanelModel extends HoistModel {
                 this.typeDisplayName,
                 this.globalDisplayName,
                 this.enableDefault,
-                this.enableAutoSave
+                this.enableAutoSave,
+                this.enableShowChanges
             ],
             run: () => this.rebuildAsync(),
             debounce: 500
@@ -57,6 +59,7 @@ export class ViewManagerPanelModel extends HoistModel {
                 enableDefault: this.enableDefault ? undefined : false,
                 initialViewSpec: this.enableDefault ? undefined : raw('views => views[0]'),
                 enableAutoSave: this.enableAutoSave ? undefined : false,
+                enableShowChanges: this.enableShowChanges ? undefined : false,
                 enableSharing: false
             }),
             {buttonTextMode, showSaveButton, showRevertButton, buttonSide} = this,
@@ -76,13 +79,20 @@ export class ViewManagerPanelModel extends HoistModel {
     }
 
     private async rebuildAsync() {
-        const {typeDisplayName, globalDisplayName, enableDefault, enableAutoSave} = this,
+        const {
+                typeDisplayName,
+                globalDisplayName,
+                enableDefault,
+                enableAutoSave,
+                enableShowChanges
+            } = this,
             viewManagerModel = await ViewManagerModel.createAsync({
                 type: 'toolboxViewManagerDemo',
                 typeDisplayName: typeDisplayName || undefined,
                 globalDisplayName: globalDisplayName || undefined,
                 enableDefault,
                 enableAutoSave,
+                enableShowChanges,
                 // Off so viewers cannot publish layouts to other viewers.
                 enableSharing: false,
                 initialViewSpec: enableDefault ? undefined : views => views[0]
