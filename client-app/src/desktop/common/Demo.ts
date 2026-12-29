@@ -2,6 +2,7 @@ import {div, hbox, pre, separator, span, vbox} from '@xh/hoist/cmp/layout';
 import {text} from '@xh/hoist/cmp/text';
 import type {HoistProps, Intent} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
+import {appBar} from '@xh/hoist/desktop/cmp/appbar';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -9,6 +10,7 @@ import {isLocalDate} from '@xh/hoist/utils/datetime';
 import classNames from 'classnames';
 import {isArray, isBoolean, isDate, isNil, isNumber, isPlainObject, isString} from 'lodash';
 import type {ReactNode} from 'react';
+import {Children} from 'react';
 import './Demo.scss';
 
 /**
@@ -17,8 +19,8 @@ import './Demo.scss';
  * or cards, so demos read the same across inputs, grids, panels and charts.
  *
  * Page template convention: sections stack (`demoSection`) - they never tab. The standard order for
- * a component page is Playground -> Variants -> In a Toolbar -> In a Form. Not every section is
- * mandatory - omit a section rather than pad it.
+ * a component page is Playground -> Variants -> In a Toolbar, App Bar or Panel Header -> In a
+ * Form. Not every section is mandatory - omit a section rather than pad it.
  */
 
 //------------------------------------------------------------------
@@ -192,7 +194,7 @@ function configBlock(label: string, code: string, className = 'tbox-demo-playgro
 }
 
 //------------------------------------------------------------------
-// Frame, Toolbar, Grid
+// Frame, Toolbar, App Bar, Panel Header, Grid
 //------------------------------------------------------------------
 export interface DemoFrameProps extends HoistProps {
     /** Caption label. */
@@ -257,8 +259,51 @@ export const [DemoToolbar, demoToolbar] = hoistCmp.withFactory<DemoToolbarProps>
             info: compact
                 ? "compact: true - provides size: 'compact' to its items"
                 : 'Default toolbar height, 30px controls',
-            chip: resolveCssLength(compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'),
+            chip: resolveCssLength(
+                compact ? '--xh-toolbar-compact-min-size' : '--xh-toolbar-min-size'
+            ),
             children: toolbar({compact, children})
+        });
+    }
+});
+
+/** A real `appBar` inside a captioned frame, with the children on its right side. */
+export const [DemoAppBar, demoAppBar] = hoistCmp.withFactory({
+    displayName: 'DemoAppBar',
+    className: 'tbox-demo-toolbar',
+    render({className, children}) {
+        return demoFrame({
+            className,
+            label: 'App Bar',
+            info: 'Items on the right, before the standard buttons',
+            chip: resolveCssLength('--xh-appbar-height'),
+            children: appBar({rightItems: [...Children.toArray(children), '-']})
+        });
+    }
+});
+
+export interface DemoPanelHeaderProps extends HoistProps {
+    /** True to render the compact header variant. */
+    compact?: boolean;
+}
+
+/** A real `panel` header inside a captioned frame, with the children as its `headerItems`. */
+export const [DemoPanelHeader, demoPanelHeader] = hoistCmp.withFactory<DemoPanelHeaderProps>({
+    displayName: 'DemoPanelHeader',
+    className: 'tbox-demo-toolbar',
+    render({className, compact = false, children}) {
+        return demoFrame({
+            className,
+            label: compact ? 'Compact Panel Header' : 'Panel Header',
+            info: compact
+                ? "compactHeader: true - provides size: 'compact' to its headerItems"
+                : 'headerItems, after the title',
+            chip: resolveCssLength(compact ? '--xh-title-compact-height' : '--xh-title-height'),
+            children: panel({
+                title: 'Panel',
+                compactHeader: compact,
+                headerItems: Children.toArray(children)
+            })
         });
     }
 });
