@@ -1,6 +1,6 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {button} from '@xh/hoist/cmp/button';
-import {asyncContent} from '@xh/hoist/cmp/content';
+import {asyncContent} from '@xh/hoist/cmp/asynccontent';
 import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {div, hbox, placeholder, pre, vbox} from '@xh/hoist/cmp/layout';
@@ -33,8 +33,8 @@ export const asyncContentPanel = hoistCmp.factory({
             title: 'AsyncContent',
             icon: Icon.cloudDownload(),
             description: [
-                '`asyncContent()` creates the `content` of a tab, dash view, dock view, page',
-                'or popover from an async function. The function runs each time the content mounts.',
+                '`AsyncContent` renders the result of an async `contentFn`, as the `content` of a',
+                'tab, dash view, dock view, page or popover. The function runs each time it mounts.',
                 'Hoist shows a mask while it runs, and an error with a Retry button if it fails.',
                 '',
                 "Use it to load a view's code from its own chunk, to do setup that the rest of the",
@@ -52,7 +52,7 @@ export const asyncContentPanel = hoistCmp.factory({
                     text: 'Load code on demand',
                     notes: 'Guide, in the Tab package docs.'
                 },
-                {url: '$HR/cmp/content/AsyncContent.ts', notes: 'Hoist function.'}
+                {url: '$HR/cmp/asynccontent/AsyncContent.ts', notes: 'Hoist component.'}
             ],
             options: [
                 wrapperOptionGroup({
@@ -62,7 +62,7 @@ export const asyncContentPanel = hoistCmp.factory({
                     children: [
                         wrapperOption({
                             label: 'Mask',
-                            propName: 'AsyncContentOptions.mask',
+                            propName: 'AsyncContentProps.mask',
                             control: segmentedControl({
                                 bind: 'maskMode',
                                 options: [
@@ -219,9 +219,11 @@ const serviceExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
 //------------------------------------------------------------------
 const POPOVER_SNIPPET = `popover({
     children: button({text: sector}),
-    content: asyncContent(async () => {
-        const details = await fetchDetailsAsync(sector);
-        return sectorDetails(details);
+    content: asyncContent({
+        contentFn: async () => {
+            const details = await fetchDetailsAsync(sector);
+            return sectorDetails(details);
+        }
     })
 })`;
 
@@ -247,9 +249,11 @@ const popoverExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
                                     minimal: false
                                 }),
                                 // Created inline. A render of this example does not load it again.
-                                content: asyncContent(async () => {
-                                    const details = await model.fetchDetailsAsync(sector);
-                                    return sectorDetails(details);
+                                content: asyncContent({
+                                    contentFn: async () => {
+                                        const details = await model.fetchDetailsAsync(sector);
+                                        return sectorDetails(details);
+                                    }
                                 })
                             })
                         ),
@@ -311,7 +315,7 @@ class AsyncContentPanelModel extends HoistModel {
     get snippet(): string {
         const {maskMode} = this,
             contentFn = `() => import('./SectorChartView').then(it => it.sectorChartView)`;
-        if (maskMode === 'default') return `asyncContent(\n    ${contentFn}\n)`;
+        if (maskMode === 'default') return `asyncContent({\n    contentFn: ${contentFn}\n})`;
 
         const maskCode =
             maskMode === 'none'

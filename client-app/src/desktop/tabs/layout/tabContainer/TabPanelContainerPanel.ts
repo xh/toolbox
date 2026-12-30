@@ -49,7 +49,7 @@ export const tabPanelContainerPanel = hoistCmp.factory({
                 },
                 {url: '$HR/cmp/tab/TabContainer.ts', notes: 'Hoist container component.'},
                 {
-                    url: '$HR/cmp/content/AsyncContent.ts',
+                    url: '$HR/cmp/asynccontent/AsyncContent.ts',
                     notes: 'Wraps tab content so its code loads when the tab is first shown.'
                 },
                 {
