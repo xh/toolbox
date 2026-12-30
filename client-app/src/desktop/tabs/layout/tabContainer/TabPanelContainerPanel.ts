@@ -49,7 +49,7 @@ export const tabPanelContainerPanel = hoistCmp.factory({
                 },
                 {url: '$HR/cmp/tab/TabContainer.ts', notes: 'Hoist container component.'},
                 {
-                    url: '$HR/cmp/lazy/LazyContent.ts',
+                    url: '$HR/cmp/content/AsyncContent.ts',
                     notes: 'Wraps tab content so its code loads when the tab is first shown.'
                 },
                 {
@@ -191,7 +191,7 @@ class TabPanelContainerPanelModel extends HoistModel {
                 content: () =>
                     exampleTab({
                         summary:
-                            'Each tab wraps its content in lazyContent(), which loads its code when ' +
+                            'Each tab wraps its content in asyncContent(), which loads its code when ' +
                             'the tab is first shown. Slow the load to see the mask, or fail it to ' +
                             'see the error and Retry.',
                         children: lazyExample({animate: this.animate})

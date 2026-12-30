@@ -1,6 +1,6 @@
 import {button} from '@xh/hoist/cmp/button';
+import {asyncContent} from '@xh/hoist/cmp/content';
 import {switchInput} from '@xh/hoist/cmp/input';
-import {lazyContent} from '@xh/hoist/cmp/lazy';
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import type {TabConfig} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
@@ -50,7 +50,7 @@ class LazyExampleModel extends HoistModel {
         return ['Positions', 'Orders', 'Trades'].map(title => ({
             id: title.toLowerCase(),
             title,
-            content: lazyContent(() => this.loadPanelAsync(), 'loadedPanel')
+            content: asyncContent(() => this.loadPanelAsync(), 'loadedPanel')
         }));
     }
 

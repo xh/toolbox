@@ -90,6 +90,7 @@ import {appOptionsPanel} from './tabs/system/AppOptionsPanel';
 import {bannersPanel} from './tabs/system/dialogs/BannersPanel';
 import {messagesPanel} from './tabs/system/dialogs/MessagesPanel';
 import {toastPanel} from './tabs/system/dialogs/ToastPanel';
+import {asyncContentPanel} from './tabs/components/general/AsyncContentPanel';
 import {badgePanel} from './tabs/components/general/BadgePanel';
 import {buttonsPanel} from './tabs/components/general/ButtonsPanel';
 import {calloutPanel} from './tabs/components/general/CalloutPanel';
@@ -369,6 +370,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
                             {name: 'splitTreeMap', path: '/splitTreeMap'},
+                            {name: 'asyncContent', path: '/asyncContent'},
                             {name: 'badge', path: '/badge'},
                             {name: 'buttons', path: '/buttons'},
                             {name: 'errorMessage', path: '/errorMessage'},
@@ -691,6 +693,11 @@ export class AppModel extends BaseAppModel {
                     },
                     tabs: [
                         ...[
+                            {
+                                id: 'asyncContent',
+                                title: 'AsyncContent',
+                                content: asyncContentPanel
+                            },
                             {id: 'badge', content: badgePanel},
                             {id: 'buttons', content: buttonsPanel},
                             {id: 'callout', content: calloutPanel},
