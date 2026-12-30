@@ -149,6 +149,7 @@ export class CubeModel extends HoistModel {
                 {
                     name: 'commissionBps',
                     displayName: 'Comm (bps)',
+                    aggregator: 'DERIVED',
                     dependsOn: ['commission', 'notional'],
                     derivedFn: row =>
                         row.notional ? (row.commission / row.notional) * 10000 : null
