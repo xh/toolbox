@@ -1,5 +1,4 @@
 import {AppModel as HoistAdminAppModel} from '@xh/hoist/admin/AppModel';
-import {asyncContent} from '@xh/hoist/cmp/asynccontent';
 import type {TabConfig, TabSwitcherConfig} from '@xh/hoist/cmp/tab';
 import type {InitContext} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
@@ -80,12 +79,12 @@ export class AppModel extends HoistAdminAppModel {
             {
                 id: 'grid',
                 title: 'Grid',
-                content: asyncContent({
-                    contentFn: async () => {
+                content: {
+                    loadFn: async () => {
                         await this.initGridTestConfigAsync();
                         return GridTestPanel;
                     }
-                })
+                }
             },
             {id: 'dataView', title: 'DataView', content: dataViewTestPanel},
             {id: 'gridScrolling', content: gridScrolling},

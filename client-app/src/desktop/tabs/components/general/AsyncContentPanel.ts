@@ -33,7 +33,7 @@ export const asyncContentPanel = hoistCmp.factory({
             title: 'AsyncContent',
             icon: Icon.cloudDownload(),
             description: [
-                '`AsyncContent` renders the result of an async `contentFn`, as the `content` of a',
+                '`AsyncContent` renders the result of an async `loadFn`, as the `content` of a',
                 'tab, dash view, dock view, page or popover. The function runs each time it mounts.',
                 'Hoist shows a mask while it runs, and an error with a Retry button if it fails.',
                 '',
@@ -155,7 +155,7 @@ const playground = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
 // Service setup
 //------------------------------------------------------------------
 const SERVICE_SNIPPET = `asyncContent({
-    contentFn: async () => {
+    loadFn: async () => {
         if (!XH.sectorLimitService) {
             await XH.installServicesAsync(SectorLimitService, {span: null});
         }
@@ -220,7 +220,7 @@ const serviceExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
 const POPOVER_SNIPPET = `popover({
     children: button({text: sector}),
     content: asyncContent({
-        contentFn: async () => {
+        loadFn: async () => {
             const details = await fetchDetailsAsync(sector);
             return sectorDetails(details);
         }
@@ -250,7 +250,7 @@ const popoverExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
                                 }),
                                 // Created inline. A render of this example does not load it again.
                                 content: asyncContent({
-                                    contentFn: async () => {
+                                    loadFn: async () => {
                                         const details = await model.fetchDetailsAsync(sector);
                                         return sectorDetails(details);
                                     }
@@ -314,14 +314,14 @@ class AsyncContentPanelModel extends HoistModel {
     /** The call an app would write for the current options. */
     get snippet(): string {
         const {maskMode} = this,
-            contentFn = `() => import('./SectorChartView').then(it => it.sectorChartView)`;
-        if (maskMode === 'default') return `asyncContent({\n    contentFn: ${contentFn}\n})`;
+            loadFn = `() => import('./SectorChartView').then(it => it.sectorChartView)`;
+        if (maskMode === 'default') return `asyncContent({\n    loadFn: ${loadFn}\n})`;
 
         const maskCode =
             maskMode === 'none'
                 ? 'false'
                 : `mask({\n        isDisplayed: true,\n        spinner: true,\n        message: 'Loading sectors...'\n    })`;
-        return `asyncContent({\n    contentFn: ${contentFn},\n    mask: ${maskCode}\n})`;
+        return `asyncContent({\n    loadFn: ${loadFn},\n    mask: ${maskCode}\n})`;
     }
 
     constructor() {
@@ -382,7 +382,7 @@ class AsyncContentPanelModel extends HoistModel {
     private createContent(): Content {
         const {maskMode} = this;
         return asyncContent({
-            contentFn: () => this.loadChartAsync(),
+            loadFn: () => this.loadChartAsync(),
             mask:
                 maskMode === 'message'
                     ? mask({isDisplayed: true, spinner: true, message: 'Loading sectors...'})
@@ -403,7 +403,7 @@ class AsyncContentPanelModel extends HoistModel {
 
     private createLimitsContent(): Content {
         return asyncContent({
-            contentFn: async () => {
+            loadFn: async () => {
                 if (!XH.sectorLimitService) {
                     await XH.installServicesAsync(SectorLimitService, {span: null});
                 }

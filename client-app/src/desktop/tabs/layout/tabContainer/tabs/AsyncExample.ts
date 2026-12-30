@@ -1,5 +1,4 @@
 import {button} from '@xh/hoist/cmp/button';
-import {asyncContent} from '@xh/hoist/cmp/asynccontent';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import type {TabConfig} from '@xh/hoist/cmp/tab';
@@ -50,7 +49,7 @@ class AsyncExampleModel extends HoistModel {
         return ['Positions', 'Orders', 'Trades'].map(title => ({
             id: title.toLowerCase(),
             title,
-            content: asyncContent({contentFn: () => this.loadPanelAsync()})
+            content: {loadFn: () => this.loadPanelAsync()}
         }));
     }
 
