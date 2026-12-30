@@ -480,7 +480,10 @@ const references = hoistCmp.factory<FormPanelModel>(({model}) => {
             }),
             // The list has no FormField of its own, so show its rule's message here.
             references.validationDisplayed && references.errors.length
-                ? div({className: 'tb-form-panel__references-error', item: references.errors[0]})
+                ? div({
+                      className: 'tb-form-panel__references-error',
+                      children: references.errors[0]
+                  })
                 : null
         ]
     });
@@ -549,7 +552,7 @@ const issuesButton = hoistCmp.factory<FormPanelModel>(({model}) => {
                 text: issue.message,
                 rightElement: span({
                     className: 'xh-text-color-muted',
-                    item: issue.field.displayName
+                    children: issue.field.displayName
                 }),
                 actionFn: () => model.focusIssue(issue)
             }))

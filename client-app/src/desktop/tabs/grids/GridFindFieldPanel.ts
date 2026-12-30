@@ -47,8 +47,8 @@ export const gridFindFieldPanel = hoistCmp.factory({
                 'down arrow step forward, and Shift+Enter and the up arrow step back.',
                 '',
                 "With `mode: 'cells'`, it finds matching cells instead and moves between them",
-                "like Excel's Find, selecting the row of each match. Set `includeHeaders` to",
-                'find column headers too.'
+                "like Excel's Find, selecting each matching cell. Set `includeHeaders` to find",
+                'column headers too.'
             ],
             links: [
                 {

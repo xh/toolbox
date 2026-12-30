@@ -154,7 +154,7 @@ export const drawerPanel = hoistCmp.factory({
                 children: [
                     hbox({
                         className: 'tb-drawer-panel__body',
-                        items: [
+                        children: [
                             modeCard({
                                 mode: 'inline',
                                 title: 'Inline',
@@ -210,28 +210,28 @@ const modeCard = hoistCmp.factory<ModeCardProps>({
         const drawerEl = div({className: `tb-drawer-mode__drawer tb-drawer-mode__drawer--${side}`});
         return vbox({
             className: `tb-drawer-mode tb-drawer-mode--${mode}`,
-            items: [
+            children: [
                 // Schematic: an app window holding a panel, with the drawer docked to one or the other.
                 div({
                     className: 'tb-drawer-mode__window',
-                    items:
+                    children:
                         mode === 'inline'
-                            ? [div({className: 'tb-drawer-mode__host', item: drawerEl})]
+                            ? [div({className: 'tb-drawer-mode__host', children: drawerEl})]
                             : [
                                   div({className: 'tb-drawer-mode__host'}),
                                   div({className: 'tb-drawer-mode__scrim'}),
                                   drawerEl
                               ]
                 }),
-                div({className: 'tb-drawer-mode__title', item: title}),
-                div({className: 'tb-drawer-mode__tagline', item: tagline}),
+                div({className: 'tb-drawer-mode__title', children: title}),
+                div({className: 'tb-drawer-mode__tagline', children: tagline}),
                 vbox({
                     className: 'tb-drawer-mode__facts',
-                    items: facts.map(f => div({className: 'tb-drawer-mode__fact', item: f}))
+                    children: facts.map(f => div({className: 'tb-drawer-mode__fact', children: f}))
                 }),
                 hbox({
                     className: 'tb-drawer-mode__buttons',
-                    items: [
+                    children: [
                         button({
                             text: 'Menu Blade',
                             className: 'tb-drawer-mode__button',

@@ -2,10 +2,10 @@
 # This is a single-package project - the file exists for settings only, not to define a workspace.
 
 # Dependency build scripts do not run unless reviewed here; unreviewed scripts are a hard error
-# in CI. esbuild is allowed so its platform binary install is guaranteed for build tooling. The
-# rest are declined: the @ibm/plex packages ship static font files, browser-tabs-lock (via
+# in CI. All are declined: the @ibm/plex packages ship static font files, browser-tabs-lock (via
 # auth0-spa-js) ships prebuilt dist, and core-js's postinstall only prints a funding message.
 # @openuidev/lang-core's postinstall only sends install telemetry.
+# @parcel/watcher's install script builds from source, and it ships prebuilt platform binaries.
 allowBuilds:
   '@ibm/plex-mono': false
   '@ibm/plex-sans': false
@@ -13,7 +13,6 @@ allowBuilds:
   '@parcel/watcher': false
   browser-tabs-lock: false
   core-js: false
-  esbuild: true
 
 # The build toolchain is owned by @xh/hoist-dev-utils, which depends on @rsbuild/core and drives it
 # from its `configureRsbuild` export. Our `build` / `start` scripts invoke the `rsbuild` CLI by
@@ -29,15 +28,3 @@ publicHoistPattern:
 # minutes after publish.
 minimumReleaseAgeExclude:
   - '@xh/*'
-  - eslint@10.9.1
-
-# Several transitive deps (react-popper, react-onsenui, react-windowed-select)
-# still declare react/react-dom peer ranges capped at 18. The app runs React 19 per hoist-react
-# v87 - acknowledge that here rather than surfacing unmet-peer warnings on every install.
-# Vitest's mocker declares an msw 2 peer, but only Vitest's browser mode uses it there. Unit tests
-# run on msw 3, as hoist-react's test kit requires.
-peerDependencyRules:
-  allowedVersions:
-    react: '19'
-    react-dom: '19'
-    '@vitest/mocker>msw': '3'

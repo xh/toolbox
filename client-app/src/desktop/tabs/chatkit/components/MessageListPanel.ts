@@ -83,9 +83,9 @@ export const messageListPanel = hoistCmp.factory({
                     notes: 'Buttons in the action bar, and items in the header.'
                 },
                 {
-                    url: '$CK/desktop/cmp/chat/README.md#chatmessagelist',
+                    url: '$CK/desktop/cmp/chat/ChatMessageList.ts',
                     text: 'ChatMessageList props',
-                    notes: 'The full list, with the keyboard.'
+                    notes: 'Kit component, with the full doc comments.'
                 },
                 KIT_LINKS.desktop,
                 tabSourceLink('components/MessageListPanel.ts')

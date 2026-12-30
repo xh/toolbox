@@ -7,11 +7,13 @@ import {PortfolioService} from '../core/svc/PortfolioService';
 import {viewManagers} from './viewManagers';
 import {CubeTestPanel} from './tests/cube/CubeTestPanel';
 import {EmailTestPanel} from './tests/email/EmailTestPanel';
+import {echoSocketTestPanel} from './tests/websocket/EchoSocketTestPanel';
 import {FetchApiTestPanel} from './tests/fetch/FetchApiTestPanel';
 import {GridTestPanel} from './tests/grids/GridTestPanel';
 import {LocalDateTestPanel} from './tests/localDate/LocalDateTestPanel';
 import {PanelResizingTestPanel} from './tests/panels/PanelResizingTestPanel';
 import {SelectTestPanel} from './tests/select/SelectTestPanel';
+import {statelessTestPanel} from './tests/stateless/StatelessTestPanel';
 import {WebSocketTestPanel} from './tests/websocket/WebSocketTestPanel';
 import {asyncLoopPanel} from './tests/asyncLoops/AsyncLoopPanel';
 import {columnChooserTestPanel} from './tests/columnChooser/ColumnChooserTestPanel';
@@ -63,10 +65,12 @@ export class AppModel extends HoistAdminAppModel {
                     {name: 'email', path: '/email'},
                     {name: 'fetchAPI', path: '/fetchAPI'},
                     {name: 'webSockets', path: '/webSockets'},
+                    {name: 'echoSocket', path: '/echoSocket'},
                     {name: 'asyncLoop', path: '/asyncLoop'},
                     {name: 'localDate', path: '/localDate'},
                     {name: 'panelResizing', path: '/panelResizing'},
                     {name: 'select', path: '/select'},
+                    {name: 'statelessRequests', path: '/statelessRequests'},
                     {name: 'viewManager', path: '/viewManager'}
                 ]
             }
@@ -75,11 +79,6 @@ export class AppModel extends HoistAdminAppModel {
 
     override createTabs() {
         // Each group renders under a header in the vertical switcher.
-        const serviceTabs: TabConfig[] = [
-            {id: 'email', title: 'Email', content: EmailTestPanel},
-            {id: 'fetchAPI', title: 'Fetch API', content: FetchApiTestPanel},
-            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel}
-        ].map(it => ({...it, group: 'services'}));
         const gridTabs: TabConfig[] = [
             {id: 'grid', title: 'Grid', content: GridTestPanel},
             {id: 'dataView', title: 'DataView', content: dataViewTestPanel},
@@ -98,17 +97,21 @@ export class AppModel extends HoistAdminAppModel {
         ].map(it => ({...it, group: 'cube'}));
         const otherTabs: TabConfig[] = [
             {id: 'asyncLoop', title: 'Async Loops', content: asyncLoopPanel},
+            {id: 'echoSocket', title: 'Echo Socket', content: echoSocketTestPanel},
+            {id: 'email', title: 'Email', content: EmailTestPanel},
+            {id: 'fetchAPI', title: 'Fetch API', content: FetchApiTestPanel},
             {id: 'localDate', title: 'LocalDate API', content: LocalDateTestPanel},
             {id: 'panelResizing', content: PanelResizingTestPanel},
             {id: 'select', content: SelectTestPanel},
-            {id: 'viewManager', content: viewManagerTestPanel}
+            {id: 'statelessRequests', content: statelessTestPanel},
+            {id: 'viewManager', content: viewManagerTestPanel},
+            {id: 'webSockets', title: 'WebSockets', content: WebSocketTestPanel}
         ].map(it => ({...it, group: 'other'}));
         const switcher: TabSwitcherConfig = {
             mode: 'static',
             groups: [
                 {key: 'grid', title: 'Grid'},
                 {key: 'cube', title: 'Cube/CubeGrid'},
-                {key: 'services', title: 'Services'},
                 {key: 'other', title: 'Other'}
             ]
         };
@@ -119,7 +122,7 @@ export class AppModel extends HoistAdminAppModel {
                 icon: Icon.stopwatch(),
                 content: {
                     switcher,
-                    tabs: [...gridTabs, ...cubeTabs, ...serviceTabs, ...otherTabs]
+                    tabs: [...gridTabs, ...cubeTabs, ...otherTabs]
                 }
             }
         ] as TabConfig[];

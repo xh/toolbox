@@ -2,7 +2,7 @@
 #
 # Fails on a malformed fragment or on entries written straight into CHANGELOG.md. Warns when the
 # pull request adds or edits no fragment, unless it has the `no-changelog` label. See the
-# "Changelog" section of CLAUDE.md.
+# "Changelog" section of AGENTS.md.
 
 name: Changelog
 

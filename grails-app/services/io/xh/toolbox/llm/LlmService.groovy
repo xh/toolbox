@@ -295,7 +295,8 @@ class LlmService extends BaseService {
 
     /**
      * The exception for an upstream error status. Its message stands alone for the user, as the
-     * upstream status is not passed through - an upstream 401 would read as a Hoist auth failure.
+     * client never sees the upstream status. Hoist's `ExceptionHandler` renders every
+     * `ExternalHttpException` as a 500, so an upstream 401 does not read as a Hoist auth failure.
      */
     private Exception upstreamException(int status, String responseText) {
         def error = parseError(responseText)

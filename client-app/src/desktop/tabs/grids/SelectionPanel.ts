@@ -1,11 +1,10 @@
 import {button} from '@xh/hoist/cmp/button';
 import type {GridModel} from '@xh/hoist/cmp/grid';
 import {grid, gridCountLabel} from '@xh/hoist/cmp/grid';
-import {switchInput} from '@xh/hoist/cmp/input';
 import {filler, span} from '@xh/hoist/cmp/layout';
 import type {LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
@@ -27,14 +26,18 @@ export const selectionPanel = hoistCmp.factory({
                 '`cellSelectionModel`, as in Excel.',
                 '',
                 'The `selModel` config sets the record selection mode: `single`, `multiple` or',
-                '`disabled`. Read and change it through `GridModel.selectedRecords` and',
-                '`GridModel.selectAsync()`.',
+                '`disabled`. Read the selected records from `GridModel.selectedRecords`, and',
+                'select records from code with `GridModel.selectAsync()`.',
                 '',
-                'Set `cellSelectionModel: true` to let users drag, Shift+click and Ctrl/Cmd+click',
-                'ranges of cells, and copy them with Ctrl/Cmd+C. The selected record follows the',
-                "range's `activeCell`, the cell where the newest range started. Select cells from",
-                'code with `cellSelectionModel.selectRangeAsync()`. Cell selection needs ag-Grid',
-                "Enterprise, and is not supported with `selModel: 'multiple'`.",
+                'The `cellSelectionModel` config sets the cell selection mode: `singleRange`,',
+                '`multipleRanges` or `disabled`. Users drag and Shift+click ranges of cells, and',
+                'copy them with Ctrl/Cmd+C. Select cells from code with',
+                '`cellSelectionModel.selectRangeAsync()`. Cell selection needs ag-Grid Enterprise.',
+                '',
+                'With both on, the grid starts in row mode, which works as a grid with only',
+                'record selection does. Dragging across cells, or Shift+Left/Right, enters cell',
+                'mode, which works as a grid with only cell selection does - no record is',
+                'selected. A plain click, or Esc, returns to row mode.',
                 '',
                 'Both select methods scroll to the selection, first expanding any collapsed rows',
                 'and column groups. This tree starts collapsed, and Commission sits in the',
@@ -63,22 +66,26 @@ export const selectionPanel = hoistCmp.factory({
                 wrapperOption({
                     label: 'Record selection',
                     propName: 'GridConfig.selModel',
-                    control: segmentedControl({
+                    control: select({
                         model,
                         bind: 'selMode',
-                        options: [
-                            {value: 'single', label: 'single'},
-                            {value: 'multiple', label: 'multiple'},
-                            {value: 'disabled', label: 'disabled'}
-                        ]
+                        enableFilter: false,
+                        width: 140,
+                        options: ['single', 'multiple', 'disabled']
                     }),
                     info: "With 'multiple', Ctrl/Cmd+click and Shift+click add records."
                 }),
                 wrapperOption({
                     label: 'Cell selection',
                     propName: 'GridConfig.cellSelectionModel',
-                    control: switchInput({model, bind: 'cellSelection'}),
-                    info: "Select ranges of cells. Not supported with selModel 'multiple'."
+                    control: select({
+                        model,
+                        bind: 'cellSelMode',
+                        enableFilter: false,
+                        width: 140,
+                        options: ['singleRange', 'multipleRanges', 'disabled']
+                    }),
+                    info: "With 'multipleRanges', Ctrl/Cmd+click adds ranges."
                 })
             ],
             children: panel({
@@ -130,10 +137,11 @@ const bbar = hoistCmp.factory<SelectionPanelModel>(({model}) =>
 );
 
 type SelMode = 'single' | 'multiple' | 'disabled';
+type CellSelMode = 'singleRange' | 'multipleRanges' | 'disabled';
 
 class SelectionPanelModel extends HoistModel {
     @bindable accessor selMode: SelMode = 'single';
-    @bindable accessor cellSelection = true;
+    @bindable accessor cellSelMode: CellSelMode = 'disabled';
 
     @managed @observableRef accessor gridModel: GridModel = this.createGridModel();
 
@@ -145,7 +153,8 @@ class SelectionPanelModel extends HoistModel {
         const {selectedRecords, cellSelectionModel} = this.gridModel,
             ret = [`${pluralize('record', selectedRecords.length, true)} selected`];
         if (cellSelectionModel?.isEnabled) {
-            const {ranges, activeCell} = cellSelectionModel;
+            const {ranges, activeCell, isCellMode} = cellSelectionModel;
+            ret.push(isCellMode ? 'cell mode' : 'row mode');
             ret.push(pluralize('cell range', ranges.length, true));
             if (activeCell) {
                 ret.push(
@@ -159,7 +168,7 @@ class SelectionPanelModel extends HoistModel {
     constructor() {
         super();
         this.addReaction({
-            track: () => [this.selMode, this.cellSelection],
+            track: () => [this.selMode, this.cellSelMode],
             run: () => this.rebuildGrid()
         });
     }
@@ -217,7 +226,7 @@ class SelectionPanelModel extends HoistModel {
     private createGridModel(): GridModel {
         return createPositionsTreeGridModel({
             selModel: this.selMode,
-            cellSelectionModel: this.cellSelection
+            cellSelectionModel: this.cellSelMode
         });
     }
 
