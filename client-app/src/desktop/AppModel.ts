@@ -293,7 +293,7 @@ export class AppModel extends BaseAppModel {
                                         ]
                                     },
                                     {name: 'error', path: '/error'},
-                                    {name: 'lazy', path: '/lazy'}
+                                    {name: 'async', path: '/async'}
                                 ]
                             },
                             {name: 'dock', path: '/dock'},

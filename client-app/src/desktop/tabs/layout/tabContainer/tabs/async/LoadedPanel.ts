@@ -3,7 +3,7 @@ import {hoistCmp} from '@xh/hoist/core';
 import {fmtTime} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 
-// Only the dynamic import() in LazyExample loads this module, so the build gives it its own chunk.
+// Only the dynamic import() in AsyncExample loads this module, so the build gives it its own chunk.
 // The time is set once, when the browser first runs the module.
 const loadedAt = new Date();
 

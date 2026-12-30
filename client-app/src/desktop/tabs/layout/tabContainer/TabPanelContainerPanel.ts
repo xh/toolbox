@@ -10,7 +10,7 @@ import {wrapper, wrapperOption} from '../../../common/Wrapper';
 import {customExample} from './tabs/CustomExample';
 import {dynamicExample} from './tabs/DynamicExample';
 import {errorExample} from './tabs/ErrorExample';
-import {lazyExample} from './tabs/LazyExample';
+import {asyncExample} from './tabs/AsyncExample';
 import {routingExample} from './tabs/RoutingExample';
 import {EXAMPLE_ROUTE, simpleExample} from './tabs/SimpleExample';
 import {tabStateExample} from './tabs/TabStateExample';
@@ -186,15 +186,15 @@ class TabPanelContainerPanelModel extends HoistModel {
                     })
             },
             {
-                id: 'lazy',
-                title: 'Lazy',
+                id: 'async',
+                title: 'Async',
                 content: () =>
                     exampleTab({
                         summary:
                             'Each tab wraps its content in asyncContent(), which loads its code when ' +
                             'the tab is first shown. Slow the load to see the mask, or fail it to ' +
                             'see the error and Retry.',
-                        children: lazyExample({animate: this.animate})
+                        children: asyncExample({animate: this.animate})
                     })
             }
         ]

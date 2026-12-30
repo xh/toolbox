@@ -9,8 +9,8 @@ import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 
-export const lazyExample = hoistCmp.factory({
-    model: creates(() => LazyExampleModel),
+export const asyncExample = hoistCmp.factory({
+    model: creates(() => AsyncExampleModel),
 
     render({model, animate}) {
         return panel({
@@ -34,7 +34,7 @@ export const lazyExample = hoistCmp.factory({
     }
 });
 
-class LazyExampleModel extends HoistModel {
+class AsyncExampleModel extends HoistModel {
     @bindable accessor slowLoad = true;
     @bindable accessor failNextLoad = false;
 
@@ -61,7 +61,7 @@ class LazyExampleModel extends HoistModel {
             // A routine exception is not logged on the server - this one exists only to be shown.
             throw XH.exception({message: 'Example failure loading this tab.', isRoutine: true});
         }
-        const {loadedPanel} = await import('./lazy/LoadedPanel');
+        const {loadedPanel} = await import('./async/LoadedPanel');
         return loadedPanel;
     }
 }
