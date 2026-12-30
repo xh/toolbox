@@ -5,6 +5,7 @@ import {segmentedControl} from '@xh/hoist/desktop/cmp/input';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {div, hbox, placeholder, pre, vbox} from '@xh/hoist/cmp/layout';
 import {mask} from '@xh/hoist/cmp/mask';
+import {popover} from '@xh/hoist/cmp/popover';
 import {text} from '@xh/hoist/cmp/text';
 import type {Content, HoistProps, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, XH} from '@xh/hoist/core';
@@ -12,10 +13,12 @@ import {Icon} from '@xh/hoist/icon';
 import {action, bindable, observable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 import {elementFromContent} from '@xh/hoist/utils/react';
-import {groupBy, map, orderBy, sumBy, take} from 'lodash';
-import {demoFrame, demoGrid, demoPanel, demoPlayground, demoSection} from '../../../common/Demo';
+import {filter, map, sumBy, take, uniq} from 'lodash';
+import {demoFrame, demoPanel, demoPlayground, demoSection} from '../../../common/Demo';
 import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import {SectorLimitService} from './asynccontent/SectorLimitService';
+import type {SectorDetailsProps} from './asynccontent/SectorDetails';
+import {sectorDetails} from './asynccontent/SectorDetails';
 import {sectorLimitsView} from './asynccontent/SectorLimitsView';
 import './AsyncContentPanel.scss';
 
@@ -30,14 +33,14 @@ export const asyncContentPanel = hoistCmp.factory({
             title: 'AsyncContent',
             icon: Icon.cloudDownload(),
             description: [
-                '`asyncContent()` creates the `content` of a tab, dash view, dock view or page from',
-                'an async function. The function runs when the view first shows. Hoist shows a mask',
-                'while it runs, and an error with a Retry button if it fails.',
+                '`asyncContent()` creates the `content` of a tab, dash view, dock view, page',
+                'or popover from an async function. The function runs each time the content mounts.',
+                'Hoist shows a mask while it runs, and an error with a Retry button if it fails.',
                 '',
-                "Use it to load a view's code from its own chunk, or to do other one-time setup",
-                'that the rest of the app should not wait for.',
+                "Use it to load a view's code from its own chunk, to do setup that the rest of the",
+                'app should not wait for, or to fetch a few details to show in a popover.',
                 '',
-                'The function runs once and Hoist keeps the result, so load data in a model instead.'
+                'If the data must refresh while it is on screen, load it in a model instead.'
             ],
             links: [
                 {
@@ -108,9 +111,9 @@ export const asyncContentPanel = hoistCmp.factory({
                         children: serviceExample()
                     }),
                     demoSection({
-                        title: 'One Load, Many Views',
-                        note: 'Views that show during a load share it. Each host passes its own props.',
-                        children: sharedExample()
+                        title: 'Details in a Popover',
+                        note: 'No model needed. Each open fetches again, so the details are current.',
+                        children: popoverExample()
                     })
                 ]
             })
@@ -122,17 +125,21 @@ export const asyncContentPanel = hoistCmp.factory({
 // Playground
 //------------------------------------------------------------------
 const playground = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
-    const {content, isShown, snippet} = model;
+    const {content, loadId, isShown, snippet} = model;
     return demoPlayground({
         instanceWidth: 440,
         showValue: false,
         config: snippet,
-        caption: 'Hide the view, then show it again. It returns at once, with no second load.',
+        caption: 'Hide the view, then show it again. The function runs again.',
         children: vbox({
             flex: 1,
             gap: true,
             children: [
-                viewport({isShown, height: 280, children: elementFromContent(content)}),
+                viewport({
+                    isShown,
+                    height: 280,
+                    children: elementFromContent(content, {key: loadId})
+                }),
                 button({
                     text: isShown ? 'Hide View' : 'Show View',
                     icon: isShown ? Icon.eyeSlash() : Icon.eye(),
@@ -208,37 +215,60 @@ const serviceExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
 });
 
 //------------------------------------------------------------------
-// Shared load
+// Popover details
 //------------------------------------------------------------------
-const sharedExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
-    const {sharedContent, sharedLoads, topSectors, showShared} = model;
-    return vbox({
+const POPOVER_SNIPPET = `popover({
+    children: button({text: sector}),
+    content: asyncContent(async () => {
+        const details = await fetchDetailsAsync(sector);
+        return sectorDetails(details);
+    })
+})`;
+
+const popoverExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
+    const {sectors, detailLoads, failNextDetails} = model;
+    return hbox({
         gap: true,
         children: [
-            demoGrid({
-                columns: 4,
-                children: topSectors.map(it =>
-                    viewport({
-                        key: it.sector,
-                        isShown: showShared,
-                        height: 110,
-                        children: elementFromContent(sharedContent, it)
-                    })
-                )
+            demoFrame({
+                className: 'tb-async-content-panel__service',
+                label: 'Click a sector',
+                children: vbox({
+                    gap: true,
+                    alignItems: 'flex-start',
+                    children: [
+                        ...sectors.map(sector =>
+                            popover({
+                                key: sector,
+                                position: 'right',
+                                children: button({
+                                    text: sector,
+                                    icon: Icon.info(),
+                                    minimal: false
+                                }),
+                                // Created inline. A render of this example does not load it again.
+                                content: asyncContent(async () => {
+                                    const details = await model.fetchDetailsAsync(sector);
+                                    return sectorDetails(details);
+                                })
+                            })
+                        ),
+                        switchInput({
+                            value: failNextDetails,
+                            label: 'Fail next fetch',
+                            onChange: v => (model.failNextDetails = v)
+                        }),
+                        text(`Fetches: ${detailLoads}`)
+                    ]
+                })
             }),
-            hbox({
-                alignItems: 'center',
-                gap: true,
-                children: [
-                    button({
-                        text: 'Load All Four',
-                        icon: Icon.play(),
-                        minimal: false,
-                        onClick: () => model.loadShared()
-                    }),
-                    text(`Views shown: ${showShared ? topSectors.length : 0}`),
-                    text(`Function calls: ${sharedLoads}`)
-                ]
+            demoFrame({
+                className: 'tb-async-content-panel__source',
+                label: 'The popover',
+                children: pre({
+                    className: 'tb-async-content-panel__code xh-text--code',
+                    children: POPOVER_SNIPPET
+                })
             })
         ]
     });
@@ -264,17 +294,18 @@ class AsyncContentPanelModel extends HoistModel {
     @bindable accessor failNextLoad = false;
     @observable accessor isShown = false;
     @observableRef accessor content: Content = this.createContent();
+    /** Keys the content, so that a load from scratch replaces a view that is already shown. */
+    @observable accessor loadId = 0;
 
     // Service setup
     @bindable accessor showLimits = false;
     @observable accessor hasLimitService = !!XH.sectorLimitService;
     limitsContent: Content = this.createLimitsContent();
 
-    // Shared load
-    @observable accessor showShared = false;
-    @observable accessor sharedLoads = 0;
-    @observableRef accessor sharedContent: Content = this.createSharedContent();
-    @observableRef accessor topSectors: {sector: string; pnl: number}[] = [];
+    // Popover details
+    @bindable accessor failNextDetails = false;
+    @observable accessor detailLoads = 0;
+    @observableRef accessor sectors: string[] = [];
 
     /** The call an app would write for the current options. */
     get snippet(): string {
@@ -309,22 +340,29 @@ class AsyncContentPanelModel extends HoistModel {
         this.isShown = !this.isShown;
     }
 
-    /** Show four views of new content at once. */
-    @action
-    loadShared() {
-        this.sharedLoads = 0;
-        this.sharedContent = this.createSharedContent();
-        this.showShared = true;
+    /** Fetch the details for one sector, with a delay that stands in for a slow server. */
+    async fetchDetailsAsync(sector: string): Promise<SectorDetailsProps> {
+        runInAction(() => this.detailLoads++);
+        await wait(1000);
+        if (this.failNextDetails) {
+            this.failNextDetails = false;
+            throw XH.exception({message: 'Example failure fetching details.', isRoutine: true});
+        }
+        const positions = await XH.portfolioService.getPricedRawPositionsAsync({}),
+            rows = filter(positions, {sector});
+        return {
+            sector,
+            positions: rows.length,
+            mktVal: sumBy(rows, 'mktVal'),
+            pnl: sumBy(rows, 'pnl'),
+            asOf: new Date()
+        };
     }
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const positions = await XH.portfolioService.getPricedRawPositionsAsync({loadSpec}),
-            sectors = map(groupBy(positions, 'sector'), (rows, sector) => ({
-                sector,
-                pnl: sumBy(rows, 'pnl')
-            }));
+        const positions = await XH.portfolioService.getPricedRawPositionsAsync({loadSpec});
         if (loadSpec.isStale) return;
-        runInAction(() => (this.topSectors = take(orderBy(sectors, 'pnl', 'desc'), 4)));
+        runInAction(() => (this.sectors = take(uniq(map(positions, 'sector')).sort(), 4)));
     }
 
     //------------------
@@ -333,6 +371,7 @@ class AsyncContentPanelModel extends HoistModel {
     @action
     private reset() {
         this.isShown = false;
+        this.loadId++;
         this.content = this.createContent();
     }
 
@@ -368,15 +407,6 @@ class AsyncContentPanelModel extends HoistModel {
                 return sectorLimitsView;
             },
             mask: mask({isDisplayed: true, spinner: true, message: 'Starting limit service...'})
-        });
-    }
-
-    private createSharedContent(): Content {
-        return asyncContent(async () => {
-            runInAction(() => this.sharedLoads++);
-            await wait(1000);
-            const {sectorCardView} = await import('./asynccontent/SectorCardView');
-            return sectorCardView;
         });
     }
 }
