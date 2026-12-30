@@ -13,7 +13,7 @@ import {isEmpty, random, round, sample, times} from 'lodash';
 import {action, bindable, observable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {waitFor} from '@xh/hoist/promise';
 import {SECONDS} from '@xh/hoist/utils/datetime';
-import {viewManagers} from '../../viewManagers';
+import {getAppModel} from '@xh/hoist/admin/AdminUtils';
 import {GridTestBenchmarkModel} from './GridTestBenchmarkModel';
 import {GridTestMetrics} from './GridTestMetrics';
 
@@ -93,7 +93,7 @@ export class GridTestModel extends HoistModel {
      * and survive a reload (via sessionStorage), while named configs live on the server.
      */
     override persistWith: PersistOptions = {
-        viewManagerModel: viewManagers.gridTestConfig
+        viewManagerModel: getAppModel().viewManagerModels.gridTestConfig
     };
 
     // Total count (approx) of all nodes generated (parents + children).
@@ -242,9 +242,9 @@ export class GridTestModel extends HoistModel {
     @observableRef
     accessor gridModel: GridModel;
 
-    /** Saves/restores the settings above as named configs - created during app init. */
+    /** Saves/restores the settings above as named configs - created when the Grid tab first shows. */
     get viewManagerModel(): ViewManagerModel {
-        return viewManagers.gridTestConfig;
+        return getAppModel().viewManagerModels.gridTestConfig;
     }
 
     constructor() {
