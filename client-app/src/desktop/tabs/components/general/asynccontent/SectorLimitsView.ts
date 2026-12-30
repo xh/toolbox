@@ -4,7 +4,7 @@ import type {Intent} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {fmtPercent} from '@xh/hoist/format';
 
-/** Reads a service that is sure to be installed, because the loader installs it first. */
+/** Reads a service that is sure to be installed, because `asyncContent` installs it first. */
 export const sectorLimitsView = hoistCmp.factory({
     displayName: 'SectorLimitsView',
     model: false,

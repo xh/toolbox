@@ -50,7 +50,7 @@ class LazyExampleModel extends HoistModel {
         return ['Positions', 'Orders', 'Trades'].map(title => ({
             id: title.toLowerCase(),
             title,
-            content: asyncContent(() => this.loadPanelAsync(), 'loadedPanel')
+            content: asyncContent(() => this.loadPanelAsync())
         }));
     }
 
@@ -61,6 +61,7 @@ class LazyExampleModel extends HoistModel {
             // A routine exception is not logged on the server - this one exists only to be shown.
             throw XH.exception({message: 'Example failure loading this tab.', isRoutine: true});
         }
-        return import('./lazy/LoadedPanel');
+        const {loadedPanel} = await import('./lazy/LoadedPanel');
+        return loadedPanel;
     }
 }

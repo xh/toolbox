@@ -147,21 +147,19 @@ const playground = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
 //------------------------------------------------------------------
 // Service setup
 //------------------------------------------------------------------
-const SERVICE_SNIPPET = `asyncContent(
-    async () => {
+const SERVICE_SNIPPET = `asyncContent({
+    contentFn: async () => {
         if (!XH.sectorLimitService) {
             await XH.installServicesAsync(SectorLimitService, {span: null});
         }
         return sectorLimitsView;
     },
-    {
-        mask: mask({
-            isDisplayed: true,
-            spinner: true,
-            message: 'Starting limit service...'
-        })
-    }
-)`;
+    mask: mask({
+        isDisplayed: true,
+        spinner: true,
+        message: 'Starting limit service...'
+    })
+})`;
 
 const serviceExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
     const {showLimits, hasLimitService, limitsContent} = model;
@@ -239,7 +237,7 @@ const sharedExample = hoistCmp.factory<AsyncContentPanelModel>(({model}) => {
                         onClick: () => model.loadShared()
                     }),
                     text(`Views shown: ${showShared ? topSectors.length : 0}`),
-                    text(`Loader calls: ${sharedLoads}`)
+                    text(`Function calls: ${sharedLoads}`)
                 ]
             })
         ]
@@ -281,15 +279,14 @@ class AsyncContentPanelModel extends HoistModel {
     /** The call an app would write for the current options. */
     get snippet(): string {
         const {maskMode} = this,
-            loader = `() => import('./SectorChartView')`;
-        if (maskMode === 'default') {
-            return `asyncContent(\n    ${loader},\n    'sectorChartView'\n)`;
-        }
+            contentFn = `() => import('./SectorChartView').then(it => it.sectorChartView)`;
+        if (maskMode === 'default') return `asyncContent(\n    ${contentFn}\n)`;
+
         const maskCode =
             maskMode === 'none'
                 ? 'false'
-                : `mask({\n            isDisplayed: true,\n            spinner: true,\n            message: 'Loading sectors...'\n        })`;
-        return `asyncContent(\n    ${loader},\n    {\n        contentKey: 'sectorChartView',\n        mask: ${maskCode}\n    }\n)`;
+                : `mask({\n        isDisplayed: true,\n        spinner: true,\n        message: 'Loading sectors...'\n    })`;
+        return `asyncContent({\n    contentFn: ${contentFn},\n    mask: ${maskCode}\n})`;
     }
 
     constructor() {
@@ -341,8 +338,8 @@ class AsyncContentPanelModel extends HoistModel {
 
     private createContent(): Content {
         const {maskMode} = this;
-        return asyncContent(() => this.loadChartAsync(), {
-            contentKey: 'sectorChartView',
+        return asyncContent({
+            contentFn: () => this.loadChartAsync(),
             mask:
                 maskMode === 'message'
                     ? mask({isDisplayed: true, spinner: true, message: 'Loading sectors...'})
@@ -357,29 +354,29 @@ class AsyncContentPanelModel extends HoistModel {
             // A routine exception is not logged on the server - this one exists only to be shown.
             throw XH.exception({message: 'Example failure loading this view.', isRoutine: true});
         }
-        return import('./asynccontent/SectorChartView');
+        const {sectorChartView} = await import('./asynccontent/SectorChartView');
+        return sectorChartView;
     }
 
     private createLimitsContent(): Content {
-        return asyncContent(
-            async () => {
+        return asyncContent({
+            contentFn: async () => {
                 if (!XH.sectorLimitService) {
                     await XH.installServicesAsync(SectorLimitService, {span: null});
                 }
                 runInAction(() => (this.hasLimitService = true));
                 return sectorLimitsView;
             },
-            {
-                mask: mask({isDisplayed: true, spinner: true, message: 'Starting limit service...'})
-            }
-        );
+            mask: mask({isDisplayed: true, spinner: true, message: 'Starting limit service...'})
+        });
     }
 
     private createSharedContent(): Content {
         return asyncContent(async () => {
             runInAction(() => this.sharedLoads++);
             await wait(1000);
-            return import('./asynccontent/SectorCardView');
-        }, 'sectorCardView');
+            const {sectorCardView} = await import('./asynccontent/SectorCardView');
+            return sectorCardView;
+        });
     }
 }
