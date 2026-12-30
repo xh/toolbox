@@ -1,5 +1,6 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {segmentedControl, select} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
+import {segmentedControl} from '@xh/hoist/mobile/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {splitTreeMap, treeMap} from '@xh/hoist/cmp/treemap';
 import {Icon} from '@xh/hoist/icon';
@@ -72,9 +73,9 @@ export const treeMapPage = hoistCmp.factory({
                     notes: 'Underlying treemap series config.'
                 }
             ],
-            item: panel({
+            children: panel({
                 mask: 'onLoad',
-                item: model.type === 'treeMap' ? treeMap() : splitTreeMap()
+                children: model.type === 'treeMap' ? treeMap() : splitTreeMap()
             })
         });
     }

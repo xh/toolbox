@@ -2,7 +2,7 @@ import {GridModel} from '@xh/hoist/cmp/grid';
 import type {PersistOptions, PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, persist, TaskObserver} from '@xh/hoist/core';
 import {FieldType} from '@xh/hoist/data';
-import {fmtDateTime, numberRenderer} from '@xh/hoist/format';
+import {fmtDateTime, numberTextRenderer} from '@xh/hoist/format';
 import {action, bindable, observable, observableRef} from '@xh/hoist/mobx';
 import {wait} from '@xh/hoist/promise';
 import {SECONDS} from '@xh/hoist/utils/datetime';
@@ -68,7 +68,7 @@ export const SCENARIO_LABELS: Record<BenchmarkScenario, string> = {
  * the delta - repeated N times so results can be reported as a spread. Single measurements in this
  * domain are not trustworthy and are deliberately never presented on their own.
  *
- * Results accumulate (and persist to local storage) so several configs can be compared side by
+ * Results accumulate (and persist to session storage) so several configs can be compared side by
  * side. Persistence matters here because toggling `projectionOnly` or `freezeData` reloads the
  * app - without it, each side of that A/B would land in a different session's results.
  *
@@ -76,7 +76,7 @@ export const SCENARIO_LABELS: Record<BenchmarkScenario, string> = {
  * derived comparisons against other rows. Reading across configs is the operator's job.
  */
 export class GridTestBenchmarkModel extends HoistModel {
-    override persistWith: PersistOptions = {localStorageKey: 'xhGridTestBenchmark'};
+    override persistWith: PersistOptions = {sessionStorageKey: 'xhGridTestBenchmark'};
 
     readonly parent: GridTestModel;
 
@@ -491,7 +491,7 @@ export class GridTestBenchmarkModel extends HoistModel {
                 align: 'right' as const,
                 renderer: v => (v == null ? '—' : (v / 1000000).toFixed(1))
             },
-            msCol = {width: 100, renderer: numberRenderer({precision: 0, label: 'ms'})};
+            msCol = {width: 100, textRenderer: numberTextRenderer({precision: 0, label: 'ms'})};
 
         return new GridModel({
             store: {
@@ -613,7 +613,7 @@ export class GridTestBenchmarkModel extends HoistModel {
                             field: 'bytesPerRecord',
                             headerName: 'Bytes/Rec',
                             width: 100,
-                            renderer: numberRenderer({precision: 0})
+                            textRenderer: numberTextRenderer({precision: 0})
                         }
                     ]
                 },
@@ -633,7 +633,7 @@ export class GridTestBenchmarkModel extends HoistModel {
                         {
                             field: 'records',
                             width: 100,
-                            renderer: numberRenderer({precision: 0})
+                            textRenderer: numberTextRenderer({precision: 0})
                         },
                         {field: 'declaredFields', headerName: 'Fields Decl', width: 100},
                         {field: 'populatedFields', headerName: 'Fields Pop', width: 100},

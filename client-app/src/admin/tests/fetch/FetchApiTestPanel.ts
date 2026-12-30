@@ -1,7 +1,8 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {box, hbox, vframe} from '@xh/hoist/cmp/layout';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {jsonInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {jsonInput} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {mask} from '@xh/hoist/cmp/mask';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {FetchApiTestModel} from './FetchApiTestModel';
@@ -13,7 +14,7 @@ export const FetchApiTestPanel = hoistCmp({
     render({model}) {
         return hbox({
             flex: 1,
-            items: [
+            children: [
                 panel({
                     title: 'Send Request with Status Code',
                     className: 'xh-border-right',
@@ -38,13 +39,13 @@ export const FetchApiTestPanel = hoistCmp({
                             label: 'CIDs'
                         })
                     ],
-                    item: tabContainer()
+                    children: tabContainer()
                 }),
                 panel({
                     title: 'Outcome',
                     className: 'xh-border-left',
-                    item: vframe({
-                        item: jsonInput({
+                    children: vframe({
+                        children: jsonInput({
                             flex: 1,
                             width: '100%',
                             value: model.outcome

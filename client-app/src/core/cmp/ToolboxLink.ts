@@ -13,6 +13,10 @@ export interface ToolboxLinkProps extends HoistProps {
      *      `$TB` for toolbox files, e.g. '$TB/client-app/src/desktop/App.js'
      *          - or -
      *      `$HR` for hoist-react files, e.g. '$HR/desktop/cmp/button/Button.js'
+     *          - or -
+     *      `$CK` for hoist-chat-kit files, e.g. '$CK/core/ChatModel.ts'
+     *
+     * A markdown doc under `$HR`, `$HC` or `$CK` opens in Toolbox's own doc viewer.
      */
     url: string;
 
@@ -44,7 +48,7 @@ export const [ToolboxLink, toolboxLink] = hoistCmp.withFactory<ToolboxLinkProps>
             if (docRef.section) params.section = docRef.section;
             return a({
                 href: XH.router.buildPath(DOCS_ROUTE, params),
-                item: linkText,
+                children: linkText,
                 onClick: e => {
                     e.preventDefault();
                     XH.navigate(DOCS_ROUTE, params);
@@ -54,7 +58,7 @@ export const [ToolboxLink, toolboxLink] = hoistCmp.withFactory<ToolboxLinkProps>
 
         return a({
             href: toolboxUrl(url),
-            item: linkText,
+            children: linkText,
             target: '_blank'
         });
     }
@@ -62,17 +66,23 @@ export const [ToolboxLink, toolboxLink] = hoistCmp.withFactory<ToolboxLinkProps>
 
 export function toolboxUrl(url: string) {
     const sourceUrls = XH.getConf('sourceUrls');
-    return url.replace('$TB', sourceUrls.toolbox).replace('$HR', sourceUrls.hoistReact);
+    return url
+        .replace('$TB', sourceUrls.toolbox)
+        .replace('$HR', sourceUrls.hoistReact)
+        .replace('$CK', sourceUrls.hoistChatKit ?? HOIST_CHAT_KIT_URL);
 }
+
+/** Default root for `$CK` links, for an existing `sourceUrls` config without a `hoistChatKit` key. */
+const HOIST_CHAT_KIT_URL = 'https://github.com/xh/hoist-chat-kit/tree/develop';
 
 const DOCS_ROUTE = 'default.docs.docRef';
 
 /**
- * True if the hosting app registers the in-app docs viewer route - router5's `buildPath`
- * returns null for unknown route names, making it a safe probe.
+ * True if the hosting app registers the in-app docs viewer route. `buildPath` throws for an
+ * unknown route name, so probe the route tree instead, where `getPath` returns null.
  */
 function hasDocsRoute(): boolean {
-    return !!XH.router.buildPath(DOCS_ROUTE, {source: 'hoistReact', docId: 'probe'});
+    return XH.router.rootNode.getPath(DOCS_ROUTE) != null;
 }
 
 function createDefaultText(url: string) {

@@ -1,10 +1,11 @@
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {box, div, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp, managed, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import type {SelectProps} from '@xh/hoist/desktop/cmp/input';
-import {select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import type {SelectProps} from '@xh/hoist/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, bindableRef} from '@xh/hoist/mobx';
@@ -36,14 +37,19 @@ const STATUS_OPTIONS = [
     {
         label: 'Active',
         value: 'active',
-        color: 'var(--xh-green)',
+        color: 'var(--xh-intent-success)',
         description: 'Visible to all users'
     },
-    {label: 'Pending', value: 'pending', color: 'var(--xh-orange)', description: 'Awaiting review'},
+    {
+        label: 'Pending',
+        value: 'pending',
+        color: 'var(--xh-intent-warning)',
+        description: 'Awaiting review'
+    },
     {
         label: 'Inactive',
         value: 'inactive',
-        color: 'var(--xh-red)',
+        color: 'var(--xh-intent-danger)',
         description: 'Hidden from searches'
     },
     {
@@ -67,7 +73,7 @@ export const selectPanel = hoistCmp.factory({
     model: creates(() => SelectPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps, pgMulti} = model,
+        const {ambientProps, formInputProps, rowAmbientProps, ambientSnippetProps, pgMulti} = model,
             pgPlaceholder = pgMulti ? 'Select states...' : 'Select a state...';
         return inputDemoPage({
             entry: ENTRY,
@@ -90,7 +96,7 @@ export const selectPanel = hoistCmp.factory({
                     notes: 'This example.'
                 },
                 {
-                    url: '$HR/desktop/cmp/input/Select.ts',
+                    url: '$HR/cmp/input/Select.ts',
                     notes: 'Hoist Select component.'
                 },
                 {
@@ -135,7 +141,7 @@ export const selectPanel = hoistCmp.factory({
                     width: '100%'
                 }),
                 value: model.playground,
-                item: select({
+                children: select({
                     bind: 'playground',
                     ...ambientProps,
                     options: usStates,
@@ -151,7 +157,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Simple options',
                     info: 'Primitive string options, enableClear',
-                    item: select({
+                    children: select({
                         bind: 'simpleOption',
                         ...ambientProps,
                         options: ['Small', 'Medium', 'Large', 'X-Large'],
@@ -163,7 +169,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Custom fields',
                     info: 'labelField + valueField on plain objects',
-                    item: select({
+                    children: select({
                         bind: 'restaurant',
                         ...ambientProps,
                         options: [
@@ -184,7 +190,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Async query',
                     info: 'queryFn with server-side customer search',
-                    item: select({
+                    children: select({
                         bind: 'asyncValue',
                         ...ambientProps,
                         valueField: 'id',
@@ -200,7 +206,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Creatable',
                     info: 'enableCreate - type a new entry',
-                    item: select({
+                    children: select({
                         bind: 'creatableValue',
                         ...ambientProps,
                         options: restaurants,
@@ -213,7 +219,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Grouped options',
                     info: 'Nested option groups',
-                    item: select({
+                    children: select({
                         bind: 'groupedValue',
                         ...ambientProps,
                         options: DESSERTS,
@@ -225,7 +231,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Custom renderer',
                     info: 'optionRenderer with status dots',
-                    item: select({
+                    children: select({
                         bind: 'statusOption',
                         ...ambientProps,
                         options: STATUS_OPTIONS,
@@ -235,15 +241,15 @@ export const selectPanel = hoistCmp.factory({
                             hbox({
                                 alignItems: 'center',
                                 flex: 1,
-                                items: [
+                                children: [
                                     statusDot(opt.color),
                                     vbox({
                                         flex: 1,
-                                        items: [
+                                        children: [
                                             span(opt.label),
-                                            span({
-                                                className: 'xh-text-color-muted xh-font-size-small',
-                                                item: opt.description
+                                            text({
+                                                type: 'caption',
+                                                children: opt.description
                                             })
                                         ]
                                     })
@@ -255,7 +261,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Large list (windowed)',
                     info: 'enableWindowed - 2,000 items virtualized',
-                    item: select({
+                    children: select({
                         bind: 'bigValue',
                         ...ambientProps,
                         options: LARGE_OPTIONS,
@@ -268,7 +274,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Search style',
                     info: 'hideDropdownIndicator, leftIcon',
-                    item: select({
+                    children: select({
                         bind: 'searchStyle',
                         ...ambientProps,
                         options: restaurants,
@@ -282,7 +288,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Tooltips (multi)',
                     info: 'enableTooltips on multi-select',
-                    item: select({
+                    children: select({
                         bind: 'tooltipMulti',
                         ...ambientProps,
                         options: usStates,
@@ -296,7 +302,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Menu on top',
                     info: "menuPlacement: 'top'",
-                    item: select({
+                    children: select({
                         bind: 'menuTop',
                         ...ambientProps,
                         options: usStates,
@@ -309,7 +315,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Wide menu',
                     info: 'menuWidth: 350 - dropdown wider than input',
-                    item: select({
+                    children: select({
                         bind: 'wideMenu',
                         ...ambientProps,
                         options: restaurants,
@@ -322,7 +328,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Open on focus',
                     info: 'openMenuOnFocus: true',
-                    item: select({
+                    children: select({
                         bind: 'openOnFocus',
                         ...ambientProps,
                         options: ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'],
@@ -335,7 +341,7 @@ export const selectPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Disabled',
                     info: 'disabled: true with pre-set value',
-                    item: select({
+                    children: select({
                         bind: 'disabledState',
                         ...ambientProps,
                         options: usStates,
@@ -347,16 +353,15 @@ export const selectPanel = hoistCmp.factory({
             toolbarItems: () => [
                 select({
                     bind: 'toolbarState',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     options: usStates,
                     enableClear: true,
-                    placeholder: 'State...',
-                    width: 200
+                    placeholder: 'State...'
                 }),
                 toolbarSep(),
                 select({
                     bind: 'toolbarMulti',
-                    ...ambientProps,
+                    ...rowAmbientProps,
                     options: usStates,
                     enableMulti: true,
                     enableClear: true,
@@ -367,25 +372,33 @@ export const selectPanel = hoistCmp.factory({
             ],
             form: demoGrid({
                 columns: 2,
-                items: [
+                children: [
                     demoFrame({
                         info: 'FormField, label above, required rule satisfied',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'state',
-                                item: select({options: usStates, enableClear: true})
+                                children: select({
+                                    ...formInputProps,
+                                    options: usStates,
+                                    enableClear: true
+                                })
                             })
                         })
                     }),
                     demoFrame({
                         info: 'Inline label, validation message below the field',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'states',
                                 inline: true,
-                                item: select({options: usStates, enableMulti: true})
+                                children: select({
+                                    ...formInputProps,
+                                    options: usStates,
+                                    enableMulti: true
+                                })
                             })
                         })
                     })
@@ -413,22 +426,22 @@ const statusDot = (color: string) =>
 const customerOption = hoistCmp.factory(({opt}) =>
     hbox({
         className: 'xh-pad-half xh-border-bottom',
-        items: [
+        children: [
             box({
-                item: isUndefined(opt.isActive)
-                    ? Icon.magic({className: 'xh-grey'})
+                children: isUndefined(opt.isActive)
+                    ? Icon.magic({className: 'xh-text-color-muted'})
                     : opt.isActive
-                      ? Icon.checkCircle({className: 'xh-green'})
-                      : Icon.x({className: 'xh-red'}),
+                      ? Icon.checkCircle({intent: 'success'})
+                      : Icon.x({intent: 'danger'}),
                 width: 32,
                 justifyContent: 'center'
             }),
-            div(
-                opt.company || opt.label,
-                div({
+            vbox(
+                span(opt.company || opt.label),
+                text({
+                    type: 'caption',
                     omit: !opt.city || !opt.id,
-                    className: 'xh-text-color-muted xh-font-size-small',
-                    item: `${opt.city} · ID: ${opt.id}`
+                    children: `${opt.city} · ID: ${opt.id}`
                 })
             )
         ],
@@ -501,7 +514,7 @@ class SelectPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Playground value type flips between string and string[] with multi-select - reset it
         // whenever that toggle changes, since a stale value would no longer match the input's
         // mode.

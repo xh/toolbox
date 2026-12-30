@@ -1,0 +1,8 @@
+{
+    "agentLogin": {
+        "user": "agent@xh.io",
+        "password": "localDevOnly",
+        "note": "in-memory H2 db, no OAuth",
+        "grailsEnv": {"APP_TOOLBOX_USE_H2": "true", "APP_TOOLBOX_OAUTH_PROVIDER": "NONE"}
+    }
+}

@@ -5,7 +5,8 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {SegmentedControlProps} from '@xh/hoist/desktop/cmp/input';
-import {intentInput, segmentedControl, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {intentInput, segmentedControl} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
@@ -42,7 +43,7 @@ export const segmentedControlPanel = hoistCmp.factory({
     model: creates(() => SegmentedControlPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -114,7 +115,7 @@ export const segmentedControlPanel = hoistCmp.factory({
                     ...ambientSnippetProps
                 }),
                 value: model.playground,
-                item: segmentedControl({
+                children: segmentedControl({
                     bind: 'playground',
                     ...ambientProps,
                     fill: model.pgFill,
@@ -130,7 +131,7 @@ export const segmentedControlPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Icon and text',
                     info: 'Default options with icons',
-                    item: segmentedControl({
+                    children: segmentedControl({
                         bind: 'iconText',
                         ...ambientProps,
                         options: SC_OPTIONS
@@ -139,7 +140,7 @@ export const segmentedControlPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Empty state',
                     info: 'No value set - dividers appear until a choice is made',
-                    item: segmentedControl({
+                    children: segmentedControl({
                         bind: 'emptyState',
                         ...ambientProps,
                         options: SC_OPTIONS
@@ -148,7 +149,7 @@ export const segmentedControlPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Per-option intents',
                     info: 'Each option carries its own intent',
-                    item: segmentedControl({
+                    children: segmentedControl({
                         bind: 'perOptionIntent',
                         ...ambientProps,
                         options: INTENT_OPTIONS
@@ -157,7 +158,7 @@ export const segmentedControlPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Content-sized segments',
                     info: 'equalSegmentWidths: false',
-                    item: segmentedControl({
+                    children: segmentedControl({
                         bind: 'contentSized',
                         ...ambientProps,
                         equalSegmentWidths: false,
@@ -167,7 +168,7 @@ export const segmentedControlPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Primitive options',
                     info: "options: ['Low', 'Medium', 'High']",
-                    item: segmentedControl({
+                    children: segmentedControl({
                         bind: 'primitiveOptions',
                         ...ambientProps,
                         options: ['Low', 'Medium', 'High']
@@ -176,7 +177,7 @@ export const segmentedControlPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Disabled',
                     info: 'disabled: true',
-                    item: segmentedControl({
+                    children: segmentedControl({
                         bind: 'disabledExample',
                         ...ambientProps,
                         disabled: true,
@@ -184,44 +185,42 @@ export const segmentedControlPanel = hoistCmp.factory({
                     })
                 })
             ],
-            toolbarItems: compact => [
+            toolbarItems: () => [
                 segmentedControl({
                     bind: 'tbarSegment',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     fill: false,
                     options: SC_OPTIONS
                 }),
                 toolbarSep(),
                 segmentedControl({
                     bind: 'tbarLevel',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     fill: false,
                     options: ['Low', 'Medium', 'High']
                 })
             ],
             form: demoGrid({
                 columns: 2,
-                items: [
+                children: [
                     demoFrame({
                         info: 'FormField, label above, required rule satisfied',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'role',
-                                item: segmentedControl({fill: false, options: SC_OPTIONS})
+                                children: segmentedControl({fill: false, options: SC_OPTIONS})
                             })
                         })
                     }),
                     demoFrame({
                         info: 'Inline label, validation message below the field',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'level',
                                 inline: true,
-                                item: segmentedControl({
+                                children: segmentedControl({
                                     fill: false,
                                     options: ['Low', 'Medium', 'High']
                                 })
@@ -278,7 +277,7 @@ class SegmentedControlPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({supportsCompact: true, commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing 'level' rule on load - FormField displays messages only after
         // validation runs.
         this.formModel.validateAsync();

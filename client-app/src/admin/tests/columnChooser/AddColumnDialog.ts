@@ -3,14 +3,14 @@ import {form, FormModel} from '@xh/hoist/cmp/form';
 import {filler, vbox} from '@xh/hoist/cmp/layout';
 import {hoistCmp, HoistModel, managed, uses} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {dialog} from '@xh/hoist/cmp/dialog';
 import {formField} from '@xh/hoist/desktop/cmp/form';
-import {select, switchInput, textArea, textInput} from '@xh/hoist/desktop/cmp/input';
+import {select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {numberRenderer} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
-import {dialog} from '@xh/hoist/kit/blueprint';
 import {action, observable} from '@xh/hoist/mobx';
 import type {GroupOption} from './generateColumns';
 
@@ -101,28 +101,27 @@ export const addColumnDialog = hoistCmp.factory<AddColumnDialogModel>({
         return dialog({
             title: 'Add Column',
             icon: Icon.add(),
-            style: {width: 460},
+            width: 460,
             isOpen: model.isOpen,
             onClose: () => model.close(),
-            usePortal: false,
-            item: formContents()
+            children: formContents()
         });
     }
 });
 
 const formContents = hoistCmp.factory<AddColumnDialogModel>(({model}) =>
     panel({
-        item: form({
+        children: form({
             model: model.formModel,
             fieldDefaults: {minimal: true, inline: false},
-            item: vbox({
+            children: vbox({
                 className: 'xh-pad',
-                items: [
-                    formField({field: 'chooserName', item: textInput({autoFocus: true})}),
-                    formField({field: 'chooserDescription', item: textArea({height: 60})}),
+                children: [
+                    formField({field: 'chooserName', children: textInput({autoFocus: true})}),
+                    formField({field: 'chooserDescription', children: textArea({height: 60})}),
                     formField({
                         field: 'type',
-                        item: select({
+                        children: select({
                             options: [
                                 {value: 'string', label: 'String'},
                                 {value: 'number', label: 'Number'},
@@ -132,7 +131,7 @@ const formContents = hoistCmp.factory<AddColumnDialogModel>(({model}) =>
                     }),
                     formField({
                         field: 'group',
-                        item: select({
+                        children: select({
                             options: model.host.groupOptions,
                             enableCreate: true,
                             placeholder: '(top level)'
@@ -140,7 +139,7 @@ const formContents = hoistCmp.factory<AddColumnDialogModel>(({model}) =>
                     }),
                     formField({
                         field: 'chooserGroup',
-                        item: select({
+                        children: select({
                             options: model.host.chooserGroupIds,
                             enableCreate: true,
                             enableClear: true,
@@ -149,7 +148,7 @@ const formContents = hoistCmp.factory<AddColumnDialogModel>(({model}) =>
                     }),
                     formField({
                         field: 'pinned',
-                        item: select({
+                        children: select({
                             enableClear: true,
                             options: [
                                 {value: 'left', label: 'Left'},
@@ -157,10 +156,10 @@ const formContents = hoistCmp.factory<AddColumnDialogModel>(({model}) =>
                             ]
                         })
                     }),
-                    formField({field: 'hidden', item: switchInput()}),
-                    formField({field: 'hideable', item: switchInput()}),
-                    formField({field: 'movable', item: switchInput()}),
-                    formField({field: 'excludeFromChooser', item: switchInput()})
+                    formField({field: 'hidden', children: switchInput()}),
+                    formField({field: 'hideable', children: switchInput()}),
+                    formField({field: 'movable', children: switchInput()}),
+                    formField({field: 'excludeFromChooser', children: switchInput()})
                 ]
             })
         }),

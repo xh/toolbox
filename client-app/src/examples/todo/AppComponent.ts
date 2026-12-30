@@ -1,7 +1,7 @@
 import {vframe} from '@xh/hoist/cmp/layout';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {appBar} from '@xh/hoist/desktop/cmp/appbar';
-import {themeToggleButton} from '@xh/hoist/desktop/cmp/button';
+import {themeToggleButton} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {AppModel} from './AppModel';
@@ -20,7 +20,7 @@ export const AppComponent = hoistCmp({
             className: 'xh-tiled-bg',
             alignItems: 'center',
             justifyContent: 'center',
-            item: panel({
+            children: panel({
                 className: 'tbox-todoapp',
                 // `flex: none` (inline, via prop) keeps the card at its managed size rather than
                 // growing to fill the frame - so the width/height in App.scss are honored.
@@ -32,7 +32,7 @@ export const AppComponent = hoistCmp({
                     hideWhatsNewButton: true,
                     rightItems: [themeToggleButton()]
                 }),
-                item: todoPanel()
+                children: todoPanel()
             })
         });
     }

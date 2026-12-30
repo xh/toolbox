@@ -1,8 +1,9 @@
 import {div, hbox} from '@xh/hoist/cmp/layout';
-import {creates, hoistCmp} from '@xh/hoist/core';
+import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import {buttonGroupInput, switchInput} from '@xh/hoist/mobile/cmp/input';
+import {button, splitButton} from '@xh/hoist/cmp/button';
+import {buttonGroupInput} from '@xh/hoist/mobile/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import classNames from 'classnames';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
@@ -28,12 +29,14 @@ export const buttonPage = hoistCmp.factory({
             ],
             links: [
                 {url: '$TB/client-app/src/mobile/buttons/ButtonPage.ts', notes: 'This example.'},
-                {url: '$HR/mobile/cmp/button/Button.ts', text: 'Button source'}
+                {url: '$HR/cmp/button/Button.ts', text: 'Button source - shared with desktop'},
+                {url: '$HR/cmp/button/SplitButton.ts', text: 'SplitButton source'}
             ],
-            item: panel({
+            children: panel({
                 scrollable: true,
                 className: 'tb-page tb-button-page xh-tiled-bg',
-                items: [
+                children: [
+                    featurePanel(),
                     buttonPanel(),
                     buttonPanel({intent: 'primary'}),
                     buttonPanel({intent: 'success'}),
@@ -45,6 +48,52 @@ export const buttonPage = hoistCmp.factory({
     }
 });
 
+/** Sizes, the loading state and a SplitButton - each shared with desktop. */
+const featurePanel = hoistCmp.factory<ButtonPageModel>(({model}) => {
+    const {disabled, active} = model;
+    return div({
+        className: 'tb-card tb-button-page__panel',
+        children: [
+            div({className: 'tb-card__title', children: 'Sizes, loading and SplitButton'}),
+            hbox({
+                className: 'tb-button-page__row',
+                children: [
+                    button({text: 'Compact', size: 'compact', disabled, active}),
+                    button({text: 'Standard', disabled, active}),
+                    button({text: 'Large', size: 'large', disabled, active})
+                ]
+            }),
+            hbox({
+                className: 'tb-button-page__row',
+                children: [
+                    button({
+                        text: 'Save',
+                        icon: Icon.check(),
+                        intent: 'primary',
+                        loading: model.saveTask,
+                        disabled,
+                        onClick: () => model.saveAsync()
+                    }),
+                    splitButton({
+                        text: 'Save',
+                        intent: 'primary',
+                        loading: model.saveTask,
+                        disabled,
+                        onClick: () => model.saveAsync(),
+                        menuItems: [
+                            {text: 'Save As...', actionFn: () => XH.toast({message: 'Save As...'})},
+                            {
+                                text: 'Save a Copy',
+                                actionFn: () => XH.toast({message: 'Saved a copy'})
+                            }
+                        ]
+                    })
+                ]
+            })
+        ]
+    });
+});
+
 const buttonPanel = hoistCmp.factory<ButtonPageModel>(({model, intent}) => {
     const {disabled, active, toolbar} = model;
     return div({
@@ -52,14 +101,14 @@ const buttonPanel = hoistCmp.factory<ButtonPageModel>(({model, intent}) => {
             'tb-card tb-button-page__panel',
             toolbar ? 'tb-button-page__panel--toolbar' : null
         ),
-        items: [
+        children: [
             div({
                 className: 'tb-card__title',
-                item: `Intent: ${intent ?? 'none (default)'}`
+                children: `Intent: ${intent ?? 'none (default)'}`
             }),
             hbox({
                 className: 'tb-button-page__row',
-                items: [
+                children: [
                     button({
                         text: 'Default',
                         intent,
@@ -83,7 +132,7 @@ const buttonPanel = hoistCmp.factory<ButtonPageModel>(({model, intent}) => {
             }),
             hbox({
                 className: 'tb-button-page__row',
-                items: [
+                children: [
                     button({
                         text: 'Minimal',
                         minimal: true,
@@ -110,7 +159,7 @@ const buttonPanel = hoistCmp.factory<ButtonPageModel>(({model, intent}) => {
             }),
             hbox({
                 className: 'tb-button-page__row',
-                items: [
+                children: [
                     button({
                         text: 'Outlined',
                         outlined: true,
@@ -137,11 +186,11 @@ const buttonPanel = hoistCmp.factory<ButtonPageModel>(({model, intent}) => {
             }),
             hbox({
                 className: 'tb-button-page__row',
-                item: buttonGroupInput({
+                children: buttonGroupInput({
                     bind: 'activeButton',
                     intent,
                     disabled,
-                    items: [
+                    children: [
                         button({text: 'v1', icon: Icon.checkCircle(), value: 'v1'}),
                         button({text: 'v2', icon: Icon.xCircle(), value: 'v2'}),
                         button({text: 'v3', icon: Icon.users(), value: 'v3'})
@@ -150,12 +199,12 @@ const buttonPanel = hoistCmp.factory<ButtonPageModel>(({model, intent}) => {
             }),
             hbox({
                 className: 'tb-button-page__row',
-                item: buttonGroupInput({
+                children: buttonGroupInput({
                     bind: 'activeButton',
                     minimal: true,
                     intent,
                     disabled,
-                    items: [
+                    children: [
                         button({text: 'v1', icon: Icon.checkCircle(), value: 'v1'}),
                         button({text: 'v2', icon: Icon.xCircle(), value: 'v2'}),
                         button({text: 'v3', icon: Icon.users(), value: 'v3'})
@@ -164,12 +213,12 @@ const buttonPanel = hoistCmp.factory<ButtonPageModel>(({model, intent}) => {
             }),
             hbox({
                 className: 'tb-button-page__row',
-                item: buttonGroupInput({
+                children: buttonGroupInput({
                     bind: 'activeButton',
                     outlined: true,
                     intent,
                     disabled,
-                    items: [
+                    children: [
                         button({text: 'v1', icon: Icon.checkCircle(), value: 'v1'}),
                         button({text: 'v2', icon: Icon.xCircle(), value: 'v2'}),
                         button({text: 'v3', icon: Icon.users(), value: 'v3'})

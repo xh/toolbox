@@ -1,4 +1,5 @@
-import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
+import {text} from '@xh/hoist/cmp/text';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
@@ -28,21 +29,19 @@ export const docsListRow = hoistCmp.factory<DocsListRowProps>({
         return hbox({
             className: 'tb-docs-list__row',
             onClick,
-            items: [
-                div({className: 'tb-docs-list__row-icon', item: icon}),
+            children: [
+                div({className: 'tb-docs-list__row-icon', children: icon}),
                 vbox({
                     className: 'tb-docs-list__row-text',
-                    items: [
-                        div({className: 'tb-docs-list__row-title', item: title}),
+                    children: [
+                        text({children: title}),
                         subtitle
-                            ? div({className: 'tb-docs-list__row-subtitle', item: subtitle})
+                            ? text({type: 'description', truncate: true, children: subtitle})
                             : null
                     ]
                 }),
                 filler(),
-                count != null
-                    ? span({className: 'tb-docs-list__row-count', item: `${count}`})
-                    : null,
+                count != null ? text({type: 'caption', children: `${count}`}) : null,
                 Icon.chevronRight({className: 'tb-docs-list__row-chevron'})
             ]
         });

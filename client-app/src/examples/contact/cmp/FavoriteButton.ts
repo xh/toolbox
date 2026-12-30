@@ -1,7 +1,7 @@
 import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon/Icon';
 import {consumeEvent} from '@xh/hoist/utils/js';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 import './FavoriteButton.scss';
 import type {DirectoryPanelModel} from '../DirectoryPanelModel';

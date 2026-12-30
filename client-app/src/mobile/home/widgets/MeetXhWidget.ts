@@ -1,6 +1,8 @@
-import {div, hbox, img, span, vbox} from '@xh/hoist/cmp/layout';
+import {chip} from '@xh/hoist/cmp/chip';
+import {div, hbox, img, vbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {MeetXhWidgetModel} from '../../../desktop/tabs/home/widgets/meetxh/MeetXhWidgetModel';
 import './MeetXhWidget.scss';
@@ -20,17 +22,18 @@ export const meetXhWidget = hoistCmp.factory({
         if (!c) {
             return div({
                 className: 'tb-meet-xh__fallback',
-                item: 'Extremely Heavy is a boutique consultancy of experienced enterprise developers - and we are always happy to talk.'
+                children:
+                    'Extremely Heavy is a boutique consultancy of experienced enterprise developers - and we are always happy to talk.'
             });
         }
 
         return div({
             className: 'tb-meet-xh',
-            items: [
+            children: [
                 hbox({
                     className: 'tb-meet-xh__spotlight',
                     key: c.id,
-                    items: [
+                    children: [
                         img({
                             className: 'tb-meet-xh__photo',
                             src: model.profilePicUrl(c),
@@ -38,13 +41,13 @@ export const meetXhWidget = hoistCmp.factory({
                         }),
                         vbox({
                             className: 'tb-meet-xh__details',
-                            items: [
-                                div({className: 'tb-meet-xh__name', item: c.name}),
-                                div({className: 'tb-meet-xh__location', item: c.location}),
+                            children: [
+                                heading({level: 4, children: c.name}),
+                                text({type: 'caption', children: c.location}),
                                 hbox({
                                     className: 'tb-meet-xh__tags',
-                                    items: (c.tags ?? []).map(t =>
-                                        span({className: 'tb-meet-xh__tag', item: t, key: t})
+                                    children: (c.tags ?? []).map(t =>
+                                        chip({minimal: true, size: 'compact', children: t, key: t})
                                     )
                                 })
                             ]
@@ -57,10 +60,10 @@ export const meetXhWidget = hoistCmp.factory({
                         })
                     ]
                 }),
-                div({className: 'tb-meet-xh__bio', item: c.bio?.split('\n')[0]}),
+                text({type: 'description', className: 'tb-meet-xh__bio', children: c.bio?.split('\n')[0]}),
                 hbox({
                     className: 'tb-meet-xh__ctas',
-                    items: [
+                    children: [
                         button({
                             text: 'info@xh.io',
                             icon: Icon.mail(),

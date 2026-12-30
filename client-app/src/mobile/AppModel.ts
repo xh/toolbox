@@ -35,7 +35,10 @@ import {inputsPage} from './inputs/InputsPage';
 import {maskPage} from './mask/MaskPage';
 import {panelsPage} from './panels/PanelsPage';
 import {pinPadPage} from './pinPad/PinPadPage';
+import {sortableListPage} from './sortableList/SortableListPage';
 import {popoverPage} from './popover/PopoverPage';
+import {dialogPage} from './dialog/DialogPage';
+import {drawerPage} from './drawer/DrawerPage';
 import {popupsPage} from './popups/PopupsPage';
 import {selectPage} from './select/SelectPage';
 import {tabsPage} from './tabs/TabsPage';
@@ -68,6 +71,8 @@ export class AppModel extends BaseAppModel {
             {id: 'treeMap', content: treeMapPage},
             {id: 'containers', content: containersPage},
             {id: 'panel', content: panelsPage},
+            {id: 'dialog', content: dialogPage},
+            {id: 'drawer', content: drawerPage},
             {id: 'tabs', content: tabsPage},
             {id: 'popover', content: popoverPage},
             {id: 'popups', content: popupsPage},
@@ -76,6 +81,7 @@ export class AppModel extends BaseAppModel {
             {id: 'icons', content: iconPage},
             {id: 'mask', content: maskPage},
             {id: 'pinPad', content: pinPadPage},
+            {id: 'sortableList', content: sortableListPage},
             ...mobileTests().map(it => ({id: it.id, content: it.content})),
             // Standalone Docs section: landing (corpus chooser) -> corpus -> category -> reader,
             // plus a dedicated search screen. The reader (`doc`) is reused at every mount point.
@@ -118,6 +124,8 @@ export class AppModel extends BaseAppModel {
             {name: 'treeMap', path: '/treeMap', children: []},
             {name: 'containers', path: '/containers', children: []},
             {name: 'panel', path: '/panel', children: []},
+            {name: 'dialog', path: '/dialog', children: []},
+            {name: 'drawer', path: '/drawer', children: []},
             {name: 'tabs', path: '/tabs', children: []},
             {name: 'popover', path: '/popover', children: []},
             {name: 'popups', path: '/popups', children: []},
@@ -125,7 +133,8 @@ export class AppModel extends BaseAppModel {
             {name: 'buttons', path: '/buttons', children: []},
             {name: 'icons', path: '/icons', children: []},
             {name: 'mask', path: '/mask', children: []},
-            {name: 'pinPad', path: '/pinPad', children: []}
+            {name: 'pinPad', path: '/pinPad', children: []},
+            {name: 'sortableList', path: '/sortableList', children: []}
         ];
 
         return [

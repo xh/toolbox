@@ -12,3 +12,9 @@
  * at build time so the guarded block is dropped from production bundles entirely.
  */
 declare const xhIsDevelopmentMode: boolean;
+
+/** A module imported with Rsbuild's `?raw` query: the file's text. */
+declare module '*?raw' {
+    const content: string;
+    export default content;
+}

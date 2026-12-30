@@ -1,0 +1,5 @@
+// Tint for editable grid cells, shared by the demos that mark them. A faint wash of the yellow
+// named color, well below the 0.3 alpha of `--xh-grid-cell-changed-bg`, so it never reads as changed.
+body {
+  --tb-editable-cell-bg: rgb(from var(--xh-yellow) r g b / 0.05);
+}

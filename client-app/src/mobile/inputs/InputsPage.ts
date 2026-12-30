@@ -1,18 +1,14 @@
 import {div, span, vbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {
     buttonGroupInput,
-    checkbox,
     checkboxButton,
     dateInput,
-    numberInput,
-    segmentedControl,
-    switchInput,
-    textArea,
-    textInput
+    segmentedControl
 } from '@xh/hoist/mobile/cmp/input';
+import {checkbox, numberInput, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {LocalDate} from '@xh/hoist/utils/datetime';
 import type {ReactElement, ReactNode} from 'react';
@@ -30,7 +26,7 @@ export const inputsPage = hoistCmp.factory({
             description: [
                 '`HoistInput` gives every editable control a common API - bind any input to observable',
                 'state via the `model` and `bind` props, with consistent change / commit handling',
-                'across the underlying Onsen widgets.',
+                'across every mobile input.',
                 '',
                 'Each card below shows an input with a few of its key props; the Disabled option applies',
                 'to every input at once. See the dedicated `Forms` example for these inputs bound to a',
@@ -56,10 +52,10 @@ export const inputsPage = hoistCmp.factory({
                     notes: 'The full set of mobile Hoist input components.'
                 }
             ],
-            item: panel({
+            children: panel({
                 scrollable: true,
                 className: 'tb-page tb-inputs-page',
-                items: [textCard(), numbersCard(), dateCard(), choicesCard(), togglesCard()]
+                children: [textCard(), numbersCard(), dateCard(), choicesCard(), togglesCard()]
             })
         });
     }
@@ -79,7 +75,9 @@ const textCard = hoistCmp.factory<InputsPageModel>(({model}) =>
                 disabled: model.disabled,
                 placeholder: 'user@company.com',
                 leftIcon: Icon.mail(),
-                enableClear: true
+                enableClear: true,
+                inputMode: 'email',
+                autoCapitalize: 'none'
             })
         }),
         demoRow({
@@ -118,6 +116,16 @@ const numbersCard = hoistCmp.factory<InputsPageModel>(({model}) =>
                 enableShorthandUnits: true,
                 displayWithCommas: true,
                 selectOnFocus: true
+            })
+        }),
+        demoRow({
+            label: "displayWithCommas: 'always'",
+            info: 'Commas appear while typing',
+            control: numberInput({
+                model,
+                bind: 'liveCommasNumber',
+                disabled: model.disabled,
+                displayWithCommas: 'always'
             })
         }),
         demoRow({
@@ -196,7 +204,7 @@ const choicesCard = hoistCmp.factory<InputsPageModel>(({model}) =>
                 disabled: model.disabled,
                 outlined: true,
                 intent: 'primary',
-                items: bgButtons()
+                children: bgButtons()
             })
         })
     ])
@@ -245,7 +253,7 @@ const bgButtons = () => [
 function card(title: ReactNode, items: ReactNode[]): ReactElement {
     return div({
         className: 'tb-card',
-        items: [div({className: 'tb-card__title', item: title}), ...items]
+        children: [div({className: 'tb-card__title', children: title}), ...items]
     });
 }
 
@@ -258,10 +266,10 @@ interface DemoRowSpec {
 function demoRow({label, info, control}: DemoRowSpec): ReactElement {
     return vbox({
         className: 'tb-inputs-page__row',
-        items: [
-            span({className: 'tb-inputs-page__label', item: label}),
-            info ? span({className: 'tb-inputs-page__info', item: info}) : null,
-            div({className: 'tb-inputs-page__control', item: control})
+        children: [
+            span({className: 'tb-inputs-page__label', children: label}),
+            info ? span({className: 'tb-inputs-page__info', children: info}) : null,
+            div({className: 'tb-inputs-page__control', children: control})
         ]
     });
 }

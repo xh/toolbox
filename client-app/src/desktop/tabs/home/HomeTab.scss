@@ -1,10 +1,5 @@
 .tb-home {
-  // Floating-card shadow shared with the example-tab Wrapper treatment (see Wrapper.scss).
-  --tbox-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-
-  .xh-dark & {
-    --tbox-card-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
-  }
+  // Cards read the floating-card shadow, `--tbox-card-shadow`, from core/Toolbox.scss.
 
   // The rounded card border below is the only frame these widgets need - suppress the
   // square default border DashCanvas paints on the react-grid-layout wrapper itself.

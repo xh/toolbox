@@ -72,7 +72,8 @@ class WeatherService extends BaseService {
 
     private JSONClient _jsonClient
     private JSONClient getClient() {
-        _jsonClient ?= new JSONClient()
+        // OpenWeatherMap only takes its key in the URL - keep it out of errors and traces.
+        _jsonClient ?= new JSONClient(redactUrls: true)
     }
 
     void clearCaches() {

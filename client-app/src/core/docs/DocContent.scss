@@ -193,4 +193,23 @@
   &--mobile &__copy {
     opacity: 1;
   }
+
+  // Mobile: scroll the page vertically only. Content wider than the screen (tables, long
+  // unbroken strings) would otherwise make the whole doc pan sideways under every swipe.
+  // Wide tables and code blocks scroll horizontally on their own instead.
+  &--mobile {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  &--mobile &__inner {
+    padding: 16px 16px 48px;
+    overflow-wrap: break-word;
+
+    table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+  }
 }

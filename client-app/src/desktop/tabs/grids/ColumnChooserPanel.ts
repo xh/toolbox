@@ -1,4 +1,4 @@
-import type {ColChooserMode} from '@xh/hoist/cmp/grid';
+import type {ColChooserMode, GridGroupSortFn} from '@xh/hoist/cmp/grid';
 import {grid, GridModel} from '@xh/hoist/cmp/grid';
 import {filler} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
@@ -6,7 +6,7 @@ import type {HSide, LoadSpec} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
 import type {FilterMatchMode} from '@xh/hoist/data';
 import {colChooserButton, exportButton} from '@xh/hoist/desktop/cmp/button';
-import {numberInput, select, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {numberInput, select, switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable, observableRef} from '@xh/hoist/mobx';
@@ -190,18 +190,24 @@ export const columnChooserPanel = hoistCmp.factory({
                     control: switchInput({model, bind: 'collapseLibraryGroups'})
                 }),
                 wrapperOption({
+                    label: 'Custom Group Order',
+                    info: 'Sort the Library’s groups with a custom function - here Rep Details first, not A to Z.',
+                    propName: 'ColLibraryConfig.groupSortFn',
+                    control: switchInput({model, bind: 'customLibraryGroupOrder'})
+                }),
+                wrapperOption({
                     label: 'Library Width',
                     info: 'Fixed width of the library, added to the bucket width whenever it is shown.',
                     propName: 'ColLibraryConfig.libraryWidth',
                     control: numberInput({model, bind: 'libraryWidth', width: 90, min: 100})
                 })
             ],
-            item: panel({
+            children: panel({
                 title: 'Grids › Column Chooser',
                 icon: Icon.gridPanel(),
                 className: 'tb-grid-wrapper-panel',
                 // In docked mode the grid renders the chooser beside itself - no manual embed.
-                item: grid({model: model.gridModel}),
+                children: grid({model: model.gridModel}),
                 bbar: [
                     storeFilterField({gridModel: model.gridModel}),
                     filler(),
@@ -212,6 +218,16 @@ export const columnChooserPanel = hoistCmp.factory({
         });
     }
 });
+
+// Library groups in reading order for the Custom Group Order option. Unlisted groups sort last.
+const LIBRARY_GROUP_ORDER = ['Rep Details', 'Location', 'Compensation', 'Performance', 'Status'];
+
+function libraryGroupRank(group: string): number {
+    const idx = LIBRARY_GROUP_ORDER.indexOf(group);
+    return idx >= 0 ? idx : LIBRARY_GROUP_ORDER.length;
+}
+
+const libraryGroupSortFn: GridGroupSortFn = (a, b) => libraryGroupRank(a) - libraryGroupRank(b);
 
 class ColumnChooserPanelModel extends HoistModel {
     @managed @observableRef accessor gridModel: GridModel;
@@ -236,6 +252,7 @@ class ColumnChooserPanelModel extends HoistModel {
     // Column Library, added to the bucket `width` whenever it is shown (ColLibraryConfig).
     @bindable accessor columnLibraryEnabled: boolean = true;
     @bindable accessor collapseLibraryGroups: boolean = false;
+    @bindable accessor customLibraryGroupOrder: boolean = false;
     @bindable accessor libraryWidth: number = 260;
 
     constructor() {
@@ -259,6 +276,7 @@ class ColumnChooserPanelModel extends HoistModel {
                 this.filterMatchMode,
                 this.columnLibraryEnabled,
                 this.collapseLibraryGroups,
+                this.customLibraryGroupOrder,
                 this.libraryWidth
             ],
             run: () => {
@@ -292,6 +310,10 @@ class ColumnChooserPanelModel extends HoistModel {
                       mode: this.mode,
                       columnLibrary: this.columnLibraryEnabled && {
                           collapseGroups: this.collapseLibraryGroups,
+                          // Undefined keeps the default A to Z order - null would turn sorting off.
+                          groupSortFn: this.customLibraryGroupOrder
+                              ? libraryGroupSortFn
+                              : undefined,
                           libraryWidth: this.libraryWidth
                       },
                       showRestoreDefaults: this.showRestoreDefaults,

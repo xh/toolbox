@@ -8,12 +8,11 @@ import io.xh.hoist.pref.PrefService
 import io.xh.hoist.telemetry.trace.TraceService
 import io.xh.hoist.config.ConfigSpec
 import io.xh.hoist.pref.PreferenceSpec
+import io.xh.toolbox.llm.LlmConfig
 import io.xh.toolbox.portfolio.PortfolioConfig
 import io.xh.toolbox.security.Auth0Config
 import io.xh.toolbox.security.EntraIdConfig
 import io.xh.toolbox.user.User
-
-import java.time.LocalDate
 
 import static io.xh.hoist.BaseService.parallelInit
 import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
@@ -25,7 +24,7 @@ class BootStrap implements LogSupport {
     PrefService prefService
     TraceService traceService
 
-    def init = {servletContext ->
+    def init = {
         logStartupMsg()
 
         traceService.withSpan(name: 'toolbox.server.appLoad', caller: this) {
@@ -171,7 +170,15 @@ class BootStrap implements LogSupport {
             new ConfigSpec(
                 name: 'gitHubRepos',
                 valueType: 'json',
-                defaultValue: ['hoist-react', 'hoist-core', 'toolbox', 'hoist-dev-utils'],
+                defaultValue: [
+                    'hoist-ai',
+                    'hoist-core',
+                    'hoist-chat-kit',
+                    'hoist-dev-utils',
+                    'hoist-docs',
+                    'hoist-react',
+                    'toolbox'
+                ],
                 clientVisible: true,
                 groupName: 'GitHub Integration',
                 note: 'List of repos from which Toolbox will pull commits and published releases to display on its home page.'
@@ -195,6 +202,20 @@ class BootStrap implements LogSupport {
                 defaultValue: 'UNCONFIGURED',
                 groupName: 'Toolbox - Example Apps',
                 note: 'API key for OpenWeatherMap (https://openweathermap.org/api). Sign up for a free key.'
+            ),
+            new ConfigSpec(
+                name: 'llmApiKey',
+                valueType: 'pwd',
+                defaultValue: 'UNCONFIGURED',
+                groupName: 'Toolbox - Example Apps',
+                note: 'Anthropic API key for the LLM relay used by the Live Model demo on the Chat Kit tab (https://console.anthropic.com/).'
+            ),
+            new ConfigSpec(
+                name: 'llmConfig',
+                valueType: 'json',
+                typedClass: LlmConfig,
+                groupName: 'Toolbox - Example Apps',
+                note: 'Settings for the LLM relay used by the Live Model demo on the Chat Kit tab - model, request params and limits. See LlmConfig for each key.'
             ),
             new ConfigSpec(
                 name: 'newsRefreshMins',
@@ -245,10 +266,25 @@ class BootStrap implements LogSupport {
                 note: 'Slack bot token + target channels for monitor alerts, client-error reports, and user feedback. All disabled by default; set enabled plus the specific per-type flag(s) and channel(s) to post.'
             ),
             new ConfigSpec(
+                name: 'statelessTestCallerId',
+                valueType: 'string',
+                defaultValue: 'UNCONFIGURED',
+                groupName: 'Auth',
+                note: 'Client ID of the Entra ID app registration that plays an outside service in Admin > Tests > Stateless Requests. It needs the Toolbox.StatelessTest application permission on Toolbox\'s registration.'
+            ),
+            new ConfigSpec(
+                name: 'statelessTestCallerSecret',
+                valueType: 'pwd',
+                defaultValue: 'UNCONFIGURED',
+                groupName: 'Auth',
+                note: 'Client secret of the statelessTestCallerId app registration. Rotate it before it expires in Entra ID.'
+            ),
+            new ConfigSpec(
                 name: 'sourceUrls',
                 valueType: 'json',
                 defaultValue: [
                     hoistReact: 'https://github.com/xh/hoist-react/tree/develop',
+                    hoistChatKit: 'https://github.com/xh/hoist-chat-kit/tree/develop',
                     toolbox: 'https://github.com/xh/toolbox/tree/develop'
                 ],
                 clientVisible: true,
@@ -300,52 +336,6 @@ class BootStrap implements LogSupport {
                 defaultValue: [:],
                 groupName: 'Toolbox - Example Apps',
                 notes: 'Holds favorites, grid state, and displayMode prefs for the XH Contact example app.'
-            ),
-            new PreferenceSpec(
-                name: 'todoTasks',
-                type: 'json',
-                defaultValue: [
-                    [
-                        id: 1,
-                        description: 'Set up MySQL DB called "toolbox".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 2,
-                        description: 'Update Instance Config file "toolbox.yml" with the new values for "dbHost", "dbSchema",  "dbUser", and "dbPassword".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 3,
-                        description: 'Update Instance Config file "toolbox.yml" key "useH2" to "false".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 4,
-                        description: 'Restart the Grails Server.',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ]
-                ],
-                groupName: 'Toolbox - Example Apps',
-                notes: 'Lightweight storage for tasks added by users in the TODO example app.'
-            ),
-            new PreferenceSpec(
-                name: 'cubeTestUserDims',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox',
-                notes: 'Persisted GroupingChooser state (value + favorites) for the Cube test panel.'
-            ),
-            new PreferenceSpec(
-                name: 'mobileHomeWidgets',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox',
-                notes: 'Per-user mobile home dashboard state: widget membership/order (homeIds, availableIds) and collapsed widget ids.'
             )
         ])
     }

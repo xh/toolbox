@@ -45,7 +45,7 @@ export interface WeatherDashConfig {
 
 export class WeatherDashModel extends HoistModel {
     override telemetryPrefix = 'toolbox.client.weather';
-    override persistWith = {localStorageKey: 'xhWeatherDash'};
+    override persistWith = {sessionStorageKey: 'xhWeatherDash'};
 
     @bindable @persist accessor selectedCity: string = 'New York';
     @observableRef accessor currentWeather: CurrentWeatherResponse = null;

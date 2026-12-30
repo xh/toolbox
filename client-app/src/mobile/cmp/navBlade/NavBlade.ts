@@ -1,8 +1,9 @@
-import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, separator, span, vbox} from '@xh/hoist/cmp/layout';
 import type {HoistProps} from '@xh/hoist/core';
 import {hoistCmp, uses, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {drawer} from '@xh/hoist/cmp/drawer';
 import classNames from 'classnames';
 import type {ReactElement} from 'react';
 import type {NavBladeGroup} from './NavBladeModel';
@@ -10,27 +11,23 @@ import {NavBladeModel} from './NavBladeModel';
 import './NavBlade.scss';
 
 /**
- * Left navigation drawer ("blade") for the mobile app - a scrim-backed drawer grouping the example
- * catalog. Triggered from the app-bar hamburger; dismissed by tapping the scrim, selecting a
- * destination, or any route change. Rendered as a fixed overlay so it floats above the navigator.
+ * Left navigation drawer ("blade") for the mobile app, grouping the example catalog. Triggered from
+ * the app-bar hamburger. Built on Hoist's `drawer`, which closes it on a tap outside or any route
+ * change. Selecting a destination also closes it.
  */
 export const navBlade = hoistCmp.factory({
     displayName: 'NavBlade',
     model: uses(NavBladeModel),
 
     render({model}) {
-        return div({
-            className: classNames('tb-nav-blade', model.isOpen && 'tb-nav-blade--open'),
-            items: [
-                div({
-                    className: 'tb-nav-blade__scrim',
-                    onClick: () => (model.isOpen = false)
-                }),
-                div({
-                    className: 'tb-nav-blade__drawer',
-                    items: [bladeHeader(), bladeNav({model}), bladeFooter({model})]
-                })
-            ]
+        return drawer({
+            side: 'left',
+            size: 'min(280px, 80%)',
+            animate: true,
+            isOpen: model.isOpen,
+            onClose: () => (model.isOpen = false),
+            className: 'tb-nav-blade',
+            children: [bladeHeader(), bladeNav({model}), bladeFooter({model})]
         });
     }
 });
@@ -39,15 +36,15 @@ const bladeHeader = hoistCmp.factory({
     render() {
         return hbox({
             className: 'tb-nav-blade__header',
-            items: [
+            children: [
                 Icon.boxFull({prefix: 'fal', size: '2x', className: 'tb-nav-blade__logo'}),
                 vbox({
                     className: 'tb-nav-blade__header-text',
-                    items: [
-                        div({className: 'tb-nav-blade__title', item: 'Toolbox Mobile'}),
+                    children: [
+                        div({className: 'tb-nav-blade__title', children: 'Toolbox Mobile'}),
                         div({
                             className: 'tb-nav-blade__subtitle',
-                            item: `v${XH.getEnv('clientVersion')} · ${XH.getEnv('appEnvironment')}`
+                            children: `v${XH.getEnv('clientVersion')} · ${XH.getEnv('appEnvironment')}`
                         })
                     ]
                 })
@@ -61,7 +58,7 @@ const bladeNav = hoistCmp.factory<NavBladeModel>({
     render({model}) {
         return div({
             className: 'tb-nav-blade__nav',
-            items: [
+            children: [
                 navRow({
                     icon: Icon.home(),
                     text: 'Home',
@@ -76,7 +73,7 @@ const bladeNav = hoistCmp.factory<NavBladeModel>({
                     active: model.isRouteActive(model.docsRoute),
                     onClick: () => model.navigateTo(model.docsRoute)
                 }),
-                div({className: 'tb-nav-blade__rule'}),
+                separator({className: 'tb-nav-blade__rule'}),
                 ...model.groups.map(group => navGroup({model, group}))
             ]
         });
@@ -93,7 +90,7 @@ const navGroup = hoistCmp.factory<NavGroupProps>({
         const expanded = model.isGroupExpanded(group.id);
         return div({
             className: 'tb-nav-blade__group',
-            items: [
+            children: [
                 navRow({
                     icon: group.icon,
                     text: group.text,
@@ -103,7 +100,7 @@ const navGroup = hoistCmp.factory<NavGroupProps>({
                 div({
                     className: 'tb-nav-blade__sub-items',
                     omit: !expanded,
-                    items: group.items.map(item =>
+                    children: group.items.map(item =>
                         navRow({
                             text: item.text,
                             isSubItem: true,
@@ -135,11 +132,11 @@ const navRow = hoistCmp.factory<NavRowProps>({
                 active && 'tb-nav-blade__row--active'
             ),
             onClick,
-            items: [
-                icon ? div({className: 'tb-nav-blade__row-icon', item: icon}) : null,
-                span({className: 'tb-nav-blade__row-text', item: text}),
+            children: [
+                icon ? div({className: 'tb-nav-blade__row-icon', children: icon}) : null,
+                span({className: 'tb-nav-blade__row-text', children: text}),
                 filler(),
-                chevron ? div({className: 'tb-nav-blade__row-chevron', item: chevron}) : null
+                chevron ? div({className: 'tb-nav-blade__row-chevron', children: chevron}) : null
             ]
         });
     }
@@ -150,7 +147,7 @@ const bladeFooter = hoistCmp.factory<NavBladeModel>({
     render({model}) {
         return hbox({
             className: 'tb-nav-blade__footer',
-            items: [
+            children: [
                 button({
                     className: 'tb-nav-blade__footer-btn',
                     icon: XH.darkTheme ? Icon.sun() : Icon.moon(),

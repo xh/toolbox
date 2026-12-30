@@ -1,5 +1,5 @@
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {switchInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {
@@ -28,7 +28,7 @@ export const columnGroupsGridPanel = hoistCmp.factory({
                 '`collapsed`, and the group itself sets `collapsed: true` to start collapsed.',
                 '',
                 'This grid also persists its state (column order, sizing, and visibility) to the',
-                "browser's local storage."
+                "browser's session storage."
             ],
             links: [
                 {
@@ -62,9 +62,9 @@ export const columnGroupsGridPanel = hoistCmp.factory({
                 label: 'Sales in millions',
                 control: switchInput({model, bind: 'inMillions'})
             }),
-            item: panel({
+            children: panel({
                 className: 'tb-grid-wrapper-panel',
-                item: sampleColumnGroupsGrid()
+                children: sampleColumnGroupsGrid()
             })
         });
     }

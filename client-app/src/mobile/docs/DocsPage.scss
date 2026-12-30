@@ -1,44 +1,22 @@
 .tb-docs-page {
-  // Top header line: muted breadcrumb (the hierarchy above the page). Reset the panel header's
-  // default title weight so it reads as a quiet breadcrumb rather than a heading.
-  &__crumb-header {
-    .xh-panel-header__title {
-      font-weight: normal;
-    }
-  }
-
-  &__crumb {
-    align-items: center;
-    gap: var(--xh-pad-half-px);
-    font-size: var(--xh-font-size-small-px);
-    color: var(--xh-text-color-muted);
-  }
-
-  &__crumb-sep {
-    opacity: 0.6;
-  }
-
   //------------------------
   // Lower header line: doc title + "On this page"
   //------------------------
   &__title-bar {
     align-items: center;
-    gap: var(--xh-pad-half-px);
+    gap: var(--xh-spacing-half);
   }
 
   &__title-text {
-    font-size: var(--xh-font-size-large-px);
-    color: var(--xh-text-color);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    // Toolbars stop their items from shrinking. A long title must, to keep the menu button on screen.
+    flex-shrink: 1;
   }
 
   //------------------------
   // Footer pager (prev / next within category)
   //------------------------
   &__pager {
-    gap: var(--xh-pad-px);
+    gap: var(--xh-spacing);
   }
 
   &__pager-btn {
@@ -48,13 +26,7 @@
 
   &__pager-label {
     align-items: center;
-    gap: var(--xh-pad-half-px);
+    gap: var(--xh-spacing-half);
     overflow: hidden;
-  }
-
-  &__pager-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }

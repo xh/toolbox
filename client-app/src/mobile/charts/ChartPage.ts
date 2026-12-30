@@ -1,7 +1,7 @@
 import {chart} from '@xh/hoist/cmp/chart';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {select} from '@xh/hoist/mobile/cmp/input';
+import {select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
 import {ChartPageModel} from './ChartPageModel';
@@ -42,7 +42,7 @@ export const chartPage = hoistCmp.factory({
                     notes: 'Reference for the chart config object.'
                 }
             ],
-            item: panel({mask: 'onLoad', item: chart()})
+            children: panel({mask: 'onLoad', children: chart()})
         });
     }
 });

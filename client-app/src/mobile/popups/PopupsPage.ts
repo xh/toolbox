@@ -1,7 +1,7 @@
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {div, fragment, span} from '@xh/hoist/cmp/layout';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import {exampleScreen} from '../cmp/example/ExampleScreen';
 import './PopupsPage.scss';
@@ -28,10 +28,10 @@ export const popupsPage = hoistCmp.factory({
                     notes: 'XH.alert / confirm / prompt / message / toast.'
                 }
             ],
-            item: panel({
+            children: panel({
                 className: 'tb-page xh-tiled-bg',
                 scrollable: true,
-                items: [
+                children: [
                     renderCard('Alert', 'Single-button acknowledgement', () => {
                         XH.alert({
                             title: 'Alert',
@@ -97,9 +97,9 @@ export const popupsPage = hoistCmp.factory({
 function renderCard(title, subtitle, onClick) {
     return div({
         className: 'tb-card tb-popups-card',
-        items: [
-            div({className: 'tb-card__title', item: title}),
-            div({className: 'tb-popups-card__subtitle', item: subtitle}),
+        children: [
+            div({className: 'tb-card__title', children: title}),
+            div({className: 'tb-popups-card__subtitle', children: subtitle}),
             button({
                 text: `Show ${title}`,
                 onClick

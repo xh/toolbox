@@ -3,11 +3,11 @@ import {hoistCmp, HoistModel, creates, XH} from '@xh/hoist/core';
 import {bindable} from '@xh/hoist/mobx';
 import type {ReactElement} from 'react';
 import {div, filler, p, vbox} from '@xh/hoist/cmp/layout';
+import {popover} from '@xh/hoist/cmp/popover';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {popover} from '@xh/hoist/mobile/cmp/popover';
-import {dialog} from '@xh/hoist/mobile/cmp/dialog';
-import {button} from '@xh/hoist/mobile/cmp/button';
-import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
+import {dialog} from '@xh/hoist/cmp/dialog';
+import {button} from '@xh/hoist/cmp/button';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {Icon} from '@xh/hoist/icon';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
 
@@ -59,12 +59,12 @@ export const popoverPage = hoistCmp.factory({
             ],
             links: [
                 {url: '$TB/client-app/src/mobile/popover/PopoverPage.ts', notes: 'This example.'},
-                {url: '$HR/mobile/cmp/popover/Popover.ts', text: 'Popover source'},
-                {url: '$HR/mobile/cmp/dialog/Dialog.ts', text: 'Dialog source'}
+                {url: '$HR/cmp/popover/Popover.ts', text: 'Popover source'},
+                {url: '$HR/cmp/dialog/Dialog.ts', text: 'Dialog source'}
             ],
-            item: panel({
+            children: panel({
                 className: 'tb-page xh-tiled-bg',
-                items: [
+                children: [
                     filler(),
                     overlayCard({
                         title: 'Popover',
@@ -77,7 +77,7 @@ export const popoverPage = hoistCmp.factory({
                             onInteraction: next => (model.menuOpen = next),
                             position: model.position,
                             backdrop: model.backdrop,
-                            item: button({
+                            children: button({
                                 text: 'Actions',
                                 icon: Icon.ellipsisVertical(),
                                 width: MENU_WIDTH
@@ -106,9 +106,9 @@ const overlayCard = hoistCmp.factory({
     render({title, subtitle, trigger}) {
         return div({
             className: 'tb-card tb-overlay-card',
-            items: [
-                div({className: 'tb-card__title', item: title}),
-                div({className: 'tb-overlay-card__subtitle', item: subtitle}),
+            children: [
+                div({className: 'tb-card__title', children: title}),
+                div({className: 'tb-overlay-card__subtitle', children: subtitle}),
                 trigger
             ]
         });
@@ -128,7 +128,7 @@ const actionsMenu = hoistCmp.factory<PopoverPageModel>({
         return vbox({
             className: 'tb-popover-menu',
             width: MENU_WIDTH,
-            items: [
+            children: [
                 action(Icon.edit(), 'Edit'),
                 action(Icon.copy(), 'Duplicate'),
                 action(Icon.delete(), 'Delete', 'danger')
@@ -143,30 +143,31 @@ const editDialog = hoistCmp.factory<PopoverPageModel>({
             isOpen: model.dialogOpen,
             icon: Icon.window(),
             title: 'Modal Dialog',
-            onCancel: () => (model.dialogOpen = false),
-            content: div({
+            onClose: () => (model.dialogOpen = false),
+            children: panel({
                 className: 'tb-overlay-dialog',
-                items: [
+                contentBoxProps: {padding: true},
+                children: [
                     p(
                         'Unlike a popover, a Dialog is a modal overlay - it sits centered over a backdrop and blocks interaction with the rest of the screen until dismissed.'
                     ),
                     p(
                         'Use one when the user must make a decision or complete a step before continuing, rather than for lightweight, dismiss-anywhere content.'
                     )
+                ],
+                bbar: [
+                    button({
+                        text: 'Cancel',
+                        onClick: () => (model.dialogOpen = false)
+                    }),
+                    filler(),
+                    button({
+                        text: 'Save',
+                        intent: 'primary',
+                        onClick: () => model.saveDialog()
+                    })
                 ]
-            }),
-            buttons: [
-                button({
-                    text: 'Cancel',
-                    onClick: () => (model.dialogOpen = false)
-                }),
-                filler(),
-                button({
-                    text: 'Save',
-                    intent: 'primary',
-                    onClick: () => model.saveDialog()
-                })
-            ]
+            })
         });
     }
 });

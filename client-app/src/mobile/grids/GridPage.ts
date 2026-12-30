@@ -3,8 +3,9 @@ import {filler} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {colAutosizeButton, colChooserButton} from '@xh/hoist/mobile/cmp/button';
-import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
+import {colAutosizeButton} from '@xh/hoist/cmp/button';
+import {colChooserButton} from '@xh/hoist/mobile/cmp/button';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
 import {GridPageModel} from './GridPageModel';
@@ -69,10 +70,10 @@ export const gridPage = hoistCmp.factory({
                     notes: 'Underlying library - opens browser'
                 }
             ],
-            item: panel({
+            children: panel({
                 mask: 'onLoad',
                 tbar: [storeFilterField(), filler(), colAutosizeButton(), colChooserButton()],
-                item: grid()
+                children: grid()
             })
         });
     }

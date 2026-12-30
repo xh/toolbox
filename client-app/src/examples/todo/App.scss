@@ -1,12 +1,12 @@
-body {
-  --grid-large-font-size: 16;
+body.xh-app {
+  --xh-grid-large-font-size: 16px;
 
   .large-actions {
     font-size: 24px;
   }
 
   .xh-record-action-bar * {
-    font-size: var(--xh-font-size-large-px);
+    font-size: var(--xh-font-size-large);
   }
 
   // A size-managed floating card, centered by its parent frame over the tiled background (it is
@@ -19,10 +19,11 @@ body {
     border: var(--xh-border-solid);
     border-radius: 10px;
     overflow: hidden;
+    // Black alpha, not Hoist's shadow tone, so the shadow still shows on the dark surfaces.
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
   }
 
   .todo-form {
-    padding: var(--xh-pad-px);
+    padding: var(--xh-spacing);
   }
 }

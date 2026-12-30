@@ -1,7 +1,7 @@
 import {hspacer, span} from '@xh/hoist/cmp/layout';
 import {hoistCmp, HoistModel, managed, creates} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
-import {numberInput, select} from '@xh/hoist/desktop/cmp/input';
+import {button} from '@xh/hoist/cmp/button';
+import {numberInput, select} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {fmtDateTime} from '@xh/hoist/format';
@@ -26,7 +26,7 @@ export const asyncLoopPanel = hoistCmp.factory({
             title: 'Run to process x iterations of random work while attempting to interact with the grid',
             icon: Icon.refresh(),
             tbar: tbar(),
-            item: sampleGrid({omitGridTools: true})
+            children: sampleGrid({omitGridTools: true})
         });
     }
 });
@@ -36,7 +36,7 @@ const tbar = hoistCmp.factory<AsyncLoopPanelModel>(({model}) => {
         {isPending} = loadObserver;
 
     return toolbar({
-        items: [
+        children: [
             span('Iterations:'),
             numberInput({
                 bind: 'iterations',

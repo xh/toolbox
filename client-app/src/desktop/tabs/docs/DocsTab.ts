@@ -1,19 +1,19 @@
-import {badge} from '@xh/hoist/cmp/badge';
+import {chip} from '@xh/hoist/cmp/chip';
 import {clipboardMenuItem} from '@xh/hoist/cmp/clipboard';
 import {grid} from '@xh/hoist/cmp/grid';
 import {div, filler, hbox, hframe, hspacer, placeholder, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, uses, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button, menuButton} from '@xh/hoist/cmp/button';
 import {dockContainer} from '@xh/hoist/desktop/cmp/dock';
-import {textArea, textInput} from '@xh/hoist/desktop/cmp/input';
-import {menuButton} from '@xh/hoist/desktop/cmp/menu';
+import {textArea, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
-import {tooltip} from '@xh/hoist/kit/blueprint';
 import {pluralize} from '@xh/hoist/utils/js';
 import {useEffect, useRef} from 'react';
 import {docContent} from '../../../core/docs/DocContent';
+import {SEARCH_UNAVAILABLE_MSG} from '../../../core/docs/DocsUnavailable';
+import {docsUnavailable} from './DocsUnavailable';
 import {DocsPanelModel} from './DocsPanelModel';
 import './DocsTab.scss';
 
@@ -30,6 +30,7 @@ export const docsTab = hoistCmp.factory<DocsPanelModel>({
     className: 'tb-docs',
 
     render({model, className}) {
+        if (XH.docService.unavailable) return panel({className, children: docsUnavailable()});
         return panel({
             className,
             hotkeys: [
@@ -41,7 +42,7 @@ export const docsTab = hoistCmp.factory<DocsPanelModel>({
                     onKeyDown: () => model.toggleSearchMode()
                 }
             ],
-            items: [
+            children: [
                 hframe(navPanel(), contentPanel()),
                 dockContainer({model: model.dockContainerModel})
             ]
@@ -61,7 +62,7 @@ const navPanel = hoistCmp.factory<DocsPanelModel>({
             collapsedTitle: 'Documentation',
             compactHeader: true,
             className: 'tb-docs__nav',
-            item: grid({model: gridModel})
+            children: grid({model: gridModel})
         });
     }
 });
@@ -78,7 +79,7 @@ const contentPanel = hoistCmp.factory<DocsPanelModel>({
         if (!activeDoc) {
             return panel({
                 className: 'tb-docs__content',
-                item: placeholder(Icon.book(), 'Select a document to view.')
+                children: placeholder(Icon.book(), 'Select a document to view.')
             });
         }
 
@@ -86,17 +87,16 @@ const contentPanel = hoistCmp.factory<DocsPanelModel>({
             className: 'tb-docs__content',
             tbar: toolbar({
                 className: 'tb-docs__content-toolbar',
-                items: [
-                    tooltip({
-                        content: searchTooltip(),
-                        hoverOpenDelay: 500,
-                        placement: 'bottom',
-                        popoverClassName: 'tb-docs-tooltip',
-                        item: button({
-                            icon: Icon.search(),
-                            minimal: true,
-                            onClick: () => model.enterSearchMode()
-                        })
+                children: [
+                    button({
+                        icon: Icon.search(),
+                        minimal: true,
+                        tooltip: {
+                            content: searchTooltip(),
+                            hoverOpenDelay: 500,
+                            position: 'bottom'
+                        },
+                        onClick: () => model.enterSearchMode()
                     }),
                     breadcrumb(),
                     filler(),
@@ -110,7 +110,7 @@ const contentPanel = hoistCmp.factory<DocsPanelModel>({
                     })
                 ]
             }),
-            item: docContent(),
+            children: docContent(),
             mask: 'onLoad'
         });
     }
@@ -133,6 +133,8 @@ const searchResultsBody = hoistCmp.factory<DocsPanelModel>({
             return placeholder(Icon.search(), 'Type to search across all documentation content.');
         }
 
+        if (model.searchFailed) return placeholder(Icon.warning(), SEARCH_UNAVAILABLE_MSG);
+
         if (searchResults.length === 0) {
             return searchQuery.trim().length < 3
                 ? placeholder(Icon.search(), 'Keep typing to search...')
@@ -143,25 +145,31 @@ const searchResultsBody = hoistCmp.factory<DocsPanelModel>({
 
         return div({
             className: 'tb-docs__search-results',
-            items: searchResults.map((r, idx) =>
+            children: searchResults.map((r, idx) =>
                 div({
                     key: `${r.entry.source}:${r.entry.id}`,
                     ref: idx === selectedSearchIdx ? selectedRef : undefined,
                     className:
                         'tb-docs__search-result' +
                         (idx === selectedSearchIdx ? ' tb-docs__search-result--selected' : ''),
-                    onClick: () => model.selectSearchResult(r.entry),
-                    items: [
+                    onClick: () => model.selectSearchResult(r.entry, r.section),
+                    children: [
                         div({
                             className: 'tb-docs__search-result-header',
-                            items: [
+                            children: [
                                 span({
                                     className: 'tb-docs__search-result-title',
-                                    item: r.entry.title
+                                    children: r.entry.title
                                 }),
-                                badge({item: docService.getSourceLabel(r.entry.source)}),
-                                badge({
-                                    item:
+                                chip({
+                                    minimal: true,
+                                    size: 'compact',
+                                    children: docService.getSourceLabel(r.entry.source)
+                                }),
+                                chip({
+                                    minimal: true,
+                                    size: 'compact',
+                                    children:
                                         docService
                                             .getCategories(r.entry.source)
                                             .find(c => c.id === r.entry.category)?.title ??
@@ -171,7 +179,7 @@ const searchResultsBody = hoistCmp.factory<DocsPanelModel>({
                         }),
                         div({
                             className: 'tb-docs__search-result-desc',
-                            item: r.entry.description
+                            children: r.entry.description
                         })
                     ]
                 })
@@ -186,17 +194,16 @@ const searchPanel = hoistCmp.factory<DocsPanelModel>({
             className: 'tb-docs__content',
             tbar: toolbar({
                 className: 'tb-docs__content-toolbar',
-                items: [
-                    tooltip({
-                        content: searchTooltip('Back to document'),
-                        hoverOpenDelay: 400,
-                        placement: 'bottom',
-                        popoverClassName: 'tb-docs-tooltip',
-                        item: button({
-                            icon: Icon.arrowLeft(),
-                            minimal: true,
-                            onClick: () => model.exitSearchMode()
-                        })
+                children: [
+                    button({
+                        icon: Icon.arrowLeft(),
+                        minimal: true,
+                        tooltip: {
+                            content: searchTooltip('Back to document'),
+                            hoverOpenDelay: 400,
+                            position: 'bottom'
+                        },
+                        onClick: () => model.exitSearchMode()
                     }),
                     textInput({
                         bind: 'searchQuery',
@@ -210,7 +217,7 @@ const searchPanel = hoistCmp.factory<DocsPanelModel>({
                     })
                 ]
             }),
-            item: searchResultsBody()
+            children: searchResultsBody()
         });
     }
 });
@@ -232,13 +239,13 @@ const breadcrumb = hoistCmp.factory<DocsPanelModel>({
 
         return div({
             className: 'tb-docs__breadcrumb',
-            items: [
+            children: [
                 // Source label (non-interactive)
                 span({
                     className: 'tb-docs__breadcrumb-source',
-                    item: sourceLabel
+                    children: sourceLabel
                 }),
-                span({className: 'tb-docs__breadcrumb-sep', item: Icon.chevronRight()}),
+                span({className: 'tb-docs__breadcrumb-sep', children: Icon.chevronRight()}),
                 // Category dropdown - scoped to the active source's categories
                 menuButton({
                     className: 'tb-docs__breadcrumb-btn',
@@ -252,7 +259,7 @@ const breadcrumb = hoistCmp.factory<DocsPanelModel>({
                         actionFn: () => model.navigateToCategory(activeSource, cat.id)
                     }))
                 }),
-                span({className: 'tb-docs__breadcrumb-sep', item: Icon.chevronRight()}),
+                span({className: 'tb-docs__breadcrumb-sep', children: Icon.chevronRight()}),
                 // Doc dropdown
                 menuButton({
                     className: 'tb-docs__breadcrumb-btn',
@@ -265,7 +272,7 @@ const breadcrumb = hoistCmp.factory<DocsPanelModel>({
                     }))
                 }),
                 sections.length > 0
-                    ? span({className: 'tb-docs__breadcrumb-sep', item: Icon.chevronRight()})
+                    ? span({className: 'tb-docs__breadcrumb-sep', children: Icon.chevronRight()})
                     : null,
                 sections.length > 0
                     ? menuButton({
@@ -347,10 +354,10 @@ const feedbackPanel = hoistCmp.factory<DocsPanelModel>({
             className: 'tb-docs__feedback',
             tbar: toolbar({
                 compact: true,
-                items: [
-                    span({item: activeDoc?.title ?? 'No document selected'}),
+                children: [
+                    span({children: activeDoc?.title ?? 'No document selected'}),
                     span({
-                        items: [
+                        children: [
                             Icon.chevronRight({className: 'xh-text-color-muted'}),
                             ` ${sectionTitle}`
                         ],
@@ -359,10 +366,9 @@ const feedbackPanel = hoistCmp.factory<DocsPanelModel>({
                 ]
             }),
             contentBoxProps: {padding: true},
-            item: textArea({
+            children: textArea({
                 bind: 'feedbackMessage',
                 placeholder: 'Describe the issue or suggestion...',
-                width: '100%',
                 height: 250,
                 commitOnChange: true,
                 autoFocus: true
@@ -394,15 +400,14 @@ const feedbackPanel = hoistCmp.factory<DocsPanelModel>({
 function searchTooltip(label: string = 'Search documentation') {
     return hbox({
         alignItems: 'center',
-        items: [
+        children: [
             label,
             hspacer(),
             span({
-                className: 'bp6-key-combo',
-                style: {display: 'inline-flex'},
-                items: [
-                    span({className: 'bp6-key', item: 'Shift'}),
-                    span({className: 'bp6-key', item: 'S'})
+                className: 'xh-key-combo',
+                children: [
+                    span({className: 'xh-key', children: 'Shift'}),
+                    span({className: 'xh-key', children: 'S'})
                 ]
             })
         ]

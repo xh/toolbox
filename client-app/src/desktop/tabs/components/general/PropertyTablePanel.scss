@@ -1,0 +1,26 @@
+// Frames of set widths, side by side, wrapping when the page is narrow.
+.tb-property-table-panel__widths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--xh-spacing-double);
+}
+
+// Frames at the width of a narrow detail panel.
+.tb-property-table-panel__narrow {
+  width: 460px;
+}
+
+// Restyled through PropertyTable's CSS variables. A scoped override sets the resolved `--xh-`
+// variables - the unprefixed ones are read at the root.
+.tb-property-table-panel__restyled {
+  --xh-property-table-label-font-size: var(--xh-font-size-small-relative);
+  --xh-property-table-label-gap: calc(var(--xh-spacing) * 3);
+  --xh-property-table-value-font-weight: 600;
+  --xh-property-table-row-gap: var(--xh-spacing);
+
+  .xh-property-table__label {
+    letter-spacing: var(--xh-caps-letter-spacing);
+    text-transform: var(--xh-caps-text-transform);
+  }
+}

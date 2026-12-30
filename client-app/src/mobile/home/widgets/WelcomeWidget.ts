@@ -1,6 +1,7 @@
-import {div, hbox, p} from '@xh/hoist/cmp/layout';
+import {hbox, vbox} from '@xh/hoist/cmp/layout';
+import {heading, text} from '@xh/hoist/cmp/text';
 import {hoistCmp, XH} from '@xh/hoist/core';
-import {button} from '@xh/hoist/mobile/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
 import './WelcomeWidget.scss';
 
@@ -11,17 +12,19 @@ import './WelcomeWidget.scss';
 export const welcomeWidget = hoistCmp.factory({
     displayName: 'WelcomeWidget',
     render() {
-        return div({
+        return vbox({
             className: 'tb-welcome-widget',
-            items: [
-                div({className: 'tb-welcome-widget__headline', item: 'Build serious web apps.'}),
-                p(
-                    "Hoist is Extremely Heavy's full-stack toolkit for data-dense enterprise apps. ",
-                    'Toolbox is the live reference - every demo here is real Hoist code.'
-                ),
+            children: [
+                heading({level: 2, children: 'Build serious web apps.'}),
+                text({
+                    children: [
+                        "Hoist is Extremely Heavy's full-stack toolkit for data-dense enterprise apps. ",
+                        'Toolbox is the live reference - every demo here is real Hoist code.'
+                    ]
+                }),
                 hbox({
                     className: 'tb-welcome-widget__ctas',
-                    items: [
+                    children: [
                         button({
                             className: 'tb-welcome-widget__read-docs',
                             text: 'Read the Docs',

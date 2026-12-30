@@ -59,7 +59,7 @@ class PortfolioController extends BaseController {
 
     def closingPriceHistory() {
         def symbols = params.list('symbols')
-        int daysBack = params.daysBack ?: 30
+        int daysBack = params.int('daysBack', 30)
         renderJSON(portfolioService.getClosingPriceHistory(symbols, daysBack))
     }
 
@@ -76,7 +76,7 @@ class PortfolioController extends BaseController {
     private PositionQuery parsePositionQuery(Map params) {
         List<String> dims = params.dims.split(',') as List<String>
         Integer maxCount = params.maxPositions as Integer
-        Boolean returnAllGroups = params.returnAllGroups as Boolean
+        Boolean returnAllGroups = params.boolean('returnAllGroups')
         return new PositionQuery(
                 dims: dims,
                 maxCount: maxCount,

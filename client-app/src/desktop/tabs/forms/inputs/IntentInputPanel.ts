@@ -4,7 +4,8 @@ import {creates, hoistCmp, managed} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import type {IntentInputProps} from '@xh/hoist/desktop/cmp/input';
-import {intentInput, switchInput} from '@xh/hoist/desktop/cmp/input';
+import {intentInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput} from '@xh/hoist/cmp/input';
 import {toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
 import {bindable} from '@xh/hoist/mobx';
 import {demoFrame, demoGrid, demoPlayground, demoRow, fmtDemoConfig} from '../../../common/Demo';
@@ -20,7 +21,7 @@ export const intentInputPanel = hoistCmp.factory({
     model: creates(() => IntentInputPanelModel),
 
     render({model}) {
-        const {ambientProps, ambientSnippetProps} = model;
+        const {ambientProps, rowAmbientProps, ambientSnippetProps} = model;
         return inputDemoPage({
             entry: ENTRY,
             description: [
@@ -68,7 +69,7 @@ export const intentInputPanel = hoistCmp.factory({
                     ...ambientSnippetProps
                 }),
                 value: model.playground,
-                item: intentInput({
+                children: intentInput({
                     bind: 'playground',
                     ...ambientProps,
                     showNames: model.pgShowNames,
@@ -79,12 +80,12 @@ export const intentInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Swatches only',
                     info: 'The default',
-                    item: intentInput({bind: 'plain', ...ambientProps})
+                    children: intentInput({bind: 'plain', ...ambientProps})
                 }),
                 demoRow({
                     label: 'Named',
                     info: 'showNames: true',
-                    item: intentInput({
+                    children: intentInput({
                         bind: 'named',
                         ...ambientProps,
                         showNames: true
@@ -93,7 +94,7 @@ export const intentInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Subset',
                     info: "intents: ['primary', 'danger']",
-                    item: intentInput({
+                    children: intentInput({
                         bind: 'subset',
                         ...ambientProps,
                         intents: ['primary', 'danger']
@@ -102,7 +103,7 @@ export const intentInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Disabled',
                     info: 'disabled: true, showNames: true',
-                    item: intentInput({
+                    children: intentInput({
                         bind: 'disabledIntent',
                         ...ambientProps,
                         disabled: true,
@@ -112,45 +113,44 @@ export const intentInputPanel = hoistCmp.factory({
                 demoRow({
                     label: 'Invalid',
                     info: 'Bound to a failing FormField rule',
-                    item: form({
+                    children: form({
                         model: model.formModel,
-                        item: formField({
+                        children: formField({
                             field: 'invalidIntent',
                             label: null,
                             minimal: true,
-                            item: intentInput({enableClear: true})
+                            children: intentInput({enableClear: true})
                         })
                     })
                 })
             ],
-            toolbarItems: compact => [
-                intentInput({bind: 'tbarIntent', ...ambientProps, compact}),
+            toolbarItems: () => [
+                intentInput({bind: 'tbarIntent', ...rowAmbientProps}),
                 toolbarSep(),
                 intentInput({
                     bind: 'tbarNamedIntent',
-                    ...ambientProps,
-                    compact,
+                    ...rowAmbientProps,
                     showNames: true
                 })
             ],
             form: demoGrid({
                 columns: 2,
-                items: [
+                children: [
                     demoFrame({
                         info: 'FormField, label above, required rule satisfied',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({field: 'intent', item: intentInput()})
+                            children: formField({field: 'intent', children: intentInput()})
                         })
                     }),
                     demoFrame({
                         info: 'Inline label, validation message below the field',
-                        item: form({
+                        children: form({
                             model: model.formModel,
-                            item: formField({
+                            children: formField({
                                 field: 'badgeIntent',
                                 inline: true,
-                                item: intentInput({enableClear: true})
+                                children: intentInput({enableClear: true})
                             })
                         })
                     })
@@ -203,7 +203,7 @@ class IntentInputPanelModel extends InputDemoModel {
     }
 
     constructor() {
-        super({supportsCompact: true, commitOnChangeDefault: null});
+        super({supportsSize: true, commitOnChangeDefault: null});
         // Show the failing rules on load - FormField displays messages only after validation runs.
         this.formModel.validateAsync();
     }

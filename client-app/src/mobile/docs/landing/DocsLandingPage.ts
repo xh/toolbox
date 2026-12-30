@@ -1,8 +1,10 @@
 import {div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
-import {creates, hoistCmp} from '@xh/hoist/core';
+import {heading, text} from '@xh/hoist/cmp/text';
+import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {pluralize} from '@xh/hoist/utils/js';
+import {docsUnavailable} from '../cmp/DocsUnavailable';
 import {DocsLandingModel} from './DocsLandingModel';
 import './DocsLandingPage.scss';
 
@@ -19,9 +21,11 @@ export const docsLandingPage = hoistCmp.factory({
         return panel({
             className: 'tb-docs-landing',
             scrollable: true,
-            item: div({
+            children: div({
                 className: 'tb-docs-landing__body',
-                items: [introBlurb(), searchTrigger(), corpusCards(), recentSection()]
+                children: XH.docService.unavailable
+                    ? [introBlurb(), docsUnavailable()]
+                    : [introBlurb(), searchTrigger(), corpusCards(), recentSection()]
             })
         });
     }
@@ -33,18 +37,28 @@ const searchTrigger = hoistCmp.factory<DocsLandingModel>({
         return hbox({
             className: 'tb-docs-landing__search',
             onClick: () => model.openSearch(),
-            items: [
+            children: [
                 Icon.search({className: 'tb-docs-landing__search-icon'}),
-                span({className: 'tb-docs-landing__search-text', item: 'Search the docs'})
+                span('Search the docs')
             ]
         });
     }
 });
 
 const introBlurb = hoistCmp.factory(() =>
-    div({
-        className: 'tb-docs-landing__intro',
-        item: 'Browse the Hoist documentation. Pick a library to start, or search across both.'
+    text({
+        muted: true,
+        children:
+            'Browse the Hoist documentation. Pick a library to start, or search across all of them.'
+    })
+);
+
+const sectionTitle = hoistCmp.factory(({title}) =>
+    heading({
+        className: 'tb-docs-landing__section-title',
+        caps: true,
+        muted: true,
+        children: title
     })
 );
 
@@ -52,26 +66,23 @@ const corpusCards = hoistCmp.factory<DocsLandingModel>({
     render({model}) {
         return div({
             className: 'tb-docs-landing__cards',
-            items: [
-                div({className: 'tb-docs-landing__section-title', item: 'Choose a library'}),
+            children: [
+                sectionTitle({title: 'Choose a library'}),
                 ...model.corpora.map(c =>
                     hbox({
                         key: c.source,
                         className: 'tb-docs-landing__card',
                         onClick: () => model.openCorpus(c.source),
-                        items: [
-                            div({className: 'tb-docs-landing__card-icon', item: c.icon}),
+                        children: [
+                            div({className: 'tb-docs-landing__card-icon', children: c.icon}),
                             vbox({
                                 className: 'tb-docs-landing__card-text',
-                                items: [
-                                    div({className: 'tb-docs-landing__card-label', item: c.label}),
-                                    div({
-                                        className: 'tb-docs-landing__card-tagline',
-                                        item: c.tagline
-                                    }),
-                                    div({
-                                        className: 'tb-docs-landing__card-count',
-                                        item: pluralize('doc', c.docCount, true)
+                                children: [
+                                    heading({level: 4, children: c.label}),
+                                    text({type: 'description', children: c.tagline}),
+                                    text({
+                                        type: 'caption',
+                                        children: pluralize('doc', c.docCount, true)
                                     })
                                 ]
                             }),
@@ -91,25 +102,22 @@ const recentSection = hoistCmp.factory<DocsLandingModel>({
         if (!recentDocs.length) return null;
         return div({
             className: 'tb-docs-landing__recent',
-            items: [
-                div({className: 'tb-docs-landing__section-title', item: 'Jump back in'}),
+            children: [
+                sectionTitle({title: 'Jump back in'}),
                 ...recentDocs.map(entry =>
                     hbox({
                         key: `${entry.source}:${entry.id}`,
                         className: 'tb-docs-landing__recent-row',
                         onClick: () => model.openRecent(entry),
-                        items: [
+                        children: [
                             Icon.clock({className: 'tb-docs-landing__recent-icon'}),
                             vbox({
                                 className: 'tb-docs-landing__recent-text',
-                                items: [
-                                    div({
-                                        className: 'tb-docs-landing__recent-title',
-                                        item: entry.title
-                                    }),
-                                    div({
-                                        className: 'tb-docs-landing__recent-src',
-                                        item: model.getSourceLabel(entry.source)
+                                children: [
+                                    text({truncate: true, children: entry.title}),
+                                    text({
+                                        type: 'caption',
+                                        children: model.getSourceLabel(entry.source)
                                     })
                                 ]
                             }),

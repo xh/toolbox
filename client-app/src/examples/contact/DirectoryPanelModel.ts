@@ -26,7 +26,7 @@ export class DirectoryPanelModel extends HoistModel {
     /** known locations across all contacts. */
     @observableRef accessor locationList: string[] = [];
 
-    /**  tag(s) used to filter results. If multiple, recs must match all. */
+    /** Tag(s) used to filter results. If multiple, recs must match any one of them. */
     @bindableRef accessor tagFilters: string[] = [];
 
     @bindable accessor locationFilter: string;
@@ -187,10 +187,10 @@ export class DirectoryPanelModel extends HoistModel {
 
         return hbox({
             className: 'tb-contact-tag-container',
-            items: v.map(tag =>
+            children: v.map(tag =>
                 div({
                     className: 'tb-contact-tag',
-                    item: tag,
+                    children: tag,
                     onClick: () => this.toggleTag(tag)
                 })
             )

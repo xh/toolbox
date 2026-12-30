@@ -2,7 +2,7 @@ import {badge} from '@xh/hoist/cmp/badge';
 import {hbox, label} from '@xh/hoist/cmp/layout';
 import {tabContainer, TabContainerModel} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, HoistModel, managed} from '@xh/hoist/core';
-import {switchInput, textInput} from '@xh/hoist/desktop/cmp/input';
+import {switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {bindable} from '@xh/hoist/mobx';
 import {find} from 'lodash';
@@ -11,7 +11,7 @@ import {createContainerModelConfig, EXAMPLE_ROUTE} from './SimpleExample';
 export const tabStateExample = hoistCmp.factory({
     model: creates(() => TabStateExampleModel),
 
-    render({model}) {
+    render({model, animate}) {
         const {tabs} = model.stateTabModel,
             peopleTab = find(tabs, {id: 'people'}),
             placesTab = find(tabs, {id: 'places'});
@@ -45,7 +45,7 @@ export const tabStateExample = hoistCmp.factory({
                     labelSide: 'left'
                 })
             ],
-            item: tabContainer({model: model.stateTabModel})
+            children: tabContainer({model: model.stateTabModel, switcher: {animate}})
         });
     }
 });
@@ -72,7 +72,7 @@ class TabStateExampleModel extends HoistModel {
             ? hbox(
                   'Things ',
                   badge({
-                      item: 'New',
+                      children: 'New',
                       intent: 'primary',
                       compact: true,
                       style: {

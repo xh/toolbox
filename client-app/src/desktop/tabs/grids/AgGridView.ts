@@ -58,21 +58,21 @@ export const agGridView = hoistCmp.factory({
                     text: 'Save grid state',
                     icon: Icon.save(),
                     onClick: () =>
-                        XH.localStorageService.set('agGridWrapperState', agGridModel.getState())
+                        XH.sessionStorageService.set('agGridWrapperState', agGridModel.getState())
                 }),
                 wrapperAction({
                     text: 'Load grid state',
                     icon: Icon.download(),
-                    disabled: !XH.localStorageService.get('agGridWrapperState'),
+                    disabled: !XH.sessionStorageService.get('agGridWrapperState'),
                     onClick: () =>
-                        agGridModel.setState(XH.localStorageService.get('agGridWrapperState'))
+                        agGridModel.setState(XH.sessionStorageService.get('agGridWrapperState'))
                 })
             ],
-            item: panel({
+            children: panel({
                 className: 'tb-grid-wrapper-panel',
                 width: '100%',
                 mask: 'onLoad',
-                item: agGrid({
+                children: agGrid({
                     model: agGridModel,
                     columnDefs,
                     rowData: [],

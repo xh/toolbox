@@ -49,9 +49,9 @@ class NewsService extends BaseService {
         span('getNews').run {
             def sources = configService.getMap('newsSources').keySet().toList(),
                 sourcesParam = sources.join(','),
-                apiKey = configService.getString('newsApiKey'),
-                url = "https://newsapi.org/v2/top-headlines?sources=${sourcesParam}&apiKey=${apiKey}",
-                response = client.executeAsMap(new HttpGet(url))
+                request = new HttpGet("https://newsapi.org/v2/top-headlines?sources=${sourcesParam}")
+            request.setHeader('X-Api-Key', configService.getString('newsApiKey'))
+            def response = client.executeAsMap(request)
 
             def articles = response.articles,
                 ret = []

@@ -5,7 +5,7 @@ import {filler} from '@xh/hoist/cmp/layout';
 import {Icon} from '@xh/hoist/icon';
 import {storeFilterField} from '@xh/hoist/cmp/store';
 import {zoneMapperButton} from '@xh/hoist/mobile/cmp/button';
-import {select, switchInput} from '@xh/hoist/mobile/cmp/input';
+import {select, switchInput} from '@xh/hoist/cmp/input';
 import {exampleOption, exampleScreen} from '../../cmp/example/ExampleScreen';
 import {ZoneGridPageModel} from './ZoneGridPageModel';
 
@@ -63,10 +63,10 @@ export const zoneGridPage = hoistCmp.factory({
                     notes: 'Underlying grid features.'
                 }
             ],
-            item: panel({
+            children: panel({
                 mask: 'onLoad',
                 tbar: [storeFilterField({gridModel: zoneGridModel}), filler(), zoneMapperButton()],
-                item: zoneGrid()
+                children: zoneGrid()
             })
         });
     }
