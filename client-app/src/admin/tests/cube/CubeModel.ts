@@ -143,7 +143,7 @@ export class CubeModel extends HoistModel {
                     name: 'notional',
                     aggregator: 'SUM',
                     dependsOn: ['quantity', 'price'],
-                    derivedFn: d => d.quantity * d.price
+                    derivedFn: d => Math.abs(d.quantity) * d.price
                 },
                 // Derived on every row and pivot cell from that row's sums.
                 {
