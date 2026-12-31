@@ -29,7 +29,8 @@ class UserService extends BaseUserService {
      * changes their email within a source system (Google, Github, etc) used for OAuth, they will
      * get a new user here in Toolbox. Likewise if a user has the same email registered across
      * multiple source systems, they can use any one of them interchangeably to login to their
-     * Toolbox user account.
+     * Toolbox user account. This is safe only if the provider has verified that the user owns the
+     * email, so token validation must check that first - see `AuthZeroTokenService`.
      *
      * A more typical (but complicated) implementation would use the `sub` attribute on the ID
      * token to uniquely identify a social login and allow for a single app user account to be
