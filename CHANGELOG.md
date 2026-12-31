@@ -15,12 +15,15 @@
 
 ## 16.0-SNAPSHOT - unreleased
 
-## 15.0.1 - 2026-12-31
+## 15.0.2 - 2026-12-31
 
 ### Bug Fixes
 
-* Fixed a login security issue by requiring a verified email address for Auth0 logins. Users who
-  signed up with a password must verify their email before they can log in.
+* Fixed a login security issue by requiring a verified email address for Auth0 logins. The server
+  check first shipped in 15.0.1.
+  * Users whose password account has no verified email now see why Toolbox refused the login. They
+    should sign in with Google or GitHub.
+  * Thank you to [kta1kri](https://github.com/kta1kri) for the report!
 
 ## 15.0.0 - 2026-12-21
 

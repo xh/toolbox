@@ -1,5 +1,6 @@
 import type {CallContextLike, IdentityInfo, PlainObject} from '@xh/hoist/core';
 import {HoistAuthModel, managed, XH} from '@xh/hoist/core';
+import {Icon} from '@xh/hoist/icon';
 import type {AuthZeroClientConfig} from '@xh/hoist/security/authzero';
 import {AuthZeroClient} from '@xh/hoist/security/authzero';
 import type {MsalClientConfig} from '@xh/hoist/security/msal';
@@ -39,6 +40,7 @@ export class AuthModel extends HoistAuthModel {
         // against Microsoft Entra ID).
         this.client = this.createClient(config);
         await this.client.initAsync(ctx);
+        if (config.provider === 'AUTH_ZERO') await this.ensureEmailVerifiedAsync();
 
         // With the client initialized, we tell FetchService to pass the ID token (a JWT) via a custom
         // header on any local/relative requests going back to Toolbox Grails server.
@@ -100,6 +102,36 @@ export class AuthModel extends HoistAuthModel {
         } else {
             return new MsalClient(config as MsalClientConfig);
         }
+    }
+
+    /**
+     * Tell a user why Toolbox will not accept their Auth0 login. The server rejects a token with
+     * an unverified email, but its 401 carries no reason. Log out of Auth0 before continuing. A
+     * reload would otherwise restore the same cached token and leave the user stuck.
+     */
+    private async ensureEmailVerifiedAsync() {
+        const idToken = await this.client.getIdTokenAsync(),
+            {email, email_verified, sub} = idToken?.decoded ?? {};
+        if (!idToken || email_verified === true) return;
+
+        // A `sub` of `auth0|...` is a password account.
+        const isPasswordAccount = `${sub}`.startsWith('auth0|'),
+            title = isPasswordAccount ? 'Sign-In Has Changed' : 'Email Not Confirmed',
+            message = isPasswordAccount
+                ? `Toolbox now requires a confirmed email address. Your password sign-in for ${email} was created before that change, so it no longer works. Please sign in with Google or GitHub instead.`
+                : `Toolbox requires a confirmed email address, and your sign-in provider has not confirmed ${email}. Please sign in another way.`;
+
+        this.setMaskMsg(null);
+        await XH.alert({
+            title,
+            icon: Icon.warning(),
+            message,
+            confirmProps: {text: 'Sign In Again', testId: 'emailNotVerified-signInBtn'}
+        });
+        await this.client.logoutAsync();
+
+        // Logout redirects away. Stop here if it did not.
+        throw XH.exception({name: title, message, isRoutine: true});
     }
 
     // Update overall load mask message to provide an indication that this auth flow is processing.
