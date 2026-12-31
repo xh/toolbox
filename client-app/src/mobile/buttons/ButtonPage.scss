@@ -2,16 +2,13 @@
   &__row {
     padding: var(--xh-spacing-half);
     justify-content: center;
+    gap: var(--xh-spacing);
     align-items: center;
     background-color: var(--xh-bg);
     border-radius: var(--xh-border-radius);
 
     &:not(:last-child) {
       margin-bottom: var(--xh-spacing-half);
-    }
-
-    & > .xh-button:not(:last-child) {
-      margin-right: var(--xh-spacing);
     }
   }
 

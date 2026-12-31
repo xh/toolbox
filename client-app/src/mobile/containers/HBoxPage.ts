@@ -15,7 +15,7 @@ export const hboxPage = hoistCmp.factory({
                 '`HBox` lays out its children in a horizontal row - a thin wrapper over `Box`',
                 '(`flexDirection: row`) that exposes flexbox and Hoist layout props such as `flex`,',
                 '`width`, and `gap` directly as component props, as shown by the mix of flexed and',
-                'fixed-width boxes below.'
+                'fixed-width boxes on this page.'
             ],
             links: [
                 {url: '$TB/client-app/src/mobile/containers/HBoxPage.ts', notes: 'This example.'},

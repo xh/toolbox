@@ -13,7 +13,7 @@ export const popupsPage = hoistCmp.factory({
             icon: Icon.comment(),
             description: [
                 'Hoist surfaces alerts, confirms, prompts, configurable messages, and toasts through',
-                'simple `XH` calls (most returning a Promise). Tap a card below to trigger one.'
+                'simple `XH` calls (most returning a Promise). Tap a card to trigger one.'
             ],
             links: [
                 {url: '$TB/client-app/src/mobile/popups/PopupsPage.ts', notes: 'This example.'},

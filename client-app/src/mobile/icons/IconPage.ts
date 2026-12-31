@@ -31,7 +31,7 @@ export const iconPage = hoistCmp.factory({
                 'catalog and returns a factory for it. The icon beside the title of this panel is',
                 'registered this way. `Icon.get()` renders any icon in the catalog from its name.',
                 '',
-                'Filter the catalog below - built-ins plus Toolbox registrations, badged as app icons -',
+                'Filter the catalog - built-ins plus Toolbox registrations, badged as app icons -',
                 'and tap any icon to copy the call that renders it.'
             ],
             options: [

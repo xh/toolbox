@@ -23,7 +23,7 @@ export const pinPadPage = hoistCmp.factory({
                 'the entered value, letting the application validate the PIN, enforce attempt limits,',
                 'and lock out repeated failures.',
                 '',
-                'Enter the PIN **12345** below to unlock the demo.'
+                'Enter the PIN **12345** to unlock the demo.'
             ],
             options: [
                 exampleAction({

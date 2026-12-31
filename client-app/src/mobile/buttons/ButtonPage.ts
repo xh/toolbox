@@ -1,7 +1,7 @@
 import {div, hbox} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {button, splitButton} from '@xh/hoist/cmp/button';
+import {button, menuButton, splitButton} from '@xh/hoist/cmp/button';
 import {buttonGroupInput} from '@xh/hoist/mobile/cmp/input';
 import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
@@ -19,7 +19,8 @@ export const buttonPage = hoistCmp.factory({
             icon: Icon.pointerUp(),
             description: [
                 'Hoist `button` triggers actions on tap, with intents, minimal / outlined variants,',
-                'and `buttonGroupInput` for segmented selection. Toggle the states here to see how each',
+                'and `buttonGroupInput` for segmented selection. `menuButton` opens a menu of actions,',
+                'and `splitButton` joins a main action to one. Toggle the states here to see how each',
                 'variant responds.'
             ],
             options: [
@@ -30,6 +31,7 @@ export const buttonPage = hoistCmp.factory({
             links: [
                 {url: '$TB/client-app/src/mobile/buttons/ButtonPage.ts', notes: 'This example.'},
                 {url: '$HR/cmp/button/Button.ts', text: 'Button source - shared with desktop'},
+                {url: '$HR/cmp/button/MenuButton.ts', text: 'MenuButton source'},
                 {url: '$HR/cmp/button/SplitButton.ts', text: 'SplitButton source'}
             ],
             children: panel({
@@ -48,13 +50,13 @@ export const buttonPage = hoistCmp.factory({
     }
 });
 
-/** Sizes, the loading state and a SplitButton - each shared with desktop. */
+/** Sizes, the loading state, a MenuButton and a SplitButton - each shared with desktop. */
 const featurePanel = hoistCmp.factory<ButtonPageModel>(({model}) => {
     const {disabled, active} = model;
     return div({
         className: 'tb-card tb-button-page__panel',
         children: [
-            div({className: 'tb-card__title', children: 'Sizes, loading and SplitButton'}),
+            div({className: 'tb-card__title', children: 'Sizes, loading and menus'}),
             hbox({
                 className: 'tb-button-page__row',
                 children: [
@@ -73,6 +75,30 @@ const featurePanel = hoistCmp.factory<ButtonPageModel>(({model}) => {
                         loading: model.saveTask,
                         disabled,
                         onClick: () => model.saveAsync()
+                    }),
+                    menuButton({
+                        text: 'Actions',
+                        icon: Icon.ellipsisVertical(),
+                        disabled,
+                        menuItems: [
+                            {
+                                text: 'Edit',
+                                icon: Icon.edit(),
+                                actionFn: () => XH.toast({message: 'Edit selected'})
+                            },
+                            {
+                                text: 'Duplicate',
+                                icon: Icon.copy(),
+                                actionFn: () => XH.toast({message: 'Duplicate selected'})
+                            },
+                            '-',
+                            {
+                                text: 'Delete',
+                                icon: Icon.delete(),
+                                intent: 'danger',
+                                actionFn: () => XH.toast({message: 'Delete selected'})
+                            }
+                        ]
                     }),
                     splitButton({
                         text: 'Save',
