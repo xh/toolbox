@@ -1,5 +1,5 @@
 import {grid} from '@xh/hoist/cmp/grid';
-import {div, filler} from '@xh/hoist/cmp/layout';
+import {div} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
@@ -12,7 +12,6 @@ export const statelessTestPanel = hoistCmp.factory({
     render({model}) {
         return panel({
             tbar: [
-                filler(),
                 button({
                     text: 'Run Checks',
                     icon: Icon.play(),
