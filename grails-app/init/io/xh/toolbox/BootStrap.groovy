@@ -95,43 +95,6 @@ class BootStrap implements LogSupport {
                 note: 'OAuth config for the Toolbox app registered at our Auth0 account. \n(https://manage.auth0.com/dashboard/us/xhio/)'
             ),
             new ConfigSpec(
-                name: 'contacts',
-                valueType: 'json',
-                defaultValue: [
-                    [
-                        id: '1',
-                        name: 'John Pierpont Morgan Sr.',
-                        location: 'New York',
-                        workPhone: '(212) 331-1913',
-                        cellPhone: '(212) 417-1837',
-                        email: 'JPMSr@godsoffinance.com',
-                        bio: 'John Pierpont Morgan Sr. was an American financier and investment banker who dominated corporate finance on Wall Street throughout the Gilded Age.',
-                        profilePicture: 'JP_Morgan.jpg',
-                        tags: [
-                            'banking',
-                            'finance',
-                            'Gilded Age'
-                        ]
-                    ],
-                    [
-                        id: '2',
-                        name: 'Cornelius Vanderbilt',
-                        location: 'New York',
-                        workPhone: '(212) 331-1877',
-                        cellPhone: '(212) 417-1794',
-                        email: 'CV@titansofindustry.com',
-                        bio: 'Shipping and railroad tycoon Cornelius Vanderbilt was a self-made multi-millionaire who became one of the wealthiest Americans of the 19th century. As a boy, he worked with his father, who operated a boat that ferried cargo between Staten Island, New York, where they lived, and Manhattan.',
-                        profilePicture: 'Cornelius_Vanderbilt_Daguerrotype2.jpg',
-                        tags: [
-                            'railroads',
-                            'tycoon',
-                            'Grand Central Station'
-                        ]
-                    ],
-                ],
-                groupName: 'Toolbox - Example Apps'
-            ),
-            new ConfigSpec(
                 name: 'entraIdConfig',
                 valueType: 'json',
                 defaultValue: [:],
@@ -329,13 +292,6 @@ class BootStrap implements LogSupport {
                 defaultValue: 'IBM Plex Sans',
                 groupName: 'Toolbox',
                 notes: 'App UI font, toggled via the in-app Options dialog. Either "IBM Plex Sans" or "Inter".'
-            ),
-            new PreferenceSpec(
-                name: 'contactAppState',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox - Example Apps',
-                notes: 'Holds favorites, grid state, and displayMode prefs for the XH Contact example app.'
             )
         ])
     }

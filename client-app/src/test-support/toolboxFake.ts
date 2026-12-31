@@ -26,8 +26,7 @@ export function installToolboxFake(core: FakeHoistCore) {
 
     Object.assign(core.prefs, {
         appMenuButtonWithUserProfile: pref('bool', false),
-        font: pref('string', 'IBM Plex Sans'),
-        contactAppState: pref('json', {})
+        font: pref('string', 'IBM Plex Sans')
     });
 }
 

@@ -59,18 +59,6 @@ export const salaryCol: ColumnSpec = {
     textRenderer: numberTextRenderer({precision: 0, prefix: '$'})
 };
 
-export const locationCol: ColumnSpec = {
-    field: {name: 'location', type: 'string'}
-};
-
 export const emailCol: ColumnSpec = {
     field: {name: 'email', type: 'string'}
-};
-
-export const cellPhoneCol: ColumnSpec = {
-    field: {name: 'cellPhone', type: 'string'}
-};
-
-export const workPhoneCol: ColumnSpec = {
-    field: {name: 'workPhone', type: 'string'}
 };
