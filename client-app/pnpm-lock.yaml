@@ -217,13 +217,13 @@ importers:
         version: 1.3.1(zod@4.6.7)
       '@xh/hoist':
         specifier: next
-        version: 94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
+        version: 94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
       '@xh/hoist-chat-kit':
         specifier: next
-        version: 6.0.0-SNAPSHOT.1798554644940(@openuidev/lang-core@1.3.1(zod@4.6.7))(@xh/hoist@94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 6.0.0-SNAPSHOT.1798554644940(@openuidev/lang-core@1.3.1(zod@4.6.7))(@xh/hoist@94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@xh/package-template':
         specifier: ~6.0.0
-        version: 6.0.0(@xh/hoist@94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 6.0.0(@xh/hoist@94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       ag-charts-community:
         specifier: ~15.0.0
         version: 15.0.0
@@ -243,8 +243,8 @@ importers:
         specifier: ~0.8.4
         version: 0.8.4
       filesize:
-        specifier: ~11.0.42
-        version: 11.0.42
+        specifier: ~11.0.44
+        version: 11.0.44
       highcharts:
         specifier: ~12.6.2
         version: 12.6.2
@@ -287,7 +287,7 @@ importers:
         version: 8.2.0(supports-color@10.2.2)
       '@xh/hoist-dev-utils':
         specifier: next
-        version: 18.0.0-SNAPSHOT.1798557422573(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.52.0)(supports-color@10.2.2)
+        version: 18.0.0-SNAPSHOT.1798642802704(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.52.0)(supports-color@10.2.2)
       '@xh/hoist-docs':
         specifier: ^1.1.0
         version: 1.1.0
@@ -863,8 +863,8 @@ packages:
       '@types/node':
         optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.1.13':
-    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
+  '@isaacs/nonrecursive-glob-match@1.1.14':
+    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1547,54 +1547,58 @@ packages:
   '@types/uuid@10.0.0':
     resolution: {integrity: sha512-7gqG38EyHgyP1S+7+xomFtL+ZNHcKv6DwNaCZmJmo1vgMugyF3TCnXVg4t1uk89mLNwnLtnY3TpOpCOyp1/xHQ==}
 
-  '@typescript-eslint/eslint-plugin@8.77.0':
-    resolution: {integrity: sha512-qmuBlHsAtV301V38eoukXa5A61kTrAk3RCl0CDdoHryCo3z0Sq0+o8KqtYoLFSX5BtSYprI8BabtDa9CYXjyLA==}
+  '@typescript-eslint/eslint-plugin@8.79.0':
+    resolution: {integrity: sha512-2O31tb2mQsq50qNgGxE46m1lMtnhDVqjSaf/t68LEbBaoE7Mroc9t41NP2C5O01clGxhDSWgF9ieKQrG/Jzq0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      '@typescript-eslint/parser': ^8.77.0
+      '@typescript-eslint/parser': ^8.79.0
+      '@typescript/native': npm:typescript@>=7.1.2 <7.2.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
+    peerDependenciesMeta:
+      '@typescript/native':
+        optional: true
 
-  '@typescript-eslint/parser@8.77.0':
-    resolution: {integrity: sha512-9M/kEOFLgqgTYZTymcJHmv/lt7+sF5dcvgr31AJkuM3aEPVpEzm7QFa+FnzbdhEAk6ZFWbMCClMwWKVUKTuKjQ==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/project-service@8.77.0':
-    resolution: {integrity: sha512-l12aAWXIt75NneURk/9B/QhN95eV+5Vq8uRxFIAZeaJwMZEDyMrdZCWb5ahXLigU5h4LBX6r9F2mcee45rXKnQ==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/scope-manager@8.77.0':
-    resolution: {integrity: sha512-XwAZH/uDu+mmfxj+8RQQPVJhAKi+sXVMB2Q2GmfhlpdBgi1EgyZikbT2UpqhUBsWryOxY36euvrTygKb/hiPpg==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@typescript-eslint/tsconfig-utils@8.77.0':
-    resolution: {integrity: sha512-0L+RQvK6DSK4OMfYilcVVbUEbNQfbNv5CNYROO/iTOZ3P2+KFP+D7aPQQIwhUovrNFQGxp4i7ZAEk7A5mmtONg==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-    peerDependencies:
-      typescript: '>=4.8.4 <6.1.0'
-
-  '@typescript-eslint/type-utils@8.77.0':
-    resolution: {integrity: sha512-tV7kDChuxjWu9DNege/2NLrr4KJyM3jm96QeOz+HVCnTxelpEDyGVezvUNMkfMM57Q6rHEIa07JxImQb2b6WNA==}
+  '@typescript-eslint/parser@8.79.0':
+    resolution: {integrity: sha512-A3pYyc0qZ44iO5VzXAlo0lc0D1Sd+q4pTkdUhSke2OO42Wmsg+ctW+JXk/9s1RcK3HyKj4NVroU5Gath0H3CVw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@typescript-eslint/types@8.77.0':
-    resolution: {integrity: sha512-NHEz9nEsuZ/r0TdZsix3DesI3E6RYtkg/AjvomHxMQxh0/UCmLf9Ie2SJ08gxosqbygj/GHlMl//cnaIjxb8aA==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@typescript-eslint/typescript-estree@8.77.0':
-    resolution: {integrity: sha512-vzGgZBLFLQjFSP57Zb+HD1KG+xvS6XnJWJDl7EwYFuD2onhBNOLg5cXGls/MJUedEIy/+iO8OhCijFzA1TDSFw==}
+  '@typescript-eslint/project-service@8.79.0':
+    resolution: {integrity: sha512-a+NVZXgVnsgVuFoYyvRY6ru6AkbSiLfyHL6vMjAfQamhlxJs9i+t+9GFWw9nbZW6aUthJp7W4dPU3UGLbFaqjw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      '@typescript/native': npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
-      tsrs: '>=7.1.0-beta.tsrs2'
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/scope-manager@8.79.0':
+    resolution: {integrity: sha512-RZkSaCYDb0uwL+v+h5/oInagSXU3cp3YUXjip2dSb/n8WFTJK/MD/Os0ghSTuyXUTxA7vlSC4Uy8uxaeeHPrNQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript-eslint/tsconfig-utils@8.79.0':
+    resolution: {integrity: sha512-+gIcMUnZF/eOzt5QuPlAZDufDwPN+KJXqO98ZtU3B0E7z7km2iqKDYDpblqMmF6MF+vq2odW5HMVElmqTZjXOA==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/type-utils@8.79.0':
+    resolution: {integrity: sha512-HWXcoE8voPUowZ+yP+LLWuLZl4YArWZxkXF46/tnFts+lvrJq9gXhi1vI0QUyQTmkZtmALhjAu8yINjZjdv3OQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+      typescript: '>=4.8.4 <6.1.0'
+
+  '@typescript-eslint/types@8.79.0':
+    resolution: {integrity: sha512-KnPYdhIK9uHlmV8EXzRJmk707hLYo0afFcxbGSP5VakY9zJqg56DnpFmNo8Ao2KDTlvt5ZgO4fYPweq59e3uDQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript-eslint/typescript-estree@8.79.0':
+    resolution: {integrity: sha512-JYzf/Ahk387oBvDUlFSbHJP7b8C9aeEjWt1jRdKO9j9/mN9pb3A/TlhsKbjLKuYj+zWYDU57dXkSurNBamErkA==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    peerDependencies:
+      '@typescript/native': npm:typescript@>=7.1.2 <7.2.0
+      tsrs: '>=7.1.0 <7.2.0'
       typescript: '>=4.8.4 <6.1.0'
     peerDependenciesMeta:
       '@typescript/native':
@@ -1602,15 +1606,19 @@ packages:
       tsrs:
         optional: true
 
-  '@typescript-eslint/utils@8.77.0':
-    resolution: {integrity: sha512-KYzsvQe0SpAbLwxQr4QgCNhOl6Vq3HvcqS73GUsZbSWS2Q+XnyQkKB3PffGvMmwZabUfGBp7BVz7xSad077IOA==}
+  '@typescript-eslint/utils@8.79.0':
+    resolution: {integrity: sha512-wzuvFET5siwu9QqhkViM0MXWHcgJEsha363jqrVqb01xhMaLho77Oxe0bM3ZoIic82s1qnE3mXkGnK3dEVyHmw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
+      '@typescript/native': npm:typescript@>=7.1.2 <7.2.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
+    peerDependenciesMeta:
+      '@typescript/native':
+        optional: true
 
-  '@typescript-eslint/visitor-keys@8.77.0':
-    resolution: {integrity: sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ==}
+  '@typescript-eslint/visitor-keys@8.79.0':
+    resolution: {integrity: sha512-rmJt+BMiZnms8Ls0gQtBnNP9C9+KRxe7AVk5lViNjLu68I6uPQxstQABSA2RbGSOXbZWJvOISfIzYq0sSly2+g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
@@ -1733,11 +1741,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@uiw/codemirror-theme-github@4.25.16':
-    resolution: {integrity: sha512-y4afke5IZvKR3lLirpu3vHuTPceAHvlL6pTzxJxei4LwtrKFOXuX0ve+Tpyrt+K7ijApoD0U4fKvcJoNfF9rvw==}
+  '@uiw/codemirror-theme-github@4.25.19':
+    resolution: {integrity: sha512-JIYO1s/meL2p63UC811kBDnsYAjG70yAKnThJOrvy9Ylz/VRcGk1SIwrlWb0vGAq6gTEBobrABhdzuhZn1ahZw==}
 
-  '@uiw/codemirror-themes@4.25.16':
-    resolution: {integrity: sha512-6P26iQXJOHmeprtRsikS1L6jPg/16uBsRJ8xNMQYu6wClP2BBxS+15JaFqVPwMgBxYJ795Fu3cCy0N3fdtL2Ig==}
+  '@uiw/codemirror-themes@4.25.19':
+    resolution: {integrity: sha512-ilv5DoVFwGubsW+vFG1lSEIskr5yUSCe5MEc/6lo4A3uKB8EpHeOt7TD64IqLBULLsLTNMb/hDTtPY3kcvr62Q==}
     peerDependencies:
       '@codemirror/language': '>=6.0.0'
       '@codemirror/state': '>=6.0.0'
@@ -1774,13 +1782,13 @@ packages:
       '@openuidev/lang-core':
         optional: true
 
-  '@xh/hoist-cli@18.0.0-SNAPSHOT.1798557422573':
-    resolution: {integrity: sha512-QDmJa13pDAH21z7B1PRZ9VRkMU6H2AQZ3DD+BGlNBC7bxJp+r3DXEN+buLV3MdxDCKQIxr6EkK59esVXvZK+Nw==}
+  '@xh/hoist-cli@18.0.0-SNAPSHOT.1798642802704':
+    resolution: {integrity: sha512-Paxvw8I+LRjH56jGdc7yoDHXplUhnxlXDdqARUoGLMlkCJz8NliyBNTYwflxSkQDJefod9YW7aei7tEkjGgboA==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
-  '@xh/hoist-dev-utils@18.0.0-SNAPSHOT.1798557422573':
-    resolution: {integrity: sha512-6X5zHioaGhv5WcHAEzO3RCuDn5SCJSGnfn+dmOwPdxt7klGiJy6BP3BlFg1Dsh3H02V3T7k5wMS0NwpNSKmxYA==}
+  '@xh/hoist-dev-utils@18.0.0-SNAPSHOT.1798642802704':
+    resolution: {integrity: sha512-qm5Xfz8aFqNst41a2pdMwz/iTVIMb0TiEdxmyfYXxG0hUdZKqRTSobXrgTyQuIUQ4b5qooox/SE9w0VJ9xanHQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -1789,8 +1797,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@xh/hoist@94.0.0-SNAPSHOT.1798563312992':
-    resolution: {integrity: sha512-Y+u58eQ6VOF3Hr2arrMjAfzYTiQiYepSABvrGvQVOrTAMGtFQo9rOwDLlKKzRGr4hKzKG6u92F50KyrDPtTTtg==}
+  '@xh/hoist@94.0.0-SNAPSHOT.1798668428209':
+    resolution: {integrity: sha512-jGt0LX3nRkUk7r7tm+GpXXtiePEnu2TxUeeyNTuBwbT2wJlzVUfz8cvXPNLY12IJgAWgMHt/DmxKuWprTMh1zw==}
     peerDependencies:
       '@testing-library/dom': ^10.4.2
       '@testing-library/react': ^16.3.3
@@ -1904,6 +1912,14 @@ packages:
   astral-regex@2.0.0:
     resolution: {integrity: sha512-Z7tMw1ytTXt5jqMcOP+OQteU1VuNK9Y02uuJtKQ1Sv69jXQKKg5cibLwGJow8yzZP+eAc18EmLGPal0bp36rvQ==}
     engines: {node: '>=8'}
+
+  async-function@1.0.0:
+    resolution: {integrity: sha512-hsU18Ae8CDTR6Kgu9DYf0EbCr/a5iGL0rytQDobUcdpYOKokk8LEjVphnXkDkgpi0wYVsqrXuP0bZxJaTqdgoA==}
+    engines: {node: '>= 0.4'}
+
+  async-generator-function@1.0.0:
+    resolution: {integrity: sha512-+NAXNqgCrB95ya4Sr66i1CL2hqLVckAk7xwRYWdcm39/ELQ6YNn1aw5r0bdQtqNZgQpEWzc5yc/igXc7aL5SLA==}
+    engines: {node: '>= 0.4'}
 
   attr-accept@4.0.1:
     resolution: {integrity: sha512-rOKAGOwbnTUvwTL8rNA0hWnU3uX9tOI20di4KjR5I1ez/RJmnA37W3zz4EMxGC2YnI289yPjRy63CdAZeQFZ4Q==}
@@ -2130,8 +2146,8 @@ packages:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
 
-  electron-to-chromium@1.5.515:
-    resolution: {integrity: sha512-WF3ablRiaduQgpJUG2CaaZE/mE9KoJJoe7vbcZ8SgxD1eo3iSEANlgo7UOl34qFxhsFjxq+/9AISR3ySEnrdqw==}
+  electron-to-chromium@1.5.516:
+    resolution: {integrity: sha512-qcVQGedSRCTGwKH73iaJeqt8zolKv69/exvw/V3bQrXvsMdlHtN39bQyXd9VbiqnItnpdrpB4Bod6+YSJHIRXg==}
 
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
@@ -2301,8 +2317,8 @@ packages:
     resolution: {integrity: sha512-d15nlW+KKq82TlItRvCHtJ8NXCX0nwz2SEUR1MOT8W50c5q2se551ZFdhITFrWohl/5wbRPfMMF9jq4Oj1xRGQ==}
     engines: {node: '>= 22'}
 
-  filesize@11.0.42:
-    resolution: {integrity: sha512-pCIelj203+aiMacwIKbtXlj2NFumXZFos6omAc8NpKv6jFKy9LtiiLSM45+pYfdDrxdr7SUP8I86wt8ocLUOLg==}
+  filesize@11.0.44:
+    resolution: {integrity: sha512-duVD0tMZDkz9jOJFuE/BrfPbCxnCRmK/TBLwh1SkPz4IymroyH1ZMq6pAJ/PxSV8keeYfbCTVV9FvcBBfoKAdA==}
     engines: {node: '>= 10.8.0'}
 
   fill-range@7.1.1:
@@ -2330,6 +2346,10 @@ packages:
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
 
+  generator-function@2.0.1:
+    resolution: {integrity: sha512-SFdFmIJi+ybC0vjlHN0ZGVGHc3lgE0DxPAT0djjVg+kjOnSqclqmj0KQ7ykTOLP6YxoqOvuAODGdcHJn+43q3g==}
+    engines: {node: '>= 0.4'}
+
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -2342,8 +2362,8 @@ packages:
     resolution: {integrity: sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==}
     engines: {node: '>=18'}
 
-  get-intrinsic@1.3.0:
-    resolution: {integrity: sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==}
+  get-intrinsic@1.3.2:
+    resolution: {integrity: sha512-o5Gl5nl0wVPUgfrwuy7ALBD75jqN3BmAYUmd0+nn5OiRaJByHKuJJBh2VTqny43STuxj3UPsjXnXPzBklwpLYQ==}
     engines: {node: '>= 0.4'}
 
   get-proto@1.0.1:
@@ -2579,8 +2599,8 @@ packages:
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
 
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
+  json-schema-traverse@1.1.0:
+    resolution: {integrity: sha512-//F+WGC8uFp9ueYWUKQhHohF6O7Gud7No1BI/o8OsZ/i/m3AshiQbfgyz3tsTrdpATdM9o8/ngzoK2OmGRGeWw==}
 
   json-stable-stringify-without-jsonify@1.0.1:
     resolution: {integrity: sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==}
@@ -2719,8 +2739,8 @@ packages:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
 
-  magic-string@1.5.3:
-    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
+  magic-string@1.5.4:
+    resolution: {integrity: sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw==}
 
   markdown-table@3.1.0:
     resolution: {integrity: sha512-xpeSCdM+B+6P3ncfgaB7FoDbtJ30xAe6Z18TGT7AgXJsHqCElCICZovQqdRMm7kHgpTyYv36EupqewoFFSB8vw==}
@@ -2885,8 +2905,8 @@ packages:
     resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
     engines: {node: '>=8.6'}
 
-  minimatch@11.0.28:
-    resolution: {integrity: sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minisearch@7.3.0:
@@ -2898,8 +2918,8 @@ packages:
       mobx: ^7.0.0
       react: ^18 || ^19
 
-  mobx@7.1.9:
-    resolution: {integrity: sha512-c9XsyGbVX+NOni1sofdqPkdve9b6/BgZ+d+t/IobgjKpNFaEgjQ1x4xJeIpsmtMRc43dCZs6WemvNxz4p2Drhg==}
+  mobx@7.1.11:
+    resolution: {integrity: sha512-ts5uzDveff3wxkt24U0qfOcLMLAf+VJC+srrock5ByI4y6TMZJDKoearpCzquMRWIhm/mraLF7Dbm15N6x1wgg==}
 
   moment@2.31.0:
     resolution: {integrity: sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==}
@@ -3617,8 +3637,8 @@ packages:
   trough@2.2.0:
     resolution: {integrity: sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==}
 
-  ts-api-utils@2.5.0:
-    resolution: {integrity: sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==}
+  ts-api-utils@2.5.1:
+    resolution: {integrity: sha512-wscL7l0oyUINhMEGswuaB2APas0nnSyUDSNvesxqTYr4LApo+6f3Q7dMsDKfvKrvBb0SqBqugccb+uJYvnBESA==}
     engines: {node: '>=18.12'}
     peerDependencies:
       typescript: '>=4.8.4'
@@ -3648,8 +3668,8 @@ packages:
     resolution: {integrity: sha512-MOJXegkac3h+sWdVb6VY/ACclsa71z3BprNpedGV8ljIzYCo+LRWgyIkWhidKNoiNJOb6kUds1pNCyzQ2p6hJQ==}
     engines: {node: '>=22'}
 
-  typescript-eslint@8.77.0:
-    resolution: {integrity: sha512-OgpdWVYhYBTY3CTyfe6Wluttp/IMRrwh3SYrn8LUVhBxOfIK/1Jcdu000NXJnEhamyzYF8qCu20VOhXAiEXhng==}
+  typescript-eslint@8.79.0:
+    resolution: {integrity: sha512-X0NgCgaj+3dIQieK/Z0d2ws/eHkrl81d6hNgjuSwh5ELU83MVDxhmwsrzgd2o5cVdKNq2FuWRgcbBT83tfsUEQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
@@ -4520,7 +4540,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.28
+      minimatch: 11.0.31
     transitivePeerDependencies:
       - supports-color
 
@@ -4657,7 +4677,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.12
 
-  '@isaacs/nonrecursive-glob-match@1.1.13': {}
+  '@isaacs/nonrecursive-glob-match@1.1.14': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -5224,7 +5244,7 @@ snapshots:
 
   '@ts-morph/common@0.30.0':
     dependencies:
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
@@ -5297,30 +5317,29 @@ snapshots:
 
   '@types/uuid@10.0.0': {}
 
-  '@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.4
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/type-utils': 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/type-utils': 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.79.0
       eslint: 10.17.0(supports-color@10.2.2)
       ignore: 7.0.18
       natural-compare: 1.4.0
-      ts-api-utils: 2.5.0(typescript@6.0.3)
+      ts-api-utils: 2.5.1(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
-      - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.79.0
       debug: 4.4.3(supports-color@10.2.2)
       eslint: 10.17.0(supports-color@10.2.2)
       typescript: 6.0.3
@@ -5329,71 +5348,70 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@typescript-eslint/project-service@8.77.0(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/project-service@8.79.0(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
+      '@typescript-eslint/tsconfig-utils': 8.79.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
       debug: 4.4.3(supports-color@10.2.2)
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/scope-manager@8.77.0':
+  '@typescript-eslint/scope-manager@8.79.0':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/visitor-keys': 8.79.0
 
-  '@typescript-eslint/tsconfig-utils@8.77.0(typescript@6.0.3)':
+  '@typescript-eslint/tsconfig-utils@8.79.0(typescript@6.0.3)':
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/type-utils@8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       debug: 4.4.3(supports-color@10.2.2)
       eslint: 10.17.0(supports-color@10.2.2)
-      ts-api-utils: 2.5.0(typescript@6.0.3)
+      ts-api-utils: 2.5.1(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/types@8.77.0': {}
+  '@typescript-eslint/types@8.79.0': {}
 
-  '@typescript-eslint/typescript-estree@8.77.0(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/typescript-estree@8.79.0(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/project-service': 8.77.0(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/tsconfig-utils': 8.77.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/visitor-keys': 8.77.0
+      '@typescript-eslint/project-service': 8.79.0(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/tsconfig-utils': 8.79.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/visitor-keys': 8.79.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       semver: 7.8.6
       tinyglobby: 0.2.17
-      ts-api-utils: 2.5.0(typescript@6.0.3)
+      ts-api-utils: 2.5.1(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/utils@8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(supports-color@10.2.2))
-      '@typescript-eslint/scope-manager': 8.77.0
-      '@typescript-eslint/types': 8.77.0
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.79.0
+      '@typescript-eslint/types': 8.79.0
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@10.2.2)(typescript@6.0.3)
       eslint: 10.17.0(supports-color@10.2.2)
       typescript: 6.0.3
     transitivePeerDependencies:
-      - '@typescript/native'
       - supports-color
       - tsrs
 
-  '@typescript-eslint/visitor-keys@8.77.0':
+  '@typescript-eslint/visitor-keys@8.79.0':
     dependencies:
-      '@typescript-eslint/types': 8.77.0
+      '@typescript-eslint/types': 8.79.0
       eslint-visitor-keys: 5.0.1
 
   '@typescript/typescript-aix-ppc64@7.0.2':
@@ -5456,17 +5474,17 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@uiw/codemirror-theme-github@4.25.16(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)':
+  '@uiw/codemirror-theme-github@4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)':
     dependencies:
       '@babel/runtime': 7.29.20
       '@lezer/highlight': 1.2.5
-      '@uiw/codemirror-themes': 4.25.16(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)
+      '@uiw/codemirror-themes': 4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)
     transitivePeerDependencies:
       - '@codemirror/language'
       - '@codemirror/state'
       - '@codemirror/view'
 
-  '@uiw/codemirror-themes@4.25.16(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)':
+  '@uiw/codemirror-themes@4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
@@ -5479,7 +5497,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
-      magic-string: 1.5.3
+      magic-string: 1.5.4
     optionalDependencies:
       msw: 3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))
       vite: 8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)
@@ -5489,23 +5507,23 @@ snapshots:
   '@xh/eslint-config@8.2.0(supports-color@10.2.2)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.17.0(supports-color@10.2.2))
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       eslint: 10.17.0(supports-color@10.2.2)
       eslint-plugin-react-hooks: 7.1.1(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)
       globals: 17.15.1
       typescript: 6.0.3
-      typescript-eslint: 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      typescript-eslint: 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@typescript/native'
       - jiti
       - supports-color
       - tsrs
 
-  '@xh/hoist-chat-kit@6.0.0-SNAPSHOT.1798554644940(@openuidev/lang-core@1.3.1(zod@4.6.7))(@xh/hoist@94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@xh/hoist-chat-kit@6.0.0-SNAPSHOT.1798554644940(@openuidev/lang-core@1.3.1(zod@4.6.7))(@xh/hoist@94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ag-ui/client': 1.0.6(zod@4.6.7)
       '@ag-ui/core': 1.0.6(zod@4.6.7)
-      '@xh/hoist': 94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
+      '@xh/hoist': 94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
       classnames: 2.5.1
       lodash: 4.18.1
       react: 19.3.1
@@ -5515,9 +5533,9 @@ snapshots:
     optionalDependencies:
       '@openuidev/lang-core': 1.3.1(zod@4.6.7)
 
-  '@xh/hoist-cli@18.0.0-SNAPSHOT.1798557422573': {}
+  '@xh/hoist-cli@18.0.0-SNAPSHOT.1798642802704': {}
 
-  '@xh/hoist-dev-utils@18.0.0-SNAPSHOT.1798557422573(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.52.0)(supports-color@10.2.2)':
+  '@xh/hoist-dev-utils@18.0.0-SNAPSHOT.1798642802704(@rspack/core@2.3.7(@swc/helpers@0.5.24))(core-js@3.52.0)(supports-color@10.2.2)':
     dependencies:
       '@rsbuild/core': 2.3.10(core-js@3.52.0)
       '@rsbuild/plugin-basic-ssl': 2.0.0(@rsbuild/core@2.3.10(core-js@3.52.0))
@@ -5527,7 +5545,7 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       '@xh/eslint-config': 8.2.0(supports-color@10.2.2)
-      '@xh/hoist-cli': 18.0.0-SNAPSHOT.1798557422573
+      '@xh/hoist-cli': 18.0.0-SNAPSHOT.1798642802704
       lodash: 4.18.1
       semver: 7.8.6
       type-fest: 6.0.3
@@ -5545,7 +5563,7 @@ snapshots:
       '@modelcontextprotocol/server': 2.6.0
       minisearch: 7.3.0
 
-  '@xh/hoist@94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))':
+  '@xh/hoist@94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))':
     dependencies:
       '@auth0/auth0-spa-js': 2.32.0
       '@azure/msal-browser': 5.31.2
@@ -5566,18 +5584,18 @@ snapshots:
       '@fortawesome/pro-solid-svg-icons': 7.3.1
       '@fortawesome/pro-thin-svg-icons': 7.3.1
       '@fortawesome/react-fontawesome': 3.5.0(@fortawesome/fontawesome-svg-core@7.3.1)(react@19.3.1)
-      '@uiw/codemirror-theme-github': 4.25.16(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)
+      '@uiw/codemirror-theme-github': 4.25.19(@codemirror/language@6.13.1)(@codemirror/state@6.7.6)(@codemirror/view@6.44.5)
       classnames: 2.5.1
       core-js: 3.52.0
       dompurify: 3.5.2
       fast-deep-equal: 3.1.5
-      filesize: 11.0.42
+      filesize: 11.0.44
       inflection: 3.0.2
       inter-ui: 4.1.1
       jwt-decode: 4.0.0
       lodash: 4.18.1
-      mobx: 7.1.9
-      mobx-react-lite: 5.1.4(mobx@7.1.9)(react@19.3.1)
+      mobx: 7.1.11
+      mobx-react-lite: 5.1.4(mobx@7.1.11)(react@19.3.1)
       moment: 2.31.0
       qs: 6.17.2
       react: 19.3.1
@@ -5605,9 +5623,9 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  '@xh/package-template@6.0.0(@xh/hoist@94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@xh/package-template@6.0.0(@xh/hoist@94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1))))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@xh/hoist': 94.0.0-SNAPSHOT.1798563312992(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
+      '@xh/hoist': 94.0.0-SNAPSHOT.1798668428209(@testing-library/dom@10.4.2)(@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(pdfjs-dist@6.5.438)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(sass-embedded@1.109.0)(sass@1.109.0)(yaml@2.9.1)))
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
@@ -5670,7 +5688,7 @@ snapshots:
     dependencies:
       fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
+      json-schema-traverse: 1.1.0
       require-from-string: 2.0.2
 
   ansi-regex@5.0.1: {}
@@ -5700,6 +5718,10 @@ snapshots:
   assertion-error@2.0.1: {}
 
   astral-regex@2.0.0: {}
+
+  async-function@1.0.0: {}
+
+  async-generator-function@1.0.0: {}
 
   attr-accept@4.0.1: {}
 
@@ -5737,7 +5759,7 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.11.46
       caniuse-lite: 1.0.30001835
-      electron-to-chromium: 1.5.515
+      electron-to-chromium: 1.5.516
       node-releases: 2.0.71
       update-browserslist-db: 1.4.1(browserslist@4.30.0)
 
@@ -5759,7 +5781,7 @@ snapshots:
   call-bound@1.0.4:
     dependencies:
       call-bind-apply-helpers: 1.0.2
-      get-intrinsic: 1.3.0
+      get-intrinsic: 1.3.2
 
   callsites@3.1.0: {}
 
@@ -5907,7 +5929,7 @@ snapshots:
       es-errors: 1.3.0
       gopd: 1.2.0
 
-  electron-to-chromium@1.5.515: {}
+  electron-to-chromium@1.5.516: {}
 
   emoji-regex@10.6.0: {}
 
@@ -5994,7 +6016,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.28
+      minimatch: 11.0.31
       natural-compare: 1.4.0
       optionator: 0.9.4
     transitivePeerDependencies:
@@ -6070,7 +6092,7 @@ snapshots:
 
   file-selector@5.0.3: {}
 
-  filesize@11.0.42: {}
+  filesize@11.0.44: {}
 
   fill-range@7.1.1:
     dependencies:
@@ -6096,19 +6118,24 @@ snapshots:
 
   function-bind@1.1.2: {}
 
+  generator-function@2.0.1: {}
+
   gensync@1.0.0-beta.2: {}
 
   get-caller-file@2.0.5: {}
 
   get-east-asian-width@1.7.0: {}
 
-  get-intrinsic@1.3.0:
+  get-intrinsic@1.3.2:
     dependencies:
+      async-function: 1.0.0
+      async-generator-function: 1.0.0
       call-bind-apply-helpers: 1.0.2
       es-define-property: 1.0.1
       es-errors: 1.3.0
       es-object-atoms: 1.1.2
       function-bind: 1.1.2
+      generator-function: 2.0.1
       get-proto: 1.0.1
       gopd: 1.2.0
       has-symbols: 1.1.0
@@ -6330,7 +6357,7 @@ snapshots:
 
   json-schema-traverse@0.4.1: {}
 
-  json-schema-traverse@1.0.0: {}
+  json-schema-traverse@1.1.0: {}
 
   json-stable-stringify-without-jsonify@1.0.1: {}
 
@@ -6436,7 +6463,7 @@ snapshots:
 
   lz-string@1.5.0: {}
 
-  magic-string@1.5.3:
+  magic-string@1.5.4:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -6818,19 +6845,19 @@ snapshots:
       braces: 3.0.3
       picomatch: 2.3.2
 
-  minimatch@11.0.28:
+  minimatch@11.0.31:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.13
+      '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
 
   minisearch@7.3.0: {}
 
-  mobx-react-lite@5.1.4(mobx@7.1.9)(react@19.3.1):
+  mobx-react-lite@5.1.4(mobx@7.1.11)(react@19.3.1):
     dependencies:
-      mobx: 7.1.9
+      mobx: 7.1.11
       react: 19.3.1
 
-  mobx@7.1.9: {}
+  mobx@7.1.11: {}
 
   moment@2.31.0: {}
 
@@ -7375,14 +7402,14 @@ snapshots:
     dependencies:
       call-bound: 1.0.4
       es-errors: 1.3.0
-      get-intrinsic: 1.3.0
+      get-intrinsic: 1.3.2
       object-inspect: 1.14.0
 
   side-channel-weakmap@1.0.2:
     dependencies:
       call-bound: 1.0.4
       es-errors: 1.3.0
-      get-intrinsic: 1.3.0
+      get-intrinsic: 1.3.2
       object-inspect: 1.14.0
       side-channel-map: 1.0.1
 
@@ -7588,7 +7615,7 @@ snapshots:
 
   trough@2.2.0: {}
 
-  ts-api-utils@2.5.0(typescript@6.0.3):
+  ts-api-utils@2.5.1(typescript@6.0.3):
     dependencies:
       typescript: 6.0.3
 
@@ -7617,12 +7644,12 @@ snapshots:
     dependencies:
       tagged-tag: 1.0.0
 
-  typescript-eslint@8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3):
+  typescript-eslint@8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/parser': 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/typescript-estree': 8.77.0(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.79.0(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.79.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       eslint: 10.17.0(supports-color@10.2.2)
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -7752,7 +7779,7 @@ snapshots:
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
-      magic-string: 1.5.3
+      magic-string: 1.5.4
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0

@@ -412,10 +412,10 @@ const playgroundDialog = hoistCmp.factory<DialogPanelModel>({
 const playgroundReadout = hoistCmp.factory<DialogPanelModel>({
     model: uses(DialogPanelModel),
     render({model}) {
-        const {width, height, offsetX, offsetY, maximized} = model.dialogModel,
+        const {width, height, x, y, maximized} = model.dialogModel,
             px = (v: number) => (v == null ? 'auto' : fmtNumber(v, {precision: 0}) + 'px');
         return p(
-            `Width ${px(width)}, height ${px(height)}, offset ${px(offsetX)} / ${px(offsetY)}` +
+            `Width ${px(width)}, height ${px(height)}, position ${px(x)} / ${px(y)}` +
                 (maximized ? ', maximized' : '')
         );
     }
