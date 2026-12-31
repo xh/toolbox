@@ -51,7 +51,7 @@
     "ag-grid-react": "~37.0.0",
     "classnames": "~2.5.1",
     "fflate": "~0.8.4",
-    "filesize": "~11.0.42",
+    "filesize": "~11.0.44",
     "highcharts": "~12.6.2",
     "lodash": "~4.18.1",
     "moment": "~2.31.0",

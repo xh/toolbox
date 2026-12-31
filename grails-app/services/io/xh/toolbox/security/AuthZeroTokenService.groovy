@@ -71,6 +71,10 @@ class AuthZeroTokenService extends BaseService {
                 if (!payload.sub || !payload.email) {
                     throw new RuntimeException('Token is missing sub or email')
                 }
+                // Users are keyed by email, so accept only an email that Auth0 has verified.
+                if (payload.email_verified != true) {
+                    throw new RuntimeException('Token email has not been verified')
+                }
 
                 return new TokenValidationResult(
                     email: payload.email,
