@@ -3,6 +3,7 @@ import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {exampleScreen} from '../cmp/example/ExampleScreen';
+import './ContainersPage.scss';
 
 export const vboxPage = hoistCmp.factory({
     render() {

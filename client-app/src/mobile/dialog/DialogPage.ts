@@ -4,7 +4,6 @@ import {dialog} from '@xh/hoist/cmp/dialog';
 import {form, FormModel} from '@xh/hoist/cmp/form';
 import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {div, filler, p, vbox} from '@xh/hoist/cmp/layout';
-import type {HoistProps} from '@xh/hoist/core';
 import {creates, hoistCmp, HoistModel, managed, uses, XH} from '@xh/hoist/core';
 import {required} from '@xh/hoist/data';
 import {Icon} from '@xh/hoist/icon';
@@ -13,7 +12,7 @@ import {formField} from '@xh/hoist/mobile/cmp/form';
 import {dateInput, segmentedControl} from '@xh/hoist/mobile/cmp/input';
 import {dialogPanel, panel} from '@xh/hoist/mobile/cmp/panel';
 import {range} from 'lodash';
-import type {ReactElement} from 'react';
+import {exampleList, exampleRow} from '../cmp/example/ExampleList';
 import {exampleAction, exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
 import './DialogPage.scss';
 
@@ -158,45 +157,44 @@ export const dialogPage = hoistCmp.factory({
                 className: 'tb-page xh-tiled-bg',
                 scrollable: true,
                 children: [
-                    div({
-                        className: 'tb-card tb-dialog-list',
+                    exampleList({
                         children: [
-                            dialogRow({
+                            exampleRow({
                                 title: 'Basic',
                                 subtitle: 'A title, a body and two buttons.',
                                 icon: Icon.window(),
-                                onOpen: () => model.open('basic')
+                                onClick: () => model.open('basic')
                             }),
-                            dialogRow({
+                            exampleRow({
                                 title: 'Form',
                                 subtitle: 'Inputs in the body, with a select and a date input.',
                                 icon: Icon.edit(),
-                                onOpen: () => model.open('form')
+                                onClick: () => model.open('form')
                             }),
-                            dialogRow({
+                            exampleRow({
                                 title: 'Tall',
                                 subtitle:
                                     'The title and buttons stay on screen and the body scrolls.',
                                 icon: Icon.arrowsUpDown(),
-                                onOpen: () => model.open('tall')
+                                onClick: () => model.open('tall')
                             }),
-                            dialogRow({
+                            exampleRow({
                                 title: 'Panel',
                                 subtitle: 'A panel as content, with its own toolbar.',
                                 icon: Icon.layout(),
-                                onOpen: () => model.open('panel')
+                                onClick: () => model.open('panel')
                             }),
-                            dialogRow({
+                            exampleRow({
                                 title: 'Maximizable',
                                 subtitle: 'A title bar button grows the dialog to fill the screen.',
                                 icon: Icon.windowMaximize(),
-                                onOpen: () => model.open('maximizable')
+                                onClick: () => model.open('maximizable')
                             }),
-                            dialogRow({
+                            exampleRow({
                                 title: 'DialogPanel',
                                 subtitle: 'A full-screen dialog for a longer form.',
                                 icon: Icon.expand(),
-                                onOpen: () => model.open('fullScreen')
+                                onClick: () => model.open('fullScreen')
                             })
                         ]
                     }),
@@ -208,39 +206,6 @@ export const dialogPage = hoistCmp.factory({
                     fullScreenDialog()
                 ]
             })
-        });
-    }
-});
-
-//------------------------
-// Rows
-//------------------------
-interface DialogRowProps extends HoistProps {
-    title: string;
-    subtitle: string;
-    icon: ReactElement;
-    onOpen: () => void;
-}
-
-/** A row that opens one dialog on a tap. */
-const dialogRow = hoistCmp.factory<DialogRowProps>({
-    model: false,
-    render({title, subtitle, icon, onOpen}) {
-        return div({
-            className: 'tb-dialog-list__row',
-            role: 'button',
-            onClick: onOpen,
-            children: [
-                div({className: 'tb-dialog-list__icon', children: icon}),
-                vbox({
-                    className: 'tb-dialog-list__text',
-                    children: [
-                        div({className: 'tb-dialog-list__title', children: title}),
-                        div({className: 'tb-dialog-list__subtitle', children: subtitle})
-                    ]
-                }),
-                Icon.chevronRight({className: 'tb-dialog-list__caret'})
-            ]
         });
     }
 });

@@ -22,6 +22,9 @@ import {buttonPage} from './buttons/ButtonPage';
 import {chartPage} from './charts/ChartPage';
 import {treeMapPage} from './treemap/TreeMapPage';
 import {containersPage} from './containers/ContainersPage';
+import {hboxPage} from './containers/HBoxPage';
+import {toolbarPage} from './containers/ToolbarPage';
+import {vboxPage} from './containers/VBoxPage';
 import {dataViewPage} from './dataview/DataViewPage';
 import {formPage} from './form/FormPage';
 import {gridDetailPage} from './grids/GridDetailPage';
@@ -70,6 +73,9 @@ export class AppModel extends BaseAppModel {
             {id: 'chart', content: chartPage},
             {id: 'treeMap', content: treeMapPage},
             {id: 'containers', content: containersPage},
+            {id: 'hbox', content: hboxPage},
+            {id: 'vbox', content: vboxPage},
+            {id: 'toolbars', content: toolbarPage},
             {id: 'panel', content: panelsPage},
             {id: 'dialog', content: dialogPage},
             {id: 'drawer', content: drawerPage},
@@ -122,7 +128,16 @@ export class AppModel extends BaseAppModel {
             {name: 'select', path: '/select', children: []},
             {name: 'chart', path: '/chart', children: []},
             {name: 'treeMap', path: '/treeMap', children: []},
-            {name: 'containers', path: '/containers', children: []},
+            {
+                name: 'containers',
+                path: '/containers',
+                // Each container example is a page on top of the list, and can open a doc.
+                children: ['hbox', 'vbox', 'toolbars'].map(name => ({
+                    name,
+                    path: `/${name}`,
+                    children: [docReaderRoute()]
+                }))
+            },
             {name: 'panel', path: '/panel', children: []},
             {name: 'dialog', path: '/dialog', children: []},
             {name: 'drawer', path: '/drawer', children: []},

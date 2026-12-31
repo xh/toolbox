@@ -1,10 +1,9 @@
 import {hoistCmp, XH} from '@xh/hoist/core';
-import {div, fragment, span} from '@xh/hoist/cmp/layout';
+import {fragment, span} from '@xh/hoist/cmp/layout';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {button} from '@xh/hoist/cmp/button';
 import {Icon} from '@xh/hoist/icon';
+import {exampleList, exampleRow} from '../cmp/example/ExampleList';
 import {exampleScreen} from '../cmp/example/ExampleScreen';
-import './PopupsPage.scss';
 
 export const popupsPage = hoistCmp.factory({
     render() {
@@ -13,7 +12,7 @@ export const popupsPage = hoistCmp.factory({
             icon: Icon.comment(),
             description: [
                 'Hoist surfaces alerts, confirms, prompts, configurable messages, and toasts through',
-                'simple `XH` calls (most returning a Promise). Tap a card to trigger one.'
+                'simple `XH` calls (most returning a Promise). Tap a row to show one.'
             ],
             links: [
                 {url: '$TB/client-app/src/mobile/popups/PopupsPage.ts', notes: 'This example.'},
@@ -31,79 +30,102 @@ export const popupsPage = hoistCmp.factory({
             children: panel({
                 className: 'tb-page xh-tiled-bg',
                 scrollable: true,
-                children: [
-                    renderCard('Alert', 'Single-button acknowledgement', () => {
-                        XH.alert({
+                children: exampleList({
+                    children: [
+                        exampleRow({
                             title: 'Alert',
-                            message: 'This is an alert dialog.'
-                        });
-                    }),
-                    renderCard('Confirm', 'Confirm or cancel a choice', () => {
-                        XH.confirm({
+                            subtitle: 'One button to acknowledge.',
+                            icon: Icon.warning(),
+                            onClick: () => {
+                                XH.alert({
+                                    title: 'Alert',
+                                    message: 'This is an alert dialog.'
+                                });
+                            }
+                        }),
+                        exampleRow({
                             title: 'Confirm',
-                            message: 'This is a confirm dialog.'
-                        }).then(ret =>
-                            XH.toast({
-                                message: span(`That popup resolved to ${ret}`),
-                                intent: ret ? 'success' : 'danger'
-                            })
-                        );
-                    }),
-                    renderCard('Extra Confirm', 'Requires an explicit opt-in', () => {
-                        XH.confirm({
+                            subtitle: 'Confirm or cancel a choice.',
+                            icon: Icon.question(),
+                            onClick: () => {
+                                XH.confirm({
+                                    title: 'Confirm',
+                                    message: 'This is a confirm dialog.'
+                                }).then(ret =>
+                                    XH.toast({
+                                        message: span(`That popup resolved to ${ret}`),
+                                        intent: ret ? 'success' : 'danger'
+                                    })
+                                );
+                            }
+                        }),
+                        exampleRow({
                             title: 'Extra Confirm',
-                            message: 'This is a confirm dialog with extra confirm.',
-                            extraConfirmText: 'I agree'
-                        });
-                    }),
-                    renderCard('Prompt', 'Collects text input', () => {
-                        XH.prompt<string>({
+                            subtitle: 'Needs an explicit opt-in.',
+                            icon: Icon.checkCircle(),
+                            onClick: () => {
+                                XH.confirm({
+                                    title: 'Extra Confirm',
+                                    message: 'This is a confirm dialog with extra confirm.',
+                                    extraConfirmText: 'I agree'
+                                });
+                            }
+                        }),
+                        exampleRow({
                             title: 'Prompt',
-                            message: 'This is a prompt dialog.'
-                        }).then(ret =>
-                            XH.toast({
-                                message: span(`That popup resolved to ${ret}`)
-                            })
-                        );
-                    }),
-                    renderCard('Message', 'Custom buttons and icons', () => {
-                        XH.confirm({
+                            subtitle: 'Collects text input.',
+                            icon: Icon.edit(),
+                            onClick: () => {
+                                XH.prompt<string>({
+                                    title: 'Prompt',
+                                    message: 'This is a prompt dialog.'
+                                }).then(ret =>
+                                    XH.toast({
+                                        message: span(`That popup resolved to ${ret}`)
+                                    })
+                                );
+                            }
+                        }),
+                        exampleRow({
                             title: 'Message',
+                            subtitle: 'Custom buttons and icons.',
                             icon: Icon.comment(),
-                            message: 'Messages are highly configurable.',
-                            confirmProps: {text: 'Ok, got it', icon: Icon.thumbsUp()},
-                            cancelProps: {text: 'Exit', intent: 'danger'},
-                            cancelAlign: 'left'
-                        });
-                    }),
-                    renderCard('Toast', 'Brief, auto-dismissing notice', () => {
-                        XH.toast({
-                            message: 'This is a toast.',
-                            icon: Icon.comment()
-                        });
-                    }),
-                    renderCard('Danger Toast', 'Error-styled toast', () => {
-                        XH.dangerToast({
-                            message: fragment('This is a toast shown via XH.dangerToast()'),
-                            icon: Icon.skull()
-                        });
-                    })
-                ]
+                            onClick: () => {
+                                XH.confirm({
+                                    title: 'Message',
+                                    icon: Icon.comment(),
+                                    message: 'Messages are highly configurable.',
+                                    confirmProps: {text: 'Ok, got it', icon: Icon.thumbsUp()},
+                                    cancelProps: {text: 'Exit', intent: 'danger'},
+                                    cancelAlign: 'left'
+                                });
+                            }
+                        }),
+                        exampleRow({
+                            title: 'Toast',
+                            subtitle: 'A brief notice that closes itself.',
+                            icon: Icon.toast(),
+                            onClick: () => {
+                                XH.toast({
+                                    message: 'This is a toast.',
+                                    icon: Icon.comment()
+                                });
+                            }
+                        }),
+                        exampleRow({
+                            title: 'Danger Toast',
+                            subtitle: 'A toast styled as an error.',
+                            icon: Icon.skull(),
+                            onClick: () => {
+                                XH.dangerToast({
+                                    message: fragment('This is a toast shown via XH.dangerToast()'),
+                                    icon: Icon.skull()
+                                });
+                            }
+                        })
+                    ]
+                })
             })
         });
     }
 });
-
-function renderCard(title, subtitle, onClick) {
-    return div({
-        className: 'tb-card tb-popups-card',
-        children: [
-            div({className: 'tb-card__title', children: title}),
-            div({className: 'tb-popups-card__subtitle', children: subtitle}),
-            button({
-                text: `Show ${title}`,
-                onClick
-            })
-        ]
-    });
-}
