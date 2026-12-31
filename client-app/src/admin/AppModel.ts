@@ -2,9 +2,9 @@ import {AppModel as HoistAdminAppModel} from '@xh/hoist/admin/AppModel';
 import type {TabConfig, TabSwitcherConfig} from '@xh/hoist/cmp/tab';
 import type {InitContext} from '@xh/hoist/core';
 import {XH} from '@xh/hoist/core';
+import {ViewManagerModel} from '@xh/hoist/cmp/viewmanager';
 import {Icon} from '@xh/hoist/icon';
 import {PortfolioService} from '../core/svc/PortfolioService';
-import {viewManagers} from './viewManagers';
 import {CubeTestPanel} from './tests/cube/CubeTestPanel';
 import {EmailTestPanel} from './tests/email/EmailTestPanel';
 import {echoSocketTestPanel} from './tests/websocket/EchoSocketTestPanel';
@@ -34,10 +34,6 @@ export class AppModel extends HoistAdminAppModel {
     override async initAsync(ctx: InitContext) {
         await super.initAsync(ctx);
         await XH.installServicesAsync([PortfolioService], ctx);
-
-        // Awaited here, in initAsync, so that all saved configs are loaded and the desired one
-        // preselected before GridTestModel binds its settings within its constructor.
-        await viewManagers.initAsync(ctx);
     }
 
     //------------------------
@@ -80,7 +76,16 @@ export class AppModel extends HoistAdminAppModel {
     override createTabs() {
         // Each group renders under a header in the vertical switcher.
         const gridTabs: TabConfig[] = [
-            {id: 'grid', title: 'Grid', content: GridTestPanel},
+            {
+                id: 'grid',
+                title: 'Grid',
+                content: {
+                    loadFn: async () => {
+                        await this.initGridTestConfigAsync();
+                        return GridTestPanel;
+                    }
+                }
+            },
             {id: 'dataView', title: 'DataView', content: dataViewTestPanel},
             {id: 'gridScrolling', content: gridScrolling},
             {id: 'gridFormatterParity', content: formatterParityPanel},
@@ -126,5 +131,19 @@ export class AppModel extends HoistAdminAppModel {
                 }
             }
         ] as TabConfig[];
+    }
+
+    //------------------------
+    // Implementation
+    //------------------------
+    // The Grid test tab needs its view manager before its model is created.
+    private async initGridTestConfigAsync() {
+        this.viewManagerModels.gridTestConfig ??= await ViewManagerModel.createAsync({
+            type: 'gridTestConfig',
+            typeDisplayName: 'config',
+            // Benchmark configs should only change when explicitly saved - a silent auto-save
+            // would quietly re-baseline a config mid-comparison.
+            enableAutoSave: false
+        });
     }
 }
