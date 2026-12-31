@@ -15,6 +15,13 @@
 
 ## 16.0-SNAPSHOT - unreleased
 
+## 15.0.1 - 2026-12-31
+
+### Bug Fixes
+
+* Fixed a login security issue by requiring a verified email address for Auth0 logins. Users who
+  signed up with a password must verify their email before they can log in.
+
 ## 15.0.0 - 2026-12-21
 
 ### New Features
