@@ -17,7 +17,7 @@ import type {ReactElement} from 'react';
 import {exampleAction, exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
 import './DialogPage.scss';
 
-type DialogKind = 'basic' | 'form' | 'tall' | 'required' | 'panel' | 'fullScreen';
+type DialogKind = 'basic' | 'form' | 'tall' | 'panel' | 'maximizable' | 'fullScreen';
 type CloseButtonMode = 'auto' | 'show' | 'hide';
 
 class DialogPageModel extends HoistModel {
@@ -134,7 +134,7 @@ export const dialogPage = hoistCmp.factory({
                             {value: 'hide', label: 'Hide'}
                         ]
                     }),
-                    info: 'Auto shows the button when the dialog has an `onClose`. The dialog with no `onClose` ignores these three options.'
+                    info: 'Auto shows the button when the dialog has an `onClose`.'
                 }),
                 exampleOption({
                     label: 'Tall lines',
@@ -158,47 +158,53 @@ export const dialogPage = hoistCmp.factory({
                 className: 'tb-page xh-tiled-bg',
                 scrollable: true,
                 children: [
-                    dialogCard({
-                        title: 'Basic',
-                        subtitle: 'A title, a body and two buttons.',
-                        icon: Icon.window(),
-                        onOpen: () => model.open('basic')
-                    }),
-                    dialogCard({
-                        title: 'Form',
-                        subtitle: 'Inputs in the body, with a select and a date input.',
-                        icon: Icon.edit(),
-                        onOpen: () => model.open('form')
-                    }),
-                    dialogCard({
-                        title: 'Tall',
-                        subtitle: 'The title and buttons stay on screen and the body scrolls.',
-                        icon: Icon.arrowsUpDown(),
-                        onOpen: () => model.open('tall')
-                    }),
-                    dialogCard({
-                        title: 'No onClose',
-                        subtitle: 'No close button. Only its own buttons close it.',
-                        icon: Icon.lock(),
-                        onOpen: () => model.open('required')
-                    }),
-                    dialogCard({
-                        title: 'Panel',
-                        subtitle: 'A panel as content, with its own toolbar.',
-                        icon: Icon.layout(),
-                        onOpen: () => model.open('panel')
-                    }),
-                    dialogCard({
-                        title: 'DialogPanel',
-                        subtitle: 'A full-screen dialog for a longer form.',
-                        icon: Icon.expand(),
-                        onOpen: () => model.open('fullScreen')
+                    div({
+                        className: 'tb-card tb-dialog-list',
+                        children: [
+                            dialogRow({
+                                title: 'Basic',
+                                subtitle: 'A title, a body and two buttons.',
+                                icon: Icon.window(),
+                                onOpen: () => model.open('basic')
+                            }),
+                            dialogRow({
+                                title: 'Form',
+                                subtitle: 'Inputs in the body, with a select and a date input.',
+                                icon: Icon.edit(),
+                                onOpen: () => model.open('form')
+                            }),
+                            dialogRow({
+                                title: 'Tall',
+                                subtitle:
+                                    'The title and buttons stay on screen and the body scrolls.',
+                                icon: Icon.arrowsUpDown(),
+                                onOpen: () => model.open('tall')
+                            }),
+                            dialogRow({
+                                title: 'Panel',
+                                subtitle: 'A panel as content, with its own toolbar.',
+                                icon: Icon.layout(),
+                                onOpen: () => model.open('panel')
+                            }),
+                            dialogRow({
+                                title: 'Maximizable',
+                                subtitle: 'A title bar button grows the dialog to fill the screen.',
+                                icon: Icon.windowMaximize(),
+                                onOpen: () => model.open('maximizable')
+                            }),
+                            dialogRow({
+                                title: 'DialogPanel',
+                                subtitle: 'A full-screen dialog for a longer form.',
+                                icon: Icon.expand(),
+                                onOpen: () => model.open('fullScreen')
+                            })
+                        ]
                     }),
                     basicDialog(),
                     formDialog(),
                     tallDialog(),
-                    requiredDialog(),
                     panelDialog(),
+                    maximizableDialog(),
                     fullScreenDialog()
                 ]
             })
@@ -207,31 +213,33 @@ export const dialogPage = hoistCmp.factory({
 });
 
 //------------------------
-// Cards
+// Rows
 //------------------------
-interface DialogCardProps extends HoistProps {
+interface DialogRowProps extends HoistProps {
     title: string;
     subtitle: string;
     icon: ReactElement;
     onOpen: () => void;
 }
 
-const dialogCard = hoistCmp.factory<DialogCardProps>({
+/** A row that opens one dialog on a tap. */
+const dialogRow = hoistCmp.factory<DialogRowProps>({
     model: false,
     render({title, subtitle, icon, onOpen}) {
         return div({
-            className: 'tb-card tb-dialog-card',
+            className: 'tb-dialog-list__row',
+            role: 'button',
+            onClick: onOpen,
             children: [
-                div({className: 'tb-card__title', children: title}),
-                div({className: 'tb-dialog-card__subtitle', children: subtitle}),
-                button({
-                    text: 'Open',
-                    icon,
-                    size: 'large',
-                    outlined: true,
-                    width: '100%',
-                    onClick: onOpen
-                })
+                div({className: 'tb-dialog-list__icon', children: icon}),
+                vbox({
+                    className: 'tb-dialog-list__text',
+                    children: [
+                        div({className: 'tb-dialog-list__title', children: title}),
+                        div({className: 'tb-dialog-list__subtitle', children: subtitle})
+                    ]
+                }),
+                Icon.chevronRight({className: 'tb-dialog-list__caret'})
             ]
         });
     }
@@ -342,34 +350,6 @@ const tallDialog = hoistCmp.factory<DialogPageModel>({
     }
 });
 
-// No `onClose`: no close button, and a tap outside does nothing.
-const requiredDialog = hoistCmp.factory<DialogPageModel>({
-    model: uses(DialogPageModel),
-    render({model}) {
-        return dialog({
-            isOpen: model.openKind === 'required',
-            title: 'Accept Terms',
-            children: panel({
-                contentBoxProps: {padding: true},
-                children: [
-                    p('This dialog has no onClose, so it shows no close button.'),
-                    p('A tap outside does nothing. Choose a button below.')
-                ],
-                bbar: [
-                    filler(),
-                    button({text: 'Decline', onClick: () => model.close()}),
-                    button({
-                        text: 'Accept',
-                        intent: 'primary',
-                        outlined: true,
-                        onClick: () => model.close()
-                    })
-                ]
-            })
-        });
-    }
-});
-
 const panelDialog = hoistCmp.factory<DialogPageModel>({
     model: uses(DialogPageModel),
     render({model}) {
@@ -383,6 +363,34 @@ const panelDialog = hoistCmp.factory<DialogPageModel>({
                     range(30).map(i =>
                         div({key: i, className: 'tb-dialog-page__row', children: `Item ${i + 1}`})
                     )
+                ),
+                bbar: [
+                    filler(),
+                    button({
+                        text: 'Close',
+                        intent: 'primary',
+                        outlined: true,
+                        onClick: () => model.close()
+                    })
+                ]
+            })
+        });
+    }
+});
+
+// A `DialogModel`, here from `modelConfig`, adds the maximize button to the title bar.
+const maximizableDialog = hoistCmp.factory<DialogPageModel>({
+    model: uses(DialogPageModel),
+    render({model}) {
+        return dialog({
+            ...model.dialogPropsFor('maximizable'),
+            title: 'Maximizable',
+            modelConfig: {maximizable: true},
+            children: panel({
+                contentBoxProps: {padding: true},
+                scrollable: true,
+                children: p(
+                    'Tap the button in the title bar to fill the screen, and again to restore.'
                 ),
                 bbar: [
                     filler(),

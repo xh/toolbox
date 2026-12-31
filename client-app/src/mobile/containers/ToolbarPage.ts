@@ -18,7 +18,7 @@ export const toolbarPage = hoistCmp.factory({
             description: [
                 '`Toolbar` is a horizontal or vertical container with distinct styling and managed',
                 'spacing between items. Use `toolbarSep` to divide groups and `filler` to push items',
-                'to the edges, as shown by the bars below.'
+                'to the edges, as shown by the bars on this page.'
             ],
             links: [
                 {

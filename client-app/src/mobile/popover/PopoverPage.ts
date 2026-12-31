@@ -1,22 +1,19 @@
-import type {Intent} from '@xh/hoist/core';
-import {hoistCmp, HoistModel, creates, XH} from '@xh/hoist/core';
-import {bindable} from '@xh/hoist/mobx';
-import type {ReactElement} from 'react';
-import {div, filler, p, vbox} from '@xh/hoist/cmp/layout';
-import {popover} from '@xh/hoist/cmp/popover';
-import {panel} from '@xh/hoist/mobile/cmp/panel';
-import {dialog} from '@xh/hoist/cmp/dialog';
 import {button} from '@xh/hoist/cmp/button';
 import {select, switchInput} from '@xh/hoist/cmp/input';
+import {div, filler, hbox, vbox} from '@xh/hoist/cmp/layout';
+import {popover} from '@xh/hoist/cmp/popover';
+import {creates, hoistCmp, HoistModel} from '@xh/hoist/core';
+import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
+import {panel} from '@xh/hoist/mobile/cmp/panel';
+import {bindable} from '@xh/hoist/mobx';
+import {pluralize} from '@xh/hoist/utils/js';
+import classNames from 'classnames';
+import {sumBy} from 'lodash';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
-
 import './PopoverPage.scss';
 
 type PopoverPosition = 'auto' | 'top' | 'bottom' | 'left' | 'right';
-
-/** Shared width for the trigger button and its menu so the menu anchors flush to the button. */
-const MENU_WIDTH = 200;
 
 export const popoverPage = hoistCmp.factory({
     model: creates(() => PopoverPageModel),
@@ -25,12 +22,15 @@ export const popoverPage = hoistCmp.factory({
             title: 'Popover',
             icon: Icon.openExternal(),
             description: [
-                '`Popover` floats content beside a target element - ideal for compact, contextual UI',
-                'like a menu, filter, or mini-form that should not take over the screen. Tap "Actions"',
-                'below to open a popover menu; the Position and Backdrop options reposition it.',
+                '`Popover` floats content beside a target element. Use it for a few settings, a',
+                'filter or a short form that should not take over the screen. A tap outside closes',
+                'it.',
                 '',
-                'For content that demands a decision and should block the rest of the screen, reach for',
-                'a modal `Dialog` instead - shown alongside for contrast.'
+                'Tap "Settings" on this page to open one. Its switches change the list of funds. The',
+                'Position and Backdrop options change how it opens.',
+                '',
+                'For a menu of actions, use `MenuButton` - see Buttons. For content that needs a',
+                'decision before the user goes on, use a `Dialog`.'
             ],
             options: [
                 exampleOption({
@@ -60,135 +60,117 @@ export const popoverPage = hoistCmp.factory({
             links: [
                 {url: '$TB/client-app/src/mobile/popover/PopoverPage.ts', notes: 'This example.'},
                 {url: '$HR/cmp/popover/Popover.ts', text: 'Popover source'},
-                {url: '$HR/cmp/dialog/Dialog.ts', text: 'Dialog source'}
+                {url: '$TB/client-app/src/mobile/buttons/ButtonPage.ts', notes: 'MenuButton.'},
+                {url: '$TB/client-app/src/mobile/dialog/DialogPage.ts', notes: 'Dialog.'}
             ],
             children: panel({
                 className: 'tb-page xh-tiled-bg',
                 children: [
                     filler(),
-                    overlayCard({
-                        title: 'Popover',
-                        subtitle: 'Floating menu anchored to a control',
-                        trigger: popover({
-                            // Center the trigger and size it to the menu width, so the menu anchors
-                            // cleanly to the button rather than floating under a full-width bar.
-                            className: 'tb-popover-trigger',
-                            isOpen: model.menuOpen,
-                            onInteraction: next => (model.menuOpen = next),
-                            position: model.position,
-                            backdrop: model.backdrop,
-                            children: button({
-                                text: 'Actions',
-                                icon: Icon.ellipsisVertical(),
-                                width: MENU_WIDTH
-                            }),
-                            content: actionsMenu({model})
-                        })
+                    div({
+                        className: 'tb-card tb-popover-card',
+                        children: [
+                            div({className: 'tb-card__title', children: 'Orders by fund'}),
+                            orderList(),
+                            popover({
+                                className: classNames(
+                                    'tb-popover-trigger',
+                                    `tb-popover-trigger--${model.targetAlign}`
+                                ),
+                                isOpen: model.isOpen,
+                                onInteraction: next => (model.isOpen = next),
+                                position: model.position,
+                                backdrop: model.backdrop,
+                                children: button({text: 'Settings', icon: Icon.gear()}),
+                                content: settingsOptions()
+                            })
+                        ]
                     }),
-                    overlayCard({
-                        title: 'Dialog',
-                        subtitle: 'Modal overlay that blocks the screen',
-                        trigger: button({
-                            text: 'Open Dialog',
-                            icon: Icon.window(),
-                            onClick: () => (model.dialogOpen = true)
-                        })
-                    }),
-                    filler(),
-                    editDialog({model})
+                    filler()
                 ]
             })
         });
     }
 });
 
-const overlayCard = hoistCmp.factory({
-    render({title, subtitle, trigger}) {
-        return div({
-            className: 'tb-card tb-overlay-card',
-            children: [
-                div({className: 'tb-card__title', children: title}),
-                div({className: 'tb-overlay-card__subtitle', children: subtitle}),
-                trigger
-            ]
-        });
-    }
-});
+// Fund names match the Toolbox portfolio data. The counts and values are fixed samples.
+const ORDERS = [
+    {name: 'Oak Mount', qty: 12, amount: 4800},
+    {name: 'Black Crescent', qty: 3, amount: 1250},
+    {name: 'Winter Star', qty: 7, amount: 2975},
+    {name: 'Red River', qty: 1, amount: 640},
+    {name: 'Hudson Bay', qty: 5, amount: 1930}
+];
 
-const actionsMenu = hoistCmp.factory<PopoverPageModel>({
-    render({model}) {
-        const action = (icon: ReactElement, label: string, intent?: Intent) =>
+/** A sample list that the popover's settings control. */
+const orderList = hoistCmp.factory<PopoverPageModel>(({model}) =>
+    vbox({
+        className: classNames('tb-popover-orders', model.compact && 'tb-popover-orders--compact'),
+        children: [
+            ...ORDERS.map(it => orderRow({key: it.name, ...it})),
+            orderRow({
+                omit: !model.showTotals,
+                className: 'tb-popover-orders__row--total',
+                name: 'Total',
+                qty: sumBy(ORDERS, 'qty'),
+                amount: sumBy(ORDERS, 'amount')
+            })
+        ]
+    })
+);
+
+const orderRow = hoistCmp.factory(({className, name, qty, amount}) =>
+    hbox({
+        className: classNames('tb-popover-orders__row', className),
+        children: [
+            div({className: 'tb-popover-orders__name', children: name}),
+            div({className: 'tb-popover-orders__qty', children: pluralize('order', qty, true)}),
+            div({
+                className: 'tb-popover-orders__amount',
+                children: fmtNumber(amount, {precision: 0})
+            })
+        ]
+    })
+);
+
+const settingsOptions = hoistCmp.factory<PopoverPageModel>(({model}) =>
+    vbox({
+        className: 'tb-popover-options',
+        children: [
+            optionRow({label: 'Compact rows', bind: 'compact'}),
+            optionRow({label: 'Show totals', bind: 'showTotals'}),
             button({
-                icon,
-                text: label,
-                intent,
-                minimal: true,
-                onClick: () => model.chooseAction(label)
-            });
-        return vbox({
-            className: 'tb-popover-menu',
-            width: MENU_WIDTH,
-            children: [
-                action(Icon.edit(), 'Edit'),
-                action(Icon.copy(), 'Duplicate'),
-                action(Icon.delete(), 'Delete', 'danger')
-            ]
-        });
-    }
-});
-
-const editDialog = hoistCmp.factory<PopoverPageModel>({
-    render({model}) {
-        return dialog({
-            isOpen: model.dialogOpen,
-            icon: Icon.window(),
-            title: 'Modal Dialog',
-            onClose: () => (model.dialogOpen = false),
-            children: panel({
-                className: 'tb-overlay-dialog',
-                contentBoxProps: {padding: true},
-                children: [
-                    p(
-                        'Unlike a popover, a Dialog is a modal overlay - it sits centered over a backdrop and blocks interaction with the rest of the screen until dismissed.'
-                    ),
-                    p(
-                        'Use one when the user must make a decision or complete a step before continuing, rather than for lightweight, dismiss-anywhere content.'
-                    )
-                ],
-                bbar: [
-                    button({
-                        text: 'Cancel',
-                        onClick: () => (model.dialogOpen = false)
-                    }),
-                    filler(),
-                    button({
-                        text: 'Save',
-                        intent: 'primary',
-                        onClick: () => model.saveDialog()
-                    })
-                ]
+                text: 'Done',
+                intent: 'primary',
+                outlined: true,
+                onClick: () => (model.isOpen = false)
             })
-        });
-    }
-});
+        ]
+    })
+);
 
-/**
- * LocalModel driving the Popover menu (controlled open state, repositionable) and the contrasting
- * modal Dialog.
- */
+const optionRow = hoistCmp.factory<PopoverPageModel>(({model, label, bind}) =>
+    hbox({
+        className: 'tb-popover-options__row',
+        children: [div(label), filler(), switchInput({model, bind})]
+    })
+);
+
 class PopoverPageModel extends HoistModel {
     @bindable accessor position: PopoverPosition = 'bottom';
-    @bindable accessor backdrop: boolean = false;
-    @bindable accessor menuOpen: boolean = false;
-    @bindable accessor dialogOpen: boolean = false;
+    @bindable accessor backdrop = false;
+    @bindable accessor isOpen = false;
 
-    chooseAction(label: string) {
-        this.menuOpen = false;
-        XH.toast({message: `${label} selected`});
+    /**
+     * Where the button sits in its card. A side position puts it at the far edge, as an app
+     * would, so the popover has room to open beside it on a phone.
+     */
+    get targetAlign(): 'left' | 'center' | 'right' {
+        const {position} = this;
+        return position === 'left' ? 'right' : position === 'right' ? 'left' : 'center';
     }
 
-    saveDialog() {
-        this.dialogOpen = false;
-        XH.toast({message: 'Changes saved', intent: 'success'});
-    }
+    // Settings in the popover.
+    @bindable accessor compact = false;
+    @bindable accessor showTotals = true;
 }
