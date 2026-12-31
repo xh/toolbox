@@ -6,8 +6,8 @@ This file provides guidance to AI coding agents when working with code in this r
 
 Toolbox is a full-stack Hoist application by Extremely Heavy Industries (XH) that serves as the
 primary demo, test, and reference implementation for the **Hoist UI framework**. It includes
-desktop, mobile, and admin apps plus several standalone example applications (contact, todo,
-portfolio, news, recalls, filemanager).
+desktop, mobile, and admin apps plus several standalone example applications (todo, portfolio,
+news, recalls, filemanager).
 
 Toolbox is also the primary development and testing vehicle for the Hoist framework itself. XH
 developers commonly work with local checkouts of the framework libraries, listed in a gitignored
@@ -262,8 +262,8 @@ defines an entry point, and its filename (minus the extension) becomes the URL p
 | Admin console | http://localhost:3000/admin |
 | Mobile app | http://localhost:3000/mobile |
 
-**Example apps**: `/contact`, `/todo`, `/portfolio`, `/news`, `/recalls`, `/fileManager`,
-`/weather`, `/favicons` - each at `http://localhost:3000/<name>`.
+**Example apps**: `/todo`, `/portfolio`, `/news`, `/recalls`, `/fileManager`, `/weather`,
+`/favicons` - each at `http://localhost:3000/<name>`.
 
 ### Unit Tests
 
@@ -395,11 +395,11 @@ distinguishable from framework spans in the trace view.
 ## Architecture
 
 ### Frontend (`client-app/src/`)
-- **`apps/`** - Entry points for each app (app.ts, admin.ts, contact.ts, etc.). Each calls `XH.renderApp()`.
+- **`apps/`** - Entry points for each app (app.ts, admin.ts, todo.ts, etc.). Each calls `XH.renderApp()`.
 - **`desktop/`** - Main desktop app: `AppModel.ts` (state) + `AppComponent.tsx` (UI), organized into `tabs/` folders that mirror its top-level tabs (home, grids, layout, forms, components, mobile, system, chatkit, docs, examples).
 - **`mobile/`** - Mobile app variant.
 - **`admin/`** - Admin console.
-- **`examples/`** - Standalone example applications (contact, todo, portfolio, news, recalls, filemanager).
+- **`examples/`** - Standalone example applications (todo, portfolio, news, recalls, filemanager).
 - **`core/`** - Shared services (`svc/`), auth (`AuthModel.ts`), column definitions.
 - **`Bootstrap.ts`** - AG Grid & Highcharts license/module registration.
 

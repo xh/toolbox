@@ -33,16 +33,10 @@ describe('saved layout', () => {
     it('drops widgets no longer in the catalog and adds new ones to the home stack', () => {
         createModel({
             homeIds: ['commits', 'retired', 'welcome'],
-            availableIds: ['meetXh', 'alsoRetired']
+            availableIds: ['feedback', 'alsoRetired']
         });
-        expect(model.resolvedHomeIds).toEqual([
-            'commits',
-            'welcome',
-            'startHere',
-            'releases',
-            'feedback'
-        ]);
-        expect(model.resolvedAvailableIds).toEqual(['meetXh']);
+        expect(model.resolvedHomeIds).toEqual(['commits', 'welcome', 'startHere', 'releases']);
+        expect(model.resolvedAvailableIds).toEqual(['feedback']);
     });
 
     it('keeps a widget saved in both lists under Available only', () => {
@@ -110,7 +104,7 @@ describe('managing widgets', () => {
     });
 
     it('restores the default layout', () => {
-        createModel({homeIds: ['meetXh'], availableIds: ['welcome'], collapsedIds: ['meetXh']});
+        createModel({homeIds: ['feedback'], availableIds: ['welcome'], collapsedIds: ['feedback']});
         model.restoreDefaults();
         expect(model.resolvedHomeIds).toEqual(DEFAULT_WIDGET_IDS);
         expect(model.resolvedAvailableIds).toEqual([]);

@@ -3,7 +3,6 @@ import {Icon} from '@xh/hoist/icon';
 import type {ReactElement} from 'react';
 import {commitsWidget} from './CommitsWidget';
 import {feedbackWidget} from './FeedbackWidget';
-import {meetXhWidget} from './MeetXhWidget';
 import {releasesWidget} from './ReleasesWidget';
 import {startHereWidget} from './StartHereWidget';
 import {welcomeWidget} from './WelcomeWidget';
@@ -35,7 +34,6 @@ export const WIDGETS: WidgetSpec[] = [
         icon: githubIcon(),
         content: commitsWidget
     },
-    {id: 'meetXh', title: 'Meet XH', icon: Icon.users(), content: meetXhWidget},
     {id: 'feedback', title: 'Enjoying Hoist?', icon: Icon.comment(), content: feedbackWidget}
 ];
 
