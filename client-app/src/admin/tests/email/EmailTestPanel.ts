@@ -1,11 +1,13 @@
-import {form} from '@xh/hoist/cmp/form';
-import {div, filler, hframe, pre, vframe} from '@xh/hoist/cmp/layout';
-import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {formField} from '@xh/hoist/desktop/cmp/form';
+import type {CardProps} from '@xh/hoist/cmp/card';
+import {card} from '@xh/hoist/cmp/card';
+import {form} from '@xh/hoist/cmp/form';
 import {select, switchInput, textArea, textInput} from '@xh/hoist/cmp/input';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
+import {div, filler, fragment, hbox, pre, vframe} from '@xh/hoist/cmp/layout';
+import {mask} from '@xh/hoist/cmp/mask';
+import type {ElementSpec} from '@xh/hoist/core';
+import {creates, hoistCmp} from '@xh/hoist/core';
+import {formField} from '@xh/hoist/desktop/cmp/form';
 import {Icon} from '@xh/hoist/icon';
 import {EmailTestModel} from './EmailTestModel';
 
@@ -13,127 +15,156 @@ export const EmailTestPanel = hoistCmp({
     model: creates(EmailTestModel),
 
     render() {
-        return hframe(sendForm(), vframe(sendResult(), hframe(parseAddresses(), configs())));
+        return vframe({
+            padding: true,
+            gap: true,
+            items: [
+                hbox({flex: 1, minHeight: 0, gap: true, items: [sendForm(), sendResult()]}),
+                hbox({height: '30%', gap: true, items: [parseAddresses(), configs()]})
+            ]
+        });
     }
 });
 
 const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
-    panel({
+    fillCard({
         title: 'EmailService.sendEmail()',
         icon: Icon.mail(),
-        compactHeader: true,
         width: 480,
-        mask: model.sendTask,
-        children: form({
-            fieldDefaults: {inline: true, minimal: true, labelWidth: 110},
-            children: div({
-                className: 'xh-pad',
-                children: [
-                    formField({field: 'to', children: addressInput()}),
-                    formField({field: 'cc', children: addressInput()}),
-                    formField({field: 'bcc', children: addressInput()}),
-                    formField({
-                        field: 'from',
-                        children: addressInput({placeholder: 'xhEmailDefaultSender'})
-                    }),
-                    formField({field: 'subject', children: textInput()}),
-                    formField({
-                        field: 'bodyType',
-                        children: select({
-                            options: ['html', 'text'],
-                            enableFilter: false,
-                            width: 120
-                        })
-                    }),
-                    formField({field: 'body', children: textArea({height: 90})}),
-                    formField({
-                        field: 'attachmentType',
-                        children: select({
-                            options: [
-                                {label: 'None', value: null},
-                                {label: 'byte[]', value: 'bytes'},
-                                {label: 'File', value: 'file'},
-                                {label: 'InputStreamSource', value: 'inputStreamSource'},
-                                {label: 'Invalid (String)', value: 'invalid'}
-                            ],
-                            enableFilter: false
-                        })
-                    }),
-                    formField({field: 'markImportant', children: switchInput()}),
-                    formField({field: 'async', children: switchInput()})
+        flex: 'none',
+        position: 'relative',
+        children: [
+            form({
+                fieldDefaults: {inline: true, minimal: true, labelWidth: 110},
+                children: div({
+                    style: {flex: 1, minHeight: 0, overflowY: 'auto'},
+                    children: [
+                        formField({field: 'to', children: addressInput()}),
+                        formField({field: 'cc', children: addressInput()}),
+                        formField({field: 'bcc', children: addressInput()}),
+                        formField({
+                            field: 'from',
+                            children: addressInput({placeholder: 'xhEmailDefaultSender'})
+                        }),
+                        formField({field: 'subject', children: textInput()}),
+                        formField({
+                            field: 'bodyType',
+                            children: select({
+                                options: ['html', 'text'],
+                                enableFilter: false,
+                                width: 120
+                            })
+                        }),
+                        formField({field: 'body', children: textArea({height: 90})}),
+                        formField({
+                            field: 'attachmentType',
+                            children: select({
+                                options: [
+                                    {label: 'None', value: null},
+                                    {label: 'byte[]', value: 'bytes'},
+                                    {label: 'File', value: 'file'},
+                                    {label: 'InputStreamSource', value: 'inputStreamSource'},
+                                    {label: 'Invalid (String)', value: 'invalid'}
+                                ],
+                                enableFilter: false
+                            })
+                        }),
+                        hbox(
+                            formField({field: 'markImportant', flex: 1, children: switchInput()}),
+                            formField({field: 'async', flex: 1, children: switchInput()})
+                        )
+                    ]
+                })
+            }),
+            hbox({
+                flex: 'none',
+                items: [
+                    filler(),
+                    button({
+                        text: 'Send',
+                        icon: Icon.mail(),
+                        intent: 'success',
+                        minimal: false,
+                        onClick: () => model.sendAsync()
+                    })
                 ]
-            })
-        }),
-        bbar: toolbar(
-            filler(),
-            button({
-                text: 'Send',
-                icon: Icon.mail(),
-                intent: 'success',
-                minimal: false,
-                onClick: () => model.sendAsync()
-            })
-        )
+            }),
+            mask({bind: model.sendTask})
+        ]
     })
 );
 
 const sendResult = hoistCmp.factory<EmailTestModel>(({model}) => {
     const {sendResult} = model;
-    return panel({
-        title: 'Last result',
+    return fillCard({
+        title: 'Last sendEmail() result',
         icon: sendResult ? (sendResult.success ? Icon.check() : Icon.warning()) : Icon.info(),
-        compactHeader: true,
-        flex: 1,
         children: jsonOutput({value: sendResult, placeholder: 'No email sent yet.'})
     });
 });
 
 const parseAddresses = hoistCmp.factory<EmailTestModel>(({model}) =>
-    panel({
+    fillCard({
         title: 'EmailService.parseAddresses()',
         icon: Icon.code(),
-        compactHeader: true,
-        flex: 1,
-        height: 200,
-        tbar: [
-            textInput({bind: 'parseInput', flex: 1, placeholder: 'e.g.  a, ,b@c.com,,  or  NONE'}),
-            button({
-                text: 'Parse',
-                icon: Icon.play(),
-                minimal: false,
-                onClick: () => model.parseAddressesAsync()
+        children: [
+            hbox({
+                flex: 'none',
+                gap: true,
+                items: [
+                    textInput({
+                        bind: 'parseInput',
+                        flex: 1,
+                        placeholder: 'e.g.  a, ,b@c.com,,  or  NONE'
+                    }),
+                    button({
+                        text: 'Parse',
+                        icon: Icon.play(),
+                        minimal: false,
+                        onClick: () => model.parseAddressesAsync()
+                    })
+                ]
+            }),
+            jsonOutput({
+                value: model.parseResult,
+                placeholder:
+                    'Blank entries should be dropped and "none" (any case) should return null.'
             })
-        ],
-        children: jsonOutput({
-            value: model.parseResult,
-            placeholder: 'Blank entries should be dropped and "none" (any case) should return null.'
-        })
+        ]
     })
 );
 
 const configs = hoistCmp.factory<EmailTestModel>(({model}) =>
-    panel({
-        title: 'xhEmail* configs',
-        icon: Icon.settings(),
-        compactHeader: true,
-        flex: 1,
-        height: 200,
-        tbar: [
-            filler(),
+    fillCard({
+        title: fragment(
+            'xhEmail* configs',
             button({
                 text: 'Refresh',
-                icon: Icon.refresh(),
+                intent: 'primary',
+                size: 'compact',
+                minHeight: 20, // Fits the card header without making it taller.
                 onClick: () => model.refreshAsync()
             })
-        ],
+        ),
+        icon: Icon.settings(),
         children: jsonOutput({value: model.configs, placeholder: 'Loading...'})
     })
 );
 
+/** A Card that fills its row, with content that fills the card and scrolls within it. */
+const fillCard = (props: ElementSpec<CardProps>) =>
+    card({
+        flex: 1,
+        minWidth: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        contentBoxProps: {flex: 1, minHeight: 0, gap: true},
+        ...props
+    });
+
 const jsonOutput = hoistCmp.factory(({value, placeholder}) =>
     pre({
-        className: 'xh-pad',
-        style: {margin: 0, overflow: 'auto', fontSize: 12},
+        style: {margin: 0, overflow: 'auto', fontSize: 12, whiteSpace: 'pre-wrap'},
         children: value ? JSON.stringify(value, null, 2) : placeholder
     })
 );
