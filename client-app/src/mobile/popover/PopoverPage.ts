@@ -55,6 +55,11 @@ export const popoverPage = hoistCmp.factory({
                     label: 'Backdrop',
                     control: switchInput({model, bind: 'backdrop'}),
                     info: 'Dim the rest of the screen behind the popover.'
+                }),
+                exampleOption({
+                    label: 'Arrow',
+                    control: switchInput({model, bind: 'arrow'}),
+                    info: 'Draw an arrow that points at the target.'
                 })
             ],
             links: [
@@ -81,6 +86,7 @@ export const popoverPage = hoistCmp.factory({
                                 onInteraction: next => (model.isOpen = next),
                                 position: model.position,
                                 backdrop: model.backdrop,
+                                minimal: !model.arrow,
                                 children: button({text: 'Settings', icon: Icon.gear()}),
                                 content: settingsOptions()
                             })
@@ -159,6 +165,7 @@ const optionRow = hoistCmp.factory<PopoverPageModel>(({model, label, bind}) =>
 class PopoverPageModel extends HoistModel {
     @bindable accessor position: PopoverPosition = 'bottom';
     @bindable accessor backdrop = false;
+    @bindable accessor arrow = true;
     @bindable accessor isOpen = false;
 
     /**
