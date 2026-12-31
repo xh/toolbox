@@ -48,6 +48,15 @@
   display: inline-block;
 }
 
+// Move the button to the far edge for a side position - see `targetAlign`.
+.tb-popover-trigger--left {
+  text-align: left;
+}
+
+.tb-popover-trigger--right {
+  text-align: right;
+}
+
 // Popover content: labelled switches over a button.
 .tb-popover-options {
   gap: var(--xh-spacing);

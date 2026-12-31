@@ -73,8 +73,10 @@ export const popoverPage = hoistCmp.factory({
                             div({className: 'tb-card__title', children: 'Orders by fund'}),
                             orderList(),
                             popover({
-                                // Center the target, to leave room for the left and right positions.
-                                className: 'tb-popover-trigger',
+                                className: classNames(
+                                    'tb-popover-trigger',
+                                    `tb-popover-trigger--${model.targetAlign}`
+                                ),
                                 isOpen: model.isOpen,
                                 onInteraction: next => (model.isOpen = next),
                                 position: model.position,
@@ -158,6 +160,15 @@ class PopoverPageModel extends HoistModel {
     @bindable accessor position: PopoverPosition = 'bottom';
     @bindable accessor backdrop = false;
     @bindable accessor isOpen = false;
+
+    /**
+     * Where the button sits in its card. A side position puts it at the far edge, as an app
+     * would, so the popover has room to open beside it on a phone.
+     */
+    get targetAlign(): 'left' | 'center' | 'right' {
+        const {position} = this;
+        return position === 'left' ? 'right' : position === 'right' ? 'left' : 'center';
+    }
 
     // Settings in the popover.
     @bindable accessor compact = false;
