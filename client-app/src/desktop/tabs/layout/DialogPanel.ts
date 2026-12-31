@@ -279,6 +279,7 @@ export const dialogPanel = hoistCmp.factory({
                             children: button({
                                 text: 'Open Dialog',
                                 icon: Icon.window(),
+                                intent: 'primary',
                                 outlined: true,
                                 onClick: () => model.open('playground')
                             })
