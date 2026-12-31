@@ -3,8 +3,6 @@ import {box, div, filler, hbox, span, vbox} from '@xh/hoist/cmp/layout';
 import type {PlainObject} from '@xh/hoist/core';
 import {hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
-import {picker} from '@xh/hoist/desktop/cmp/input';
-import {switchInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {compact, isEmpty, maxBy} from 'lodash';
@@ -25,10 +23,18 @@ export const diagnosticsPanel = hoistCmp.factory({
         return panel({
             title: 'Diagnostics',
             icon: Icon.gauge(),
+            compactHeader: true,
+            headerItems: [
+                button({
+                    tooltip: 'Reset all counts and run times',
+                    icon: Icon.reset(),
+                    onClick: () => model.resetDiagnostics()
+                })
+            ],
             modelConfig: {
                 side: 'right',
-                defaultSize: 440,
-                minSize: 360,
+                defaultSize: 380,
+                minSize: 320,
                 defaultCollapsed: false
             },
             children: [
@@ -87,43 +93,6 @@ export const diagnosticsPanel = hoistCmp.factory({
                             children: `${model.heapMB} MB`
                         })
                     ]
-                })
-            ],
-            bbar: [
-                'Log:',
-                picker({
-                    bind: 'logStages',
-                    flex: 1,
-                    minWidth: 180,
-                    // Values must match the keys on `CubeTestModel.diagnosticsByStage`.
-                    options: [
-                        {value: 'cubeStore', label: 'Cube Store'},
-                        {value: 'view', label: 'View'},
-                        {value: 'gridStore', label: 'Grid Store'},
-                        {value: 'grid', label: 'Grid'}
-                    ],
-                    enableMulti: true,
-                    enableClear: true,
-                    enableSelectAll: true,
-                    displayNoun: 'stage',
-                    multiSelectButtonStyle: 'values',
-                    multiSelectShowCount: true
-                }),
-                filler(),
-                span({
-                    title: model.gcAvailable
-                        ? "Chart the GC'd JS heap after each load, at most once per 10s"
-                        : 'Relaunch Chrome with --js-flags=--expose-gc --enable-precise-memory-info to enable',
-                    children: switchInput({
-                        bind: 'monitorMemory',
-                        label: 'Memory',
-                        disabled: !model.gcAvailable
-                    })
-                }),
-                button({
-                    tooltip: 'Reset all counts and run times',
-                    icon: Icon.reset({intent: 'danger'}),
-                    onClick: () => model.resetDiagnostics()
                 })
             ]
         });

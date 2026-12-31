@@ -419,6 +419,16 @@ wrong choice for them:
 
 See `StatCardPanel.ts` for both in one options rail.
 
+### Admin test pages
+
+The pages under Admin > Tests live in `admin/tests/`, one folder per test or group of related tests.
+Give a new one an `XTestPanel.ts` and an `XTestModel.ts`, and wrap its content in `testPanel` from
+`admin/tests/common/TestPanel.ts`. Pass inputs that configure the test as `options`, built with
+`wrapperOption`. The page then gets the same side rail as the desktop demos. Keep toolbars for
+actions and status. The comment on `testPanel` lists the other conventions. The same file has
+`runButton` for the main action, and `passColumn` and `checkSummary` for a test that lists pass /
+fail results.
+
 ### Backend (`grails-app/`)
 - **`controllers/`** - REST controllers extending `BaseController` (from hoist-core). Package: `io.xh.toolbox.*`
 - **`services/`** - Business logic extending `BaseService`. Support `CachedValue`, `clearCachesConfigs`.

@@ -1,7 +1,7 @@
 import {GridModel} from '@xh/hoist/cmp/grid';
 import type {PlainObject} from '@xh/hoist/core';
 import {HoistModel, managed, TaskObserver, XH} from '@xh/hoist/core';
-import {Icon} from '@xh/hoist/icon';
+import {passColumn} from '../common/TestPanel';
 
 /** The user that Toolbox serves the outside service as, per `AuthenticationService.STATELESS_USERNAME`. */
 const CALLER_USERNAME = 'stateless-test-caller@xh.io';
@@ -22,25 +22,25 @@ export class StatelessTestModel extends HoistModel {
 
     @managed
     gridModel = new GridModel({
-        store: {idSpec: 'name', fields: [{name: 'pass', type: 'bool'}]},
-        emptyText: 'Run the checks to see results.',
+        store: {idSpec: 'name'},
+        emptyText: 'Run Checks to list each request here, with its expected and actual result.',
+        hideEmptyTextBeforeLoad: false,
         sizingMode: 'compact',
         columns: [
-            {
-                field: 'pass',
-                headerName: '',
-                width: 40,
-                align: 'center',
-                renderer: v =>
-                    v
-                        ? Icon.checkCircle({className: 'xh-green'})
-                        : Icon.xCircle({className: 'xh-red'})
-            },
+            passColumn,
             {field: 'name', headerName: 'Request', width: 320},
             {field: 'expected', headerName: 'Expected', flex: 1},
             {field: 'actual', headerName: 'Actual', flex: 1}
         ]
     });
+
+    get checkCount(): number {
+        return this.gridModel.store.count;
+    }
+
+    get failureCount(): number {
+        return this.gridModel.store.records.filter(r => !r.data.pass).length;
+    }
 
     async runChecksAsync() {
         this.gridModel.clear();

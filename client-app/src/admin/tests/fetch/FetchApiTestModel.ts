@@ -35,7 +35,7 @@ export class FetchApiTestModel extends HoistModel {
         {value: 'deleteJson'}
     ];
 
-    taskModel = TaskObserver.trackLast();
+    runTask = TaskObserver.trackLast();
 
     @managed
     testsTabModel = new TabContainerModel({
@@ -82,13 +82,13 @@ export class FetchApiTestModel extends HoistModel {
                     })
                 );
             })
-            .linkTo(this.taskModel);
+            .linkTo(this.runTask);
     }
 
     async testCodeAsync(code) {
         this.doTestAsync(code)
             .then(resp => this.setOutcome(this.formatOutcome(resp, code)))
-            .linkTo(this.taskModel);
+            .linkTo(this.runTask);
     }
 
     private async doTestAsync(code) {
@@ -130,7 +130,7 @@ export class FetchApiTestModel extends HoistModel {
             })
             .catch(err => this.handleError(err))
             .then(resp => this.setOutcome(this.formatOutcome(resp, code)))
-            .linkTo(this.taskModel);
+            .linkTo(this.runTask);
 
         wait(1).then(() => {
             if (this.testMethod === 'fetch') return this.doFetchAsync({code, autoAbortKey});
@@ -143,7 +143,7 @@ export class FetchApiTestModel extends HoistModel {
             delay = 30000,
             timeout = {
                 interval: 5000,
-                message: 'Fetch timed out as expected after 5ms'
+                message: 'Fetch timed out as expected after 5s'
             };
 
         wait()
@@ -155,7 +155,7 @@ export class FetchApiTestModel extends HoistModel {
             })
             .catch(err => this.handleError(err))
             .then(resp => this.setOutcome(this.formatOutcome(resp, code)))
-            .linkTo(this.taskModel);
+            .linkTo(this.runTask);
     }
 
     private handleError(err) {

@@ -1,33 +1,35 @@
 import {grid} from '@xh/hoist/cmp/grid';
-import {div} from '@xh/hoist/cmp/layout';
+import {filler} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {button} from '@xh/hoist/cmp/button';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
+import {checkSummary, runButton, testPanel} from '../common/TestPanel';
 import {StatelessTestModel} from './StatelessTestModel';
 
 export const statelessTestPanel = hoistCmp.factory({
+    displayName: 'StatelessTestPanel',
     model: creates(StatelessTestModel),
 
     render({model}) {
-        return panel({
+        return testPanel({
+            title: 'Stateless Requests',
+            icon: Icon.lock(),
+            intro: INTRO,
             tbar: [
-                button({
-                    text: 'Run Checks',
-                    icon: Icon.play(),
-                    intent: 'success',
-                    minimal: false,
-                    onClick: () => model.runChecksAsync()
-                })
+                runButton({text: 'Run Checks', onClick: () => model.runChecksAsync()}),
+                filler(),
+                checkSummary(model.checkCount, model.failureCount)
             ],
             mask: model.runTask,
-            items: [div({className: 'xh-pad xh-border-bottom', item: INTRO}), grid()]
+            children: grid()
         });
     }
 });
 
-const INTRO =
-    'Calls a @Stateless controller as an outside service would: with an Entra ID token instead of ' +
-    'a login session. Run Checks gets a fresh token, then calls with the token, a tampered token, ' +
-    "and the app's own login. Only the first should get in. Needs the statelessTestCallerId and " +
-    'statelessTestCallerSecret configs.';
+const INTRO = [
+    'Calls a `@Stateless` controller as an outside service would, with an Entra ID token instead',
+    'of a login session. Needs the `statelessTestCallerId` and `statelessTestCallerSecret`',
+    'configs.',
+    '',
+    'Run Checks gets a fresh token. It then calls with that token, a tampered token, and the',
+    'login of the app itself. Only the first call should get in.'
+];

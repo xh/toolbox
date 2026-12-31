@@ -8,7 +8,7 @@ import {Cube} from '@xh/hoist/data';
 import {numberRenderer, numberTextRenderer} from '@xh/hoist/format';
 import {compareStructural, computed} from '@xh/hoist/mobx';
 
-export class ViewColumnFilterPanelModel extends HoistModel {
+export class ViewColumnFilterTestModel extends HoistModel {
     @managed cube: Cube;
     @managed view: View;
     @managed gridModel: GridModel;

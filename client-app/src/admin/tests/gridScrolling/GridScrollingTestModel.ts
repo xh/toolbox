@@ -37,7 +37,7 @@ export const GRID_SIZING = {rowHeight: 28, headerHeight: 24, colWidth: 130};
  */
 export type CellFormatting = 'plain' | 'textRenderer' | 'renderer';
 
-/** Timings from one measured scroll - see {@link GridScrollingModel.scrollGridAsync}. */
+/** Timings from one measured scroll - see {@link GridScrollingTestModel.scrollGridAsync}. */
 export interface ScrollResult {
     /** Wall-clock ms for all steps. */
     totalMs: number;
@@ -52,7 +52,7 @@ export interface ScrollResult {
  * the two settings with the largest effect on scroll cost, so both can be changed. The scroll
  * buttons run a measured, stepped scroll and report its timings.
  */
-export class GridScrollingModel extends HoistModel {
+export class GridScrollingTestModel extends HoistModel {
     readonly hoistGridRef = createRef<HTMLDivElement>();
     readonly agGridRef = createRef<HTMLDivElement>();
 
@@ -219,7 +219,6 @@ export class GridScrollingModel extends HoistModel {
                 },
                 {
                     name: 'isColVirtualizationEnabled',
-                    displayName: 'Virtual Cols',
                     initialValue: this.isColVirtualizationEnabled
                 },
                 {

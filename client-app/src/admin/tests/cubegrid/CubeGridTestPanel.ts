@@ -1,16 +1,15 @@
 import {cubeGrid} from '@xh/hoist/cmp/cubegrid';
-import {box, div, filler, hbox, hframe, span, vbox} from '@xh/hoist/cmp/layout';
-import {tabContainer} from '@xh/hoist/cmp/tab';
+import {filler, span} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
 import {numberInput, select, switchInput, textInput} from '@xh/hoist/cmp/input';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {toolbar, toolbarSep} from '@xh/hoist/desktop/cmp/toolbar';
+import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {Icon} from '@xh/hoist/icon';
 import {startCase} from 'lodash';
-import type {ReactElement, ReactNode} from 'react';
+import {wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../desktop/common/Wrapper';
+import {testPanel} from '../common/TestPanel';
 import {
     CubeGridTestModel,
     EXPAND_LEVEL_OPTIONS,
@@ -21,303 +20,295 @@ import {
 } from './CubeGridTestModel';
 
 /**
- * A live CubeGrid with its config surface in a tabbed side panel. The tabs follow the real split:
- * Query config lives on the view's Query, Grid Core on the GridModel, Grid Pivot on `pivotModel`,
- * and Data drives the Cube. Each label's tooltip names the config key it sets.
+ * A live CubeGrid with its config surface in the options rail. The groups follow the real split:
+ * Query options live on the view's Query, Grid on the GridModel, Pivot on `pivotModel`, and Data
+ * drives the Cube. Hovering an option shows the config key it sets.
  */
-export const CubeGridTestPanel = hoistCmp({
+export const cubeGridTestPanel = hoistCmp.factory({
     displayName: 'CubeGridTestPanel',
     model: creates(CubeGridTestModel),
 
     render({model}) {
-        return hframe(
-            panel({
-                bbar: bottomBar(),
-                mask: model.rebuilding,
-                children: model.cubeGridModel
-                    ? cubeGrid({model: model.cubeGridModel, testId: 'cube-grid'})
-                    : null
-            }),
-            panel({
-                title: 'Config',
-                icon: Icon.gears(),
-                compactHeader: true,
-                modelConfig: {side: 'right', defaultSize: 320, resizable: true, collapsible: true},
-                children: tabContainer({
-                    modelConfig: {
-                        tabs: [
-                            {id: 'query', content: queryTab},
-                            {id: 'gridCore', title: 'Grid Core', content: gridCoreTab},
-                            {id: 'gridPivot', title: 'Grid Pivot', content: gridPivotTab},
-                            {id: 'data', content: dataTab}
-                        ]
-                    }
-                })
-            })
-        );
+        return testPanel({
+            title: 'CubeGrid',
+            icon: Icon.gridPivot(),
+            intro: INTRO,
+            options: [
+                dataOptions(),
+                queryOptions(),
+                gridOptions(model),
+                pivotOptions(model),
+                pivotActions(model)
+            ],
+            tbar: tbar(),
+            bbar: bbar(),
+            mask: model.rebuilding,
+            children: model.cubeGridModel
+                ? cubeGrid({model: model.cubeGridModel, testId: 'cube-grid'})
+                : null
+        });
     }
 });
 
-const queryTab = hoistCmp.factory<CubeGridTestModel>(() =>
-    tabBody(
-        section('Shape'),
-        field('Group by', 'query.dimensions', multiSelect('groupBy', CubeGridTestModel.GROUP_DIMS)),
-        field(
-            'Pivot by',
-            'query.pivot.dimensions',
-            multiSelect('pivotBy', CubeGridTestModel.PIVOT_DIMS)
-        ),
-        field(
-            'Measures',
-            'query.pivot.measures',
-            multiSelect('measures', CubeGridTestModel.MEASURES)
-        ),
-        section('Rows'),
-        field(
-            'Root row',
-            'query.includeRoot - shown as the Grid Core summary row',
-            switchInput({bind: 'includeRoot'})
-        ),
-        field('Leaf rows', 'query.includeLeaves', switchInput({bind: 'includeLeaves'})),
-        field(
-            'Omit redundant',
-            'query.omitRedundantNodes - a no-op on this data, where every group has many children',
-            switchInput({bind: 'omitRedundantNodes'})
-        ),
-        section('Pivot paths'),
-        field(
-            'Exclude empty',
-            'query.pivot.excludeEmptyPivotValues - add some with Data › Blank pivot values',
-            switchInput({bind: 'excludeEmptyPivotValues'})
-        ),
-        field(
-            'Max paths',
-            'query.pivot.maxPivotPaths - blank for none',
-            numberInput({bind: 'maxPivotPaths', width: 80, placeholder: 'none', min: 1})
-        )
-    )
-);
+const INTRO = [
+    'Shows a live `CubeGrid` with its main options below.',
+    '',
+    'Change the query, grid and pivot options, or update the Cube from the toolbar. The grid',
+    'should follow each change.',
+    '',
+    'Hover over an option to see the config key it sets.'
+];
 
-const gridPivotTab = hoistCmp.factory<CubeGridTestModel>(({model}) => {
-    const {cubeGridModel, pivotBy} = model;
-    return tabBody(
-        section('Dimension defaults'),
-        field(
-            'Summary column',
-            'dimensionDefaults.showSummary',
-            enumSelect('showPivotSummaries', SUMMARY_COLUMN_OPTIONS)
-        ),
-        field(
-            'Collapsible',
-            'dimensionDefaults.collapsible',
-            switchInput({bind: 'pivotGroupsCollapsible'})
-        ),
-        field(
-            'Collapsed label',
-            'dimensionDefaults.showCollapsedLabel - n/a with measures outermost',
-            switchInput({
-                bind: 'pivotShowCollapsedLabel',
-                disabled: !model.pivotGroupsCollapsible || model.pivotMeasuresOutermost
-            })
-        ),
-        field(
-            'Empty label',
-            'dimensionDefaults.emptyLabel',
-            textInput({bind: 'emptyLabel', flex: 1})
-        ),
-        section('Per dimension'),
-        ...[0, 1].map(level =>
-            field(
-                `Sort ${startCase(pivotBy[level] ?? `level ${level}`)}`,
-                `dimensions[${level}].sortBy`,
-                enumSelect(`sortLevel${level}`, SORT_OPTIONS, !pivotBy[level])
-            )
-        ),
-        section('Measures'),
-        field(
-            'Outermost',
-            'measuresOutermost - measures above the pivot groups, not below',
-            switchInput({bind: 'pivotMeasuresOutermost'})
-        ),
-        section('Sizing'),
-        field(
-            'Linked sizing',
-            'linkedSizing - off sizes each pivot column on its own',
-            switchInput({bind: 'linkedPivotSizing'})
-        ),
-        field(
-            'Header fit max',
-            'linkedSizing.headerFitMaxWidth - 0 or blank sizes for data alone',
-            numberInput({
-                bind: 'headerFitMaxWidth',
-                width: 80,
-                min: 0,
-                disabled: !model.linkedPivotSizing
-            })
-        ),
-        section('Expansion'),
-        field(
-            'Expand level',
-            'expandLevel - pushed live via pivotModel.expandToLevel()',
-            enumSelect('pivotExpandLevel', EXPAND_LEVEL_OPTIONS)
-        ),
-        hbox({
-            marginTop: 4,
-            children: [
-                button({
-                    icon: Icon.expand(),
-                    text: 'Expand all',
-                    tooltip: 'pivotModel.expandAll()',
-                    outlined: true,
-                    onClick: () => cubeGridModel?.pivotModel.expandAll()
-                }),
-                box({width: 6}),
-                button({
-                    icon: Icon.collapse(),
-                    text: 'Collapse all',
-                    tooltip: 'pivotModel.collapseAll()',
-                    outlined: true,
-                    onClick: () => cubeGridModel?.pivotModel.collapseAll()
-                })
-            ]
-        })
-    );
-});
-
-const gridCoreTab = hoistCmp.factory<CubeGridTestModel>(({model}) => {
-    const {cubeGridModel} = model;
-    return tabBody(
-        section('Rows'),
-        field(
-            'Summary row',
-            'gridConfig.showSummary - the root row, so needs Root row on the Query tab',
-            enumSelect('showSummary', SUMMARY_ROW_OPTIONS, !model.includeRoot)
-        ),
-        section('Columns'),
-        field(
-            'Column filters',
-            'gridConfig.filterModel - bound to the view or the store. Change rebuilds.',
-            enumSelect('columnFilters', FILTER_OPTIONS)
-        ),
-        hbox({
-            marginTop: 4,
-            children: [
-                button({
-                    icon: Icon.filter(),
-                    text: 'Filter dialog',
-                    tooltip: 'filterModel.openDialog()',
-                    outlined: true,
-                    disabled: !cubeGridModel?.gridModel.filterModel,
-                    onClick: () => cubeGridModel.gridModel.filterModel.openDialog()
-                }),
-                box({width: 6}),
-                colChooserButton({
-                    gridModel: cubeGridModel?.gridModel,
-                    text: 'Choose columns',
-                    tooltip: 'Fixed columns only - pivot columns are not chooser-managed.',
-                    outlined: true,
-                    disabled: !cubeGridModel
-                })
-            ]
-        })
-    );
-});
-
-const dataTab = hoistCmp.factory<CubeGridTestModel>(({model}) =>
-    tabBody(
-        section('Cube'),
-        field(
-            'Leaf count',
-            'Generated fact rows. Change rebuilds.',
-            enumSelect('leafCount', [500, 5000, 35000])
-        ),
-        section('Updates'),
-        updateButton({
-            icon: Icon.reset(),
-            text: 'Reload initial data',
-            tooltip: 'Reload the leaves as first generated, undoing every update below.',
-            onClick: () => model.reloadDataAsync()
-        }),
-        updateButton({
+const tbar = hoistCmp.factory<CubeGridTestModel>(({model}) =>
+    toolbar(
+        button({
             icon: Icon.bolt(),
-            text: 'Tick measures',
+            text: 'Tick Measures',
             tooltip: 'Perturb 2% of measures - no dimension moves, so columns must hold.',
             onClick: () => model.tickAsync()
         }),
-        updateButton({
+        button({
             icon: Icon.add(),
-            text: 'Add pivot value',
+            text: 'Add Pivot Value',
             tooltip: 'Structural - the new value must mint its own cell fields and columns.',
             onClick: () => model.addPivotValueAsync()
         }),
-        updateButton({
+        button({
             icon: Icon.questionCircle(),
-            text: 'Blank pivot values',
+            text: 'Blank Pivot Values',
             tooltip: 'Null and blank pivot values form their own labelled path segment.',
             onClick: () => model.blankPivotValuesAsync()
         }),
-        updateButton({
+        button({
             icon: Icon.arrowsLeftRight(),
-            text: 'Lengthen pivot values',
+            text: 'Lengthen Pivot Values',
             tooltip: 'Long innermost values, to see leaf labels fitted and truncated.',
             onClick: () => model.lengthenPivotValuesAsync()
+        }),
+        '-',
+        button({
+            icon: Icon.reset(),
+            text: 'Reload Data',
+            tooltip: 'Reload the leaves as first generated, undoing every update.',
+            onClick: () => model.reloadDataAsync()
         })
     )
 );
 
-const bottomBar = hoistCmp.factory<CubeGridTestModel>(({model}) => {
-    const {filterChooserModel} = model;
+const bbar = hoistCmp.factory<CubeGridTestModel>(({model}) => {
+    const {filterChooserModel, cubeGridModel} = model;
     return toolbar(
-        span({
-            omit: !filterChooserModel,
-            children: 'View filter',
-            title: 'FilterChooserModel bound to the view'
-        }),
         filterChooser({
             omit: !filterChooserModel,
             model: filterChooserModel,
+            placeholder: 'Filter view...',
             flex: 1,
             enableClear: true
         }),
         filler({omit: !!filterChooserModel}),
-        toolbarSep(),
-        span({children: model.status, style: {opacity: 0.8}})
+        span({className: 'xh-text-color-muted', children: model.status}),
+        '-',
+        button({
+            icon: Icon.filter(),
+            text: 'Column Filters',
+            tooltip: 'filterModel.openDialog()',
+            disabled: !cubeGridModel?.gridModel.filterModel,
+            onClick: () => cubeGridModel.gridModel.filterModel.openDialog()
+        }),
+        colChooserButton({
+            omit: !cubeGridModel,
+            gridModel: cubeGridModel?.gridModel,
+            tooltip: 'Choose columns. Fixed columns only - pivot columns are not chooser-managed.'
+        })
     );
 });
 
 //------------------------
-// Layout helpers
+// Options
 //------------------------
-function tabBody(...items: ReactNode[]) {
-    return vbox({className: 'xh-pad', flex: 1, overflowY: 'auto', children: items});
-}
-
-function section(title: string) {
-    return div({
-        className: 'xh-caps xh-text-color-muted',
-        style: {margin: '12px 0 6px'},
-        children: title
+const dataOptions = () =>
+    wrapperOptionGroup({
+        label: 'Data',
+        children: wrapperOption({
+            label: 'Leaf count',
+            info: 'Generated fact rows. A change rebuilds the model.',
+            control: enumSelect('leafCount', [500, 5000, 35000])
+        })
     });
-}
 
-/** A labelled row. The tooltip names the config key the input sets. */
-function field(label: string, configKey: string, input: ReactElement) {
-    return hbox({
-        alignItems: 'center',
-        minHeight: 28,
-        marginBottom: 4,
-        children: [box({width: 115, flex: 'none', title: configKey, children: label}), input]
+const queryOptions = () =>
+    wrapperOptionGroup({
+        label: 'Query',
+        children: [
+            wrapperOption({
+                label: 'Group by',
+                propName: 'query.dimensions',
+                stacked: true,
+                control: multiSelect('groupBy', CubeGridTestModel.GROUP_DIMS)
+            }),
+            wrapperOption({
+                label: 'Pivot by',
+                propName: 'query.pivot.dimensions',
+                stacked: true,
+                control: multiSelect('pivotBy', CubeGridTestModel.PIVOT_DIMS)
+            }),
+            wrapperOption({
+                label: 'Measures',
+                propName: 'query.pivot.measures',
+                stacked: true,
+                control: multiSelect('measures', CubeGridTestModel.MEASURES)
+            }),
+            wrapperOption({
+                label: 'Root row',
+                propName: 'query.includeRoot',
+                info: 'Shown as the grid summary row.',
+                control: switchInput({bind: 'includeRoot'})
+            }),
+            wrapperOption({
+                label: 'Leaf rows',
+                propName: 'query.includeLeaves',
+                control: switchInput({bind: 'includeLeaves'})
+            }),
+            wrapperOption({
+                label: 'Omit redundant nodes',
+                propName: 'query.omitRedundantNodes',
+                info: 'No effect on this data, where every group has many children.',
+                control: switchInput({bind: 'omitRedundantNodes'})
+            }),
+            wrapperOption({
+                label: 'Exclude empty values',
+                propName: 'query.pivot.excludeEmptyPivotValues',
+                info: 'Add some with Blank Pivot Values.',
+                control: switchInput({bind: 'excludeEmptyPivotValues'})
+            }),
+            wrapperOption({
+                label: 'Max pivot paths',
+                propName: 'query.pivot.maxPivotPaths',
+                control: numberInput({
+                    bind: 'maxPivotPaths',
+                    width: 80,
+                    placeholder: 'none',
+                    min: 1
+                })
+            })
+        ]
     });
-}
+
+const gridOptions = (model: CubeGridTestModel) =>
+    wrapperOptionGroup({
+        label: 'Grid',
+        children: [
+            wrapperOption({
+                label: 'Summary row',
+                propName: 'gridConfig.showSummary',
+                info: 'Shows the root row, so it needs Root row above.',
+                control: enumSelect('showSummary', SUMMARY_ROW_OPTIONS, !model.includeRoot)
+            }),
+            wrapperOption({
+                label: 'Column filters',
+                propName: 'gridConfig.filterModel',
+                info: 'A change rebuilds the model.',
+                control: enumSelect('columnFilters', FILTER_OPTIONS)
+            })
+        ]
+    });
+
+const pivotOptions = (model: CubeGridTestModel) =>
+    wrapperOptionGroup({
+        label: 'Pivot',
+        children: [
+            wrapperOption({
+                label: 'Summary column',
+                propName: 'dimensionDefaults.showSummary',
+                control: enumSelect('showPivotSummaries', SUMMARY_COLUMN_OPTIONS)
+            }),
+            wrapperOption({
+                label: 'Collapsible',
+                propName: 'dimensionDefaults.collapsible',
+                control: switchInput({bind: 'pivotGroupsCollapsible'})
+            }),
+            wrapperOption({
+                label: 'Collapsed label',
+                propName: 'dimensionDefaults.showCollapsedLabel',
+                info: 'Does not apply with measures outermost.',
+                control: switchInput({
+                    bind: 'pivotShowCollapsedLabel',
+                    disabled: !model.pivotGroupsCollapsible || model.pivotMeasuresOutermost
+                })
+            }),
+            wrapperOption({
+                label: 'Empty label',
+                propName: 'dimensionDefaults.emptyLabel',
+                control: textInput({bind: 'emptyLabel', width: SELECT_WIDTH})
+            }),
+            ...[0, 1].map(level =>
+                wrapperOption({
+                    label: `Sort ${startCase(model.pivotBy[level] ?? `level ${level}`)}`,
+                    propName: `dimensions[${level}].sortBy`,
+                    control: enumSelect(`sortLevel${level}`, SORT_OPTIONS, !model.pivotBy[level])
+                })
+            ),
+            wrapperOption({
+                label: 'Measures outermost',
+                propName: 'measuresOutermost',
+                info: 'Puts measures above the pivot groups, not below.',
+                control: switchInput({bind: 'pivotMeasuresOutermost'})
+            }),
+            wrapperOption({
+                label: 'Linked sizing',
+                propName: 'linkedSizing',
+                info: 'Off sizes each pivot column on its own.',
+                control: switchInput({bind: 'linkedPivotSizing'})
+            }),
+            wrapperOption({
+                label: 'Header fit max width',
+                propName: 'linkedSizing.headerFitMaxWidth',
+                info: '0 or blank sizes for data alone.',
+                control: numberInput({
+                    bind: 'headerFitMaxWidth',
+                    width: 80,
+                    min: 0,
+                    disabled: !model.linkedPivotSizing
+                })
+            }),
+            wrapperOption({
+                label: 'Expand level',
+                propName: 'expandLevel',
+                control: enumSelect('pivotExpandLevel', EXPAND_LEVEL_OPTIONS)
+            })
+        ]
+    });
+
+const pivotActions = ({cubeGridModel}: CubeGridTestModel) =>
+    wrapperOptionGroup({
+        label: 'Actions',
+        children: [
+            wrapperAction({
+                icon: Icon.expand(),
+                text: 'Expand All Pivot Groups',
+                onClick: () => cubeGridModel?.pivotModel.expandAll()
+            }),
+            wrapperAction({
+                icon: Icon.collapse(),
+                text: 'Collapse All Pivot Groups',
+                onClick: () => cubeGridModel?.pivotModel.collapseAll()
+            })
+        ]
+    });
+
+const SELECT_WIDTH = 150;
 
 function multiSelect(bind: string, options: string[]) {
-    return select({bind, options, enableMulti: true, enableClear: false, flex: 1});
+    return select({bind, options, enableMulti: true, enableClear: false, width: '100%'});
 }
 
 function enumSelect(bind: string, options: any[], disabled = false) {
-    return select({bind, options, enableFilter: false, enableClear: false, flex: 1, disabled});
-}
-
-function updateButton(props) {
-    return button({...props, outlined: true, style: {marginBottom: 6}});
+    return select({
+        bind,
+        options,
+        enableFilter: false,
+        enableClear: false,
+        width: SELECT_WIDTH,
+        disabled
+    });
 }

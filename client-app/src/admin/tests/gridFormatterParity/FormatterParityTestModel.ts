@@ -11,7 +11,7 @@ import {compareCells, readCell} from './CellProbe';
 import type {ParityCase} from './FormatterParityCases';
 import {PARITY_CASES} from './FormatterParityCases';
 
-/** The outcome of one probe run - see {@link FormatterParityModel.runProbeAsync}. */
+/** The outcome of one probe run - see {@link FormatterParityTestModel.runProbeAsync}. */
 export interface ProbeResult {
     /** Cell pairs compared. */
     pairCount: number;
@@ -26,7 +26,7 @@ export interface ProbeResult {
  * renderer and through the matching text renderer. The probe reads both cells of every pair from the
  * DOM and checks that they display the same.
  */
-export class FormatterParityModel extends HoistModel {
+export class FormatterParityTestModel extends HoistModel {
     readonly gridRef = createRef<HTMLDivElement>();
 
     @managed readonly gridModel = this.createGridModel();
@@ -151,7 +151,7 @@ export class FormatterParityModel extends HoistModel {
                 ]
             },
             columns,
-            // Scopes the units label rule in FormatterParityPanel.scss. Autosize adds row classes
+            // Scopes the units label rule in FormatterParityTestPanel.scss. Autosize adds row classes
             // to the row it measures in, so the rule applies there too.
             rowClassFn: () => 'tb-formatter-parity__row',
             autosizeOptions: {mode: 'managed'},
@@ -163,7 +163,6 @@ export class FormatterParityModel extends HoistModel {
     private createDiffGridModel(): GridModel {
         return new GridModel({
             store: {idSpec: XH.genId},
-            emptyText: 'No differences.',
             columns: [
                 {field: 'caseName', headerName: 'Case', width: 200},
                 {field: 'row', width: 60},

@@ -1,0 +1,10 @@
+.tb-fetch-test__request-button {
+  justify-content: left;
+  min-width: 0;
+
+  span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

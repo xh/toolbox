@@ -16,7 +16,7 @@ import {isEmpty} from 'lodash';
  * which declares one Field per published `cellFields` entry - the load path a `CubeGridModel`
  * uses, not a reformatting of `result.rows`.
  */
-export class PivotInspectModel extends HoistModel {
+export class PivotInspectTestModel extends HoistModel {
     /** 1 pivot dimension (region), or 2 (region then sector) to materialize pivot totals. */
     @bindable accessor pivotDepth: number = 1;
 
@@ -107,10 +107,7 @@ export class PivotInspectModel extends HoistModel {
         target.pnl += 100;
         await this.cube.updateDataAsync({update: [{...target}]});
 
-        this.publish(
-            `Tick ${this.tickCount}: record ${target.id} pnl +100 (now ${target.pnl}) - every ` +
-                `aggregate above it should move by 100`
-        );
+        this.publish(`Tick ${this.tickCount}: ${target.id} pnl +100, now ${target.pnl}`);
     }
 
     //------------------------

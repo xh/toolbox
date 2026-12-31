@@ -102,7 +102,7 @@ export interface PerfResult extends PlainObject {
     id: string;
 }
 
-export class CubePerfMatrixModel extends HoistModel {
+export class CubePerfMatrixTestModel extends HoistModel {
     /** Measure each config twice - data layer alone, then with a GridModel bound. */
     @bindable accessor withGrid = true;
     @bindable accessor withoutGrid = true;
@@ -125,7 +125,8 @@ export class CubePerfMatrixModel extends HoistModel {
     gridModel: GridModel = new GridModel({
         store: {idSpec: 'id', fields: [{name: 'visibleThroughout', type: 'bool'}]},
         groupBy: 'axis',
-        emptyText: 'Run the matrix to see results.',
+        emptyText: 'Run Matrix, or pick one config, to list its build, tick and heap figures here.',
+        hideEmptyTextBeforeLoad: false,
         sizingMode: 'compact',
         columns: [
             {field: 'axis', hidden: true},

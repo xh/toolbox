@@ -11,7 +11,7 @@ import {
 } from '@xh/hoist/format';
 import {computed} from '@xh/hoist/mobx';
 
-export class StoreColumnFilterPanelModel extends HoistModel {
+export class StoreColumnFilterTestModel extends HoistModel {
     @managed gridModel: GridModel;
     @managed filterChooserModel: FilterChooserModel;
 

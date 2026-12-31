@@ -325,7 +325,7 @@ export class GridTestModel extends HoistModel {
      * reaction above for why a fresh page is required. Reverts the setting(s) if the user
      * declines, so the switches never disagree with the Store actually under test.
      *
-     * The change can arrive either from the toolbar switch or from restoring a saved config, and
+     * The change can arrive either from the switch in the rail or from restoring a saved config, and
      * the latter needs care - the reload must not land mid-restore, and the app must come back on
      * the config it was switching to:
      *

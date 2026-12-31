@@ -1,63 +1,31 @@
+import {grid} from '@xh/hoist/cmp/grid';
+import {filler} from '@xh/hoist/cmp/layout';
 import {creates, hoistCmp} from '@xh/hoist/core';
-import {div, p, table, tbody, td, th, tr} from '@xh/hoist/cmp/layout';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
-import {forOwn, groupBy, startCase} from 'lodash';
-import './LocalDateTestPanel.scss';
+import {checkSummary, runButton, testPanel} from '../common/TestPanel';
 import {LocalDateTestModel} from './LocalDateTestModel';
 
-export const LocalDateTestPanel = hoistCmp({
+export const localDateTestPanel = hoistCmp.factory({
+    displayName: 'LocalDateTestPanel',
     model: creates(LocalDateTestModel),
 
     render({model}) {
-        const results = groupBy(model.testResults, 'category'),
-            items = [];
-
-        forOwn(results, (tests, title) => {
-            items.push(renderResultTable(title, tests));
-        });
-
-        return panel({
-            className: 'local-date-test-panel xh-tiled-bg',
-            children: items
+        return testPanel({
+            title: 'LocalDate API',
+            icon: Icon.calendar(),
+            intro: INTRO,
+            tbar: [
+                runButton({text: 'Run Checks', onClick: () => model.runChecks()}),
+                filler(),
+                checkSummary(model.checkCount, model.failureCount)
+            ],
+            children: grid()
         });
     }
 });
 
-function renderResultTable(title, tests) {
-    return div(
-        p(startCase(title)),
-        table(
-            tbody(
-                tr(
-                    th('Title'),
-                    th('Input'),
-                    th('Expected'),
-                    th('Output'),
-                    th('Result'),
-                    th('Notes')
-                ),
-                ...tests.map(test => renderTestResult(test))
-            )
-        )
-    );
-}
-
-function renderTestResult(test) {
-    const {title, input, expected, output, result, notes} = test;
-
-    return tr({
-        key: title,
-        children: [
-            td(title),
-            td(input),
-            td(expected),
-            td(output),
-            td({
-                style: {textAlign: 'center'},
-                children: result ? Icon.check({intent: 'success'}) : Icon.cross({intent: 'danger'})
-            }),
-            td(notes)
-        ]
-    });
-}
+const INTRO = [
+    'Checks how the `LocalDate` API creates, changes, formats and compares dates.',
+    '',
+    'The checks run when the page opens. Every one should pass.'
+];

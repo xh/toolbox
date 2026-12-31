@@ -4,7 +4,7 @@ import {dateTextRenderer} from '@xh/hoist/format';
 import {bindable} from '@xh/hoist/mobx';
 import type {WebSocketSubscription} from '@xh/hoist/svc';
 
-export class WebSocketTestModel extends HoistModel {
+export class SubscriptionsTestModel extends HoistModel {
     @managed gridModel: GridModel;
     @managed updateSub: WebSocketSubscription;
     @bindable accessor subscribedLocal = false;
@@ -14,7 +14,8 @@ export class WebSocketTestModel extends HoistModel {
         super();
         this.gridModel = new GridModel({
             sortBy: [{colId: 'timestamp', sort: 'desc'}],
-            emptyText: 'No updates received',
+            emptyText: 'Subscribe to list each update here as it arrives.',
+            hideEmptyTextBeforeLoad: false,
             columns: [
                 {field: 'id', headerName: 'ID', width: 120},
                 {field: 'timestamp', width: 200, textRenderer: dateTextRenderer({fmt: 'h:mm:ssa'})}

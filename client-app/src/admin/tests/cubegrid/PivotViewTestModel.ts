@@ -12,10 +12,11 @@ import type {
 } from '@xh/hoist/data';
 import {Cube, flattenFilter, getCubeLeaves, Store} from '@xh/hoist/data';
 import {bindable} from '@xh/hoist/mobx';
-import {Icon} from '@xh/hoist/icon';
 import {wait} from '@xh/hoist/promise';
 import {castArray, difference, isEmpty, isEqual, uniq} from 'lodash';
+import {passColumn} from '../common/TestPanel';
 import {generateLeaves, getProfile, tickLeaves} from './CubeGridBenchData';
+import {PivotViewBenchModel} from './PivotViewBenchModel';
 import type {PivotCheck, RefAggKind} from './PivotViewCheck';
 import {checkCellStore, checkPivotView, comparePivotViews} from './PivotViewCheck';
 
@@ -410,6 +411,8 @@ function boolCheck(name: string, ok: boolean, detail?: string): PivotCheck {
 }
 
 export class PivotViewTestModel extends HoistModel {
+    @managed readonly benchModel = new PivotViewBenchModel();
+
     @bindable accessor tickPct = 2;
 
     /**
@@ -425,19 +428,13 @@ export class PivotViewTestModel extends HoistModel {
     @managed
     gridModel: GridModel = new GridModel({
         store: {idSpec: 'id'},
-        sortBy: 'id',
         groupBy: 'scenario',
-        emptyText: 'Run the suite to see results.',
+        emptyText:
+            'Run Checks to list each check here, with its result and any values that differ.',
+        hideEmptyTextBeforeLoad: false,
         columns: [
             {field: 'scenario', hidden: true},
-            {
-                field: 'ok',
-                headerName: '',
-                width: 40,
-                align: 'center',
-                renderer: v =>
-                    v ? Icon.checkCircle({intent: 'success'}) : Icon.xCircle({intent: 'danger'})
-            },
+            passColumn,
             {field: 'name', headerName: 'Check', flex: 2, autosizeMaxWidth: 600},
             {field: 'checked', headerName: 'Values', width: 90, align: 'right'},
             {
@@ -452,7 +449,7 @@ export class PivotViewTestModel extends HoistModel {
     });
 
     get failureCount(): number {
-        return this.gridModel.store.allRecords.filter(r => !r.data.ok).length;
+        return this.gridModel.store.allRecords.filter(r => !r.data.pass).length;
     }
 
     get checkCount(): number {
@@ -483,7 +480,7 @@ export class PivotViewTestModel extends HoistModel {
                 // Name the first few - a bare count leaves you scrolling ~300 grouped rows to find
                 // which check went red.
                 const named = this.gridModel.store.allRecords
-                    .filter(r => !r.data.ok)
+                    .filter(r => !r.data.pass)
                     .slice(0, 3)
                     .map(r => r.data.name)
                     .join('; ');
@@ -1268,12 +1265,13 @@ export class PivotViewTestModel extends HoistModel {
                 setSummaries = (showSummary: boolean | HSide) =>
                     (model.pivotModel.dimensionDefaults = {showSummary, collapsible: false});
 
-            // Summary columns bind their cell under a `summary>>` colId - strip it to compare.
+            // Summary columns bind their cell under a `summary>>` colId - strip it to compare. Leave
+            // out the row label and the hidden column that marks the place of the pivot columns.
             const valueColIds = () =>
                     gridModel
                         .getLeafColumns()
                         .map(it => it.colId.replace(/^summary>>/, ''))
-                        .filter(id => id !== 'cubeLabel'),
+                        .filter(id => id !== 'cubeLabel' && id !== 'xhPivotSlot'),
                 cellNames = () => view.result.cellFields.map(cf => cf.name);
 
             // With summaries on, the value columns are exactly the published cell fields - every
@@ -1955,7 +1953,7 @@ export class PivotViewTestModel extends HoistModel {
                         id: `${scenario.id}-${check.name}`,
                         scenario: scenario.label,
                         name: check.name,
-                        ok: isEmpty(check.errors),
+                        pass: isEmpty(check.errors),
                         checked: check.checked,
                         maxDrift: check.maxDrift,
                         detail: check.errors.join(' | ')

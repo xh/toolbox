@@ -9,22 +9,37 @@ import type {ElementSpec} from '@xh/hoist/core';
 import {creates, hoistCmp} from '@xh/hoist/core';
 import {formField} from '@xh/hoist/desktop/cmp/form';
 import {Icon} from '@xh/hoist/icon';
+import {runButton, testPanel} from '../common/TestPanel';
 import {EmailTestModel} from './EmailTestModel';
 
-export const EmailTestPanel = hoistCmp({
+export const emailTestPanel = hoistCmp.factory({
+    displayName: 'EmailTestPanel',
     model: creates(EmailTestModel),
 
     render() {
-        return vframe({
-            padding: true,
-            gap: true,
-            items: [
-                hbox({flex: 1, minHeight: 0, gap: true, items: [sendForm(), sendResult()]}),
-                hbox({height: '30%', gap: true, items: [parseAddresses(), configs()]})
-            ]
+        return testPanel({
+            title: 'Email',
+            icon: Icon.mail(),
+            intro: INTRO,
+            children: vframe({
+                padding: true,
+                gap: true,
+                items: [
+                    hbox({flex: 1, minHeight: 0, gap: true, items: [sendForm(), sendResult()]}),
+                    hbox({height: '25%', gap: true, items: [parseAddresses(), configs()]})
+                ]
+            })
         });
     }
 });
+
+const INTRO = [
+    'Sends an email through `EmailService`, and shows how the service parses addresses and the',
+    '`xhEmail*` configs.',
+    '',
+    'Leave a field blank to use its default. Send delivers a real email, unless the configs block',
+    'it.'
+];
 
 const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
     fillCard({
@@ -35,7 +50,7 @@ const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
         position: 'relative',
         children: [
             form({
-                fieldDefaults: {inline: true, minimal: true, labelWidth: 110},
+                fieldDefaults: {labelSide: 'left', minimal: true, labelWidth: 110},
                 children: div({
                     style: {flex: 1, minHeight: 0, overflowY: 'auto'},
                     children: [
@@ -55,7 +70,7 @@ const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
                                 width: 120
                             })
                         }),
-                        formField({field: 'body', children: textArea({height: 90})}),
+                        formField({field: 'body', children: textArea({height: 60})}),
                         formField({
                             field: 'attachmentType',
                             children: select({
@@ -80,11 +95,9 @@ const sendForm = hoistCmp.factory<EmailTestModel>(({model}) =>
                 flex: 'none',
                 items: [
                     filler(),
-                    button({
+                    runButton({
                         text: 'Send',
                         icon: Icon.mail(),
-                        intent: 'success',
-                        minimal: false,
                         onClick: () => model.sendAsync()
                     })
                 ]
