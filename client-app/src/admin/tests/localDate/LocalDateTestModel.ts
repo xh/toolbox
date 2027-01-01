@@ -1,29 +1,70 @@
-import {HoistModel} from '@xh/hoist/core';
-import {computed, observableRef} from '@xh/hoist/mobx';
+import {GridModel} from '@xh/hoist/cmp/grid';
+import {HoistModel, managed} from '@xh/hoist/core';
 import {LocalDate} from '@xh/hoist/utils/datetime';
+import {startCase} from 'lodash';
 import moment from 'moment';
+import {passColumn} from '../common/TestPanel';
+
+interface LocalDateTest {
+    category: string;
+    title: string;
+    input: string;
+    expected: string;
+    notes?: string;
+    testFn: () => unknown;
+}
 
 export class LocalDateTestModel extends HoistModel {
-    @computed
-    get testResults() {
-        return this.tests.map(test => {
-            const {category, title, input, expected, notes} = test,
-                output = test.testFn().toString(),
-                result = expected == output;
+    @managed
+    gridModel = new GridModel({
+        store: {idSpec: 'title'},
+        groupBy: 'category',
+        sizingMode: 'compact',
+        columns: [
+            {field: 'category', hidden: true},
+            passColumn,
+            {field: 'title', headerName: 'Check', width: 260},
+            {field: 'input', width: 260},
+            {field: 'expected', width: 120},
+            {field: 'actual', width: 120},
+            {field: 'notes', flex: 1}
+        ]
+    });
 
-            return {
-                category,
-                title,
-                input,
-                expected,
-                output,
-                result,
-                notes
-            };
-        });
+    get checkCount(): number {
+        return this.gridModel.store.count;
     }
 
-    @observableRef accessor tests = [
+    get failureCount(): number {
+        return this.gridModel.store.records.filter(r => !r.data.pass).length;
+    }
+
+    constructor() {
+        super();
+        this.runChecks();
+    }
+
+    runChecks() {
+        this.gridModel.loadData(
+            this.tests.map(({category, title, input, expected, notes, testFn}) => {
+                const actual = testFn().toString();
+                return {
+                    category: startCase(category),
+                    title,
+                    input,
+                    expected,
+                    actual,
+                    pass: actual === expected,
+                    notes
+                };
+            })
+        );
+    }
+
+    //------------------------
+    // Implementation
+    //------------------------
+    private readonly tests: LocalDateTest[] = [
         //----------------
         // Constructor
         //----------------

@@ -1,0 +1,30 @@
+.tb-async-content-panel {
+  // Hosts a view as a tab would, at a fixed height so that nothing moves when it loads.
+  &__viewport {
+    border: 1px solid var(--xh-border-color);
+    border-radius: var(--xh-border-radius);
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+    padding: var(--xh-spacing);
+    background: var(--xh-bg);
+  }
+
+  // The code takes the room that the view beside it does not need, so that few lines wrap.
+  &__service {
+    flex: none;
+    width: 360px;
+  }
+
+  &__source {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__code {
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}

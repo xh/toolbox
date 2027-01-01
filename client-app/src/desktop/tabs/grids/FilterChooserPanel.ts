@@ -184,7 +184,7 @@ class FilterChooserPanelModel extends HoistModel {
             fieldSpecs: FIELD_SPECS,
             initialValue: {field: 'active', op: '=', value: true},
             // Favorites are only offered when persisted - keep the value fresh on each visit.
-            persistWith: {localStorageKey: 'toolboxFilterChooserPanel', persistValue: false},
+            persistWith: {sessionStorageKey: 'toolboxFilterChooserPanel', persistValue: false},
             initialFavorites: [
                 {field: 'profit_loss', op: '>', value: 0},
                 [

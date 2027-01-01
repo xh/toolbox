@@ -47,9 +47,9 @@ export const formFieldLabPanel = hoistCmp.factory({
             icon: Icon.edit(),
             className: 'ffl-panel',
             scrollable: true,
-            item: vbox({
+            children: vbox({
                 className: 'ffl-body',
-                items: [
+                children: [
                     row('a. Standard toolbar, side labels, minimal: false', 'ffl-std', formModel, {
                         fieldDefaults: {minimal: false}
                     }),
@@ -88,11 +88,11 @@ export const formFieldLabPanel = hoistCmp.factory({
                     header('e1. Form bodies by fieldDefaults.size: compact / standard / large'),
                     hbox({
                         className: 'ffl-sizes',
-                        items: (['compact', 'standard', 'large'] as const).map(size =>
+                        children: (['compact', 'standard', 'large'] as const).map(size =>
                             form({
                                 model: formModel,
                                 fieldDefaults: {size},
-                                item: vbox({className: `ffl-size-${size}`, items: fields()})
+                                children: vbox({className: `ffl-size-${size}`, children: fields()})
                             })
                         )
                     }),
@@ -100,14 +100,14 @@ export const formFieldLabPanel = hoistCmp.factory({
                     form({
                         model: formModel,
                         fieldDefaults: {labelSide: 'left'},
-                        item: vbox({
+                        children: vbox({
                             className: 'ffl-inline',
-                            items: [
+                            children: [
                                 ...fields(),
                                 formField({
                                     field: 'notes',
                                     label: 'Notes',
-                                    item: textArea({height: 80})
+                                    children: textArea({height: 80})
                                 })
                             ]
                         })
@@ -116,19 +116,19 @@ export const formFieldLabPanel = hoistCmp.factory({
                     form({
                         model: formModel,
                         fieldDefaults: {minimal: true},
-                        item: toolbar({
+                        children: toolbar({
                             className: 'ffl-mixed',
-                            items: [
+                            children: [
                                 formField({
                                     field: 'qty',
                                     label: 'Qty',
-                                    item: numberInput({width: 100})
+                                    children: numberInput({width: 100})
                                 }),
                                 textInput({placeholder: 'Bare textInput', width: 140}),
                                 button({text: 'Apply', icon: Icon.check(), intent: 'primary'}),
                                 select({options: ['Buy', 'Sell'], value: 'Sell', width: 100}),
                                 '-',
-                                formField({field: 'active', label: 'Active', item: checkbox()}),
+                                formField({field: 'active', label: 'Active', children: checkbox()}),
                                 switchInput({label: 'Bare switch', value: true}),
                                 button({icon: Icon.gear()})
                             ]
@@ -149,7 +149,7 @@ function ribbonExtras() {
 }
 
 function header(text: string) {
-    return div({className: 'ffl-header', item: text});
+    return div({className: 'ffl-header', children: text});
 }
 
 function row(title: string, className: string, formModel: FormModel, opts: any) {
@@ -157,12 +157,12 @@ function row(title: string, className: string, formModel: FormModel, opts: any) 
     return box({
         className: 'ffl-row',
         flexDirection: 'column',
-        items: [
+        children: [
             header(title),
             form({
                 model: formModel,
                 fieldDefaults,
-                item: toolbar({className, compact, items: [...fields(), ...extras]})
+                children: toolbar({className, compact, children: [...fields(), ...extras]})
             })
         ]
     });
@@ -170,19 +170,19 @@ function row(title: string, className: string, formModel: FormModel, opts: any) 
 
 function fields() {
     return [
-        formField({field: 'qty', label: 'Qty', item: numberInput({width: 100})}),
+        formField({field: 'qty', label: 'Qty', children: numberInput({width: 100})}),
         formField({
             field: 'settleDate',
             label: 'Settlement Date',
-            item: dateInput({valueType: 'localDate', width: 130})
+            children: dateInput({valueType: 'localDate', width: 130})
         }),
-        formField({field: 'name', label: 'Name', item: textInput({width: 140})}),
+        formField({field: 'name', label: 'Name', children: textInput({width: 140})}),
         formField({
             field: 'side',
             label: 'Side',
-            item: select({options: ['Buy', 'Sell'], width: 100})
+            children: select({options: ['Buy', 'Sell'], width: 100})
         }),
-        formField({field: 'active', label: 'Active', item: checkbox()}),
-        formField({field: 'enabled', label: 'Enabled', item: switchInput()})
+        formField({field: 'active', label: 'Active', children: checkbox()}),
+        formField({field: 'enabled', label: 'Enabled', children: switchInput()})
     ];
 }

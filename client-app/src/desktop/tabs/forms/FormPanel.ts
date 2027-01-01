@@ -506,7 +506,7 @@ const references = hoistCmp.factory<FormPanelModel>(({model}) => {
                 ? div({
                       className: 'tb-form-panel__references-error',
                       [TEST_ID]: getTestId(FORM_TEST_ID, 'references-error'),
-                      item: references.errors[0]
+                      children: references.errors[0]
                   })
                 : null
         ]
@@ -580,7 +580,7 @@ const issuesButton = hoistCmp.factory<FormPanelModel>(({model}) => {
                 text: issue.message,
                 rightElement: span({
                     className: 'xh-text-color-muted',
-                    item: issue.field.displayName
+                    children: issue.field.displayName
                 }),
                 actionFn: () => model.focusIssue(issue)
             }))

@@ -20,7 +20,7 @@ export class SplitTreeMapPanelModel extends HoistModel {
             ['symbol']
         ],
         persistWith: {
-            localStorageKey: 'splitTreeMapDims',
+            sessionStorageKey: 'splitTreeMapDims',
             persistFavorites: true
         }
     });

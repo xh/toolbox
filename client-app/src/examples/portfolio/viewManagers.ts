@@ -23,7 +23,8 @@ class ViewManagers {
             {
                 type: 'portfolioLayout',
                 typeDisplayName: 'Layout',
-                enableDefault: true
+                enableDefault: true,
+                enableShowChanges: true
             },
             ctx
         );

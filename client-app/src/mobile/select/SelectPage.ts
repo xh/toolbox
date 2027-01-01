@@ -20,7 +20,7 @@ export const selectPage = hoistCmp.factory({
                 'open as a full-screen picker, filter as you type, query options asynchronously from the',
                 'server, and create ad-hoc values.',
                 '',
-                'Each card below shows a different mode; the Disabled option applies to all of them.'
+                'Each card shows a different mode; the Disabled option applies to all of them.'
             ],
             options: [
                 exampleOption({

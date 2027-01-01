@@ -14,8 +14,6 @@ import io.xh.toolbox.security.Auth0Config
 import io.xh.toolbox.security.EntraIdConfig
 import io.xh.toolbox.user.User
 
-import java.time.LocalDate
-
 import static io.xh.hoist.BaseService.parallelInit
 import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
 import static io.xh.hoist.util.Utils.*
@@ -95,43 +93,6 @@ class BootStrap implements LogSupport {
                 typedClass: Auth0Config,
                 groupName: 'Auth',
                 note: 'OAuth config for the Toolbox app registered at our Auth0 account. \n(https://manage.auth0.com/dashboard/us/xhio/)'
-            ),
-            new ConfigSpec(
-                name: 'contacts',
-                valueType: 'json',
-                defaultValue: [
-                    [
-                        id: '1',
-                        name: 'John Pierpont Morgan Sr.',
-                        location: 'New York',
-                        workPhone: '(212) 331-1913',
-                        cellPhone: '(212) 417-1837',
-                        email: 'JPMSr@godsoffinance.com',
-                        bio: 'John Pierpont Morgan Sr. was an American financier and investment banker who dominated corporate finance on Wall Street throughout the Gilded Age.',
-                        profilePicture: 'JP_Morgan.jpg',
-                        tags: [
-                            'banking',
-                            'finance',
-                            'Gilded Age'
-                        ]
-                    ],
-                    [
-                        id: '2',
-                        name: 'Cornelius Vanderbilt',
-                        location: 'New York',
-                        workPhone: '(212) 331-1877',
-                        cellPhone: '(212) 417-1794',
-                        email: 'CV@titansofindustry.com',
-                        bio: 'Shipping and railroad tycoon Cornelius Vanderbilt was a self-made multi-millionaire who became one of the wealthiest Americans of the 19th century. As a boy, he worked with his father, who operated a boat that ferried cargo between Staten Island, New York, where they lived, and Manhattan.',
-                        profilePicture: 'Cornelius_Vanderbilt_Daguerrotype2.jpg',
-                        tags: [
-                            'railroads',
-                            'tycoon',
-                            'Grand Central Station'
-                        ]
-                    ],
-                ],
-                groupName: 'Toolbox - Example Apps'
             ),
             new ConfigSpec(
                 name: 'entraIdConfig',
@@ -268,6 +229,20 @@ class BootStrap implements LogSupport {
                 note: 'Slack bot token + target channels for monitor alerts, client-error reports, and user feedback. All disabled by default; set enabled plus the specific per-type flag(s) and channel(s) to post.'
             ),
             new ConfigSpec(
+                name: 'statelessTestCallerId',
+                valueType: 'string',
+                defaultValue: 'UNCONFIGURED',
+                groupName: 'Auth',
+                note: 'Client ID of the Entra ID app registration that plays an outside service in Admin > Tests > Stateless Requests. It needs the Toolbox.StatelessTest application permission on Toolbox\'s registration.'
+            ),
+            new ConfigSpec(
+                name: 'statelessTestCallerSecret',
+                valueType: 'pwd',
+                defaultValue: 'UNCONFIGURED',
+                groupName: 'Auth',
+                note: 'Client secret of the statelessTestCallerId app registration. Rotate it before it expires in Entra ID.'
+            ),
+            new ConfigSpec(
                 name: 'sourceUrls',
                 valueType: 'json',
                 defaultValue: [
@@ -317,59 +292,6 @@ class BootStrap implements LogSupport {
                 defaultValue: 'IBM Plex Sans',
                 groupName: 'Toolbox',
                 notes: 'App UI font, toggled via the in-app Options dialog. Either "IBM Plex Sans" or "Inter".'
-            ),
-            new PreferenceSpec(
-                name: 'contactAppState',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox - Example Apps',
-                notes: 'Holds favorites, grid state, and displayMode prefs for the XH Contact example app.'
-            ),
-            new PreferenceSpec(
-                name: 'todoTasks',
-                type: 'json',
-                defaultValue: [
-                    [
-                        id: 1,
-                        description: 'Set up MySQL DB called "toolbox".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 2,
-                        description: 'Update Instance Config file "toolbox.yml" with the new values for "dbHost", "dbSchema",  "dbUser", and "dbPassword".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 3,
-                        description: 'Update Instance Config file "toolbox.yml" key "useH2" to "false".',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ],
-                    [
-                        id: 4,
-                        description: 'Restart the Grails Server.',
-                        complete: false,
-                        dueDate: LocalDate.now()
-                    ]
-                ],
-                groupName: 'Toolbox - Example Apps',
-                notes: 'Lightweight storage for tasks added by users in the TODO example app.'
-            ),
-            new PreferenceSpec(
-                name: 'cubeTestUserDims',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox',
-                notes: 'Persisted GroupingChooser state (value + favorites) for the Cube test panel.'
-            ),
-            new PreferenceSpec(
-                name: 'mobileHomeWidgets',
-                type: 'json',
-                defaultValue: [:],
-                groupName: 'Toolbox',
-                notes: 'Per-user mobile home dashboard state: widget membership/order (homeIds, availableIds) and collapsed widget ids.'
             )
         ])
     }

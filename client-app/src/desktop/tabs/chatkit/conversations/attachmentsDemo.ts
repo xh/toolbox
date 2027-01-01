@@ -24,7 +24,7 @@ const DEMO: ChatDemoSpec = {
     kitApi: ['ChatComposerConfig', 'enableAttachments', 'accept', 'maxFiles', 'ChatFilePart'],
     links: [
         {
-            url: '$CK/core/README.md#chatcomposerconfig-and-chatcomposermodel',
+            url: '$CK/core/composer/ChatComposerModel.ts',
             text: 'ChatComposerConfig',
             notes: 'The attachment settings, and the composer model.'
         },

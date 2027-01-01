@@ -35,7 +35,7 @@ export const themePanel = hoistCmp.factory({
                 'shades.',
                 '',
                 'The sliders here change those seeds for the whole app, as you drag. Each theme',
-                'keeps its own set. The set is saved in local storage and applied at startup, so',
+                'keeps its own set. The set is saved in session storage and applied at startup, so',
                 'it shows on every page. Reset restores the defaults.'
             ],
             links: [

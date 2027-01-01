@@ -28,7 +28,7 @@ export const columnGroupsGridPanel = hoistCmp.factory({
                 '`collapsed`, and the group itself sets `collapsed: true` to start collapsed.',
                 '',
                 'This grid also persists its state (column order, sizing, and visibility) to the',
-                "browser's local storage."
+                "browser's session storage."
             ],
             links: [
                 {

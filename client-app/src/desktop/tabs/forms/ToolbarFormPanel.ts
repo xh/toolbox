@@ -76,17 +76,17 @@ export const toolbarFormPanel = hoistCmp.factory({
                 children: [
                     form({
                         model: orderFormModel,
-                        item: toolbar({
+                        children: toolbar({
                             compact: model.compact,
-                            items: orderFields()
+                            children: orderFields()
                         })
                     }),
                     form({
                         model: orderFormModel,
                         fieldDefaults: {labelSide: 'top'},
-                        item: toolbar({
+                        children: toolbar({
                             compact: model.compact,
-                            items: [
+                            children: [
                                 ...orderFields(),
                                 '-',
                                 switchInput({model, bind: 'liveUpdates', label: 'Live'}),
@@ -264,12 +264,12 @@ function orderFields() {
             field: 'symbol',
             flex: 1,
             commitOnChange: true,
-            item: textInput({placeholder: 'e.g. AAPL'})
+            children: textInput({placeholder: 'e.g. AAPL'})
         }),
         formField({
             field: 'quantity',
             minimal: false,
-            item: numberInput({
+            children: numberInput({
                 width: 110,
                 enableShorthandUnits: true,
                 displayWithCommas: true,
@@ -278,11 +278,11 @@ function orderFields() {
         }),
         formField({
             field: 'tradeDate',
-            item: dateInput({valueType: 'localDate', enableClear: true, width: 140})
+            children: dateInput({valueType: 'localDate', enableClear: true, width: 140})
         }),
         formField({
             field: 'side',
-            item: select({options: ['Buy', 'Sell'], enableFilter: false, width: 90})
+            children: select({options: ['Buy', 'Sell'], enableFilter: false, width: 90})
         })
     ];
 }

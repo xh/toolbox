@@ -81,7 +81,7 @@ export class CategoryChartPanelModel extends HoistModel {
     private createChartModel(): CategoryChartModel {
         return new CategoryChartModel({
             ...this.buildConfig(),
-            persistWith: {localStorageKey: 'toolboxCategoryChart'},
+            persistWith: {sessionStorageKey: 'toolboxCategoryChart'},
             onPointClick: e => this.onPointClick(e),
             // A function receives the CategoryChartModel, so items can read and act on it.
             contextMenu: (e, {model}) => [

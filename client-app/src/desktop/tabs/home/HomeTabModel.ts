@@ -5,7 +5,6 @@ import {Icon} from '@xh/hoist/icon';
 import {underTheHoodWidget} from './widgets/UnderTheHoodWidget';
 import {activityWidget} from './widgets/activity/ActivityWidget';
 import {feedbackWidget} from './widgets/feedback/FeedbackWidget';
-import {meetXhWidget} from './widgets/meetxh/MeetXhWidget';
 import {releasesWidget} from './widgets/releases/ReleasesWidget';
 import {startHereWidget} from './widgets/StartHereWidget';
 import {welcomeWidget} from './widgets/WelcomeWidget';
@@ -18,7 +17,7 @@ export class HomeTabModel extends HoistModel {
     constructor() {
         super();
         this.dashModel = new DashCanvasModel({
-            persistWith: {localStorageKey: 'homeDashCanvas'},
+            persistWith: {sessionStorageKey: 'homeDashCanvas'},
             columns: 12,
             rowHeight: 50,
             compact: 'vertical',
@@ -58,12 +57,6 @@ export class HomeTabModel extends HoistModel {
                     content: releasesWidget
                 },
                 {
-                    id: 'meetXh',
-                    title: 'Meet XH',
-                    icon: Icon.users(),
-                    content: meetXhWidget
-                },
-                {
                     id: 'feedback',
                     title: 'Enjoying Hoist?',
                     icon: Icon.comment(),
@@ -81,13 +74,12 @@ export class HomeTabModel extends HoistModel {
                 {
                     viewSpecId: 'underTheHood',
                     title: 'Under the Hood',
-                    layout: {x: 0, y: 13, w: 4, h: 7}
+                    layout: {x: 0, y: 13, w: 7, h: 7}
                 },
-                {viewSpecId: 'meetXh', title: 'Meet XH', layout: {x: 4, y: 13, w: 5, h: 5}},
                 {
                     viewSpecId: 'feedback',
                     title: 'Enjoying Hoist?',
-                    layout: {x: 9, y: 13, w: 3, h: 5}
+                    layout: {x: 7, y: 13, w: 5, h: 5}
                 }
             ],
             extraMenuItems: [

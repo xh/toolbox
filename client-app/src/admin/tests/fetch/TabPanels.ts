@@ -1,69 +1,78 @@
+import type {ButtonProps} from '@xh/hoist/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
+import {hbox, vbox} from '@xh/hoist/cmp/layout';
+import type {ElementSpec} from '@xh/hoist/core';
 import {hoistCmp, XH} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
-import {hframe, vframe} from '@xh/hoist/cmp/layout';
-import {button} from '@xh/hoist/cmp/button';
-
+import type {ReactNode} from 'react';
 import {codes} from './Codes';
 import type {FetchApiTestModel} from './FetchApiTestModel';
 
 export const individualBtns = hoistCmp.factory<FetchApiTestModel>(({model}) =>
-    vframe({
-        style: {overflowY: 'scroll'},
-        children: codes.map(it =>
-            hframe({
-                className: 'http-status-code-frame',
-                overflow: 'unset',
+    buttonList(
+        codes.map(it =>
+            hbox({
+                key: it.code,
+                flex: 'none',
+                gap: true,
                 children: [
-                    button({
-                        flexGrow: 1,
-                        className: 'http-status-code-button',
+                    requestButton({
+                        flex: 1,
                         text: `${it.code}: ${it.description}`,
-                        onClick: () => model.testCodeAsync(it.code),
-                        minimal: false
+                        onClick: () => model.testCodeAsync(it.code)
                     }),
                     button({
                         icon: Icon.info(),
-                        onClick: () => XH.openWindow(`${model.referenceSite}${it.code}`),
-                        minimal: false
+                        minimal: false,
+                        onClick: () => XH.openWindow(`${model.referenceSite}${it.code}`)
                     })
                 ]
             })
         )
-    })
+    )
 );
 
 export const codeGroupBtns = hoistCmp.factory<FetchApiTestModel>(({model}) =>
-    vframe({
-        style: {overflowY: 'scroll'},
-        children: codes
+    buttonList(
+        codes
             .filter(it => !(it.code % 100))
             .map(it =>
-                button({
-                    className: 'http-status-code-group-button',
+                requestButton({
+                    key: it.code,
                     text: `${it.code.toString().replace(/00$/, 'XX')}: Test all ${it.code}s`,
-                    onClick: () => model.testCodeGroupAsync(it.code),
-                    minimal: false
+                    onClick: () => model.testCodeGroupAsync(it.code)
                 })
             )
-    })
+    )
 );
 
 export const fetchServiceFeatures = hoistCmp.factory<FetchApiTestModel>(({model}) =>
-    vframe({
-        style: {overflowY: 'scroll'},
-        children: [
-            button({
-                className: 'fetchservice-feature-button',
-                text: `Aborted`,
-                onClick: () => model.testAbortAsync(),
-                minimal: false
-            }),
-            button({
-                className: 'fetchservice-feature-button',
-                text: `Timeout (5s)`,
-                onClick: () => model.testTimeoutAsync(),
-                minimal: false
-            })
-        ]
-    })
+    buttonList([
+        requestButton({
+            key: 'aborted',
+            text: 'Aborted',
+            onClick: () => model.testAbortAsync()
+        }),
+        requestButton({
+            key: 'timeout',
+            text: 'Timeout (5s)',
+            onClick: () => model.testTimeoutAsync()
+        })
+    ])
 );
+
+//------------------------
+// Implementation
+//------------------------
+function buttonList(items: ReactNode[]) {
+    return vbox({className: 'xh-pad', flex: 1, gap: true, overflowY: 'auto', children: items});
+}
+
+function requestButton(props: ElementSpec<ButtonProps>) {
+    return button({
+        className: 'tb-fetch-test__request-button',
+        flex: 'none',
+        minimal: false,
+        ...props
+    });
+}

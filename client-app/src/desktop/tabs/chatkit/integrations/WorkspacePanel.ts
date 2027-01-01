@@ -32,7 +32,7 @@ import './WorkspacePanel.scss';
 
 /**
  * A full-page chat over a thread store, with no server: a `ChatWorkspace` over a
- * `ChatThreadsModel`, whose `ChatThreadStore` keeps the threads in local storage and whose chats
+ * `ChatThreadsModel`, whose `ChatThreadStore` keeps the threads in session storage and whose chats
  * get scripted replies.
  */
 export const workspacePanel = hoistCmp.factory({
@@ -63,7 +63,7 @@ export const workspacePanel = hoistCmp.factory({
                 "app's own viewer. Narrow the window, or collapse this rail, to see the sidebar",
                 'turn to a rail and back.',
                 '',
-                'This store keeps its threads in local storage, so they survive a reload.',
+                'This store keeps its threads in session storage, so they survive a reload.',
                 '',
                 '**Kit API:** `ChatThreadsModel`, `ChatThreadStore`, `ChatWorkspaceModel`,',
                 '`chatWorkspace`, `documentRenderer`, `chatScopeChip`, `onTurnComplete`'
@@ -138,7 +138,7 @@ export const workspacePanel = hoistCmp.factory({
                     model: workspaceModel,
                     testId: 'chatkit-workspace',
                     notice: model.showNotice
-                        ? 'Sample data. Replies are scripted in the browser, and chats are saved in local storage.'
+                        ? 'Sample data. Replies are scripted in the browser, and chats are saved in session storage.'
                         : null,
                     headerItems: [
                         button({
@@ -207,7 +207,7 @@ class WorkspacePanelModel extends HoistModel {
 
     @managed readonly workspaceModel = new ChatWorkspaceModel({
         threadsModel: this.threadsModel,
-        persistWith: {localStorageKey: 'chatKitWorkspace'},
+        persistWith: {sessionStorageKey: 'chatKitWorkspace'},
         documentRenderer: (request, panel) =>
             documentViewer({
                 key: request.source.metadata?.documentId ?? request.source.id,

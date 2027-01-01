@@ -412,7 +412,7 @@ class DateRangePickerPanelModel extends HoistModel {
             filterField: 'date',
             // Weekdays less a few fixed-date holidays - the calendar behind `businessDayMode`.
             isBusinessDay: d => d.isWeekday && !FIXED_HOLIDAYS.includes(d.format('MM-DD')),
-            persistWith: {localStorageKey: 'toolboxDateRangePicker'}
+            persistWith: {sessionStorageKey: 'toolboxDateRangePicker'}
         });
 
         this.monthPickerModel = new DateRangePickerModel({

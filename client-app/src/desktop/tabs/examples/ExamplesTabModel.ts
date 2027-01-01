@@ -49,18 +49,6 @@ export class ExamplesTabModel extends HoistModel {
             ]
         },
         {
-            title: 'Contacts',
-            icon: Icon.users(),
-            path: 'contact',
-            srcPath: 'contact',
-            text: [
-                p('Meet the Extremely Heavy team.'),
-                p(
-                    'This demo of an employee directory app features multiple views of data within a Hoist Store, search + filter controls, and lightweight server-side persistence leveraging AppConfig.'
-                )
-            ]
-        },
-        {
             title: 'Favicon Designer',
             icon: iconsIcon(),
             path: 'favicons',
@@ -80,7 +68,7 @@ export class ExamplesTabModel extends HoistModel {
             text: [
                 p('The classic reference app, Hoist style.'),
                 p(
-                    'Includes examples of a grid with RecordAction, a Form with validation, modal dialogs, and Preferences.'
+                    'Includes examples of a grid with RecordAction, a Form with validation, modal dialogs, and session storage persistence.'
                 )
             ]
         },

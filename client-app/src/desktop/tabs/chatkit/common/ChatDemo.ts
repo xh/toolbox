@@ -249,7 +249,7 @@ export const chatDemoPage = hoistCmp.factory<HoistProps<ChatDemoModel>>({
                             span({
                                 className: 'tb-chatkit-scripted',
                                 title: 'The replies come from a script, not a model. The demo answers only its prompts. Live Model talks to a real one.',
-                                item: 'Scripted'
+                                children: 'Scripted'
                             }),
                             chatClearButton({
                                 chatModel,
@@ -277,7 +277,7 @@ function promptChips(model: ChatDemoModel): ReactNode {
     const {chatModel, prompts} = model;
     return div({
         className: 'tb-chatkit-prompts',
-        items: prompts.map(text =>
+        children: prompts.map(text =>
             button({
                 key: text,
                 text,

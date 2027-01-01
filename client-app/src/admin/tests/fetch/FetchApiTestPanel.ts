@@ -1,63 +1,86 @@
-import {creates, hoistCmp} from '@xh/hoist/core';
-import {box, hbox, vframe} from '@xh/hoist/cmp/layout';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {jsonInput} from '@xh/hoist/desktop/cmp/input';
 import {select, switchInput} from '@xh/hoist/cmp/input';
-import {mask} from '@xh/hoist/cmp/mask';
+import {hframe} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
+import {creates, hoistCmp} from '@xh/hoist/core';
+import {jsonInput} from '@xh/hoist/desktop/cmp/input';
+import {panel} from '@xh/hoist/desktop/cmp/panel';
+import {Icon} from '@xh/hoist/icon';
+import {wrapperOption} from '../../../desktop/common/Wrapper';
+import {testPanel} from '../common/TestPanel';
 import {FetchApiTestModel} from './FetchApiTestModel';
-import './FetchApiTestStyles.scss';
+import './FetchApiTestPanel.scss';
 
-export const FetchApiTestPanel = hoistCmp({
+export const fetchApiTestPanel = hoistCmp.factory({
+    displayName: 'FetchApiTestPanel',
     model: creates(FetchApiTestModel),
 
     render({model}) {
-        return hbox({
-            flex: 1,
-            children: [
+        return testPanel({
+            title: 'Fetch API',
+            icon: Icon.cloudDownload(),
+            intro: INTRO,
+            options: options(model),
+            mask: model.runTask,
+            children: hframe(
                 panel({
-                    title: 'Send Request with Status Code',
+                    title: 'Requests',
+                    icon: Icon.play(),
+                    compactHeader: true,
                     className: 'xh-border-right',
                     width: 425,
-                    margin: '0 1px 0 0',
-                    flexShrink: 0,
-                    tbar: [
-                        box('Server:'),
-                        select({
-                            bind: 'testServer',
-                            options: model.testServers,
-                            width: 110
-                        }),
-                        box('Method:'),
-                        select({
-                            bind: 'testMethod',
-                            options: model.testMethods,
-                            width: 110
-                        }),
-                        switchInput({
-                            bind: 'testCorrelationIds',
-                            label: 'CIDs'
-                        })
-                    ],
+                    flex: 'none',
                     children: tabContainer()
                 }),
                 panel({
                     title: 'Outcome',
-                    className: 'xh-border-left',
-                    children: vframe({
-                        children: jsonInput({
-                            flex: 1,
-                            width: '100%',
-                            value: model.outcome
-                        }),
-                        padding: 10
+                    icon: Icon.json(),
+                    compactHeader: true,
+                    flex: 1,
+                    children: jsonInput({
+                        flex: 1,
+                        width: '100%',
+                        readonly: true,
+                        value: model.outcome
                     })
-                }),
-                mask({
-                    bind: model.loadObserver,
-                    spinner: true
                 })
-            ]
+            )
         });
     }
 });
+
+const INTRO = [
+    'Tests how `FetchService` handles each HTTP status code, plus aborts and timeouts.',
+    '',
+    'Pick a server and method, then send a request. Outcome shows the parsed response or the',
+    'exception.'
+];
+
+const options = (model: FetchApiTestModel) => {
+    const disabled = model.runTask.isPending;
+    return [
+        wrapperOption({
+            label: 'Server',
+            control: select({
+                bind: 'testServer',
+                options: model.testServers,
+                enableFilter: false,
+                width: 130,
+                disabled
+            })
+        }),
+        wrapperOption({
+            label: 'Method',
+            control: select({
+                bind: 'testMethod',
+                options: model.testMethods,
+                enableFilter: false,
+                width: 130,
+                disabled
+            })
+        }),
+        wrapperOption({
+            label: 'Correlation IDs',
+            control: switchInput({bind: 'testCorrelationIds', disabled})
+        })
+    ];
+};

@@ -278,13 +278,14 @@ export const chipPanel = hoistCmp.factory({
                                 }),
                                 demoFrame({
                                     label: 'States',
-                                    info: 'disabled, truncated at maxWidth: 140, rightIcon, a badge',
+                                    info: 'disabled, truncated at maxWidth: 140, rightIcon, a badge - hover each for its tooltip',
                                     children: hbox({
                                         className: 'tb-chip-panel__row',
                                         children: [
                                             chip({
                                                 intent: 'primary',
                                                 disabled: true,
+                                                tooltip: 'Disabled until a fund is selected.',
                                                 children: 'Disabled'
                                             }),
                                             chip({
@@ -297,13 +298,19 @@ export const chipPanel = hoistCmp.factory({
                                                 minimal: true,
                                                 intent: 'primary',
                                                 maxWidth: 140,
-                                                title: 'Global Macro - Rates Relative Value (EMEA)',
+                                                tooltip:
+                                                    'Global Macro - Rates Relative Value (EMEA)',
                                                 children:
                                                     'Global Macro - Rates Relative Value (EMEA)'
                                             }),
                                             chip({
                                                 outlined: true,
                                                 rightIcon: Icon.database(),
+                                                tooltip: {
+                                                    content: 'Three sources, one stale.',
+                                                    intent: 'warning',
+                                                    position: 'top'
+                                                },
                                                 children: 'Sources'
                                             }),
                                             chip({
@@ -312,7 +319,11 @@ export const chipPanel = hoistCmp.factory({
                                                 icon: Icon.warning(),
                                                 children: [
                                                     'Errors ',
-                                                    badge({intent: 'danger', children: 3})
+                                                    badge({
+                                                        intent: 'danger',
+                                                        tooltip: '3 errors in the last hour.',
+                                                        children: 3
+                                                    })
                                                 ]
                                             })
                                         ]

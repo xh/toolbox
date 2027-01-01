@@ -52,12 +52,6 @@ export const welcomeWidget = hoistCmp.factory({
                                             'https://github.com/xh/hoist-react',
                                             'gitlink'
                                         )
-                                }),
-                                button({
-                                    text: 'Meet the Team',
-                                    icon: Icon.users(),
-                                    minimal: false,
-                                    onClick: () => XH.openWindow('/contact', 'contact')
                                 })
                             ]
                         })

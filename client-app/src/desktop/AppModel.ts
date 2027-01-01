@@ -90,6 +90,7 @@ import {appOptionsPanel} from './tabs/system/AppOptionsPanel';
 import {bannersPanel} from './tabs/system/dialogs/BannersPanel';
 import {messagesPanel} from './tabs/system/dialogs/MessagesPanel';
 import {toastPanel} from './tabs/system/dialogs/ToastPanel';
+import {asyncContentPanel} from './tabs/components/general/AsyncContentPanel';
 import {badgePanel} from './tabs/components/general/BadgePanel';
 import {buttonsPanel} from './tabs/components/general/ButtonsPanel';
 import {calloutPanel} from './tabs/components/general/CalloutPanel';
@@ -101,6 +102,7 @@ import {dateFormatsPanel} from './tabs/system/formats/DateFormatsPanel';
 import {errorMessagePanel} from './tabs/components/general/ErrorMessagePanel';
 import {exceptionHandlerPanel} from './tabs/system/exceptions/ExceptionHandlerPanel';
 import {iconsPanel} from './tabs/components/general/IconsPanel';
+import {jsonDiffPanel} from './tabs/components/general/JsonDiffPanel';
 import {inspectorPanel} from './tabs/system/InspectorPanel';
 import {jsxPanel} from './tabs/system/JsxPanel';
 import {markdownPanel} from './tabs/components/general/MarkdownPanel';
@@ -291,7 +293,8 @@ export class AppModel extends BaseAppModel {
                                             {name: 'places', path: '/places?item'}
                                         ]
                                     },
-                                    {name: 'error', path: '/error'}
+                                    {name: 'error', path: '/error'},
+                                    {name: 'async', path: '/async'}
                                 ]
                             },
                             {name: 'dock', path: '/dock'},
@@ -368,10 +371,12 @@ export class AppModel extends BaseAppModel {
                             {name: 'simpleTreeMap', path: '/simpleTreeMap'},
                             {name: 'gridTreeMap', path: '/gridTreeMap'},
                             {name: 'splitTreeMap', path: '/splitTreeMap'},
+                            {name: 'asyncContent', path: '/asyncContent'},
                             {name: 'badge', path: '/badge'},
                             {name: 'buttons', path: '/buttons'},
                             {name: 'errorMessage', path: '/errorMessage'},
                             {name: 'icons', path: '/icons'},
+                            {name: 'jsonDiff', path: '/jsonDiff'},
                             {name: 'markdown', path: '/markdown'},
                             {name: 'pdfViewer', path: '/pdfViewer'},
                             {name: 'dateRangePicker', path: '/dateRangePicker'},
@@ -690,6 +695,11 @@ export class AppModel extends BaseAppModel {
                     },
                     tabs: [
                         ...[
+                            {
+                                id: 'asyncContent',
+                                title: 'AsyncContent',
+                                content: asyncContentPanel
+                            },
                             {id: 'badge', content: badgePanel},
                             {id: 'buttons', content: buttonsPanel},
                             {id: 'callout', content: calloutPanel},
@@ -697,6 +707,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'clock', content: clockPanel},
                             {id: 'errorMessage', title: 'ErrorMessage', content: errorMessagePanel},
                             {id: 'icons', content: iconsPanel},
+                            {id: 'jsonDiff', title: 'JsonDiff', content: jsonDiffPanel},
                             {id: 'markdown', content: markdownPanel},
                             {id: 'pdfViewer', title: 'PdfViewer', content: pdfViewerPanel},
                             {id: 'pinPad', title: 'PIN Pad', content: pinPadPanel},
@@ -794,7 +805,7 @@ export class AppModel extends BaseAppModel {
         const defaultFavoriteTabIds = tabs.map(it => it.id);
 
         return new TabContainerModel({
-            persistWith: {localStorageKey: 'tabStateV2'},
+            persistWith: {sessionStorageKey: 'tabStateV2'},
             route: 'default',
             track: true,
             tabs,

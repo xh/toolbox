@@ -210,7 +210,7 @@ class GroupingChooserPanelModel extends HoistModel {
     }
 }
 
-const PERSIST_WITH = {localStorageKey: 'toolboxGroupingChooserPanel', persistValue: false};
+const PERSIST_WITH = {sessionStorageKey: 'toolboxGroupingChooserPanel', persistValue: false};
 
 const DIMENSIONS = [
     {name: 'city'},

@@ -113,7 +113,7 @@ const formContents = hoistCmp.factory<AddColumnDialogModel>(({model}) =>
     panel({
         children: form({
             model: model.formModel,
-            fieldDefaults: {minimal: true, inline: false},
+            fieldDefaults: {minimal: true, labelSide: 'top'},
             children: vbox({
                 className: 'xh-pad',
                 children: [

@@ -127,7 +127,7 @@ function sanitize(values: unknown): ThemeValues {
  * so every derived color follows.
  */
 export class ThemeTintModel extends HoistModel {
-    override persistWith: PersistOptions = {localStorageKey: 'themeTint'};
+    override persistWith: PersistOptions = {sessionStorageKey: 'themeTint'};
 
     /** Adjusted seed values for each theme, keyed by seed name. */
     @observableRef

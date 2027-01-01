@@ -30,7 +30,7 @@ export class DashCanvasPanelModel extends HoistModel {
 
     private createDashCanvasModel() {
         return new DashCanvasModel({
-            persistWith: {localStorageKey: 'dashCanvasExampleStateV3'},
+            persistWith: {sessionStorageKey: 'dashCanvasExampleStateV3'},
             allowsDrop: true,
             initialState,
             viewSpecDefaults: {

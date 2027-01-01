@@ -63,8 +63,8 @@ Once both are up, open the app in your browser:
 | Mobile app | `http://localhost:3000/mobile` |
 
 Each file in `client-app/src/apps/` defines an entry point whose filename (minus extension) becomes
-the URL path. The standalone example apps are reachable the same way: `/contact`, `/todo`,
-`/portfolio`, `/news`, `/recalls`, `/fileManager`, `/weather`, `/favicons`.
+the URL path. The standalone example apps are reachable the same way: `/todo`, `/portfolio`,
+`/news`, `/recalls`, `/fileManager`, `/weather`, `/favicons`.
 
 ### Updating to the latest hoist-react snapshot
 

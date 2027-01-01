@@ -15,6 +15,7 @@ import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
 import {first, last} from 'lodash';
 import {
+    demoAppBar,
     demoFrame,
     demoPanel,
     demoPlayground,
@@ -263,6 +264,11 @@ export const statCardPanel = hoistCmp.factory({
                         ]
                     }),
                     demoSection({
+                        title: 'In an App Bar',
+                        note: 'Cards take the same layout as in a standard toolbar.',
+                        children: demoAppBar({children: positionCards()})
+                    }),
+                    demoSection({
                         title: 'In a Panel Header',
                         note: '--xh-stat-card-text-align centers each period over its return.',
                         children: [fundPanel(false), fundPanel(true)]
@@ -435,8 +441,8 @@ export const statCardPanel = hoistCmp.factory({
     }
 });
 
-/** A position summary as stat cards in a toolbar, with a clickable drill-down. */
-function positionsToolbarItems() {
+/** A position summary as stat cards on a bar, with a clickable drill-down. */
+function positionCards() {
     return [
         statCard({title: 'Positions', value: 312}),
         statCard({
@@ -457,10 +463,12 @@ function positionsToolbarItems() {
             value: 3,
             infoTooltip: 'Trades not yet matched with the custodian. Click to review.',
             onClick: () => XH.toast({message: 'Drill into breaks'})
-        }),
-        filler(),
-        button({icon: Icon.refresh(), text: 'Refresh'})
+        })
     ];
+}
+
+function positionsToolbarItems() {
+    return [...positionCards(), filler(), button({icon: Icon.refresh(), text: 'Refresh'})];
 }
 
 /** A panel with trailing returns in its header, centered over their values. */
@@ -477,7 +485,7 @@ function fundPanel(compactHeader: boolean) {
                 statCard({title, value: fmtPercent(v, {precision: 2})})
             ),
             height: 140,
-            item: sparkline({
+            children: sparkline({
                 data: FUND_VALUE,
                 type: 'area',
                 intent: 'primary',

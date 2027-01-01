@@ -1,168 +1,183 @@
-import {box, div, hbox, label, p} from '@xh/hoist/cmp/layout';
-
-import {creates, hoistCmp, XH} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {numberInput, select, switchInput} from '@xh/hoist/cmp/input';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {Icon} from '@xh/hoist/icon/Icon';
+import {box, div, hbox, label, p} from '@xh/hoist/cmp/layout';
+import {creates, hoistCmp, XH} from '@xh/hoist/core';
+import {Icon} from '@xh/hoist/icon';
 import {isEmpty, isUndefined} from 'lodash';
 import {restaurants} from '../../../core/data/Restaurants';
 import {usStates} from '../../../core/data/USStates';
+import {testPanel} from '../common/TestPanel';
 import {SelectTestModel} from './SelectTestModel';
 import './SelectTestPanel.scss';
 
-export const SelectTestPanel = hoistCmp({
+export const selectTestPanel = hoistCmp.factory({
+    displayName: 'SelectTestPanel',
     model: creates(SelectTestModel),
 
     render({model}) {
-        return panel({
-            title: 'Select tests',
+        return testPanel({
+            title: 'Select',
+            icon: Icon.selectDropdown(),
+            intro: INTRO,
             className: 'tb-select-test-panel',
-            children: div({
-                className: 'tb-select-test-panel__inner',
-                children: [
-                    example({
-                        name: 'Select',
-                        bind: 'selectValue',
-                        selectProps: restaurantProps
-                    }),
-                    example({
-                        name: 'enableCreate',
-                        bind: 'creatableValue',
-                        selectProps: {...restaurantProps, enableCreate: true}
-                    }),
-                    example({
-                        name: 'queryFn & optionRenderer',
-                        bind: 'asyncValue',
-                        selectProps: customerProps
-                    }),
-                    example({
-                        name: 'queryFn, enableCreate, optionRenderer, enableTooltips',
-                        bind: 'asyncCreatableValue',
-                        selectProps: {
-                            ...customerProps,
-                            enableCreate: true,
-                            enableTooltips: true
-                        }
-                    }),
-                    example({
-                        name: 'Grouped options',
-                        bind: 'groupedValue',
-                        selectProps: {
-                            options: desserts
-                        }
-                    }),
-                    example({
-                        name: 'Object[] options',
-                        bind: 'objectValue',
-                        selectProps: {
-                            options: recipes
-                        }
-                    }),
-                    example({
-                        name: 'Many options, enableWindowed, leftIcon',
-                        bind: 'bigValue',
-                        selectProps: {
-                            leftIcon: Icon.search(),
-                            options: model.bigOptions,
-                            enableWindowed: true,
-                            placeholder: 'Select a number...'
+            scrollable: true,
+            children: [
+                example({
+                    name: 'Select',
+                    bind: 'selectValue',
+                    selectProps: restaurantProps
+                }),
+                example({
+                    name: 'enableCreate',
+                    bind: 'creatableValue',
+                    selectProps: {...restaurantProps, enableCreate: true}
+                }),
+                example({
+                    name: 'queryFn & optionRenderer',
+                    bind: 'asyncValue',
+                    selectProps: customerProps
+                }),
+                example({
+                    name: 'queryFn, enableCreate, optionRenderer, enableTooltips',
+                    bind: 'asyncCreatableValue',
+                    selectProps: {
+                        ...customerProps,
+                        enableCreate: true,
+                        enableTooltips: true
+                    }
+                }),
+                example({
+                    name: 'Grouped options',
+                    bind: 'groupedValue',
+                    selectProps: {
+                        options: desserts
+                    }
+                }),
+                example({
+                    name: 'Object[] options',
+                    bind: 'objectValue',
+                    selectProps: {
+                        options: recipes
+                    }
+                }),
+                example({
+                    name: 'Many options, enableWindowed, leftIcon',
+                    bind: 'bigValue',
+                    selectProps: {
+                        leftIcon: Icon.search(),
+                        options: model.bigOptions,
+                        enableWindowed: true,
+                        placeholder: 'Select a number...'
+                    },
+                    extraItems: [
+                        numberInput({bind: 'numOptions', valueLabel: ' options', width: 150})
+                    ]
+                }),
+                example({
+                    name: 'Object[] options, leftIcon, hideDropdownIndicator',
+                    bind: 'objectValue2',
+                    selectProps: {
+                        leftIcon: Icon.search(),
+                        hideDropdownIndicator: true,
+                        options: recipes
+                    }
+                }),
+                example({
+                    name: 'queryFn, enableCreate, leftIcon, optionRenderer',
+                    bind: 'asyncCreatableValue2',
+                    selectProps: {
+                        ...customerProps,
+                        leftIcon: Icon.office(),
+                        enableCreate: true
+                    }
+                }),
+                example({
+                    name: 'enableMulti, leftIcon',
+                    bind: 'enableMultiLeftIcon',
+                    selectProps: {
+                        width: 350,
+                        options: usStates,
+                        leftIcon: Icon.globe(),
+                        enableMulti: true,
+                        placeholder: 'Select state(s)...'
+                    }
+                }),
+                example({
+                    name: 'leftIcon, enableMulti, enableTooltips, enableClear, rsOptions: {hideSelectedOptions: false, closeMenuOnSelect: false}',
+                    bind: 'enableMultiMenuOpen',
+                    selectProps: {
+                        width: 200,
+                        options: usStates,
+                        leftIcon: Icon.globe(),
+                        enableMulti: true,
+                        enableTooltips: true,
+                        placeholder: 'Select state(s)...',
+                        enableClear: true,
+                        hideSelectedOptions: false,
+                        closeMenuOnSelect: false
+                    }
+                }),
+                // ID value + generateOptionFn example, pre-populated with a numeric id whose
+                // value is not in the options list. Should display the label on mount, not
+                // the raw id number.
+                example({
+                    name: 'starting ID value, options (value not in list), generateOptionFn',
+                    bind: 'idNotInOpts',
+                    selectProps: {
+                        options: model.selectableEmployees,
+                        generateOptionFn: id => {
+                            const emp = model.lookupEmployeeById(id);
+                            return emp ? {label: emp.name, value: emp.id} : null;
                         },
-                        extraItems: [numberInput({bind: 'numOptions', valueLabel: ' options'})]
-                    }),
-                    example({
-                        name: 'Object[] options, leftIcon, hideDropdownIndicator',
-                        bind: 'objectValue2',
-                        selectProps: {
-                            leftIcon: Icon.search(),
-                            hideDropdownIndicator: true,
-                            options: recipes
-                        }
-                    }),
-                    example({
-                        name: 'queryFn, enableCreate, leftIcon, optionRenderer',
-                        bind: 'asyncCreatableValue2',
-                        selectProps: {
-                            ...customerProps,
-                            leftIcon: Icon.office(),
-                            enableCreate: true
-                        }
-                    }),
-                    example({
-                        name: 'enableMulti, leftIcon',
-                        bind: 'enableMultiLeftIcon',
-                        selectProps: {
-                            width: 350,
-                            options: usStates,
-                            leftIcon: Icon.globe(),
-                            enableMulti: true,
-                            placeholder: 'Select state(s)...'
-                        }
-                    }),
-                    example({
-                        name: 'leftIcon, enableMulti, enableTooltips, enableClear, rsOptions: {hideSelectedOptions: false, closeMenuOnSelect: false}',
-                        bind: 'enableMultiMenuOpen',
-                        selectProps: {
-                            width: 200,
-                            options: usStates,
-                            leftIcon: Icon.globe(),
-                            enableMulti: true,
-                            enableTooltips: true,
-                            placeholder: 'Select state(s)...',
-                            enableClear: true,
-                            hideSelectedOptions: false,
-                            closeMenuOnSelect: false
-                        }
-                    }),
-                    // ID value + generateOptionFn example, pre-populated with a numeric id whose
-                    // value is not in the options list. Should display the label on mount, not
-                    // the raw id number.
-                    example({
-                        name: 'starting ID value, options (value not in list), generateOptionFn',
-                        bind: 'idNotInOpts',
-                        selectProps: {
-                            options: model.selectableEmployees,
-                            generateOptionFn: id => {
-                                const emp = model.lookupEmployeeById(id);
-                                return emp ? {label: emp.name, value: emp.id} : null;
-                            },
-                            labelField: 'name',
-                            valueField: 'id',
-                            enableClear: true,
-                            placeholder: 'Select an employee...'
-                        }
-                    }),
-                    // Repro for the O(n²) async option merge fixed in hoist-react #4589 - type one
-                    // character for a large result, then a second for a 2-option result. Both
-                    // keystrokes blocked for seconds before that fix.
-                    //
-                    // enableCreate still blocks the second keystroke: react-select's Creatable
-                    // scans every option to decide whether to offer a "Create..." entry, lowercasing
-                    // each label and value, on each input change. enableMulti is not in that path.
-                    example({
-                        name: 'queryFn - large async result (#4589)',
-                        bind: 'perfValue',
-                        selectProps: {
-                            width: 350,
-                            queryFn: query => model.queryPerfOptionsAsync(query),
-                            enableMulti: model.perfEnableMulti,
-                            enableCreate: model.perfEnableCreate,
-                            enableClear: true,
-                            placeholder: 'Type one char, then a second...'
-                        },
-                        extraItems: [
-                            numberInput({bind: 'numPerfOptions', valueLabel: ' options'}),
-                            numberInput({bind: 'perfLatency', valueLabel: 'ms latency'}),
-                            switchInput({bind: 'perfEnableMulti', label: 'enableMulti'}),
-                            switchInput({bind: 'perfEnableCreate', label: 'enableCreate'}),
-                            blockTimes()
-                        ]
-                    })
-                ]
-            })
+                        labelField: 'name',
+                        valueField: 'id',
+                        enableClear: true,
+                        placeholder: 'Select an employee...'
+                    }
+                }),
+                // Repro for the O(n²) async option merge fixed in hoist-react #4589 - type one
+                // character for a large result, then a second for a 2-option result. Both
+                // keystrokes blocked for seconds before that fix.
+                //
+                // enableCreate still blocks the second keystroke: react-select's Creatable
+                // scans every option to decide whether to offer a "Create..." entry, lowercasing
+                // each label and value, on each input change. enableMulti is not in that path.
+                example({
+                    name: 'queryFn - large async result (#4589)',
+                    bind: 'perfValue',
+                    selectProps: {
+                        width: 350,
+                        queryFn: query => model.queryPerfOptionsAsync(query),
+                        enableMulti: model.perfEnableMulti,
+                        enableCreate: model.perfEnableCreate,
+                        enableClear: true,
+                        placeholder: 'Type one char, then a second...'
+                    },
+                    extraItems: [
+                        numberInput({bind: 'numPerfOptions', valueLabel: ' options', width: 150}),
+                        numberInput({bind: 'perfLatency', valueLabel: 'ms latency', width: 150}),
+                        switchInput({
+                            bind: 'perfEnableMulti',
+                            label: 'enableMulti'
+                        }),
+                        switchInput({
+                            bind: 'perfEnableCreate',
+                            label: 'enableCreate'
+                        }),
+                        blockTimes()
+                    ]
+                })
+            ]
         });
     }
 });
+
+const INTRO = [
+    'Tests the `Select` input across its main options. Each example names the props under test',
+    'and shows its bound value.',
+    '',
+    'Check typing, picking, creating and clearing in each one.'
+];
 
 // Ms the main thread was blocked after each recent query resolved - the merge cost.
 const blockTimes = hoistCmp.factory<SelectTestModel>(({model}) =>
@@ -191,7 +206,7 @@ const example = hoistCmp.factory<SelectTestModel>(
             children: [
                 p(name),
                 label('value: ' + JSON.stringify(model[bind])),
-                select({...selectProps, bind}),
+                select({width: 350, ...selectProps, bind}),
                 ...extraItems
             ]
         })

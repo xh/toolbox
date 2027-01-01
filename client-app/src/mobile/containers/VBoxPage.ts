@@ -3,6 +3,7 @@ import {hoistCmp} from '@xh/hoist/core';
 import {Icon} from '@xh/hoist/icon';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import {exampleScreen} from '../cmp/example/ExampleScreen';
+import './ContainersPage.scss';
 
 export const vboxPage = hoistCmp.factory({
     render() {
@@ -15,7 +16,7 @@ export const vboxPage = hoistCmp.factory({
                 '`VBox` lays out its children in a vertical column - a thin wrapper over `Box`',
                 '(`flexDirection: column`) that exposes flexbox and Hoist layout props such as `flex`,',
                 '`height`, and `gap` directly as component props, as shown by the mix of flexed and',
-                'fixed-height boxes below.'
+                'fixed-height boxes on this page.'
             ],
             links: [
                 {url: '$TB/client-app/src/mobile/containers/VBoxPage.ts', notes: 'This example.'},

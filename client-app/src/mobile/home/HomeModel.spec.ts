@@ -1,6 +1,6 @@
 import {XH} from '@xh/hoist/core';
 import {wait} from '@xh/hoist/promise';
-import {hoistCore, initTestAppAsync} from '@xh/hoist/test-support';
+import {initTestAppAsync} from '@xh/hoist/test-support';
 import {afterEach, beforeAll, describe, expect, it} from 'vitest';
 import {HomeModel} from './HomeModel';
 import {DEFAULT_WIDGET_IDS} from './widgets/WidgetCatalog';
@@ -9,19 +9,18 @@ beforeAll(() => initTestAppAsync({isMobileApp: true}));
 
 let model: HomeModel;
 
-// A model over the given saved layout - the mobileHomeWidgets pref as the server last stored it.
+// A model over the given saved layout, as session storage holds it.
 function createModel(saved: object = {}) {
-    XH.setPref('mobileHomeWidgets', saved);
+    XH.sessionStorageService.set('mobileHomeWidgets', saved);
     return (model = new HomeModel());
 }
 
 afterEach(() => model?.destroy());
 
-// The layout as saved to the server, after persistence's 250ms write debounce.
+// The layout as saved to session storage, after persistence's 250ms write debounce.
 async function savedLayoutAsync() {
     await wait(300);
-    await XH.prefService.pushPendingAsync();
-    return hoistCore.prefs.mobileHomeWidgets.value;
+    return XH.sessionStorageService.get('mobileHomeWidgets');
 }
 
 describe('saved layout', () => {
@@ -34,16 +33,10 @@ describe('saved layout', () => {
     it('drops widgets no longer in the catalog and adds new ones to the home stack', () => {
         createModel({
             homeIds: ['commits', 'retired', 'welcome'],
-            availableIds: ['meetXh', 'alsoRetired']
+            availableIds: ['feedback', 'alsoRetired']
         });
-        expect(model.resolvedHomeIds).toEqual([
-            'commits',
-            'welcome',
-            'startHere',
-            'releases',
-            'feedback'
-        ]);
-        expect(model.resolvedAvailableIds).toEqual(['meetXh']);
+        expect(model.resolvedHomeIds).toEqual(['commits', 'welcome', 'startHere', 'releases']);
+        expect(model.resolvedAvailableIds).toEqual(['feedback']);
     });
 
     it('keeps a widget saved in both lists under Available only', () => {
@@ -111,7 +104,7 @@ describe('managing widgets', () => {
     });
 
     it('restores the default layout', () => {
-        createModel({homeIds: ['meetXh'], availableIds: ['welcome'], collapsedIds: ['meetXh']});
+        createModel({homeIds: ['feedback'], availableIds: ['welcome'], collapsedIds: ['feedback']});
         model.restoreDefaults();
         expect(model.resolvedHomeIds).toEqual(DEFAULT_WIDGET_IDS);
         expect(model.resolvedAvailableIds).toEqual([]);

@@ -1,0 +1,48 @@
+// One card that lists the examples on a page. A tap on a row opens its example. The doubled card
+// class outranks the shared `.tb-page .tb-card` padding, whatever order the stylesheets load in.
+.tb-page .tb-card.tb-example-list {
+  padding: 0 var(--xh-spacing-double);
+}
+
+.tb-example-list {
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--xh-spacing-double);
+    padding: var(--xh-spacing-double) 0;
+    border-bottom: var(--xh-border-solid);
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__icon {
+    flex: none;
+    width: 24px;
+    color: var(--xh-intent-primary);
+    font-size: 18px;
+    text-align: center;
+  }
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: 17px;
+  }
+
+  &__subtitle {
+    padding-top: 2px;
+    color: var(--xh-text-color-muted);
+    font-size: var(--xh-font-size-small);
+  }
+
+  &__caret {
+    flex: none;
+    color: var(--xh-text-color-muted);
+  }
+}

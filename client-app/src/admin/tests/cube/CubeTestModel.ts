@@ -76,7 +76,7 @@ export class CubeTestModel extends HoistModel {
             dimensions: this.cubeModel.cube.dimensions,
             initialValue: presetDims[0],
             initialFavorites: presetDims,
-            persistWith: {prefKey: 'cubeTestUserDims'}
+            persistWith: {sessionStorageKey: 'cubeTestUserDims'}
         });
 
         this.cubeGridModel = this.createCubeGridModel();

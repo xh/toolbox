@@ -101,6 +101,7 @@ export class NavBladeModel extends HoistModel {
                     {text: 'Dialog', route: 'default.dialog'},
                     {text: 'Drawer', route: 'default.drawer'},
                     {text: 'Panel', route: 'default.panel'},
+                    {text: 'Popover', route: 'default.popover'},
                     {text: 'Tabs', route: 'default.tabs'}
                 ]
             },
@@ -114,7 +115,6 @@ export class NavBladeModel extends HoistModel {
                     {text: 'Icons', route: 'default.icons'},
                     {text: 'Mask', route: 'default.mask'},
                     {text: 'PinPad', route: 'default.pinPad'},
-                    {text: 'Popover', route: 'default.popover'},
                     {text: 'Popups', route: 'default.popups'},
                     {text: 'SortableList', route: 'default.sortableList'}
                 ]

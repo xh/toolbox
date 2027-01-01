@@ -2,6 +2,8 @@ package io.xh.toolbox.security
 
 import grails.compiler.GrailsCompileStatic
 import grails.gorm.transactions.ReadOnly
+import io.xh.hoist.config.ConfigService
+import io.xh.hoist.exception.NotAuthenticatedException
 import io.xh.hoist.security.BaseAuthenticationService
 import io.xh.toolbox.user.User
 import io.xh.toolbox.user.UserService
@@ -20,6 +22,9 @@ import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
  *
  * It can also delegate to either {@link AuthZeroTokenService} or {@link EntraIdTokenService} to
  * validate JWTs when in OAuth mode, to support testing flows against either provider.
+ *
+ * Separately, it authenticates calls from other services to `@Stateless` endpoints with Entra ID
+ * app-only access tokens, whatever the OAuth provider - see {@link #completeStatelessAuthentication}.
  */
 @GrailsCompileStatic
 class AuthenticationService extends BaseAuthenticationService {
@@ -27,6 +32,10 @@ class AuthenticationService extends BaseAuthenticationService {
     AuthZeroTokenService authZeroTokenService
     EntraIdTokenService entraIdTokenService
     UserService userService
+    ConfigService configService
+
+    /** The user that a caller with a valid token is served as, for `@Stateless` endpoints. */
+    static final String STATELESS_USERNAME = 'stateless-test-caller@xh.io'
 
     private String AUTH_HEADER = 'Authorization'
 
@@ -84,6 +93,21 @@ class AuthenticationService extends BaseAuthenticationService {
         }
 
         return true
+    }
+
+    /**
+     * Authenticate a request to a `@Stateless` controller by an Entra ID app-only access token, which
+     * a service gets for Toolbox's API with the client credentials flow. The caller is served as
+     * {@link #STATELESS_USERNAME}. Works whatever the `oauthProvider`. Exercised by Admin > Tests >
+     * Stateless Requests.
+     */
+    protected void completeStatelessAuthentication(HttpServletRequest request, HttpServletResponse response) {
+        String token = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '')
+        if (!token) throw new NotAuthenticatedException('No access token.')
+
+        entraIdTokenService.validateAccessToken(token)
+        def user = userService.find(STATELESS_USERNAME)
+        if (user) setUser(request, user)
     }
 
     /**

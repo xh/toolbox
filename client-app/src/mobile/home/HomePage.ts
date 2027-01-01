@@ -11,7 +11,7 @@ import './HomePage.scss';
 /**
  * Mobile home dashboard - a personalizable vertical stack of widget cards. Each card carries a quiet
  * collapsible header; the app-bar pencil opens the {@link manageWidgetsSheet} to toggle membership
- * and reorder. Widget membership, order, and collapsed state persist per user via {@link HomeModel}.
+ * and reorder. Widget membership, order, and collapsed state persist via {@link HomeModel}.
  */
 export const homePage = hoistCmp.factory({
     displayName: 'HomePage',

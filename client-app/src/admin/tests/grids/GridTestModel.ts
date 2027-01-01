@@ -13,7 +13,7 @@ import {isEmpty, random, round, sample, times} from 'lodash';
 import {action, bindable, observable, observableRef, runInAction} from '@xh/hoist/mobx';
 import {waitFor} from '@xh/hoist/promise';
 import {SECONDS} from '@xh/hoist/utils/datetime';
-import {viewManagers} from '../../viewManagers';
+import {getAppModel} from '@xh/hoist/admin/AdminUtils';
 import {GridTestBenchmarkModel} from './GridTestBenchmarkModel';
 import {GridTestMetrics} from './GridTestMetrics';
 
@@ -93,7 +93,7 @@ export class GridTestModel extends HoistModel {
      * and survive a reload (via sessionStorage), while named configs live on the server.
      */
     override persistWith: PersistOptions = {
-        viewManagerModel: viewManagers.gridTestConfig
+        viewManagerModel: getAppModel().viewManagerModels.gridTestConfig
     };
 
     // Total count (approx) of all nodes generated (parents + children).
@@ -242,9 +242,9 @@ export class GridTestModel extends HoistModel {
     @observableRef
     accessor gridModel: GridModel;
 
-    /** Saves/restores the settings above as named configs - created during app init. */
+    /** Saves/restores the settings above as named configs - created when the Grid tab first shows. */
     get viewManagerModel(): ViewManagerModel {
-        return viewManagers.gridTestConfig;
+        return getAppModel().viewManagerModels.gridTestConfig;
     }
 
     constructor() {
@@ -325,7 +325,7 @@ export class GridTestModel extends HoistModel {
      * reaction above for why a fresh page is required. Reverts the setting(s) if the user
      * declines, so the switches never disagree with the Store actually under test.
      *
-     * The change can arrive either from the toolbar switch or from restoring a saved config, and
+     * The change can arrive either from the switch in the rail or from restoring a saved config, and
      * the latter needs care - the reload must not land mid-restore, and the app must come back on
      * the config it was switching to:
      *
