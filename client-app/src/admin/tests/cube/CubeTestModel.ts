@@ -357,6 +357,8 @@ export const PIVOT_MEASURES = [
     'price',
     'commission',
     'pctCommission',
+    'notional',
+    'commissionBps',
     'maxConfidence',
     'minConfidence'
 ];
@@ -385,6 +387,17 @@ const MEASURE_COLUMNS: Record<string, ColumnSpec> = {
         align: 'right',
         width: 130,
         textRenderer: numberTextRenderer({precision: 6})
+    },
+    notional: {
+        align: 'right',
+        width: 130,
+        textRenderer: numberTextRenderer({precision: 0, ledger: true}),
+        hidden: true
+    },
+    commissionBps: {
+        align: 'right',
+        width: 130,
+        textRenderer: numberTextRenderer({precision: 2})
     },
     maxConfidence: {
         align: 'right',

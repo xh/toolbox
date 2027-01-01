@@ -11,6 +11,7 @@ import {fmtThousands} from '@xh/hoist/format';
 import {observableRef} from '@xh/hoist/mobx';
 import {map, sortBy, times, uniq} from 'lodash';
 import {SECONDS} from '@xh/hoist/utils/datetime';
+import {snapToZero} from '@xh/hoist/utils/js';
 import {ytdReturns} from '../../../desktop/tabs/grids/PositionCube';
 import {PctTotalAggregator} from './PctTotalAggregator';
 import type {CubeTestModel} from './CubeTestModel';
@@ -138,6 +139,25 @@ export class CubeModel extends HoistModel {
                 {name: 'avgCommission', displayName: 'Avg Comm', aggregator: 'AVG'},
                 {name: 'pctCommission', aggregator: new PctTotalAggregator()},
                 {name: 'orderCount', displayName: '# Orders', aggregator: 'LEAF_COUNT'},
+                // Derived at each leaf, then summed.
+                {
+                    name: 'notional',
+                    type: 'number',
+                    aggregator: 'SUM',
+                    dependsOn: ['quantity', 'price'],
+                    deriveFn: d => Math.abs(d.quantity) * d.price
+                },
+                // Derived on every row and pivot cell from that row's sums. A total that updates take
+                // back to zero can keep a rounding remainder, so anything under a cent counts as zero
+                // and the ratio reads as null.
+                {
+                    name: 'commissionBps',
+                    displayName: 'Comm (bps)',
+                    type: 'number',
+                    aggregator: 'DERIVED',
+                    dependsOn: ['commission', 'notional'],
+                    deriveFn: d => (d.commission / snapToZero(d.notional, 0.01)) * 10000
+                },
 
                 {name: 'maxConfidence', aggregator: 'MAX'},
                 {name: 'minConfidence', aggregator: 'MIN'},
