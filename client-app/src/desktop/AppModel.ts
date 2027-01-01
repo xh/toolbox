@@ -102,6 +102,7 @@ import {dateFormatsPanel} from './tabs/system/formats/DateFormatsPanel';
 import {errorMessagePanel} from './tabs/components/general/ErrorMessagePanel';
 import {exceptionHandlerPanel} from './tabs/system/exceptions/ExceptionHandlerPanel';
 import {iconsPanel} from './tabs/components/general/IconsPanel';
+import {jsonDiffPanel} from './tabs/components/general/JsonDiffPanel';
 import {inspectorPanel} from './tabs/system/InspectorPanel';
 import {jsxPanel} from './tabs/system/JsxPanel';
 import {markdownPanel} from './tabs/components/general/MarkdownPanel';
@@ -375,6 +376,7 @@ export class AppModel extends BaseAppModel {
                             {name: 'buttons', path: '/buttons'},
                             {name: 'errorMessage', path: '/errorMessage'},
                             {name: 'icons', path: '/icons'},
+                            {name: 'jsonDiff', path: '/jsonDiff'},
                             {name: 'markdown', path: '/markdown'},
                             {name: 'pdfViewer', path: '/pdfViewer'},
                             {name: 'dateRangePicker', path: '/dateRangePicker'},
@@ -705,6 +707,7 @@ export class AppModel extends BaseAppModel {
                             {id: 'clock', content: clockPanel},
                             {id: 'errorMessage', title: 'ErrorMessage', content: errorMessagePanel},
                             {id: 'icons', content: iconsPanel},
+                            {id: 'jsonDiff', title: 'JsonDiff', content: jsonDiffPanel},
                             {id: 'markdown', content: markdownPanel},
                             {id: 'pdfViewer', title: 'PdfViewer', content: pdfViewerPanel},
                             {id: 'pinPad', title: 'PIN Pad', content: pinPadPanel},
