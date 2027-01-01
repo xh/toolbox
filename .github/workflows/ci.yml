@@ -94,6 +94,11 @@ jobs:
         - name: Type check
           run: cd client-app && pnpm typecheck
 
+        # Checks that the suite still compiles against the app and Hoist. It runs no browser tests -
+        # see e2e.yml for those.
+        - name: Type check and format check the Playwright suite
+          run: cd playwright && pnpm install --frozen-lockfile && pnpm typecheck && pnpm format:check
+
     dependency-submission:
 
         runs-on: ubuntu-latest

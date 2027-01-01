@@ -115,7 +115,9 @@ Run these checks:
    - **Ahead at all** (left count non-zero) - **stop and ask.** Unpushed local commits on `master`
      are unexpected and may be unreviewed work that an ff-merge would sweep into a release.
 5. **CI green on `develop`?** `gh run list --branch develop --workflow ci.yml --limit 1`. Warn
-   strongly if the latest CI run is failing or in progress.
+   strongly if the latest CI run is failing or in progress. Check the nightly Playwright run as well:
+   `gh run list --branch develop --workflow e2e.yml --limit 1`. If it failed, or `develop` has had
+   significant UI changes since, offer to start one with `gh workflow run e2e.yml --ref develop`.
 6. **App-version 3-way sync?** Quickly confirm the snap version agrees across `gradle.properties`
    (`xhAppVersion`), `client-app/package.json` (`version`), and the `CHANGELOG.md` unreleased
    header - the commands are in Phase 9.2. They should normally match; if they don't, just note it

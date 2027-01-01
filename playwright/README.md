@@ -90,6 +90,37 @@ repeated after a dev-server rebuild, and known issues that never matched. Entrie
 goes to `playwright-report/` and never opens on its own. Playwright keeps traces for failed tests
 in `test-results/`.
 
+## How CI runs the suite
+
+No push starts the suite. `.github/workflows/e2e.yml` runs all of it, in one job with its own
+servers:
+
+- **Every weeknight on `develop`**, with the latest Hoist snapshots. This is the run that catches a
+  framework change that breaks Toolbox. GitHub emails a failure only to the person who last edited the
+  schedule, so check the E2E workflow on the Actions tab.
+- **On a pull request into `develop`, when you add the label `run e2e`.** The run tests the pull
+  request merged into `develop` and shows as the `e2e` check. It removes the label. Add the label
+  again for a new run. GitHub starts no run while the pull request has a merge conflict.
+- **On any branch**, with `gh workflow run e2e.yml --ref <branch>` or "Run workflow" on the Actions
+  tab. GitHub does not show this run on a pull request.
+
+The CI workflow type checks the suite on every push, which takes no servers and no browser.
+
+**When to request a run.** Run the specs for your area locally while you work. Request one run when a
+pull request is ready to merge and it changes shared UI code, Hoist versions, app startup or
+authentication, or the suite itself. Request another only if code or tests changed since the last
+green run. Skip it for docs, the changelog, server-only changes that no page shows, and small changes
+to one demo page. The nightly run covers those. Never request a run for each push.
+
+Nothing requires the `e2e` check to merge, and it does not block a build or a deploy.
+
+To run the suite as CI does, use a fresh server and `CI=1`:
+
+```bash
+xh-server start --agent-login --rsbuild-env XH_DEV_LAZY_COMPILATION=false && xh-server wait
+CI=1 pnpm test
+```
+
 ## Scratch checks
 
 Use a scratch spec to check a change while you work on it. Put it in `scratch/`, which is gitignored,

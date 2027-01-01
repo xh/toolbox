@@ -14,8 +14,9 @@ export default defineConfig<HoistTestOptions, HoistWorkerOptions>({
     forbidOnly: !!process.env.CI,
     // No retries: a flaky test is a defect to fix, not to retry around.
     retries: 0,
-    // Override per run with `--workers=N`.
-    workers: 8,
+    // Override per run with `--workers=N`. CI runs the servers on the same small runner, so it uses
+    // fewer.
+    workers: process.env.CI ? 2 : 8,
     timeout: 3 * 60_000,
     globalTimeout: 20 * 60_000,
     reporter: [

@@ -305,6 +305,9 @@ errors, page errors, failed requests, HTTP errors, exception dialogs and rendere
   See "Behavior specs" in `playwright/README.md`.
 - Run it after changes to hoist-react or to Toolbox UI code, especially framework changes developed
   against a local checkout set with `xh-checkouts`.
+- CI runs the suite every weeknight on `develop`, and on a PR only on request, with the label
+  `run e2e`. Request at most one run, when the PR is ready to merge, and only for the changes listed
+  in "How CI runs the suite" in `playwright/README.md`. Never request one for each push.
 - On a failure, fix the cause. Add an entry to `playwright/toolbox/knownIssues.ts` only for an
   environment limit, a deliberate demo error, or a real bug that is out of scope. Give it a
   specific `reason` and the narrowest `app`, `route`, `type` and `theme` scope. Flag it
