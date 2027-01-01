@@ -15,6 +15,13 @@
 
 ## 16.0-SNAPSHOT - unreleased
 
+## 15.0.3 - 2027-01-01
+
+### Technical
+
+* Tightened CORS access.
+  * Thank you to [kta1kri](https://github.com/kta1kri) for the report!
+
 ## 15.0.2 - 2026-12-31
 
 ### Bug Fixes
