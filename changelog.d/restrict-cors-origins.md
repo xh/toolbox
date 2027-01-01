@@ -1,0 +1,3 @@
+### Technical
+
+* Tightened CORS access.
