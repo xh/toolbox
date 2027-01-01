@@ -59,7 +59,7 @@ export class ViewManagerPanelModel extends HoistModel {
                 enableDefault: this.enableDefault ? undefined : false,
                 initialViewSpec: this.enableDefault ? undefined : raw('views => views[0]'),
                 enableAutoSave: this.enableAutoSave ? undefined : false,
-                enableShowChanges: this.enableShowChanges ? undefined : false,
+                enableShowChanges: this.enableShowChanges ? true : undefined,
                 enableSharing: false
             }),
             {buttonTextMode, showSaveButton, showRevertButton, buttonSide} = this,
