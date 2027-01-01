@@ -23,7 +23,7 @@ type DialogKind = 'playground' | 'basic' | 'form' | 'tall' | 'required' | 'panel
 type CloseButtonMode = 'auto' | 'show' | 'hide';
 
 class DialogPanelModel extends HoistModel {
-    override persistWith: PersistOptions = {localStorageKey: 'dialogExampleOptions'};
+    override persistWith: PersistOptions = {sessionStorageKey: 'dialogExampleOptions'};
 
     /** The dialog showing now, if any. */
     @bindable accessor openKind: DialogKind = null;
@@ -60,7 +60,7 @@ class DialogPanelModel extends HoistModel {
                 resizable && 'resizable: true',
                 draggable && 'draggable: true',
                 maximizable && 'maximizable: true',
-                persist && `persistWith: {localStorageKey: '${PERSIST_KEY}'}`
+                persist && `persistWith: {sessionStorageKey: '${PERSIST_KEY}'}`
             ].filter(Boolean);
 
         return fmtDemoConfig<DialogProps>('dialog', {
@@ -134,7 +134,7 @@ class DialogPanelModel extends HoistModel {
             resizable,
             draggable,
             maximizable,
-            persistWith: persist ? {localStorageKey: PERSIST_KEY} : null
+            persistWith: persist ? {sessionStorageKey: PERSIST_KEY} : null
         });
     }
 }
@@ -215,7 +215,7 @@ export const dialogPanel = hoistCmp.factory({
                             label: 'Persist',
                             propName: 'DialogConfig.persistWith',
                             control: switchInput({model, bind: 'persist'}),
-                            info: 'Save size, position and maximized state in local storage.'
+                            info: 'Save size, position and maximized state in session storage.'
                         })
                     ]
                 }),

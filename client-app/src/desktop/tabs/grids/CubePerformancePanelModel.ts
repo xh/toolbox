@@ -55,7 +55,7 @@ export class CubePerformancePanelModel extends HoistModel {
             ['sector', 'symbol'],
             ['region', 'fund', 'model', 'trader']
         ],
-        persistWith: {localStorageKey: 'toolboxCubePerformance', persistValue: false}
+        persistWith: {sessionStorageKey: 'toolboxCubePerformance', persistValue: false}
     });
 
     @managed filterChooserModel = new FilterChooserModel({

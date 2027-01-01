@@ -276,7 +276,7 @@ class CubeGridPanelModel extends HoistModel {
                 ['fund', 'trader', 'model'],
                 ['sector', 'fund']
             ],
-            persistWith: {localStorageKey: 'toolboxCubeViews', persistValue: false}
+            persistWith: {sessionStorageKey: 'toolboxCubeViews', persistValue: false}
         });
 
         this.filterChooserModel = new FilterChooserModel({
