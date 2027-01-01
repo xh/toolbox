@@ -5,6 +5,7 @@ import {radioCardInput} from '@xh/hoist/desktop/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {Icon} from '@xh/hoist/icon';
 import {bindable} from '@xh/hoist/mobx';
+import {getTestId} from '@xh/hoist/utils/js';
 import {omit} from 'lodash';
 import {EXAMPLE_ROUTE} from './SimpleExample';
 
@@ -14,10 +15,12 @@ const BASE_ROUTE = `${EXAMPLE_ROUTE}.routing`;
  * Routed TabContainer, nested within the (also routed) outer example container. Each tab owns an
  * `?item` route param - see the matching route definitions in the desktop AppModel.
  */
-export const routingExample = hoistCmp.factory(({animate}) =>
+export const routingExample = hoistCmp.factory(({animate, testId}) =>
     panel({
         className: 'tb-layout-tabs__child',
+        testId,
         children: tabContainer({
+            testId: getTestId(testId, 'tabs'),
             switcher: {animate},
             modelConfig: {
                 route: BASE_ROUTE,
@@ -29,7 +32,8 @@ export const routingExample = hoistCmp.factory(({animate}) =>
                             routedItemPanel({
                                 tabId: 'people',
                                 options: ['Ann', 'Bob', 'Cat'],
-                                preview: () => Icon.user({size: '2x'})
+                                preview: () => Icon.user({size: '2x'}),
+                                testId: getTestId(testId, 'people')
                             })
                     },
                     {
@@ -39,7 +43,8 @@ export const routingExample = hoistCmp.factory(({animate}) =>
                             routedItemPanel({
                                 tabId: 'places',
                                 options: ['Paris', 'Oslo', 'Rome'],
-                                preview: () => Icon.location({size: '2x'})
+                                preview: () => Icon.location({size: '2x'}),
+                                testId: getTestId(testId, 'places')
                             })
                     }
                 ]
@@ -52,7 +57,7 @@ export const routingExample = hoistCmp.factory(({animate}) =>
 const routedItemPanel = hoistCmp.factory({
     model: creates(() => RoutedItemModel),
 
-    render({model}) {
+    render({model, testId}) {
         return vframe({
             alignItems: 'center',
             justifyContent: 'center',
@@ -78,6 +83,7 @@ const routedItemPanel = hoistCmp.factory({
                     ]
                 }),
                 radioCardInput({
+                    testId: getTestId(testId, 'cards'),
                     bind: 'item',
                     options: model.options.map(value => ({
                         value,

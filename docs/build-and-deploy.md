@@ -24,6 +24,7 @@ Runs automatically on pushes and pull requests to `develop`. Includes three inde
   `pnpm-lock.yaml`, catching app code that uses APIs the locked version lacks. Build Snapshot runs
   the same pair against a freshly refreshed snapshot instead: see
   [Picking up fresh framework snapshots](#picking-up-fresh-framework-snapshots).
+  The job also type checks the Playwright suite. It runs no browser tests.
 - **Dependency Submission** - generates and submits a Gradle dependency graph to GitHub, enabling
   Dependabot vulnerability alerts for all server-side dependencies.
 
@@ -36,6 +37,14 @@ Runs the client app's Vitest unit specs (`pnpm test`) on pushes and pull request
 manually via `workflow_dispatch`. It is a separate workflow so that the README badge and the
 "Unit Tests" PR check show the state of the tests alone. Vitest's built-in GitHub Actions reporter
 writes a summary to the run page and annotates each failing assertion on the PR diff.
+
+## E2E (`e2e.yml`)
+
+Runs the Playwright suite in `playwright/` against dev servers on a throwaway database. It runs every
+weeknight on `develop` with the latest Hoist snapshots, and on request for a PR or a branch. Pushes do
+not start it, and it blocks no merge, build or deploy. See "How CI runs the suite" in
+[`playwright/README.md`](../playwright/README.md#how-ci-runs-the-suite) for how and when to request a
+run.
 
 ## Build Snapshot (`buildSnapshot.yml`)
 

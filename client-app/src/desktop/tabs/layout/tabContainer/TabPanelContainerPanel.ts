@@ -68,6 +68,7 @@ export const tabPanelContainerPanel = hoistCmp.factory({
                 height: '60vh',
                 width: '90%',
                 children: tabContainer({
+                    testId: 'tabs-demo',
                     switcher: {orientation: 'top', enableOverflow: true, animate: model.animate}
                 })
             }),
@@ -109,7 +110,11 @@ class TabPanelContainerPanelModel extends HoistModel {
                     exampleTab({
                         summary:
                             "Set the switcher's orientation to 'bottom' to place the tabs below their content.",
-                        children: simpleExample({orientation: 'bottom', animate: this.animate})
+                        children: simpleExample({
+                            orientation: 'bottom',
+                            animate: this.animate,
+                            testId: 'bottom-example'
+                        })
                     })
             },
             {
@@ -119,7 +124,11 @@ class TabPanelContainerPanelModel extends HoistModel {
                     exampleTab({
                         summary:
                             'A vertical switcher. Tabs that share a group sit together under a header.',
-                        children: simpleExample({orientation: 'left', animate: this.animate})
+                        children: simpleExample({
+                            orientation: 'left',
+                            animate: this.animate,
+                            testId: 'left-example'
+                        })
                     })
             },
             {
@@ -128,7 +137,11 @@ class TabPanelContainerPanelModel extends HoistModel {
                 content: () =>
                     exampleTab({
                         summary: 'The same grouped tabs, with the switcher on the right.',
-                        children: simpleExample({orientation: 'right', animate: this.animate})
+                        children: simpleExample({
+                            orientation: 'right',
+                            animate: this.animate,
+                            testId: 'right-example'
+                        })
                     })
             },
             {
@@ -139,7 +152,7 @@ class TabPanelContainerPanelModel extends HoistModel {
                         summary:
                             'A segmented control bound to activeTabId replaces the switcher. The ' +
                             'arrows call activatePrevTab() and activateNextTab().',
-                        children: customExample()
+                        children: customExample({testId: 'custom-example'})
                     })
             },
             {
@@ -149,7 +162,7 @@ class TabPanelContainerPanelModel extends HoistModel {
                     exampleTab({
                         summary:
                             'Disable, hide or retitle tabs at runtime with the controls below.',
-                        children: tabStateExample({animate: this.animate})
+                        children: tabStateExample({animate: this.animate, testId: 'state-example'})
                     })
             },
             {
@@ -160,7 +173,7 @@ class TabPanelContainerPanelModel extends HoistModel {
                         summary:
                             'Add and remove tabs at runtime with the buttons below, or with the ' +
                             'close button on each tab.',
-                        children: dynamicExample({animate: this.animate})
+                        children: dynamicExample({animate: this.animate, testId: 'dynamic-example'})
                     })
             },
             {
@@ -171,7 +184,7 @@ class TabPanelContainerPanelModel extends HoistModel {
                         summary:
                             'This nested container routes each tab, and each tab keeps its own ' +
                             'route params.',
-                        children: routingExample({animate: this.animate})
+                        children: routingExample({animate: this.animate, testId: 'routing-example'})
                     })
             },
             {
@@ -182,7 +195,7 @@ class TabPanelContainerPanelModel extends HoistModel {
                         summary:
                             'Hoist wraps each tab in an ErrorBoundary, so an error while rendering ' +
                             'replaces only that tab.',
-                        children: errorExample()
+                        children: errorExample({testId: 'error-example'})
                     })
             },
             {

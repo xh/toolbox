@@ -1,0 +1,147 @@
+# E2E - Runs the full Playwright suite nightly and on request. No push starts it.
+#
+# - Nightly on weekdays, against develop with the latest Hoist snapshots, as Build Snapshot ships them.
+# - On a PR into develop, add the label `run e2e`. The run tests the PR merged into develop, and its
+#   check shows on the PR. It removes the label, so add the label again for a new run.
+# - On any other branch, use "Run workflow" on the Actions tab, or
+#   `gh workflow run e2e.yml --ref <branch>`. GitHub does not show that run on a PR.
+#
+# See "How CI runs the suite" in playwright/README.md.
+
+name: E2E
+
+on:
+    schedule:
+        # 07:30 UTC Tuesday to Saturday: late evening in the US, Monday to Friday.
+        - cron: '30 7 * * 2-6'
+    pull_request:
+        branches: [ "develop" ]
+        types: [ labeled ]
+    workflow_dispatch:
+
+# A new request cancels the run in progress for the same branch. GitHub cannot filter on the name of
+# a label, so every label starts this workflow. Any other label gets a group of its own, so that it
+# cancels nothing.
+concurrency:
+    group: e2e-${{ (github.event_name != 'pull_request' || github.event.label.name == 'run e2e') && (github.head_ref || github.ref_name) || github.run_id }}
+    cancel-in-progress: true
+
+jobs:
+    # Lets the next person add the label again. The e2e job does not wait for this one.
+    remove-label:
+
+        if: github.event.label.name == 'run e2e'
+        runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
+
+        steps:
+        - name: Remove the label from the PR
+          env:
+              GH_TOKEN: ${{ github.token }}
+              PR_NUMBER: ${{ github.event.pull_request.number }}
+          run: |
+              gh api --silent --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/run%20e2e" ||
+                  echo "::warning::Could not remove the label 'run e2e'. Remove it by hand before you add it again."
+
+    e2e:
+
+        # Another label skips this job. The different name stops that skip from replacing the result
+        # of a real run on the same commit.
+        name: ${{ (github.event_name != 'pull_request' || github.event.label.name == 'run e2e') && 'e2e' || 'e2e not requested' }}
+        if: github.event_name != 'pull_request' || github.event.label.name == 'run e2e'
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        permissions:
+            contents: read
+
+        steps:
+        - uses: actions/checkout@v6
+        - name: Setup JDK 25
+          uses: actions/setup-java@v5
+          with:
+              java-version: '25'
+              distribution: 'temurin'
+
+        - name: Setup Gradle
+          uses: gradle/actions/setup-gradle@v6
+          with:
+              build-scan-publish: false
+              build-scan-terms-of-use-url: 'https://gradle.com/terms-of-service'
+              build-scan-terms-of-use-agree: 'yes'
+
+        - name: Setup Node.js
+          uses: actions/setup-node@v6
+          with:
+              node-version-file: 'client-app/.nvmrc'
+
+        # Installs the pnpm version pinned via the packageManager field in package.json.
+        - name: Setup pnpm
+          uses: pnpm/setup@v2
+          with:
+              package-json-file: 'client-app/package.json'
+              # `install: false` - this workflow runs its own install step below, after
+              # registry auth and store-cache restore, and with the lockfile flags it wants.
+              install: false
+
+        # Cache the pnpm store directly, as in ci.yml - see the notes there.
+        - name: Resolve pnpm store directory
+          id: pnpm-store-dir
+          run: echo "dir=$(cd client-app && pnpm store path)" >> "$GITHUB_OUTPUT"
+
+        - name: Restore pnpm store
+          uses: actions/cache@v5
+          with:
+              path: ${{ steps.pnpm-store-dir.outputs.dir }}
+              key: pnpm-${{ runner.os }}-${{ hashFiles('client-app/pnpm-lock.yaml') }}
+              restore-keys: |
+                  pnpm-${{ runner.os }}-
+
+        - name: Configure Font Awesome registry auth
+          env:
+              FONTAWESOME_PACKAGE_TOKEN: ${{ secrets.FONTAWESOME_PACKAGE_TOKEN }}
+          run: echo "//npm.fontawesome.com/:_authToken=$FONTAWESOME_PACKAGE_TOKEN" >> client-app/.npmrc
+
+        - name: Install dependencies
+          run: cd client-app && pnpm install --frozen-lockfile
+
+        # The nightly run tests what Build Snapshot ships: develop on the newest Hoist snapshots. A
+        # requested run keeps the lockfile, so a new snapshot cannot fail an unrelated PR.
+        - name: Update to the latest Hoist snapshots
+          if: github.event_name == 'schedule'
+          run: cd client-app && pnpm update --no-save
+
+        - name: Install Playwright
+          run: |
+              cd playwright
+              pnpm install --frozen-lockfile
+              pnpm exec playwright install --with-deps chromium
+
+        # An in-memory database and a password login, so the run needs no database and no OAuth. The
+        # template satisfies the check in build.gradle for required variables.
+        - name: Start servers on a throwaway database
+          run: |
+              cp .env.template .env
+              client-app/node_modules/.bin/xh-server start --agent-login --rsbuild-env XH_DEV_LAZY_COMPILATION=false
+              client-app/node_modules/.bin/xh-server wait
+
+        - name: Run Playwright
+          run: cd playwright && pnpm test
+
+        - name: Print server logs
+          if: failure()
+          run: |
+              client-app/node_modules/.bin/xh-server logs grails -n 300 || true
+              client-app/node_modules/.bin/xh-server logs rsbuild -n 100 || true
+
+        # The report holds the trace of each failed test.
+        - name: Upload Playwright report
+          if: failure()
+          uses: actions/upload-artifact@v7
+          with:
+              name: playwright-report
+              path: |
+                  playwright/playwright-report
+                  playwright/test-results
+              if-no-files-found: ignore
+              retention-days: 7

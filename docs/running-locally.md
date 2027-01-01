@@ -192,6 +192,10 @@ against an in-memory H2 database with a throwaway admin login. This is a fallbac
 replacement for the standard setup. It avoids sharing a developer's credentials and leaves the
 local MySQL database untouched. The settings apply to that run only. `.env` is not edited.
 
+To check a change, write a Playwright scratch spec against this server before you drive a browser by
+hand. It handles the login below for you. See "Scratch checks" in
+[`playwright/README.md`](../playwright/README.md#scratch-checks).
+
 * **Servers** - from anywhere in the repo:
   ```
   xh-server start --agent-login
