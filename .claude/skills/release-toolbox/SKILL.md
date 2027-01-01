@@ -379,7 +379,7 @@ on top. On a **major** release it also rolls that heading forward (e.g. `14.0-SN
 invariant #1 the app version stays put until the Phase 9 restore, which brings `gradle.properties`
 and `package.json` up to the rolled heading.
 
-Then review and edit the new block in `CHANGELOG.md`:
+First make sure the new block in `CHANGELOG.md` is complete:
 
 - Review the entries for completeness - scan commits since the last release tag
   (`git log <last-tag>..HEAD --oneline`) for material features, bug fixes, or technical changes not
@@ -396,10 +396,10 @@ Then review and edit the new block in `CHANGELOG.md`:
   `15.0.0 → 15.0.1` renders as `15.0 → 15.0` - a line that says nothing. Omit it; do **not** reach
   for the 3-part form to make it legible. The two-part convention is deliberate, and patch-level
   library churn is not release-note material.
-- **Formatting**: bullets and `###` headers start at **column 0**; wrapped bullets continue with a
-  two-space indent. See `AGENTS.md` ("Wrapping and sub-bullets").
-- **No em dashes** anywhere in the copy (per user/global style) - use a plain hyphen. The `→` in
-  Libraries entries is the one exception.
+
+Then run `/xh:curate-changelog` on the new block. It merges and trims the entries in place. Toolbox
+writes for developers and potential clients evaluating Hoist, so keep the Hoist API and component
+names they need. Get the developer's approval of the curated block before Phase 5.
 
 Finally, run `pnpm changelog check --release <chosen-version>`. Build Release runs the same check
 and fails if `CHANGELOG.md` lacks the version or any fragment is left.
