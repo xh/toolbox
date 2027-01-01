@@ -1,0 +1,36 @@
+.tb-test-panel__intro {
+  flex: none;
+  padding: var(--xh-spacing);
+  border-bottom: var(--xh-border-solid);
+  line-height: 1.5;
+
+  p,
+  ul {
+    // Keep lines short enough to read on a wide page.
+    max-width: 900px;
+    margin: 0;
+
+    + p,
+    + ul {
+      margin-top: var(--xh-spacing-half);
+    }
+  }
+
+  ul {
+    padding-left: 1.4em;
+  }
+
+  code {
+    font-family: var(--xh-font-family-mono);
+    font-size: 0.9em;
+  }
+}
+
+// These intros run longer than those of the desktop demos, so space their paragraphs further apart.
+.tb-test-wrapper .tbox-wrapper__intro :is(p, ul) {
+  margin-bottom: var(--xh-spacing);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}

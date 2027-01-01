@@ -41,7 +41,9 @@ export class PivotViewBenchModel extends HoistModel {
         // `passed` has no column of its own - the Gate renderer reads it, so declare it explicitly
         // or GridModel's column-derived fields leave it undefined and every gate reads as a failure.
         store: {idSpec: 'id', fields: [{name: 'passed', type: 'bool'}]},
-        emptyText: 'Run the benchmark to see results.',
+        emptyText:
+            'Run Benchmark, or pick one profile, to list its size, build time and tick times here.',
+        hideEmptyTextBeforeLoad: false,
         columns: [
             {field: 'label', headerName: 'Profile', width: 130},
             {field: 'groupRows', headerName: 'Group rows', width: 105, align: 'right'},

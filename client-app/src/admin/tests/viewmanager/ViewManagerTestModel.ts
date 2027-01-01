@@ -114,11 +114,7 @@ export class ViewManagerTestModel extends HoistModel {
                 {name: 'showSaveButton', initialValue: 'whenDirty'},
                 {name: 'showRevertButton', initialValue: 'never'},
                 {name: 'buttonSide', initialValue: 'right'},
-                {
-                    name: 'customMenuButtonProps',
-                    displayName: 'Custom menuButtonProps',
-                    initialValue: false
-                }
+                {name: 'customMenuButtonProps', initialValue: false}
             ]
         });
         this.rebuildViewManagerModelAsync();

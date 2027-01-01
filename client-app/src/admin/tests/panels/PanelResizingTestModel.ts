@@ -1,7 +1,6 @@
 import {HoistModel} from '@xh/hoist/core';
 import {action, observable, observableRef} from '@xh/hoist/mobx';
 import {PanelModel} from '@xh/hoist/desktop/cmp/panel';
-import {h3, li, ol, p} from '@xh/hoist/cmp/layout';
 
 export class PanelResizingTestModel extends HoistModel {
     @observable accessor resizeWhileDragging = false;
@@ -107,26 +106,4 @@ export class PanelResizingTestModel extends HoistModel {
     get allCollapsed() {
         return this.resizablePanelNames.every(it => this[it] && this[it].collapsed);
     }
-
-    explanation = [
-        h3({
-            className: 'xh-text-color-accent',
-            children: 'Use this Page to Test the Panel Drag Bars'
-        }),
-        p(
-            'The vertical and horizontal drag bars on the surrounding panels should be draggable (hold mouse down on bar and drag) and dragging a bar should resize its panel.'
-        ),
-        p('There are two modes:'),
-        ol(li('Resize after drag (the default mode)'), li('Resize while dragging.')),
-        p(
-            'In default "Resize after Drag" mode, the drag bar should only be draggable as far as the next sibling\'s far side.  Also, if the next sibling is itself resizable, it will not shrink, but get pushed over.'
-        ),
-        p(
-            'Panels that specify a minSize should not be resizable smaller than that specified size.'
-        ),
-        p('Panels that specify a maxSize should not be resizable larger than that specified size.'),
-        p(
-            'The left-most panel has no title or icon. When collapsed it shows a thin clickable strip in place of a header. Click the strip to expand it.'
-        )
-    ];
 }

@@ -1,15 +1,10 @@
 .tb-data-view-test {
-  p {
-    text-align: center;
-    padding: var(--xh-spacing);
-  }
-
-  & .xh-data-view {
+  .xh-data-view {
     width: 700px;
     margin: var(--xh-spacing-double) auto;
     border: var(--xh-border-solid);
 
-    & .xh-cell-inner-wrapper > .xh-vbox {
+    .xh-cell-inner-wrapper > .xh-vbox {
       padding: var(--xh-spacing);
     }
   }

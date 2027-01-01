@@ -1,61 +1,56 @@
-import {creates, hoistCmp, HoistModel, managed, XH} from '@xh/hoist/core';
-import {label, span, vbox} from '@xh/hoist/cmp/layout';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {dataView, DataViewModel} from '@xh/hoist/cmp/dataview';
-import {shuffle, take} from 'lodash';
+import {dataView} from '@xh/hoist/cmp/dataview';
+import {creates, hoistCmp} from '@xh/hoist/core';
 import {slider} from '@xh/hoist/desktop/cmp/input';
+import {Icon} from '@xh/hoist/icon';
+import {wrapperOption} from '../../../desktop/common/Wrapper';
+import {testPanel} from '../common/TestPanel';
+import {DataViewTestModel} from './DataViewTestModel';
 import './DataViewTestPanel.scss';
 
 export const dataViewTestPanel = hoistCmp.factory({
-    model: creates(() => DataViewTestPanelModel),
+    displayName: 'DataViewTestPanel',
+    model: creates(DataViewTestModel),
 
     render({model}) {
         const {dataViewModel} = model;
-        return panel({
-            title: 'Data View',
+        return testPanel({
+            title: 'DataView',
+            icon: Icon.list(),
+            intro: INTRO,
             className: 'tb-data-view-test',
-            children: [dataView({model: dataViewModel})],
-            bbar: [
-                label('itemHeight'),
-                slider({
-                    bind: 'itemHeight',
-                    model: dataViewModel,
-                    min: 0,
-                    max: 100,
-                    labelStepSize: 20
+            options: [
+                wrapperOption({
+                    label: 'Item height',
+                    propName: 'DataViewConfig.itemHeight',
+                    stacked: true,
+                    control: slider({
+                        bind: 'itemHeight',
+                        model: dataViewModel,
+                        min: 0,
+                        max: 100,
+                        labelStepSize: 20
+                    })
                 }),
-                '-',
-                label('groupRowHeight'),
-                slider({
-                    bind: 'groupRowHeight',
-                    model: dataViewModel,
-                    min: 0,
-                    max: 100,
-                    labelStepSize: 20
+                wrapperOption({
+                    label: 'Group row height',
+                    propName: 'DataViewConfig.groupRowHeight',
+                    stacked: true,
+                    control: slider({
+                        bind: 'groupRowHeight',
+                        model: dataViewModel,
+                        min: 0,
+                        max: 100,
+                        labelStepSize: 20
+                    })
                 })
-            ]
+            ],
+            children: dataView({model: dataViewModel})
         });
     }
 });
 
-class DataViewTestPanelModel extends HoistModel {
-    @managed
-    dataViewModel = new DataViewModel({
-        store: {
-            fields: ['company', 'city']
-        },
-        renderer: (v, {record}) => vbox(span(record.data.company), span(record.data.city)),
-        itemHeight: 70,
-        stripeRows: true,
-        groupBy: 'city',
-        groupRowHeight: 25
-    });
-
-    override async doLoadAsync(loadSpec) {
-        const {dataViewModel} = this,
-            allCustomers = await XH.fetchJson({url: 'customer'}),
-            customers = take(shuffle(allCustomers), 100);
-
-        await dataViewModel.loadData(customers);
-    }
-}
+const INTRO = [
+    'Tests live changes to `itemHeight` and `groupRowHeight` on a grouped `DataView`.',
+    '',
+    'Drag each slider. The rows should resize as you drag.'
+];

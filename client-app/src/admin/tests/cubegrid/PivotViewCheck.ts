@@ -463,8 +463,8 @@ export interface CellStoreCheckConfig {
  * suite proves cells are correct *on the view*; only this proves they survive into records.
  *
  * Returns two checks, each with its own comparison count so neither can pass vacuously: populated
- * cells must match the view, and cells the view left *absent* from row data must read the declared
- * field's `defaultValue` - null, not undefined - via `Store`'s sparse prototype or dense template.
+ * cells must match the view, and a cell with no value on the row must read the declared field's
+ * `defaultValue` - null, not undefined - via `Store`'s sparse prototype or dense template.
  */
 export function checkCellStore({
     view,
@@ -473,7 +473,7 @@ export function checkCellStore({
     label
 }: CellStoreCheckConfig): PivotCheck[] {
     const values = mkCheck(`${label}: cell values via Store`),
-        nulls = mkCheck(`${label}: absent cells read null via Store`),
+        nulls = mkCheck(`${label}: empty cells read null via Store`),
         {cellFields} = pivotResult(view);
 
     const visit = (row: ViewRowData) => {
@@ -488,21 +488,13 @@ export function checkCellStore({
                     kind = aggregators[cf.measure.name] ?? 'SUM',
                     got = rec.data[name];
 
-                // Own property iff the view projected a value here - cell names are not query
-                // fields, so an unpopulated cell is absent rather than null on the row data.
-                if (Object.prototype.hasOwnProperty.call(row, name)) {
-                    compareKind(
-                        values,
-                        kind,
-                        row[name] ?? null,
-                        got ?? null,
-                        () => `${row.id} ${name}`
-                    );
+                if (row[name] != null) {
+                    compareKind(values, kind, row[name], got ?? null, () => `${row.id} ${name}`);
                 } else {
                     nulls.checked++;
                     if (got !== null && nulls.errors.length < 5) {
                         nulls.errors.push(
-                            `${row.id} ${name}: unpopulated cell read ${got === undefined ? 'undefined - field not declared?' : got}, expected null`
+                            `${row.id} ${name}: empty cell read ${got === undefined ? 'undefined - field not declared?' : got}, expected null`
                         );
                     }
                 }
@@ -515,7 +507,7 @@ export function checkCellStore({
 
     if (!values.checked) values.errors.push('nothing was compared - check is vacuous');
     if (!nulls.checked) {
-        nulls.errors.push('no unpopulated cell was seen - scenario cannot prove the null default');
+        nulls.errors.push('no empty cell was seen - scenario cannot prove the null default');
     }
     return [values, nulls];
 }

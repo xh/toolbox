@@ -28,7 +28,7 @@ export const inputsPage = hoistCmp.factory({
                 'state via the `model` and `bind` props, with consistent change / commit handling',
                 'across every mobile input.',
                 '',
-                'Each card below shows an input with a few of its key props; the Disabled option applies',
+                'Each card shows an input with a few of its key props; the Disabled option applies',
                 'to every input at once. See the dedicated `Forms` example for these inputs bound to a',
                 '`FormModel` with validation.'
             ],

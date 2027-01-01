@@ -156,14 +156,15 @@ export const sliderPanel = hoistCmp.factory({
                 }),
                 demoRow({
                     label: 'Fine steps',
-                    info: 'stepSize: 0.1, labelStepSize: 1, min 0 max 5',
+                    info: 'Temperatures above and below zero, stepSize: 0.1',
                     children: slider({
                         bind: 'fineSteps',
                         ...ambientProps,
-                        min: 0,
-                        max: 5,
+                        min: -10,
+                        max: 10,
                         stepSize: 0.1,
-                        labelStepSize: 1,
+                        labelStepSize: 5,
+                        labelRenderer: v => `${v}°`,
                         width: '100%'
                     })
                 }),
@@ -245,7 +246,7 @@ const SEEDS = {
     playground: 45,
     range: [62000, 134000],
     noLabels: 30,
-    fineSteps: 2.5,
+    fineSteps: -3.5,
     disabledSlider: 70,
     tbarLabeled: 40,
     tbarUnlabeled: 60

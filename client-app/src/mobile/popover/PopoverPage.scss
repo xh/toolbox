@@ -1,45 +1,69 @@
-// Short context line under each card title (mirrors the Popups example).
-.tb-overlay-card {
-  &__subtitle {
-    padding-bottom: var(--xh-spacing);
+.tb-popover-card {
+  text-align: center;
+}
+
+// Sample list that the popover's settings control.
+.tb-popover-orders {
+  margin-bottom: var(--xh-spacing-double);
+  text-align: left;
+
+  &__row {
+    align-items: baseline;
+    gap: var(--xh-spacing);
+    padding: var(--xh-spacing) 0;
+    border-bottom: var(--xh-border-solid);
+
+    &--total {
+      border-bottom: none;
+      font-weight: bold;
+    }
+  }
+
+  &--compact &__row {
+    padding: 2px 0;
+    font-size: var(--xh-font-size-small);
+  }
+
+  &__name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__qty {
     color: var(--xh-text-color-muted);
     font-size: var(--xh-font-size-small);
   }
-}
 
-// Tuck the subtitle tight under the title so the two read as a pair, above the trigger.
-.tb-page .tb-overlay-card .tb-card__title {
-  padding-bottom: 2px;
-}
-
-// Center the (fixed-width) trigger in the card. Centering leaves room on both sides so the
-// left / right positions can open without pushing the menu mostly offscreen.
-.tb-popover-trigger {
-  text-align: center;
-
-  .xh-popover__target-wrapper {
-    display: inline-block;
+  &__amount {
+    width: 60px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-// Popover content: a vertical actions menu of full-width, left-aligned buttons. (Menu width is
-// set in TS to match the trigger so the two align flush.)
-.tb-popover-menu {
-  .xh-button {
-    justify-content: flex-start;
-    border-radius: 0;
-    width: 100%;
-  }
+// Size the target to its button, so the popover anchors to the button and not to a full-width bar.
+.tb-popover-trigger .xh-popover__target-wrapper {
+  display: inline-block;
 }
 
-.tb-overlay-dialog {
-  line-height: 1.5;
+// Move the button to the far edge for a side position - see `targetAlign`.
+.tb-popover-trigger--left {
+  text-align: left;
+}
 
-  p {
-    margin: 0 0 var(--xh-spacing);
+.tb-popover-trigger--right {
+  text-align: right;
+}
 
-    &:last-child {
-      margin-bottom: 0;
-    }
+// Popover content: labelled switches over a button.
+.tb-popover-options {
+  gap: var(--xh-spacing);
+  width: 220px;
+  padding: var(--xh-spacing-double);
+
+  &__row {
+    align-items: center;
   }
 }

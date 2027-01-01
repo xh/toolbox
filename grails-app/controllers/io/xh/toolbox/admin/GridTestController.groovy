@@ -6,7 +6,7 @@ import io.xh.toolbox.BaseController
 import java.util.concurrent.ThreadLocalRandom
 
 /**
- * Serves generated test data for the Admin > Tests > Grid panel, as either a conventional JSON
+ * Serves generated test data for the Admin > Tests > Grid Perf page, as either a conventional JSON
  * response (`data` - flat or tree, with optional summary) or streamed NDJSON (`streamingData` -
  * flat only).
  *

@@ -14,6 +14,7 @@ import {segmentedControl} from '@xh/hoist/mobile/cmp/input';
 import {panel} from '@xh/hoist/mobile/cmp/panel';
 import type {ReactElement} from 'react';
 import {sidebarIcon} from '../../core/Icons';
+import {exampleList, exampleRow} from '../cmp/example/ExampleList';
 import {exampleOption, exampleScreen} from '../cmp/example/ExampleScreen';
 import './DrawerPage.scss';
 
@@ -124,66 +125,26 @@ export const drawerPage = hoistCmp.factory({
                 className: 'tb-page xh-tiled-bg',
                 scrollable: true,
                 children: [
-                    drawerCard({
-                        title: 'Menu Blade',
-                        subtitle: 'Navigation and actions, docked left.',
-                        side: model.sideFor('left'),
-                        icon: Icon.bars(),
-                        onClick: () => model.openMenu()
-                    }),
-                    drawerCard({
-                        title: 'Form Drawer',
-                        subtitle: 'A short form with Cancel and Save, docked right.',
-                        side: model.sideFor('right'),
-                        icon: Icon.edit(),
-                        onClick: () => model.openForm()
+                    exampleList({
+                        children: [
+                            exampleRow({
+                                title: 'Menu Blade',
+                                subtitle: `Navigation and actions. Docks ${model.sideFor('left')}.`,
+                                icon: Icon.bars(),
+                                onClick: () => model.openMenu()
+                            }),
+                            exampleRow({
+                                title: 'Form Drawer',
+                                subtitle: `A short form to fill in. Docks ${model.sideFor('right')}.`,
+                                icon: Icon.edit(),
+                                onClick: () => model.openForm()
+                            })
+                        ]
                     }),
                     menuDrawer(),
                     formDrawer()
                 ]
             })
-        });
-    }
-});
-
-//------------------------
-// Cards
-//------------------------
-interface DrawerCardProps extends HoistProps {
-    title: string;
-    subtitle: string;
-    side: Side;
-    icon: ReactElement;
-    onClick: () => void;
-}
-
-const drawerCard = hoistCmp.factory<DrawerCardProps>({
-    model: false,
-    render({title, subtitle, side, icon, onClick}) {
-        return div({
-            className: 'tb-card tb-drawer-card',
-            children: [
-                // Schematic: a phone screen with the drawer docked to one edge, over a dimmed page.
-                div({
-                    className: 'tb-drawer-card__screen',
-                    children: [
-                        div({className: 'tb-drawer-card__scrim'}),
-                        div({
-                            className: `tb-drawer-card__drawer tb-drawer-card__drawer--${side}`
-                        })
-                    ]
-                }),
-                div({className: 'tb-card__title', children: title}),
-                div({className: 'tb-drawer-card__subtitle', children: subtitle}),
-                button({
-                    text: `Open ${title}`,
-                    icon,
-                    size: 'large',
-                    outlined: true,
-                    width: '100%',
-                    onClick
-                })
-            ]
         });
     }
 });

@@ -6,40 +6,25 @@ import {creates, hoistCmp} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {colChooserButton} from '@xh/hoist/desktop/cmp/button';
 import {numberInput, select, switchInput} from '@xh/hoist/cmp/input';
-import {panel} from '@xh/hoist/desktop/cmp/panel';
 import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
 import {fmtNumber} from '@xh/hoist/format';
 import {Icon} from '@xh/hoist/icon';
 import {runInAction} from '@xh/hoist/mobx';
-import {
-    wrapper,
-    wrapperAction,
-    wrapperOption,
-    wrapperOptionGroup
-} from '../../../desktop/common/Wrapper';
+import {wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../desktop/common/Wrapper';
+import {runButton, testPanel} from '../common/TestPanel';
 import {gridTestBenchmarkDialog} from './GridTestBenchmarkDialog';
 import {GridTestModel, VALUE_MIX_OPTIONS} from './GridTestModel';
 
-export const GridTestPanel = hoistCmp({
+export const gridTestPanel = hoistCmp.factory({
+    displayName: 'GridTestPanel',
     model: creates(GridTestModel),
 
     render({model}) {
-        return wrapper({
-            title: 'Grid Performance',
+        return testPanel({
+            title: 'Grid Perf',
             icon: Icon.stopwatch(),
-            description: [
-                'Stress-test Hoist `Grid` and `Store` with large server-generated datasets.',
-                'Configure the shape and volume of the data, toggle the `Store` configs that',
-                'trade memory for features, and measure load times and heap cost.',
-                '',
-                'Options that change how record data objects are *built* prompt for a',
-                'full page reload - V8 makes per-page property-storage decisions, so each side',
-                'of an A/B must be measured in a fresh page.',
-                '',
-                'Use Benchmark for repeatable heap and load-time measurements of the current',
-                'config.'
-            ],
+            intro: INTRO,
             links: [
                 {
                     url: '$TB/client-app/src/admin/tests/grids/GridTestModel.ts',
@@ -76,67 +61,72 @@ export const GridTestPanel = hoistCmp({
                 autosizeOptions(model),
                 actions(model)
             ],
-            children: [
-                panel({
-                    width: '100%',
-                    height: '100%',
-                    mask: model.loadTask,
-                    children: model.hasLoadedOnce
-                        ? grid({
-                              agOptions: {
-                                  columnMenu: 'legacy', // support for ag native filtering test
-                                  rowSelection: {
-                                      mode: 'singleRow',
-                                      isRowSelectable: ({data: record}) =>
-                                          !model.disableSelect || record.get('day') > 0
-                                  }
-                              }
-                          })
-                        : placeholder(
-                              Icon.gridLarge(),
-                              'Configure a dataset at left, then load to begin testing.',
-                              button({
-                                  text: 'Load Server Data',
-                                  icon: Icon.download(),
-                                  intent: 'primary',
-                                  minimal: false,
-                                  marginTop: 20,
-                                  onClick: () => model.loadServerData()
-                              })
-                          ),
-                    tbar: toolbar(
-                        button({
-                            text: 'Load Server Data',
-                            icon: Icon.download(),
-                            intent: 'primary',
-                            outlined: true,
-                            onClick: () => model.loadServerData()
-                        }),
-                        '-',
-                        button({
-                            text: 'Update Records',
-                            icon: Icon.diff(),
-                            onClick: () => model.twiddleData()
-                        }),
-                        '-',
-                        button({
-                            text: 'Benchmark',
-                            icon: Icon.stopwatch(),
-                            onClick: () => model.benchmarkModel.open()
-                        })
-                    ),
-                    bbar: toolbar(
-                        storeFilterField(),
-                        colChooserButton({gridModel: model.gridModel}),
-                        filler(),
-                        span(formatRunTimes(model))
-                    )
+            mask: model.loadTask,
+            tbar: toolbar(
+                runButton({
+                    text: 'Load Server Data',
+                    icon: Icon.download(),
+                    onClick: () => model.loadServerData()
                 }),
+                '-',
+                button({
+                    text: 'Update Records',
+                    icon: Icon.diff(),
+                    onClick: () => model.twiddleData()
+                }),
+                '-',
+                button({
+                    text: 'Benchmark',
+                    icon: Icon.stopwatch(),
+                    onClick: () => model.benchmarkModel.open()
+                })
+            ),
+            bbar: toolbar(
+                storeFilterField(),
+                colChooserButton({gridModel: model.gridModel}),
+                filler(),
+                span({className: 'xh-text-color-muted', children: formatRunTimes(model)})
+            ),
+            children: [
+                model.hasLoadedOnce
+                    ? grid({
+                          agOptions: {
+                              columnMenu: 'legacy', // support for ag native filtering test
+                              rowSelection: {
+                                  mode: 'singleRow',
+                                  isRowSelectable: ({data: record}) =>
+                                      !model.disableSelect || record.get('day') > 0
+                              }
+                          }
+                      })
+                    : placeholder(
+                          Icon.gridLarge(),
+                          'Configure a dataset at left, then load to begin testing.',
+                          runButton({
+                              text: 'Load Server Data',
+                              icon: Icon.download(),
+                              marginTop: 20,
+                              onClick: () => model.loadServerData()
+                          })
+                      ),
                 gridTestBenchmarkDialog({model: model.benchmarkModel})
             ]
         });
     }
 });
+
+const INTRO = [
+    'Stress-tests Hoist `Grid` and `Store` with large datasets from the server.',
+    '',
+    'Set the shape and volume of the data, and toggle the `Store` configs that trade memory for',
+    'features. Then measure load times and heap cost.',
+    '',
+    'Some options change how record data objects are *built*, and prompt for a full page reload.',
+    'V8 makes property-storage decisions per page, so measure each side of an A/B in a fresh',
+    'page.',
+    '',
+    'Use Benchmark for repeatable heap and load-time measurements of the current config.'
+];
 
 /**
  * Option-group builders for the info rail.

@@ -1,183 +1,161 @@
 import {badge} from '@xh/hoist/cmp/badge';
 import {form} from '@xh/hoist/cmp/form';
-import {div, filler, hbox, hframe, placeholder, vbox, vframe} from '@xh/hoist/cmp/layout';
+import {div, filler, hbox, hframe, placeholder} from '@xh/hoist/cmp/layout';
 import {tabContainer} from '@xh/hoist/cmp/tab';
 import {creates, hoistCmp, uses} from '@xh/hoist/core';
 import {button} from '@xh/hoist/cmp/button';
 import {dashCanvas, dashContainer} from '@xh/hoist/desktop/cmp/dash';
 import {filterChooser} from '@xh/hoist/desktop/cmp/filter';
-import {formField} from '@xh/hoist/desktop/cmp/form';
 import {groupingChooser} from '@xh/hoist/desktop/cmp/grouping';
 import {jsonInput} from '@xh/hoist/desktop/cmp/input';
 import {select, switchInput, textInput} from '@xh/hoist/cmp/input';
 import {panel} from '@xh/hoist/desktop/cmp/panel';
-import {toolbar} from '@xh/hoist/desktop/cmp/toolbar';
 import {viewManager} from '@xh/hoist/desktop/cmp/viewmanager';
 import {Icon} from '@xh/hoist/icon';
 import {get, isEqual} from 'lodash';
 import {sampleGrid} from '../../../desktop/common/grid/SampleGrid';
+import {wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../desktop/common/Wrapper';
+import {optionField, testPanel} from '../common/TestPanel';
 import {ViewManagerTestModel} from './ViewManagerTestModel';
-import './ViewManagerTest.scss';
+import './ViewManagerTestPanel.scss';
 
 export const viewManagerTestPanel = hoistCmp.factory({
-    displayName: 'ViewManagerTestTab',
-    className: 'tb-vm-test',
+    displayName: 'ViewManagerTestPanel',
     model: creates(ViewManagerTestModel),
 
-    render({className}) {
-        return panel({
-            className,
-            children: hframe({
-                children: [
-                    panel({
-                        title: 'Model Config + Props',
-                        icon: Icon.gears(),
-                        compactHeader: true,
-                        modelConfig: {
-                            side: 'left',
-                            defaultSize: 500
-                        },
-                        children: [
-                            modelConfigForm(),
-                            hframe(modelValueDisplay(), modelValueDisplay({showPendingValue: true}))
-                        ]
-                    }),
-                    persistablesPanel()
-                ]
-            })
-        });
-    }
-});
-
-const modelConfigForm = hoistCmp.factory<ViewManagerTestModel>({
     render({model}) {
-        const {configFormModel, modelConfigDirty} = model,
-            {isValid} = configFormModel;
-        return panel({
-            flex: 'none',
-            children: form({
-                fieldDefaults: {commitOnChange: true, minimal: true, inline: true, labelWidth: 160},
-                children: tabContainer({
-                    modelConfig: {
-                        tabs: [
-                            {id: 'modelConfig', content: modelConfig()},
-                            {id: 'cmpProps', title: 'Component Props', content: cmpProps()}
-                        ]
-                    }
+        return testPanel({
+            title: 'ViewManager',
+            icon: Icon.bookmark(),
+            intro: INTRO,
+            className: 'tb-vm-test',
+            options: options(model),
+            children: hframe(
+                persistablesPanel(),
+                panel({
+                    modelConfig: {side: 'right', defaultSize: 340},
+                    children: [modelValueDisplay(), modelValueDisplay({showPendingValue: true})]
                 })
-            }),
-            bbar: toolbar({
-                compact: true,
+            )
+        });
+    }
+});
+
+const INTRO = [
+    'Tests `ViewManagerModel` with each type of component that can persist its state to a view.',
+    '',
+    'Change a component, then save, revert and switch views. Use the target button on a component',
+    'to show only its state at right.'
+];
+
+const options = (model: ViewManagerTestModel) => [
+    form({
+        model: model.configFormModel,
+        children: [
+            wrapperOptionGroup({
+                label: 'Component props',
                 children: [
-                    filler(),
-                    button({
-                        text: 'Rebuild View Manager Model',
-                        icon: Icon.reset(),
-                        intent: modelConfigDirty ? 'warning' : 'success',
-                        minimal: !modelConfigDirty,
-                        disabled: !isValid,
-                        onClick: () => model.rebuildViewManagerModelAsync()
+                    wrapperOption({
+                        label: 'Save button',
+                        propName: 'ViewManagerProps.showSaveButton',
+                        control: selectField('showSaveButton', ['always', 'never', 'whenDirty'])
+                    }),
+                    wrapperOption({
+                        label: 'Revert button',
+                        propName: 'ViewManagerProps.showRevertButton',
+                        control: selectField('showRevertButton', ['always', 'never', 'whenDirty'])
+                    }),
+                    wrapperOption({
+                        label: 'Button side',
+                        propName: 'ViewManagerProps.buttonSide',
+                        control: selectField('buttonSide', ['left', 'right'])
+                    }),
+                    wrapperOption({
+                        label: 'Custom menu button',
+                        propName: 'ViewManagerProps.menuButtonProps',
+                        control: optionField('customMenuButtonProps', switchInput())
+                    })
+                ]
+            }),
+            wrapperOptionGroup({
+                label: 'Model config',
+                info: 'Rebuild the model to apply a change.',
+                children: [
+                    wrapperOption({
+                        label: 'Type',
+                        propName: 'ViewManagerConfig.type',
+                        control: textField('type')
+                    }),
+                    wrapperOption({
+                        label: 'Instance',
+                        propName: 'ViewManagerConfig.instance',
+                        control: textField('instance')
+                    }),
+                    wrapperOption({
+                        label: 'Type name',
+                        propName: 'ViewManagerConfig.typeDisplayName',
+                        control: textField('typeDisplayName', true)
+                    }),
+                    wrapperOption({
+                        label: 'Global name',
+                        propName: 'ViewManagerConfig.globalDisplayName',
+                        control: textField('globalDisplayName', true)
+                    }),
+                    wrapperOption({
+                        label: 'Initial view',
+                        propName: 'ViewManagerConfig.initialViewSpec',
+                        control: textField('initialViewName', true)
+                    }),
+                    wrapperOption({
+                        label: 'Auto-save',
+                        propName: 'ViewManagerConfig.enableAutoSave',
+                        control: optionField('enableAutoSave', switchInput())
+                    }),
+                    wrapperOption({
+                        label: 'Default view',
+                        propName: 'ViewManagerConfig.enableDefault',
+                        control: optionField('enableDefault', switchInput())
+                    }),
+                    wrapperOption({
+                        label: 'Global views',
+                        propName: 'ViewManagerConfig.enableGlobal',
+                        control: optionField('enableGlobal', switchInput())
+                    }),
+                    wrapperOption({
+                        label: 'Sharing',
+                        propName: 'ViewManagerConfig.enableSharing',
+                        control: optionField('enableSharing', switchInput())
+                    }),
+                    wrapperOption({
+                        label: 'Manage global views',
+                        propName: 'ViewManagerConfig.manageGlobal',
+                        control: optionField('manageGlobal', switchInput())
                     })
                 ]
             })
-        });
-    }
-});
+        ]
+    }),
+    wrapperOptionGroup({label: 'Actions', children: rebuildButton({model})})
+];
 
-const cmpProps = hoistCmp.factory({
-    render() {
-        return vframe({
-            className: 'xh-pad tb-vm-test__model-conf',
-            children: [
-                formField({
-                    field: 'showSaveButton',
-                    children: select({
-                        options: ['always', 'never', 'whenDirty'],
-                        enableFilter: false
-                    })
-                }),
-                formField({
-                    field: 'showRevertButton',
-                    children: select({
-                        options: ['always', 'never', 'whenDirty'],
-                        enableFilter: false
-                    })
-                }),
-                formField({
-                    field: 'buttonSide',
-                    children: select({
-                        options: ['left', 'right'],
-                        enableFilter: false
-                    })
-                }),
-                hbox(
-                    formField({
-                        field: 'customMenuButtonProps',
-                        children: switchInput()
-                    })
-                )
-            ]
-        });
-    }
-});
+function selectField(field: string, options: string[]) {
+    return optionField(field, select({options, enableFilter: false, width: 150}));
+}
 
-const modelConfig = hoistCmp.factory({
-    render() {
-        return vframe({
-            className: 'xh-pad tb-vm-test__model-conf',
-            children: [
-                formField({
-                    field: 'type',
-                    children: textInput()
-                }),
-                formField({
-                    field: 'instance',
-                    children: textInput()
-                }),
-                formField({
-                    field: 'typeDisplayName',
-                    children: textInput({enableClear: true})
-                }),
-                formField({
-                    field: 'globalDisplayName',
-                    children: textInput({enableClear: true})
-                }),
-                formField({
-                    field: 'initialViewName',
-                    children: textInput({enableClear: true})
-                }),
-                hbox(
-                    vbox(
-                        formField({
-                            field: 'enableAutoSave',
-                            children: switchInput()
-                        }),
-                        formField({
-                            field: 'enableDefault',
-                            children: switchInput()
-                        })
-                    ),
-                    vbox(
-                        formField({
-                            field: 'enableGlobal',
-                            children: switchInput()
-                        }),
-                        formField({
-                            field: 'enableSharing',
-                            children: switchInput()
-                        })
-                    ),
-                    vbox(
-                        formField({
-                            field: 'manageGlobal',
-                            children: switchInput()
-                        })
-                    )
-                )
-            ]
-        });
-    }
-});
+function textField(field: string, enableClear: boolean = false) {
+    return optionField(field, textInput({enableClear, width: 150}));
+}
+
+// Reads the form state itself, so an edit re-renders only this button.
+const rebuildButton = hoistCmp.factory<ViewManagerTestModel>(({model}) =>
+    wrapperAction({
+        text: 'Rebuild Model',
+        icon: Icon.reset(),
+        intent: model.modelConfigDirty ? 'warning' : null,
+        disabled: !model.configFormModel.isValid,
+        onClick: () => model.rebuildViewManagerModelAsync()
+    })
+);
 
 const modelValueDisplay = hoistCmp.factory<ViewManagerTestModel>({
     render({model, showPendingValue}) {
@@ -205,6 +183,7 @@ const modelValueDisplay = hoistCmp.factory<ViewManagerTestModel>({
                 flex: 1,
                 width: '100%',
                 readonly: true,
+                lineNumbers: false,
                 value: showPendingValue ? model.pendingValue : model.value,
                 enableSearch: true
             })

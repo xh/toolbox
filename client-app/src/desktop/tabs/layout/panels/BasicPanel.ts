@@ -137,16 +137,26 @@ export const basicPanel = hoistCmp.factory({
                             text: 'Menu Button',
                             menuItems: [
                                 {text: 'Menu Item 1', icon: Icon.rocket(), intent: 'success'},
-                                {text: 'Menu Item 2', icon: Icon.skull(), intent: 'danger'},
+                                {
+                                    text: 'Menu Item 2',
+                                    icon: Icon.skull(),
+                                    intent: 'danger',
+                                    tooltip: {
+                                        content: 'This cannot be undone.',
+                                        intent: 'danger'
+                                    }
+                                },
                                 {
                                     text: 'Menu Item 3',
                                     icon: Icon.placeholder(),
-                                    disabled: true
+                                    disabled: true,
+                                    tooltip: 'Disabled items can say why.'
                                 },
                                 {heading: 'Another Section'},
                                 {text: 'Menu Item 4'},
                                 {
                                     text: 'Menu Item 5',
+                                    tooltip: 'Hides once the submenu opens.',
                                     items: ['Sub Item 1', 'Sub Item 2', 'Sub Item 3'].map(it => ({
                                         text: it
                                     }))

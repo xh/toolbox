@@ -73,7 +73,7 @@ export const composerPanel = hoistCmp.factory({
                     notes: 'Kit component, with the full doc comments.'
                 },
                 {
-                    url: '$CK/core/ChatComposerModel.ts',
+                    url: '$CK/core/composer/ChatComposerModel.ts',
                     notes: 'The draft, attachments and status of the composer.'
                 }
             ],

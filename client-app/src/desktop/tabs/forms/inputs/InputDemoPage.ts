@@ -5,7 +5,14 @@ import {Icon} from '@xh/hoist/icon';
 import {isEmpty} from 'lodash';
 import type {ReactElement, ReactNode} from 'react';
 import type {ToolboxLinkProps} from '../../../../core/cmp/ToolboxLink';
-import {demoGrid, demoPanel, demoSection, demoToolbar} from '../../../common/Demo';
+import {
+    demoAppBar,
+    demoGrid,
+    demoPanel,
+    demoPanelHeader,
+    demoSection,
+    demoToolbar
+} from '../../../common/Demo';
 import {wrapper, wrapperAction, wrapperOption, wrapperOptionGroup} from '../../../common/Wrapper';
 import type {InputCatalogEntry} from './InputCatalog';
 import {InputDemoModel} from './InputDemoModel';
@@ -26,8 +33,8 @@ export interface InputDemoPageProps extends HoistProps<InputDemoModel> {
     /** Variant cards (`demoRow` elements), laid out three across. */
     variants?: ReactElement[];
     /**
-     * Items for the standard and compact demo toolbars. Inputs follow the toolbar's size, so build
-     * them with `rowAmbientProps`. Omit entirely for inputs that are not supported in toolbars
+     * Items for the demo toolbars, app bar and panel header. Inputs follow the bar's size, so
+     * build them with `rowAmbientProps`. Omit entirely for inputs that are not supported in toolbars
      * (TextArea, JsonInput, CodeInput).
      */
     toolbarItems?: () => ReactNode[];
@@ -37,8 +44,8 @@ export interface InputDemoPageProps extends HoistProps<InputDemoModel> {
 
 /**
  * The shared per-input page: a Wrapper rail with scoped option groups and a reset action, and a
- * scrollable demo panel stacking Playground -> Variants -> In a Toolbar -> In a Form. Sections
- * whose content is omitted are not rendered.
+ * scrollable demo panel stacking Playground -> Variants -> In a Toolbar, App Bar or Panel
+ * Header -> In a Form. Sections whose content is omitted are not rendered.
  */
 export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
     displayName: 'InputDemoPage',
@@ -109,12 +116,15 @@ export const inputDemoPage = hoistCmp.factory<InputDemoPageProps>({
                     }),
                     demoSection({
                         omit: !toolbarItems,
-                        title: 'In a Toolbar',
-                        note: 'Each toolbar provides its size. Inputs in the compact one are compact unless they set `size`.',
+                        title: 'In a Toolbar, App Bar or Panel Header',
+                        note: 'Each bar provides its size. Inputs in a compact one are compact unless they set `size`.',
                         children: toolbarItems
                             ? [
                                   demoToolbar({children: toolbarItems()}),
-                                  demoToolbar({compact: true, children: toolbarItems()})
+                                  demoToolbar({compact: true, children: toolbarItems()}),
+                                  demoAppBar({children: toolbarItems()}),
+                                  demoPanelHeader({children: toolbarItems()}),
+                                  demoPanelHeader({compact: true, children: toolbarItems()})
                               ]
                             : null
                     }),
